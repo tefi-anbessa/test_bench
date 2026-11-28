@@ -63,7 +63,22 @@ nr: "Not Required"
         tagable:
           # Document
         YAML
-      
+
+      # Create clean core models locale file, with one pre-existing entry,
+      # for a non-namespaced model's insert_translations to edit.
+      FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
+      File.write(File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml'), <<~YAML)
+        en:
+          activerecord:
+            models:
+              existing_core_model:
+                one: "Existing Core Model"
+                other: "Existing Core Models"
+            attributes:
+              existing_core_model:
+                name: "Name"
+        YAML
+
       # Ensure test app includes config/application.rb
       File.write(File.join(destination_root, 'config/application.rb'), <<~RUBY
         module TestApp
@@ -897,6 +912,28 @@ nr: "Not Required"
             assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
           end
         end
+      end
+    end
+
+    test "nests a non-namespaced (core) model's translations correctly" do
+      # Regression test: insert_translations used to indent a new model's
+      # own key one level too shallow for a non-namespaced model (correct
+      # by coincidence for a single-level-namespaced one), making it a
+      # sibling of models:/attributes: instead of their child - silently
+      # merging its content into whatever key preceded it. Loose
+      # substring/regex assertions can't catch that; only an actual parse
+      # of the YAML structure can.
+      core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
+      @class_name = @model_class_name
+      name_setup_for_test
+      run_generator [@class_name, *@args, "--nesting=none"]
+
+      activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
+      assert_equal "Existing Core Model", activerecord.dig("models", "existing_core_model", "one")
+      assert_equal @human_name, activerecord.dig("models", @singular_name, "one")
+      assert_equal "Name", activerecord.dig("attributes", "existing_core_model", "name")
+      @fields.each do |field|
+        assert_equal field[:name].humanize, activerecord.dig("attributes", @singular_name, field[:name].to_s)
       end
     end
 

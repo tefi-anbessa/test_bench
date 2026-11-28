@@ -112,3 +112,18 @@ si_prefix:
   12: "T"
   15: "P"
   18: "E"
+location:
+  exposure:
+    other: 0
+    controlled_atmosphere: 1
+    indoor: 2
+    outdoor_sheltered: 3
+    outdoor_exposed: 4
+  corrosivity:
+    other: 0
+    c1: 1
+    c2: 2
+    c3: 3
+    c4: 4
+    c5: 5
+    cx: 6

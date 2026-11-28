@@ -18,7 +18,11 @@ FactoryBot.define do
         (if [:enum, :enum_translated].include?(field[:type])
           field.dig(:options, :keys)&.first
         end) -%>
+<%- if field_unique?(field) -%>
+    sequence(:<%= field[:name] %>) { |n| "<%= valid %>#{n}" }
+<%- else -%>
     <%= field[:name] %> { <%= (valid.inspect || nil) %> }
+<%- end -%>
 <%- end -%>
 
     # Create tag association in a single transaction

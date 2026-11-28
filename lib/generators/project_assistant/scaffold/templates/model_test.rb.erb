@@ -1,11 +1,11 @@
 require "test_helper"
-require "helpers/test_setup_helpers"
+require "helpers/nested_resource_model_tests"
 require "helpers/model_test_macros"
 <%- if @namespaced -%>
 module <%= module_name %>
 <%- end -%>
   class <%= model_class_name %>Test < ActiveSupport::TestCase
-    include TestSetupHelpers
+    include NestedResourceModelTests
     include ModelTestMacros
 
     def setup
@@ -14,7 +14,7 @@ module <%= module_name %>
     end
     
     def setup_model_specific_data
-      @resource = create(:<%= singular_table_name %>)
+      @resource = create(:<%= singular_table_name %><%= ", #{@nesting.inspect}: @parent" unless @nesting == :none %>)
       # Insert model specific test setup here, including relationships with other models.
       # E.g. setup electrical_demand for electrical models.
     end

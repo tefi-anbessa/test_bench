@@ -545,7 +545,11 @@ module ProjectAssistant
           else
             anchor = /^[ \t]*# Attributes\n/
             valid = @valid || (@classification_type == :enum ? @enum_keys.first : nil)
-            line = "    #{field_name} { #{valid.inspect} }\n"
+            line = if @unique
+              "    sequence(:#{field_name}) { |n| \"#{valid}\#{n}\" }\n"
+            else
+              "    #{field_name} { #{valid.inspect} }\n"
+            end
           end
           [tp(
             key: :factory, path: path,

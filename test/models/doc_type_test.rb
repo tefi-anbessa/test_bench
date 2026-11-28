@@ -1,11 +1,11 @@
 require "test_helper"
-require "helpers/discipline_model_tests"
+require "helpers/nested_resource_model_tests"
 
 class DocTypeTest < ActiveSupport::TestCase
-  include DisciplineModelTests
+  include NestedResourceModelTests
 
   def setup
-    setup_common_test_data # in discipline_model_tests.rb
+    setup_common_test_data # in nested_resource_model_tests.rb
     @resource = create(:doc_type, discipline: @discipline, code: "DOC")
   end
 

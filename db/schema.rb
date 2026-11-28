@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_13_064915) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_26_234517) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -342,6 +342,20 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_064915) do
     t.index ["source_format_id"], name: "index_issues_on_source_format_id"
   end
 
+  create_table "locations", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.integer "exposure"
+    t.text "exposure_notes"
+    t.integer "corrosivity"
+    t.text "corrosivity_notes"
+    t.bigint "project_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "name"], name: "index_locations_on_project_id_and_name", unique: true
+    t.index ["project_id"], name: "index_locations_on_project_id"
+  end
+
   create_table "projects", force: :cascade do |t|
     t.string "code"
     t.string "title"
@@ -480,6 +494,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_13_064915) do
   add_foreign_key "import_batches", "disciplines"
   add_foreign_key "import_batches", "projects"
   add_foreign_key "issues", "source_formats"
+  add_foreign_key "locations", "projects"
   add_foreign_key "projects", "swatches"
   add_foreign_key "tags", "disciplines"
   add_foreign_key "tags", "tags", column: "parent_id"

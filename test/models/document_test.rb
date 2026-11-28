@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
 require "test_helper"
-require "helpers/discipline_model_tests"
+require "helpers/nested_resource_model_tests"
 class DocumentTest < ActiveSupport::TestCase
-  include DisciplineModelTests
+  include NestedResourceModelTests
+
+  # Document reaches its discipline/project indirectly through doc_type
+  # (see Document's own NESTED_SCOPES) and this test's own setup doesn't
+  # use setup_common_test_data, so @parent is never set here.
+  undef_method :test_destroying_parent_destroys_resource
 
   def setup
     @project = create(:project)

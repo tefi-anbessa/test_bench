@@ -54,9 +54,6 @@ module Electrical
     before_save :apply_load_calculation
 
     # === Class methods ===
-    def self.required_role
-      :electrical_designer
-    end
 
     # === Class methods - Queries ===
     # Provide SQL for ordering records in the navigator

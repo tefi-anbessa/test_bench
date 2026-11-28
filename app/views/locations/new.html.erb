@@ -1,0 +1,8 @@
+<% provide(:title, t('.title')) %>
+<% provide(:header, t('.header', scope_text: @project.long_label)) %>
+<% provide(:button_text, t('actions.create')) %>
+<% partial = File.join(@location.model_name.collection, "form") %>
+<%= render partial,
+  location: @location,
+	swatch: @swatch,
+	project: @project %>

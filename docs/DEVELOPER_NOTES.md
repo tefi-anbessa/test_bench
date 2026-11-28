@@ -62,7 +62,7 @@ Modules keep the app's file structure manageable.
 
 #### Tags
 
-Engineering design elements require a tag to be assigned. Tags are used to label design elements, and link them to their own data, as well as to other elements, to documents, assets and other functionality. Tags belong to a discipline, which determines their available prefixes, via the prefix_schema attribute.
+Engineering design elements require a tag to be assigned. Tags are used to label design elements, and link them to their own data, as well as to other elements, to documents, assets and other functionality. Tags belong to a discipline, which determines their available prefixes, via the prefix_schema attribute. Tags have a location reference, which records the physical location of the element, and includes information on the environment in which the element is located.
 
 #### Tagables
 

@@ -374,6 +374,24 @@ The ChangeManagement module tracks and manages changes on a project.
 | Delete Order                   | ✓            | ✓               | ✓               | x           |
 | 
 
+## Permissions and Scope for Location Model
+
+Locations are a project-wide reference list of physical locations (e.g. plant areas), each classified by exposure and corrosivity, used to classify the environment equipment is installed in. This is catalog/reference data in the same spirit as DocType and SourceFormat, not day-to-day engineering content like a tagable resource or a Document - so it uses the narrower `:document_controller` role rather than a generic project role.
+
+- Locations belong directly to a project (`--nesting=project`), not a discipline - unlike DocType, there is no discipline-level variant of the role check to consider.
+- The required role for locations is `:document_controller`, scoped to the project.
+- Project admins and global admins have full access to location resources.
+- Scope for the location model includes all locations belonging to the current project.
+
+### Permission Matrix for Location Model
+
+| Action           | Admins | Document Controller | Team Member |
+|------------------|--------|----------------------|-------------|
+| View Location    | ✓      | ✓                    | ✓           |
+| Create Location  | ✓      | ✓                    | x           |
+| Edit Location    | ✓      | ✓                    | x           |
+| Delete Location  | ✓      | x                    | x           |
+
 ## Implementation Guidance
 
 - Read the gem documentation for [rolify](https://github.com/RolifyCommunity/rolify) and [pundit](https://github.com/varvet/pundit) to understand them.

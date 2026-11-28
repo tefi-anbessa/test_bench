@@ -181,3 +181,16 @@ km:
       show:
         title:            "Document"
         header:           "Document: %{label}"
+    locations:
+      index:
+        title:            "Locations"
+        header:           "Locations Schedule for %{scope_text}"
+      edit:
+        title:            "Edit Location"
+        header:           "Edit Location: %{label}"
+      new:
+        title:            "New Location"
+        header:           "New Location in %{scope_text}"
+      show:
+        title:            "Location"
+        header:           "Location: %{label}"

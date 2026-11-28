@@ -831,17 +831,22 @@ module ProjectAssistant
             tab = "  "
             if File.exist?(translation_file)
               content = File.read(translation_file)
-              model_section = tab*(2 + class_path.count) + "#{i18n_model_scope}:\n" +
-                tab*(3 + class_path.count) + "one: \"#{human_name}\"\n" +
-                tab*(3 + class_path.count) + "other: \"#{human_name.pluralize}\"\n"
-              attributes_section = tab*(2 + class_path.count) + "#{i18n_model_scope}:\n"
+              # i18n_model_scope is always a single flat key (e.g.
+              # "electrical/heater") regardless of how deeply the Ruby
+              # model is namespaced, so the YAML nesting here is always
+              # exactly one level under models:/attributes: - class_path's
+              # depth doesn't enter into it.
+              model_section = tab*3 + "#{i18n_model_scope}:\n" +
+                tab*4 + "one: \"#{human_name}\"\n" +
+                tab*4 + "other: \"#{human_name.pluralize}\"\n"
+              attributes_section = tab*3 + "#{i18n_model_scope}:\n"
 
               @fields.each do |field|
-                attributes_section += tab*(3 + class_path.count) + "#{field[:name]}: \"#{field[:name].humanize}\"\n"
+                attributes_section += tab*4 + "#{field[:name]}: \"#{field[:name].humanize}\"\n"
                 if field[:type] == :enum_translated
-                  attributes_section += tab*(3 + class_path.count) + "#{field[:name].pluralize}:\n"
+                  attributes_section += tab*4 + "#{field[:name].pluralize}:\n"
                   field[:options][:keys].each do |key|
-                    attributes_section += tab*(4 + class_path.count) + "#{key}: \"#{key.to_s.humanize}\"\n"
+                    attributes_section += tab*5 + "#{key}: \"#{key.to_s.humanize}\"\n"
                   end
                 end
               end
@@ -1006,11 +1011,15 @@ module ProjectAssistant
             assert_includes content, "association :#{field[:name]}"
           end 
           @attribute_fields.each do |field|
-            valid = field.dig(:options, :valid) || 
+            valid = field.dig(:options, :valid) ||
               (if [:enum, :enum_translated].include?(field[:type])
                 field.dig(:options, :keys)&.first
               end)
-          assert_match(/#{field[:name]}\s+\{\s+#{valid.inspect}\s*\}/, content)
+            if field_unique?(field)
+              assert_includes content, "sequence(:#{field[:name]}) { |n| \"#{valid}\#{n}\" }"
+            else
+              assert_match(/#{field[:name]}\s+\{\s+#{valid.inspect}\s*\}/, content)
+            end
           end
         end
 
@@ -1074,6 +1083,9 @@ module ProjectAssistant
           end
           @association_fields.each do |field|
             assert_includes content, "t.references :#{field[:name]}, foreign_key: true"
+          end
+          unless nesting == :none
+            assert_includes content, "t.references :#{nesting}, foreign_key: true"
           end
           @unique_fields.each do |field|
             columns = unique_index_columns(field[:name], unique_scope_fields(field)).map { |c| ":#{c}" }.join(', ')

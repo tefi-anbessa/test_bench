@@ -509,7 +509,7 @@ module ProjectAssistant
           if @kind == :association
             line_regex = /^[ \t]*association :#{field_name}\n/
           else
-            line_regex = /^[ \t]*#{field_name} \{.*?\}\n/
+            line_regex = /^[ \t]*(?:#{field_name} \{.*?\}|sequence\(:#{field_name}\) \{.*?\})\n/
           end
           [tp(
             key: :factory, path: path,
