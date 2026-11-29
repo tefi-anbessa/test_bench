@@ -14,7 +14,7 @@ import { Controller } from "@hotwired/stimulus"
 // a person had chosen it themselves.
 export default class extends Controller {
   static values = { registry: Object }
-  static targets = ["select", "name", "code", "sortOrder", "requiredRole", "catalogRequiredRole"]
+  static targets = ["select", "name", "code", "sortOrder"]
 
   apply() {
     const entry = this.registryValue[this.selectTarget.value]
@@ -23,8 +23,6 @@ export default class extends Controller {
     this.nameTarget.value = entry.name
     this.codeTarget.value = this.selectTarget.value
     this.sortOrderTarget.value = entry.sortOrder
-    this.requiredRoleTarget.value = entry.requiredRole || ""
-    this.catalogRequiredRoleTarget.value = entry.catalogRequiredRole || ""
 
     const schemaKeySelect = this.element.querySelector("#discipline_schema_key")
     if (schemaKeySelect && entry.prefixSchemaKey) {

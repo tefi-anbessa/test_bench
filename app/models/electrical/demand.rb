@@ -54,6 +54,7 @@ module Electrical
     before_save :apply_load_calculation
 
     # === Class methods ===
+    # required_role is inherited from Electrical::Base (:designer).
 
     # === Class methods - Queries ===
     # Provide SQL for ordering records in the navigator

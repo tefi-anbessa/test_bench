@@ -27,9 +27,7 @@
               {
                 name: attrs[:name],
                 prefixSchemaKey: attrs[:prefix_schema]&.[](:name),
-                sortOrder: attrs[:sort_order],
-                requiredRole: attrs[:required_role],
-                catalogRequiredRole: attrs[:catalog_required_role]
+                sortOrder: attrs[:sort_order]
               }
             }.to_json %>'
           <% end %>
@@ -62,12 +60,6 @@
 
             <% collection = options_for_select(@swatches.map { |s| [s.name, s.id] }, discipline.swatch_id) %>
             <%= form_field(f, :swatch_id, type: :select, collection: collection, required: false) %>
-            <% collection = options_for_select(Role.all_resource_roles[:discipline].map { |r| [r.humanize, r] },
-                  discipline.required_role) %>
-            <%= form_field(f, :required_role, type: :select, collection: collection, required: false,
-                  data: { "discipline-copy-target": "requiredRole" }) %>
-            <%= form_field(f, :catalog_required_role, type: :select, collection: collection, required: false,
-                  data: { "discipline-copy-target": "catalogRequiredRole" }) %>
 
           </div> <!-- end responsive columns -->
         </div>

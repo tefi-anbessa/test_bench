@@ -30,6 +30,14 @@ class Issue < ApplicationRecord
 
   # === Class methods ===
 
+  # Placeholder - see docs/ROLES_AND_PERMISSIONS.md's Issue section. Issue
+  # permissions are expected to be rethought once real issue workflows are
+  # added; this just matches every other non-catalog discipline resource
+  # for now.
+  def self.required_role
+    :designer
+  end
+
   # === Class methods - Queries ===
   # Provide SQL for ordering documents in the navigator
   def self.navigator_order_sql

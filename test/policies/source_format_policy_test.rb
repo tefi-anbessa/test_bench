@@ -8,9 +8,9 @@ class SourceFormatPolicyTest < ActiveSupport::TestCase
     setup_projects_and_users
     @resource = create(:source_format)
     @accredited_user = create(:user)
-    @accredited_user.grant(:document_controller, @project)
+    @accredited_user.grant(:data_controller, @project)
     @accredited_user_other_project = create(:user)
-    @accredited_user_other_project.grant(:document_controller, @other_project)
+    @accredited_user_other_project.grant(:data_controller, @other_project)
     @new_resource = build(:source_format)
   end
 
@@ -114,7 +114,7 @@ class SourceFormatPolicyTest < ActiveSupport::TestCase
   end
 
   # Edit tests - matrix: Edit SourceFormat is Global-Admin-only, unlike
-  # Create, which also allows project_admin/document_controller.
+  # Create, which also allows project_admin/data_controller.
   test 'edit allows only global admins to access edit form' do
     assert policy(@admin, @project, @resource).edit?
     assert policy(@app_owner, @project, @resource).edit?

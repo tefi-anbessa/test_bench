@@ -6,8 +6,6 @@ class DisciplinesController < ApplicationController
   before_action :set_discipline, only: [:show, :edit, :update, :destroy, :schema]
   before_action :set_swatch, only: [:index, :show]
   before_action :setup_discipline_users, only: :show
-  before_action :validate_required_role, only: [:create, :update]
-  before_action :validate_catalog_required_role, only: [:create, :update]
 
   # GET /disciplines or /disciplines.json
   def index
@@ -199,24 +197,6 @@ class DisciplinesController < ApplicationController
       @discipline.errors.add(:prefix_schema, I18n.t('errors.messages.invalid'))
     end
 
-    def validate_required_role
-      required_role = params.dig(:discipline, :required_role)
-      return if required_role.blank?
-
-      unless Role.valid_role?(required_role, "Discipline")
-        raise ApplicationController::ConflictError, "Invalid role: #{required_role}"
-      end
-    end
-
-    def validate_catalog_required_role
-      catalog_required_role = params.dig(:discipline, :catalog_required_role)
-      return if catalog_required_role.blank?
-
-      unless Role.valid_role?(catalog_required_role, "Discipline")
-        raise ApplicationController::ConflictError, "Invalid role: #{catalog_required_role}"
-      end
-    end
-    
     # Sets up users with roles on this discipline for the show view
     def setup_discipline_users
       @users = User.joins(:roles)
@@ -229,7 +209,7 @@ class DisciplinesController < ApplicationController
     # Only allow a list of trusted parameters through.
     def discipline_params
       params.require(:discipline).permit(
-        :code, :name, :required_role, :catalog_required_role, 
+        :code, :name,
         :sort_order, :notes, :swatch_id,
         :prefix_schema
       )

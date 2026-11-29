@@ -75,9 +75,10 @@ class DisciplineResourcePolicy < ApplicationPolicy
   # can span several - so, called with the class itself, this instead asks
   # "is the user accredited on *any* discipline in this project", reusing
   # user_is_accredited? itself (rather than a separately-written check) so a
-  # subclass's own override of it (e.g. DocTypePolicy/CableTypePolicy check
-  # a document_controller role, not the discipline's generic required_role)
-  # is honoured here too, not bypassed. Real per-discipline authorization
+  # subclass's own override of it (e.g. DocTypePolicy, which checks a
+  # :data_controller grant at either project or discipline level, not just
+  # the record's own class) is honoured here too, not bypassed. Real
+  # per-discipline authorization
   # still happens once a project-wide file's rows (and therefore which
   # disciplines are actually involved) are resolved - see
   # Import::Base#dry_run_rows.
@@ -114,13 +115,8 @@ class DisciplineResourcePolicy < ApplicationPolicy
         end
         return false
       end
-      # Check discipline required role first. If not defined, fall back to the
-      # standard registry's default for this discipline's code (see
-      # Discipline#default_required_role) - not a string match on name,
-      # which projects are free to rename.
-      rr = record.discipline.required_role.presence || record.discipline.default_required_role
-      return false unless rr
-      user.has_role?(rr, record.discipline) || 
+      rr = record.class.required_role
+      user.has_role?(rr, record.discipline) ||
         user.is_admin? || 
         user.is_app_owner? ||
         user.is_project_admin_of?(record.project)

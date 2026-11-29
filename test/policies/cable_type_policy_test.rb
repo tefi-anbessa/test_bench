@@ -8,8 +8,7 @@ class CableTypePolicyTest < ActiveSupport::TestCase
   # Setup test data
   setup do
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
-    @discipline.update(catalog_required_role: :custodian)
+    setup_disciplines(name: "Electrical")
     setup_discipline_resources
     setup_accredited_users(:custodian)
   end

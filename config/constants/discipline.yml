@@ -19,8 +19,6 @@
 #     tagable equipment models), or null if none exists yet.
 #   prefix_schema: Schema for tag/document numbering.
 #   sort_order: Display order in UI (lower numbers first).
-#   required_role: Default required role for content creation (:designer, :checker, :approver, :controller or nil)
-#   catalog_required_role: Default required role for catalog-type records (e.g. CableType)
 
 disciplines:
 
@@ -29,53 +27,39 @@ disciplines:
     module: Electrical
     prefix_schema: { name: 'dim1' }
     sort_order: 10
-    required_role: :designer
-    catalog_required_role: :custodian
 
   J:
     name: "Instrument"
     module: Instrument
     prefix_schema: { name: 'isa51' }
     sort_order: 40
-    required_role: :designer
-    catalog_required_role: :custodian
 
   P:
     name: "Process"
     module: null
     prefix_schema: { name: 'dim2' }
     sort_order: 30
-    required_role: :designer
-    catalog_required_role: :custodian
 
   IT:
     name: "Information Technology"
     module: null
     prefix_schema: { name: 'default' }
     sort_order: 50
-    required_role: :designer
-    catalog_required_role: :custodian
 
   M:
     name: "Mechanical"
     module: null
     prefix_schema: { name: 'dim1' }
     sort_order: 60
-    required_role: :designer
-    catalog_required_role: :custodian
 
   PIP:
     name: "Piping"
     module: null
     prefix_schema: { name: 'default' }
     sort_order: 70
-    required_role: :designer
-    catalog_required_role: :custodian
 
   C:
     name: "Civil"
     module: null
     prefix_schema: { name: 'default' }
     sort_order: 80
-    required_role: :designer
-    catalog_required_role: :custodian

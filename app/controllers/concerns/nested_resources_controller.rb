@@ -35,8 +35,9 @@ module NestedResourcesController
       else
         # :project nesting on a discipline-scoped resource spans every
         # discipline in the project - rows can have genuinely different
-        # permissions (e.g. CableTypePolicy's catalog_required_role can
-        # vary per discipline), so group instead of assuming one answer.
+        # permissions (the current user may hold a required role, e.g.
+        # :custodian, on one discipline but not another), so group instead
+        # of assuming one answer.
         probes = @resources.group_by { |r| r.discipline&.id }.except(nil).transform_values(&:first)
         @permissions = permissions_by_group(probes)
       end

@@ -8,7 +8,7 @@ class IssuesControllerTest < ActionController::TestCase
   setup do
     @nesting = :document
     setup_projects_and_users # In test/helpers/test_setup_helpers.rb
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users(:designer)   
 
     # Set up in and out of scope instances of issue
