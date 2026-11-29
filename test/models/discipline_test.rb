@@ -169,19 +169,6 @@ class DisciplineTest < ActiveSupport::TestCase
     assert_equal custom, @discipline.schema_for_form
   end
 
-  test "required_role must be a valid discipline role" do
-    @discipline.required_role = "invalid_role"
-    refute @discipline.valid?
-    assert_includes @discipline.errors[:required_role], I18n.t("errors.messages.inclusion")
-  end
-
-  test "required_role accepts all valid discipline roles" do
-    Role.all_resource_roles[:discipline].each do |role|
-      @discipline.required_role = role
-      assert @discipline.valid?, "Should be valid with role: #{role}"
-    end
-  end
-
   test "destroy project should destroy discipline" do
     # Create a new project with a single tag for this test
     test_project = create(:project)
@@ -272,17 +259,6 @@ class DisciplineTest < ActiveSupport::TestCase
   test "accepts_tagable_type? is false for an unknown/unresolvable type" do
     electrical = @project.disciplines.find_by(code: "E")
     refute electrical.accepts_tagable_type?("NotARealModel")
-  end
-
-  test "default_required_role and default_catalog_required_role come from the registry" do
-    electrical = @project.disciplines.find_by(code: "E")
-    assert_equal "designer", electrical.default_required_role
-    assert_equal "custodian", electrical.default_catalog_required_role
-  end
-
-  test "default_required_role is nil for a project-defined discipline" do
-    assert_nil @discipline.default_required_role
-    assert_nil @discipline.default_catalog_required_role
   end
 
   test "display_name translates an unrenamed standard discipline" do

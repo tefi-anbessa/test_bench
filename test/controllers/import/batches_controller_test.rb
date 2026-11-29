@@ -8,7 +8,7 @@ module Import
 
     setup do
       setup_projects_and_users
-      setup_disciplines(name: "Electrical", required_role: :designer)
+      setup_disciplines(name: "Electrical")
       setup_accredited_users(:designer)
       @request.env["devise.mapping"] = Devise.mappings[:user]
       sign_in_and_set_project(@accredited_user, @project)

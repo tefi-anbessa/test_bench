@@ -4,7 +4,7 @@ module Import
   class CommitterTest < ActiveSupport::TestCase
     setup do
       @project = create(:project)
-      @electrical = @project.disciplines.find_by!(name: "Electrical").tap { |d| d.update!(required_role: "designer") }
+      @electrical = @project.disciplines.find_by!(name: "Electrical")
       @user = create(:user)
       @user.grant(:designer, @electrical)
       @pundit_user = ApplicationPolicy::UserContext.new(@user, @project)

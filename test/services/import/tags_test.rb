@@ -7,8 +7,8 @@ module Import
       # Project creation auto-creates the standard set of disciplines (see
       # Discipline.create_all_for_project / config/constants/discipline.yml)
       # - find and configure those rather than creating new ones.
-      @electrical = @project.disciplines.find_by!(name: "Electrical").tap { |d| d.update!(required_role: "designer") }
-      @mechanical = @project.disciplines.find_by!(name: "Mechanical").tap { |d| d.update!(required_role: "designer") }
+      @electrical = @project.disciplines.find_by!(name: "Electrical")
+      @mechanical = @project.disciplines.find_by!(name: "Mechanical")
       @user = create(:user)
       @user.grant(:designer, @electrical)
       @pundit_user = ApplicationPolicy::UserContext.new(@user, @project)

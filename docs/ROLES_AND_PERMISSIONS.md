@@ -4,17 +4,15 @@
 
 This document outlines the role-based access control (RBAC) system implemented in the application.
 
-The objective of the RBAC system is to provide a framework with which to control access to resources. A default setup is provided, which should fulfill most use cases. The system is flexible enough to allow projects to modify their own requirements.
+The objective of the RBAC system is to provide a framework with which to control access to resources.
 
 Refer to [DEVELOPER_NOTES](DEVELOPER_NOTES.md#application-structure) for an overview of the application structure. The RBAC system is largely built around the project model as the container for all resources. Users are required to select a "current project" to work on. They will only be able to select from projects where they have a role. Once the selection is made, resources will be made available in accordance with their permissions on that project. A cookie is provided (if enabled by the user's browser) to remember the selection between sign in sessions.
 
-The first level of access control is provided by restricting the scope of collections for views to items in the current project.
+1. The first level of access control involves restricting the scope of collections for views to items in the current project.
 
-The second level of access control is provided by restricting users from creating and editing resource content, unless they have been granted the required role for the resource. Required role is the same for create and edit actions in most cases.
+1. The second level of access control involves restricting users from creating and editing resource content, unless they have been granted the required role for the resource. Required role is the same for create and edit actions in most cases.
 
-The default required role is defined by the resource module's `base.rb` model, from which all its classes inherit. Classes may override the required role in special cases. Projects may override the class required role by defining a required role for a module in the Discipline model, using the `:required_role` attribute. Disciplines are linked to modules by their `:module` attribute in the Discipline model.
-
-The third level of access control is provided by restricting users from actioning workflow steps, unless they have been granted the designated role for the step.
+1. The third level of access control involves restricting users from actioning workflow steps, unless they have been granted the designated role for the step.
 
 ## RBAC Architecture
 
@@ -22,7 +20,9 @@ The application's resources fall into a number of categories for implementation 
 
 1. System resources.
 
-   High level resources such as the Role model, the User model, and the Project model must define their roles and responsibilities individually. There are a small number of other system wide resources that have their own individual access control, including colour swatches and software source titles.
+   High level resources such as the Role model, the User model, and the Project model must define their roles and responsibilities individually.
+
+   There are a small number of other system wide resources that have their own individual access control, including colour swatches and software source titles.
 
 1. Project resources.
 
@@ -38,7 +38,15 @@ The application RBAC system uses the [rolify gem](https://github.com/RolifyCommu
 
 ### Constraints
 
-To avoid proliferation of ad hoc roles and rules which may lead to confusion, the RBAC is quite tightly controlled. Role names cannot be assigned by users: the available role names in the application are constrained by a constant hash built from [role.yml](../config/constants/role.yml). Translation of role names and descriptions is provided in `config/locales/core/xx/xx.rolify.yml` where `xx` is the locale code. Assignment of a role name other than those permitted in the constant set up will result in a permissions error. Details are in the implementation section.
+To avoid proliferation of ad hoc roles and rules which may lead to confusion, the RBAC is tightly controlled. Role names cannot be assigned by users: the available role names in the application are constrained by a constant hash built from [role.yml](../config/constants/role.yml). Translation of role names and descriptions is provided in `config/locales/core/xx/xx.rolify.yml` where `xx` is the locale code. Assignment of a role name other than those permitted in the constant set up will result in a permissions error. Details are in the implementation section.
+
+### Required Role
+
+- Implementation uses the concept of a required role for content modification actions on any given resource.
+- Required roles are defined by the model class as a class method.
+- For most discipline scoped design resources, the required role is `:designer`, and this is inherited from the module's Base class.
+- Catalog type models need to override the base class with their required role, typically `:custodian`.
+- For cross discipline catalog type resources, the required role is `:data_controller`.
 
 ### Hierarchy
 
@@ -57,36 +65,41 @@ Global roles are provided for system administration purposes. Users with global 
 #### Resource Wide Roles
 
 - The RBAC system caters for resource wide roles, but none have been implemented to date.
-- A resource wide role would give a user access to all instances of a resource, e.g. all document source formats or all colour swatches.
+- A resource wide role would give a user access to all instances of a resource, which would cross project boundaries.
 
 #### Project Instance Roles
 
-- Some permissions are managed through the project resource, with content modification actions requiring a designated role scoped to the project instance.
 - Project teams should be self managed as far as is practicable. Global admins create a project and assign a user with the :project_manager role, who then assigns the necessary roles for completing the project.
 - If a project is large, it may not want to depend on the global admins for record deletion and other system maintenance tasks, so can have a :project_admin role assigned.
+- Permissions for cross discipline resources are managed through the project resource. Content modification actions require the user to have the :data_controller role scoped to the project instance.
 
 1. **Project Manager**
-   - The :project_manager role can only be granted by a global admin.
-   - A user with :project_manager role has control over the assigned project, and can modify project details and settings.
-   - A project manager can grant and revoke other permitted roles to users for the assigned project, with the exception of the :project_manager and :project_admin roles.
+   - The `:project_manager` role can only be granted by a global admin.
+   - A user with `:project_manager` role has control over the assigned project, and can modify project details and settings.
+   - A project manager can grant and revoke other permitted roles to users for the assigned project, with the exception of the `:project_manager` and `:project_admin` roles.
 
 1. **Project Administrator**
-   - The :project_admin role can only be granted by an :app_owner role.
-   - A user with :project_admin role has permission for all controller actions, including destroy, for records belonging to the project.
-   - The :project_admin role does not give permission to grant or revoke other roles.
+   - The `:project_admin` role can only be granted by an `:app_owner` role.
+   - A user with `:project_admin` role has permission for all controller actions, including destroy, for records belonging to the project.
+   - The `:project_admin` role does not give permission to grant or revoke other roles.
 
 1. **Team Member**
-   - A user with :team_member role can view project content and can raise change requests.
+   - A user with `:team_member` role can view project content and can raise change requests.
+
+1. **Data Controller**
+   - The `:data_controller` role can manage cross discipline catalog data such as locations, document types, etc.
 
 #### Discipline Instance Roles
 
 - Disciplines belong to a project, so a role scoped to a discipline is effectively also scoped to the project.
-- A discipline role gives access only to content within that discipline.
 
 1. **Functional Roles**
-   - The primary functional role is :designer.
-   - Additional roles are used for workflow approval: :checker, :approver.
-   - The role :custodian is required for catalog type models, e.g. CableTypes.
+   - The primary functional role for engineering design is `:designer`.
+   - Additional roles are used for workflow approval: `:checker`, `:approver`.
+   - The role `:custodian` is required for catalog type models, e.g. CableTypes.
+   - [TODO] The primary functional role for maintenance is `:technician`.
+   - [TODO] An additional role for maintenance is `:verifier`.
+   - These two are seeds for the later maintenance module, not yet implemented - expect them to be built out when that development starts.
 
 ### Role Assignment
 
@@ -107,12 +120,15 @@ The application RBAC system uses the [pundit gem](https://github.com/varvet/pund
 
 ### Policies
 
-- Pundit uses policy objects, one for each resource to be managed.
+- Pundit uses policy objects.
+- Policies use inheritance and abstraction to share common permission logic.
+  - Tagable resources don't have policies, they use their associated tag policy.
+  - Project scoped resources inherit from the project resource policy, and discipline scoped resources inherit from the discipline resource policy.
 - Policies provide a boolean permission for each action in a resource's controller.
-- Policies also provide a scope object which enables restricting the list of resource instances available to a user.
+- Policies also provide a Pundit Scope object which enables restricting the list of resource instances available to a user.
 - Conventionally, pundit policies use the signed in user (current user) and either the resource class, or the resource instance being managed to determine permissions.
 - This application has extended pundit to include the current project as a context for permissions and scopes.
-  - Scope is used to limit visibility of records to only include those that belong to the current project.
+  - A Pundit Scope is used to limit visibility of records to only include those that belong to the current project.
   - Permissions are checked to ensure that user has the required role scoped to the current project before allowing action.
   - Index and show actions are generally available to a user with any role on the current project.
   - Content modification actions (#new/#create and #edit/#update) are usually available only to users with the required role scoped to the current project.
@@ -124,43 +140,38 @@ The application RBAC system uses the [pundit gem](https://github.com/varvet/pund
 #### Destroy Action Rules
 
 - The application uses a revision tracking system for most data.
-- Deletion of data is restricted to admins, and only used for database repairs or similar, to otherwise preserve the data history.
+- Deletion of data is restricted to admins, and is only to be used for database repairs or similar, to otherwise preserve the data history.
 - Only `app_owner` can destroy projects due to the significant impact of this action.
 - **Exception for Roles**:
   - Although internally treated as a resource, with rolify roles and a pundit policy, the Role model itself is integral to the working of the rolify gem, therefore core to the machinery of the RBAC and is not considered a normal user-accessible resource.
   - Roles are destroyed when the last user with the role is revoked, there is no history tracking. This is an internal function of the rolify gem.
   - Role destruction permissions are resource-specific.
 
-#### Required Role
-
-- By default, tagable resource models define their own required role. This is inherited from the module Base class, but may be overridden in individual classes.
-- Projects may override the class defined required role by setting the associated discipline's :required_role attribute, which must be a permitted role for the Discipline class. This should be left as nil to use the default, which is :designer for engineering resources.
-- Tags and documents are core models. They are nested under discipline in routes, and derive their required role from the discipline.
-
 ## Permissions Details
 
 This section lists the reasoning for the RBAC implementation for each of the main elements of the application. A matrix of roles and permissions is provided for each resource or group of resources with similar permissions.
 
-As well as the checks in the matrices, policies also check that the action does not breach the current project boundary. Policies will deny actions that would affect resources outside of that project.
+As well as the checks in the matrices, policies also check that the action does not breach the current project boundary. Policies will deny actions that would affect resources outside of the current project.
 
 ### Terminology
 
-- The terminology used in this document does not necessarily agree exactly with the code implementation. [HOLD make it do so?]
+- The terminology used in this document does not necessarily agree exactly with the code implementation. [TODO: align code and document terminology where practical - not a hard requirement, but worth doing where it's cheap.]
 - Because they mostly have the same permissions, global admin roles (:app_owner and :admin) and :project_admin role are grouped together in the matrices under the column "Admin", unless there are permissions differences (such as for the Role model).
 - "Team member" is used in the matrices to mean any user with any project role, with the exception of users who may have more specific permissions in other columns. This is not the same as a user with a :team_member role.
-- "Accredited user" is used in the matrices to include any user with a required role specific to the action in that row. The same term is used in code to include __any__ user with permission for the action, i.e. including the admin roles.
+- "Accredited user" is used in the matrices to include any user with a required role specific to the action in that row. The same term is used in code to include **any** user with permission for the action, i.e. including the admin roles.
+- "Scope" has two distinct meanings in this document. A **Pundit Scope** is the object that restricts which records a user can see in a listing, for the current project. A role's own scope is the project or discipline instance that role is granted on (e.g. `:designer` scoped to a discipline) - a separate concept, identified by the surrounding phrase ("role scoped to...") rather than by the term "Pundit Scope". Where a model's section discusses both (e.g. DocType and Document Models), each sentence's phrasing makes clear which is meant.
 
-## Permissions and Scope for Role Model
+### Permissions and Scope for Role Model
 
-- Permissions for the role model are a special case, because they to a large extent control assignment of other permissions.
-- User with :app_owner role is effectively a super admin, and can grant any role to any user, access all view and model resources and complete any task. This would typically be somone who has access to console commands, such as a developer or sysadmin. This role should be used with care for security, and limited to a core of trusted systems personnel.
+- Permissions for the role model are a special case, because they control assignment of other permissions.
+- User with :app_owner role is effectively a super admin, and can grant any role to any user, access all view and model resources and complete any task. This would typically be someone who has access to console commands, such as a developer or sysadmin. This role should be used with care for security, and limited to a core of trusted systems personnel.
 - Only a user with :app_owner role can grant other admin roles :app_owner, :admin and :project_admin.
 - Users with :admin role can access all views and model resources and complete any task.
 - The :admin role does not give permission to grant :app_owner and :admin roles, but does give permission to grant other permitted roles including :project_manager. This role should also be used with care for security.
 - User with :project_manager role can grant roles to users, specific to their own project.
 - User with :project_admin roles cannot grant roles.
-- Scope for admin and app_owner roles includes all roles.
-- Scope for other users includes all of their own roles, plus all roles linked to the current project.
+- Pundit Scope for admin and app_owner roles includes all roles.
+- Pundit Scope for other users includes all of their own roles, plus all roles linked to the current project.
 - The role policy checks that roles are valid for the resource type when granting roles. This raises forbidden error rather than getting a validation error, which would allow the user to continue. This check is not applied on revoking roles, allowing admins to remove invalid roles that may have occurred.
 
 ### Permission Matrix for Role Model
@@ -176,16 +187,15 @@ As well as the checks in the matrices, policies also check that the action does 
 | Grant/revoke :project_admin role         | ✓         | x     | x               | x             | x           |
 | Grant/revoke project instance roles      | ✓         | ✓     | ✓               | x             | x           |
 | Grant/revoke discipline instance roles   | ✓         | ✓     | ✓               | x             | x           |
-|
 
-## Permissions and Scope for Project Model
+### Permissions and Scope for Project Model
 
 The Project model is a "walled garden" in the application. For the most part, users are only working on one project (current_project) at any time. Some roles assigned to users are scoped to a project instance.
 
 - Only a user with :admin or :app_owner role can create a new project.
 - Only a user with :app_owner role can delete a project, because this would result in destruction of all subsidiary data history.
 - A user with :project_manager or :project_admin role can edit the project title, description, and metrics for the project instance where the role is held.
-- Pundit scope for the Project model includes all projects for which the user has any role. This is used in listing available projects for current project selection, and for #copy actions.
+- Pundit Scope for the Project model includes all projects for which the user has any role. This is used in listing available projects for current project selection, and for #copy actions.
 
 ### Permission Matrix for Project Model
 
@@ -195,9 +205,8 @@ The Project model is a "walled garden" in the application. For the most part, us
 | Create Project                 | ✓            | x             | x               | x           |
 | Edit Project                   | ✓            | ✓             | ✓               | x           |
 | Delete Project                 | ✓            | x             | x               | x           |
-|
 
-## Permissions and Scope for Discipline Model
+### Permissions and Scope for Discipline Model
 
 The disciplines model is used to categorize tags, documents, etc. Disciplines belong to a project, which enables all child objects to determine their scope. Disciplines generally correspond to software modules within the application.
 
@@ -205,7 +214,7 @@ The disciplines model is used to categorize tags, documents, etc. Disciplines be
 - More disciplines can only be created by admins.
 - A user with :project_manager role can edit disciplines for their project.
 - Admins have full access to disciplines.
-- Scope for the discipline model includes all disciplines for the current project.
+- Pundit Scope for the discipline model includes all disciplines for the current project.
 
 ### Permission Matrix for Discipline Model
 
@@ -215,19 +224,18 @@ The disciplines model is used to categorize tags, documents, etc. Disciplines be
 | Create Disciplines | ✓      | x               | x              |
 | Edit Disciplines   | ✓      | ✓               | x              |
 | Delete Disciplines | ✓      | x               | x              |
-|
 
-## Permissions and Scope for Tag Model
+### Permissions and Scope for Tag Model
 
 Tags are the building blocks for engineering elements data. Ultimately, most tags will be linked to a tagable resource, but this is not a requirement.
 
 - Tags belong to a discipline, which in turn determines their project association.
-- Tags use their discipline association to determine their required role. If this is nil, they will determine the required role from the discipline's module (by name) Base class.
 - Tags are shallow nested under discipline in routes, so discipline must be provided for #index, #new and #create actions.
 - Admins have full access to tags.
 - Only a user with an admin role can delete a tag, because this would result in destruction of all associated tag data history.
+- The required role for content modification of tags is `:designer` scoped to the tag's discipline.
 - Users with any role on the current project can view tag details.
-- Scope for the tag model includes all tags belonging to the current project.
+- Pundit Scope for the tag model includes all tags belonging to the current project.
 
 ### Permission Matrix for Tag Model
 
@@ -237,18 +245,31 @@ Tags are the building blocks for engineering elements data. Ultimately, most tag
 | Create Tag                     | ✓      | ✓               | x           |
 | Edit Tag                       | ✓      | ✓               | x           |
 | Delete Tag                     | ✓      | x               | x           |
-|
+
+### Permissions and Scope for Location Model
+
+Locations are a project-wide reference list of physical locations (e.g. plant areas), each classified by exposure and corrosivity, used to classify the environment equipment is installed in. This is catalog/reference data in the same spirit as DocType and SourceFormat, not day-to-day engineering content like a tagable resource or a Document - so it uses the narrower `:data_controller` role rather than a generic project role.
+
+- Locations belong directly to a project.
+- The required role for content modification of locations is `:data_controller`, scoped to the project.
+- Project admins and global admins have full access to location resources.
+- Pundit Scope for the location model includes all locations belonging to the current project.
+
+### Permission Matrix for Location Model
+
+| Action           | Admins | Accredited User | Team Member |
+|------------------|--------|----------------------|-------------|
+| View Location    | ✓      | ✓                    | ✓           |
+| Create Location  | ✓      | ✓                    | x           |
+| Edit Location    | ✓      | ✓                    | x           |
+| Delete Location  | ✓      | x                    | x           |
 
 ## Permissions for Tagable Models
 
 Tagable models are the database equivalent to datasheets for engineering elements. Each element is linked to a tag. The tag's discipline corresponds to the module containing the tagable model.
 
 - Tagable resources belong to a tag, and the tag's discipline association determines their project association.
-- Users can create and modify content for a tagable resource, if they have the required role. Required role can be defined by the parent tag's discipline, but if this is nil it defaults to the resource class required_role.
-- Admins have full access to tagable resources.
-- Only admin users can delete any tagable model resources, because this would result in destruction of associated data history.
-- Users with any role on the current project can view the tagable models.
-- Scope for the tagable models includes all resources belonging to the current project. (Tagables are inherently discipline scoped by their module.)
+- Permissions and Pundit Scope for tagables are delegated from the tag.
 
 ### Permission Matrix for Tagable Models
 
@@ -258,20 +279,17 @@ Tagable models are the database equivalent to datasheets for engineering element
 | Create Resource                | ✓      | ✓               | x           |
 | Edit Resource                  | ✓      | ✓               | x           |
 | Delete Resource                | ✓      | x               | x           |
-|
-
-## Document Control Models
 
 ### Permission for DocTypes Model
 
 The DocTypes model provides a list of available document types for each discipline. The doc_type association of a document determines its workflow.
 
 - DocTypes belong to a discipline, which determines their project association.
-- The required role for doc_types is :document_controller.
-- When the user has the :document_controller role scoped to project, they can show the index for the whole project, and they have content modification permission for all doc_types in the project.
-- When the user has the :document_controller role scoped to discipline, they can show the index only for the discipline, and they have content modification permission only for doc_types in the discipline.
+- The required role for content modification of doc_types is `:data_controller`.
+- When the user has the `:data_controller` role scoped to project, they can show the index for the whole project, and they have content modification permission for all doc_types in the project.
+- When the user has the `:data_controller` role scoped to discipline, they can show the index only for the discipline, and they have content modification permission only for doc_types in the discipline.
 - Global admins and project admins have full access to doc_type resources.
-- Scope for the doc_type model includes all doc_types belonging to the current project. In practice, doc_types are usually scoped to discipline.
+- Pundit Scope for the doc_type model includes all doc_types belonging to the current project. In practice, doc_types are usually scoped to discipline.
 
 ### Permission Matrix for DocTypes Model
 
@@ -287,12 +305,12 @@ The DocTypes model provides a list of available document types for each discipli
 The Document model provides the document register for the project.
 
 - Documents belong to a doc_type, which provides their discipline, and in turn determines their project association.
-- Documents use their indirect discipline association to determine their required role. If this is nil, they will determine the required role from the discipline's module (by name) Base class.
+- The required role for content modification of documents is `:designer` scoped to the document's discipline.
 - Documents are shallow nested under discipline in routes, so discipline must be provided for #index, #new and #create actions.
 - Admins have full access to document resources.
 - Only a user with an admin role can delete a document, because this would result in destruction of associated data history.
 - Users with any role on the current project can view document details.
-- Scope for the document model includes all documents belonging to the current project, but in practice the index view will be scoped to the discipline.
+- Pundit Scope for the document model includes all documents belonging to the current project, but in practice the index view will be scoped to the discipline.
 
 ### Permission Matrix for Document Model
 
@@ -302,6 +320,34 @@ The Document model provides the document register for the project.
 | Create Document                | ✓      | ✓               | x           |
 | Edit Document                  | ✓      | ✓               | x           |
 | Delete Document                | ✓      | x               | x           |
+
+### Permission for Issue Model
+
+**Placeholder.** The Issue model is currently a stub ahead of an upcoming
+tranche of work to add real issue workflows, which will need a full rethink
+of its permissions - likely its own workflow-specific roles and states, not
+just the generic discipline role below. This section only exists so the
+generic policy mechanism has something to read today; treat it as
+provisional, not a considered design, and revisit it when that work starts.
+
+- Issues belong to a document, which provides their discipline (through the
+  document's doc_type), and in turn determines their project association.
+- The required role for content modification of issues is `:designer`
+  scoped to the issue's discipline, matching every other non-catalog
+  discipline resource for now.
+- Admins have full access to issue resources.
+- Users with any role on the current project can view issue details.
+- Pundit Scope for the issue model includes all issues belonging to the
+  current project.
+
+### Permission Matrix for Issue Model
+
+| Action                         | Admins | Accredited User | Team Member |
+|--------------------------------|--------|-----------------|-------------|
+| View Issue                     | ✓      | ✓               | ✓           |
+| Create Issue                   | ✓      | ✓               | x           |
+| Edit Issue                     | ✓      | ✓               | x           |
+| Delete Issue                   | ✓      | x               | x           |
 
 ## Permissions for System Resources
 
@@ -315,7 +361,7 @@ The Swatches model provides the application's colour theme system - sets of colo
 - Only global admins (:admin, :app_owner) can create or edit a swatch.
 - Only :app_owner can delete a swatch - stricter than most destroy rules elsewhere, which also allow :admin.
 - Any signed-in user can view swatches.
-- Scope for swatches includes all records.
+- Pundit Scope for swatches includes all records.
 
 ### Permission Matrix for Swatches Model
 
@@ -328,12 +374,13 @@ The Swatches model provides the application's colour theme system - sets of colo
 
 ### Permission for SourceFormats Model
 
-The SourceFormats model provides a list of available software source formats. This is a system wide list, so is primarily controlled by global admins. However, as it is not critical data, individual projects are allowed to contribute to the list. Any user with a document_controller role can create entries, but not edit or delete (as these actions could affect other projects using the same entries).
+The SourceFormats model provides a list of available software source formats. This is a system wide list, so is primarily controlled by global admins. However, as it is not critical data, individual projects are allowed to contribute to the list. Any user with a `:data_controller` role can create entries, but not edit or delete (as these actions could affect other projects using the same entries).
 
 - Source formats have no project association.
-- The required role for source_formats is document controller scoped to any project.
+- The required role for source_formats is `:data_controller` scoped to any project.
 - Global admins have full access to source_format resources.
-- Scope for source_formats includes all records.
+- Only global admins can delete a source_format - project admins are excluded here, unlike most project resources, because source formats aren't scoped to any single project.
+- Pundit Scope for source_formats includes all records.
 
 ### Permission Matrix for SourceFormats Model
 
@@ -344,17 +391,17 @@ The SourceFormats model provides a list of available software source formats. Th
 | Edit SourceFormat              | ✓            | x             | x               | x           |
 | Delete SourceFormat            | ✓            | x             | x               | x           |
 
-## Permissions for Change Management Models
+### Permissions for Change Management Models
 
-The ChangeManagement module tracks and manages changes on a project. 
+The ChangeManagement module tracks and manages changes on a project.
 
 - Requests belong to a project.
 - Proposals and orders have a one to one association with the initiating request, which determines their project association.
 - Any team member may initiate a change request on a project, there is no required role.
 - Only project managers and admins can initiate CPs and COs.
-- Users with the lead discipline's required role can edit CPs and COs.
+- Users with the `:designer` role scoped to the lead discipline can edit CPs and COs.
 - Admins have full access to all change control resources.
-- Scope for all change_management models is the current project.
+- Pundit Scope for all change_management models is the current project.
 
 ### Permission Matrix for ChangeManagement Models
 
@@ -363,16 +410,15 @@ The ChangeManagement module tracks and manages changes on a project.
 | View Request                   | ✓      | ✓               | ✓               | ✓           |
 | Create Request                 | ✓      | ✓               | ✓               | ✓           |
 | Edit Request                   | ✓      | ✓               | ✓               | ✓           |
-| Delete Request                 | ✓      | x               | ✓               | x           |
+| Delete Request                 | ✓      | x               | x               | x           |
 | View Proposal                  | ✓            | ✓               | ✓               | ✓           |
 | Create Proposal                | ✓            | ✓               | ✓               | x           |
 | Edit Proposal                  | ✓            | ✓               | ✓               | ✓           |
-| Delete Proposal                | ✓            | x               | ✓               | x           |
+| Delete Proposal                | ✓            | x               | x               | x           |
 | View Order                     | ✓            | ✓               | ✓               | ✓           |
 | Create Order                   | ✓            | ✓               | ✓               | x           |
 | Edit Order                     | ✓            | ✓               | ✓               | x           |
-| Delete Order                   | ✓            | ✓               | ✓               | x           |
-| 
+| Delete Order                   | ✓            | x               | x               | x           |
 
 ## Implementation Guidance
 
@@ -434,7 +480,6 @@ Project resources belong directly to a project, and cross all the project's disc
 - Policies inherit from [DisciplineResourcePolicy](../app/policies/discipline_resource_policy.rb).
 - DisciplineResourcePolicy provides a Scope query that works for models with a direct belongs_to association to a discipline. Models that are indirectly associated with discipline need to override their Scope queries, as the ActiveRecord association won't work here.
 - The scaffold generator provides the correct query in the policy, based on the nesting option.
-- Exception: DocType and CableType check a `:document_controller`/`:custodian` role instead of the discipline's generic `required_role` - catalog/reference data is deliberately gated by a narrower, dedicated role.
 - Exception: tagable resources (Motor, Cable, etc.) have no policy of their own at all - the tagables controller uses `TagPolicy` for all models.
 
 ### Synonyms
@@ -450,7 +495,7 @@ Rolify provides various synonyms or short cut names for the role methods. The fo
 Only to be used within the roles controller and test setup:
 
 ```ruby
-# Make a user a project owner (only App Owner can do this)
+# Make a user a project manager (only App Owner can do this)
 user.grant(:project_manager, project)
 
 # Make a user a team member
@@ -459,8 +504,8 @@ user.grant(:team_member, project)
 # Grant admin privileges (only App Owner can do this)
 user.grant(:admin) if current_user.app_owner?
 
-# Revoke a user's project owner role
-user.revoke(:project_owner, project)
+# Revoke a user's project manager role
+user.revoke(:project_manager, project)
 
 # Revoke a user's team member role
 user.revoke(:team_member, project)
@@ -486,7 +531,7 @@ end
 
 # In policies
 def edit?
-  user.is_app_owner? || user.is_admin? || user.is_project_owner?(@project)
+  user.is_app_owner? || user.is_admin? || user.is_project_manager?(@project)
 end
 ```
 
@@ -508,8 +553,8 @@ end
 
 1. Use the app generators to ensure:
    1. Controllers always check authentication.
-   1. Controllers use the pundit scope to ensure users only access resources on the current project.
-   1. Controllers use the scope when setting instance variables from params, to ensure that any param injection is caught.
+   1. Controllers use the Pundit Scope to ensure users only access resources on the current project.
+   1. Controllers use the Pundit Scope when setting instance variables from params, to ensure that any param injection is caught.
    1. Controllers will present only disciplines for which the user has permissions when setting up forms.
    1. Policies and policy tests are automatically generated.
 1. If a policy needs to be modified, first update the plain language requirements and matrix in this document.
@@ -520,23 +565,22 @@ end
 
 ### Roles Helper
 
-The RolesHelper module provides helper methods for setting up role assignment UI components. It is used by controllers to initialize instance variables needed by the _role_assignment partial.
+The RolesHelper module provides helper methods for setting up role assignment UI components. It is used by controllers to initialize instance variables needed by the `_role_assignment` partial.
 
-Methods:
+#### Methods
 
-setup_role_assignment(resource = nil) - Main entry point called by controllers. Initializes all instance variables needed for the role assignment form. Handles three cases based on the resource parameter:
-Resource instance (e.g., @project) → Shows roles scoped to that specific instance (resource.roles)
-Resource class (e.g., Project) → Shows roles scoped to that resource type but not assigned to any instance (Role.where(resource_type: "Project", resource_id: nil))
-nil → Shows global roles (Role.where(resource_type: nil))
-role_names - Builds grouped options for role dropdowns from Constants.roles. Returns a hash with translated group labels as keys and arrays of [translated_name, role_key] pairs as values. Groups global roles and resource-specific roles separately.
-role_names_by_resource_type - Same options as role_names, but keyed by the raw resource_type string (e.g. "Project", "" for global) instead of a translated group label. Used by the resource-type-selector Stimulus controller to repopulate the role_name dropdown client-side when the resource type changes, without a server round-trip.
-prepare_roles_for_display(roles_scope) - Flattens a scope of roles into an array of hashes suitable for display tables. Each hash contains: role id, user id, resource type, resource label (or "-" if none), role name, user name, and the role object itself. Sorts by resource type, resource label, and role name.
-group_roles(roles) - Takes the flattened roles array and groups it hierarchically: first by resource type, then by resource label, then by role name. Returns a nested hash: { resource_type => { resource_label => { role_name => [user_names] } } }.
-grouped_roles_for_resource(resource) - Convenience method for the _role_assignment partial. Combines prepare_roles_for_display and group_roles for a specific resource instance.
-Error Handling: The module wraps setup logic in a begin/rescue block to catch exceptions and log them to Rails.logger, ensuring the UI doesn't crash if role data is malformed.
+- `setup_role_assignment(resource = nil)` - Main entry point called by controllers. Initializes all instance variables needed for the role assignment form. Handles three cases based on the resource parameter:
+  - Resource instance (e.g., `@project`) → Shows roles scoped to that specific instance (`resource.roles`).
+  - Resource class (e.g., `Project`) → Shows roles scoped to that resource type but not assigned to any instance (`Role.where(resource_type: "Project", resource_id: nil)`).
+  - `nil` → Shows global roles (`Role.where(resource_type: nil)`).
+- `role_names` - Builds grouped options for role dropdowns from `Constants.roles`. Returns a hash with translated group labels as keys and arrays of `[translated_name, role_key]` pairs as values. Groups global roles and resource-specific roles separately.
+- `role_names_by_resource_type` - Same options as `role_names`, but keyed by the raw resource_type string (e.g. "Project", "" for global) instead of a translated group label. Used by the resource-type-selector Stimulus controller to repopulate the role_name dropdown client-side when the resource type changes, without a server round-trip.
+- `prepare_roles_for_display(roles_scope)` - Flattens a scope of roles into an array of hashes suitable for display tables. Each hash contains: role id, user id, resource type, resource label (or "-" if none), role name, user name, and the role object itself. Sorts by resource type, resource label, and role name.
+- `group_roles(roles)` - Takes the flattened roles array and groups it hierarchically: first by resource type, then by resource label, then by role name. Returns a nested hash: `{ resource_type => { resource_label => { role_name => [user_names] } } }`.
+- `grouped_roles_for_resource(resource)` - Convenience method for the `_role_assignment` partial. Combines `prepare_roles_for_display` and `group_roles` for a specific resource instance.
+- Error handling: the module wraps setup logic in a begin/rescue block to catch exceptions and log them to `Rails.logger`, ensuring the UI doesn't crash if role data is malformed.
 
-Instance Variables created by setup_role_assignment:
-
+#### Instance Variables Created by `setup_role_assignment`
 
 | Variable | Content |
 |---|---|
@@ -551,10 +595,11 @@ Instance Variables created by setup_role_assignment:
 | @resource_id | ID if resource is a persisted instance, else nil |
 | @role_name | nil (placeholder for form binding) |
 | @user_id | nil (placeholder for form binding) |
-Used by _role_assignment Partial:
 
-@resource_types, @grouped_role_names, @users → populate dropdown options
-@role_names_by_resource_type → passed to the resource-type-selector Stimulus controller as JSON, for client-side role_name repopulation
-@role → form model object
-@grouped_roles → display existing roles in tables
-@role_return_path (set by controller, not helper) → redirect after create/destroy
+#### Used by the `_role_assignment` Partial
+
+- `@resource_types`, `@grouped_role_names`, `@users` → populate dropdown options.
+- `@role_names_by_resource_type` → passed to the resource-type-selector Stimulus controller as JSON, for client-side role_name repopulation.
+- `@role` → form model object.
+- `@grouped_roles` → display existing roles in tables.
+- `@role_return_path` (set by controller, not helper) → redirect after create/destroy.

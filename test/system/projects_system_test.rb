@@ -9,7 +9,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
   
   setup do
     setup_projects_and_users
-    setup_disciplines(name: 'Electrical', required_role: :designer)
+    setup_disciplines(name: 'Electrical')
     setup_accredited_users(:designer)
     setup_tags
   end
@@ -201,7 +201,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
   end
 
   test "document controller show project" do
-    @team_member.grant(:document_controller, @project)
+    @team_member.grant(:data_controller, @project)
     sign_in @team_member
     # Mock current_project for this test
     ApplicationController.any_instance.stubs(:current_project).returns(@project)

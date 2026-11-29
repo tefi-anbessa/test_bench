@@ -35,7 +35,7 @@ class SourceFormat < ApplicationRecord
   end
 
   def self.required_role
-    :document_controller
+    :data_controller
   end
 
   # === Class methods - Queries ===

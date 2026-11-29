@@ -30,16 +30,11 @@ class Discipline < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 }, uniqueness: { scope: :project_id }
   validates :code, presence: true, length: { maximum: 5 }, uniqueness: { scope: :project_id }
   validates :prefix_schema, presence: true
-  validate :validate_required_role
-  validate :validate_catalog_required_role
   validate :validate_prefix_schema
 
   # === Callbacks ===
 
   # === Class methods ===
-  def self.required_role
-    :project_admin
-  end
 
   # === Class methods - Queries ===
   # Provide SQL for ordering disciplines in the navigator
@@ -95,16 +90,14 @@ class Discipline < ApplicationRecord
         name: attrs[:name],
         code: code.to_s,
         prefix_schema: attrs[:prefix_schema],
-        sort_order: attrs[:sort_order],
-        required_role: attrs[:required_role]
+        sort_order: attrs[:sort_order]
       )
     end
   end
 
   # This discipline's entry in the standard registry, if it has one - a
   # project-defined discipline whose code isn't in config/constants/
-  # discipline.yml simply has none, and falls back to whatever its own
-  # columns say (see #default_required_role et al below).
+  # discipline.yml simply has none.
   def registry_entry
     self.class.standard_options[code&.to_sym]
   end
@@ -156,17 +149,6 @@ class Discipline < ApplicationRecord
   def cable_type_detail_class
     return nil if module_name.nil?
     "#{module_name}::CableTypeDetail".safe_constantize
-  end
-
-  # Falls back to the registry's default for this code, not to the backing
-  # module's own class method - the registry (data) is the single source
-  # of truth for these defaults.
-  def default_required_role
-    registry_entry&.[](:required_role)&.to_s
-  end
-
-  def default_catalog_required_role
-    registry_entry&.[](:catalog_required_role)&.to_s
   end
 
   def custom_schema?
@@ -259,22 +241,8 @@ class Discipline < ApplicationRecord
       end
     end
 
-    def validate_required_role
-      return if required_role.blank?
-      unless Role.valid_role?(required_role, "Discipline")
-        errors.add(:required_role, :inclusion)
-      end
-    end
-
-    def validate_catalog_required_role
-      return if catalog_required_role.blank?
-      unless Role.valid_role?(catalog_required_role, "Discipline")
-        errors.add(:catalog_required_role, :inclusion)
-      end
-    end
-
     def self.ransackable_attributes(auth_object = nil)
-      ["code", "name", "prefix_schema", "sort_order", "notes", "required_role"]
+      ["code", "name", "prefix_schema", "sort_order", "notes"]
     end
 
     def self.ransackable_associations(auth_object = nil)

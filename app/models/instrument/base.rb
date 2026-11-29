@@ -7,10 +7,6 @@ module Instrument
       :designer
     end
 
-    def self.catalog_required_role
-      :custodian
-    end
-
     def label
       "define default label in app/models/instrument/base.rb"
     end

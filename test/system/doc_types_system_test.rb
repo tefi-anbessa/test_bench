@@ -13,7 +13,7 @@ class DocTypesSystemTest < ApplicationSystemTestCase
   end
 
   def setup_model_specific_data
-    @accredited_user.grant(:document_controller, @project)
+    @accredited_user.grant(:data_controller, @project)
     @resource = create(:doc_type, discipline: @discipline)
     # Factory should sequence code
     @resource2 = create(:doc_type, discipline: @discipline)
@@ -62,7 +62,7 @@ class DocTypesSystemTest < ApplicationSystemTestCase
   undef test_team_member_navigating_to_project_resource_index
 
   def test_team_member_navigating_to_project_resource_index
-    @team_member.grant(:document_controller, @project)
+    @team_member.grant(:data_controller, @project)
     sign_in @team_member
     # Mock current_project for this test
     ApplicationController.any_instance.stubs(:current_project).returns(@project)

@@ -9,7 +9,7 @@ class CableTypesSystemTest < ApplicationSystemTestCase
 
   setup do
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users(:custodian)
     setup_model_specific_data
   end
@@ -59,7 +59,7 @@ class CableTypesSystemTest < ApplicationSystemTestCase
   end
 
   # team_member cannot see cable_types except in selectors. Unlike DocType's
-  # document_controller, custodian is a discipline-only role (see
+  # data_controller, custodian is a discipline-only role (see
   # config/constants/role.yml) - there's no project-wide grant that would
   # let a non-admin reach the project-wide index at all, so this is
   # dropped rather than overridden.
@@ -70,7 +70,7 @@ class CableTypesSystemTest < ApplicationSystemTestCase
   # custodian is a discipline-only role (see config/constants/role.yml) -
   # there's no project-wide equivalent to grant, so a discipline-scoped
   # accredited user can never see the project-wide index button, unlike
-  # DocType's document_controller (which spans both levels).
+  # DocType's data_controller (which spans both levels).
   undef test_accredited_user_resource_show_view
 
   def test_accredited_user_resource_show_view

@@ -83,6 +83,13 @@ class Tag < ApplicationRecord
   nilifies_blank :tagable_type
 
   # === Class methods ===
+
+  # Tag is cross-module (not namespaced under any one discipline's Base),
+  # so it defines this directly rather than inheriting it.
+  def self.required_role
+    :designer
+  end
+
   def self.safe_tagable_types
     Tag.tagable_types.select{ |type| type.safe_constantize.present? }
   end

@@ -13,7 +13,7 @@ module Electrical
 
     setup do
       setup_projects_and_users
-      setup_disciplines(name: "Electrical", required_role: :designer)
+      setup_disciplines(name: "Electrical")
       setup_accredited_users(:designer)
       # Orphaned, Motor-typed tag - as if bulk-imported via Import::Tags
       # already, and left deliberately unassigned for this step to attach to.

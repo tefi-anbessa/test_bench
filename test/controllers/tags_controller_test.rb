@@ -8,7 +8,7 @@ class TagsControllerTest < ActionController::TestCase
   setup do
     @nesting = :discipline
     setup_projects_and_users # In test/helpers/test_login_helpers.rb
-    setup_disciplines(name: "Electrical", required_role: :designer) 
+    setup_disciplines(name: "Electrical") 
     setup_accredited_users(:designer)
     setup_discipline_resources
     @request.env["devise.mapping"] = Devise.mappings[:user]

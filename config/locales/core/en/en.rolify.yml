@@ -3,7 +3,6 @@ en:
     names:
       app_owner: "Owner"
       admin: "Administrator"
-      project_owner: "Project Owner"
       project_manager: "Project Manager"
       project_admin: "Project Administrator"
       team_member: "Team Member"
@@ -11,17 +10,16 @@ en:
       checker: "Checker"
       approver: "Approver"
       custodian: "Custodian"
-      document_controller: "Document Controller"
+      data_controller: "Data Controller"
     descriptions:
       app_owner: "Owner"
       admin: "Administrator"
-      project_owner: "Full access to the project, can manage team members and settings"
       team_member: "Can view and contribute to the project"
       designer: "Content control on discipline resources"
       checker: "Checking of discipline workflow"
       approver: "Approval of discipline workflow"
       custodian: "Content control on discipline catalog resources"
-      document_controller: "Document control and workflow management"
+      data_controller: "Control of catalog/reference data across disciplines or projects"
     groups:
       global: "Global Roles"
       functional: "Functional Roles"

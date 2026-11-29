@@ -10,7 +10,7 @@ class DisciplinesControllerTest < ActionController::TestCase
     @nesting = :project
     # Don't use the standard helper setup, discipline model will get confused.
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users
     setup_model_specific_data
   end
@@ -30,14 +30,6 @@ class DisciplinesControllerTest < ActionController::TestCase
     sign_in_and_set_project @regular_user, @project
     get :index, params: index_nesting_params
     assert_forbidden
-  end
-
-  test "returns conflict response for invalid required_role injection attempt" do
-    sign_in_and_set_project(@project_manager, @project)
-    assert_no_difference('Discipline.count') do
-      post :create, params: new_nesting_params.merge(create_params).deep_merge({ discipline: { required_role: 'admin' } })
-    end
-    assert_conflict
   end
 
   test "project manager can edit their discipline" do
@@ -114,8 +106,7 @@ class DisciplinesControllerTest < ActionController::TestCase
         {
         name: "Test Discipline",
         code: "TD",
-        prefix_schema: { name: "default" }.to_json,
-        required_role: "designer"
+        prefix_schema: { name: "default" }.to_json
         } 
       }
     end
@@ -132,12 +123,12 @@ class DisciplinesControllerTest < ActionController::TestCase
 
     # Nominate an attribute to get changed during update tests
     def update_attribute_name
-      :required_role
+      :notes
     end
 
     # Nominate a valid value to update the attribute to
     def updated_attribute_value
-      "checker"
+      "Updated notes"
     end
 
 end

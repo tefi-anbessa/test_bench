@@ -43,7 +43,7 @@ class Document < ApplicationRecord
 
   # === Class methods ===
   def self.required_role
-    :document_controller
+    :designer
   end
 
   def self.swatch
