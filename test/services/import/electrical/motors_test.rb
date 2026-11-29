@@ -11,7 +11,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
     # Project creation auto-creates the standard set of disciplines (see
     # Discipline.create_all_for_project) - find and configure one rather
     # than creating a new one.
-    @electrical = @project.disciplines.find_by!(name: "Electrical").tap { |d| d.update!(required_role: "designer") }
+    @electrical = @project.disciplines.find_by!(name: "Electrical")
     @user = create(:user)
     @user.grant(:designer, @electrical)
     @pundit_user = ApplicationPolicy::UserContext.new(@user, @project)

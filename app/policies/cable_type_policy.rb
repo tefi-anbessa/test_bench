@@ -4,13 +4,14 @@ class CableTypePolicy < DisciplineResourcePolicy
   end
 
   # Cable types are catalog/reference data, deliberately gated by a
-  # narrower, dedicated role rather than the discipline's generic
-  # required_role (see docs/ROLES_AND_PERMISSIONS.md) - not open to every
-  # project role like a typical discipline resource's index. Unlike
-  # DocType's document_controller, that role is itself configured per
-  # discipline (catalog_required_role), so there's no single role name to
-  # check for a project-wide grant - a discipline-scoped custodian only
-  # ever sees that one discipline's index, never the project-wide one.
+  # narrower, dedicated role (CableType.required_role, :custodian) rather
+  # than the discipline's generic design role - not open to every project
+  # role like a typical discipline resource's index. custodian is only
+  # ever granted at discipline level (unlike DocType's data_controller,
+  # which can also be granted project-wide), so a discipline-scoped grant
+  # only ever covers that one discipline's index, never the project-wide
+  # one - this index? override exists for that index-visibility question,
+  # not for role selection, which now comes straight from the model.
   # Called with the actual Discipline/Project being indexed (see
   # CableTypesController#index), not the bare class - that's what lets the
   # two cases be told apart at all.
@@ -18,8 +19,7 @@ class CableTypePolicy < DisciplineResourcePolicy
     return false if user.nil?
     case record
     when Discipline
-      rr = record.catalog_required_role.presence || record.default_catalog_required_role
-      (rr.present? && user.has_role?(rr, record)) ||
+      user.has_role?(CableType.required_role, record) ||
         user.is_project_admin_of?(record.project) ||
         user.is_admin? || user.is_app_owner?
     when Project
@@ -29,26 +29,4 @@ class CableTypePolicy < DisciplineResourcePolicy
       false
     end
   end
-
-  private
-
-    # Override discipline policy to use catalog_required_role, for catalog model types.
-    def user_is_accredited?(record)
-      # Ensure record is an instance, not a class.
-      # The rails error is only for development transition phase.
-      unless record.is_a?(ApplicationRecord)
-        unless Rails.env.production?
-          raise "Policy Error: #{record.class} called with class instead of instance. " \
-                "Use an instance variable with discipline association."
-        end
-        return false
-      end
-      rr = record.discipline.catalog_required_role.presence ||
-          record.discipline.default_catalog_required_role
-      return false unless rr
-      user.has_role?(rr, record.discipline) ||
-        user.is_admin? ||
-        user.is_app_owner? ||
-        user.is_project_admin_of?(record.project)
-    end
 end

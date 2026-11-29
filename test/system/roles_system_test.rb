@@ -68,7 +68,7 @@ class RolesTest < ApplicationSystemTestCase
   
   test "admin can grant global role to user" do
     # Use a valid global role from constants
-    role_name = 'document_controller'  # From config/constants/role.yml
+    role_name = 'data_controller'  # From config/constants/role.yml
     
     sign_in @admin
     visit roles_path

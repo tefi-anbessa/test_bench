@@ -42,21 +42,19 @@ module TestSetupHelpers
     @other_project = create(:project)
   end
 
-  def setup_disciplines(name: nil, required_role: :designer)
+  def setup_disciplines(name: nil)
     # Priority 1: Use explicitly provided name
     # Priority 2: Try to find from resource_class module
     discipline_name = name || (defined?(resource_class) && resource_class.module_parent_name)
-    
+
     @discipline = @project.disciplines.find_by(name: discipline_name)
     @other_discipline = @other_project.disciplines.find_by(name: discipline_name)
-    
+
     # Priority 3: Fail loudly if not found
     raise ArgumentError, "Could not find discipline '#{discipline_name}' in project. " \
                         "Specify a valid name or ensure resource_class is defined." if @discipline.nil?
 
-    @discipline.update(required_role: required_role) if required_role.present?
     @discipline.update(swatch: @swatch)
-    @other_discipline.update(required_role: required_role) if required_role.present?
     @other_discipline.update(swatch: @swatch)
   end
 

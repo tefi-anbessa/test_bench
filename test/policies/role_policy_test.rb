@@ -8,7 +8,7 @@ class RolePolicyTest < ActiveSupport::TestCase
     # Create projects with standard disciplines
     setup_projects_and_users
     # Set discipline roles
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     # Create accredited users to get discipline roles
     setup_accredited_users(:designer)
     # Additional Role specific setup

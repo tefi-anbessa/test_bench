@@ -60,6 +60,12 @@ class CableType < ApplicationRecord
 
   # === Class methods ===
 
+  # Catalog/reference data, not day-to-day design content - narrower than
+  # the discipline's usual :designer role, same reasoning as DocType.
+  def self.required_role
+    :custodian
+  end
+
   # === Class methods - Queries ===
   def self.navigator_order_sql
     "cable_types.code ASC"
