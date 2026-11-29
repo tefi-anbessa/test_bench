@@ -7,9 +7,10 @@ class CableTypesControllerTest < ActionController::TestCase
   include ControllerTestHelper
 
   setup do
-    # Cannot use standard setup because CableType is a catalog model, uses catalog_required_role.
+    # Cannot use standard setup because CableType is a catalog model, with
+    # its own fixed required_role (:custodian) rather than the discipline's.
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users(:designer)
     setup_discipline_resources
     setup_model_specific_data
@@ -19,8 +20,6 @@ class CableTypesControllerTest < ActionController::TestCase
   end
 
   def setup_model_specific_data
-    @discipline.update(catalog_required_role: :custodian)
-    @other_discipline.update(catalog_required_role: :custodian)
     @accredited_user.grant(:custodian, @discipline)
     @accredited_user_other_project.grant(:custodian, @other_discipline)
   end

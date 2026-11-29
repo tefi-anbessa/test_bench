@@ -3,7 +3,6 @@
   <td><%= discipline.code %></td>
   <td><%= discipline.display_name %></td>
   <td><%= discipline.prefix_schema&.[]('name') %></td>
-  <td><%= discipline.required_role || '-' %></td>
   <td><%= index_link(action: :show, record: discipline.swatch) %></td>
   <td>
     <% perms = @permissions || permissions_for(discipline) %>

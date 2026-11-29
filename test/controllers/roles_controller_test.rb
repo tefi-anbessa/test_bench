@@ -11,7 +11,7 @@ class RolesControllerTest < ActionController::TestCase
     # Project context
     setup_projects_and_users
     set_current_project(@project)
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users
   end
 
@@ -209,11 +209,11 @@ class RolesControllerTest < ActionController::TestCase
   test "admin can create global role" do
     sign_in @admin
     post :create, params: { role: { user_id: @regular_user.id,
-                                    name: :document_controller,
+                                    name: :data_controller,
                                     resource_type: "",
                                     resource_id: "",
                                     role_return_path: roles_path} }
-    assert @regular_user.has_role?(:document_controller)
+    assert @regular_user.has_role?(:data_controller)
     assert_equal flash_message('global', :grant), flash[:success]
     assert_redirected_to roles_url
     sign_out @admin
@@ -324,12 +324,12 @@ class RolesControllerTest < ActionController::TestCase
   end
 
   test "accredited user cannot revoke global role" do
-    @accredited_user.grant(:document_controller)
+    @accredited_user.grant(:data_controller)
     sign_in @accredited_user
     delete :destroy, params: { user_id: @accredited_user.id, 
-                id: @accredited_user.roles.where(name: :document_controller, resource: nil).first.id,
+                id: @accredited_user.roles.where(name: :data_controller, resource: nil).first.id,
                 role_return_path: roles_path }
-    assert @accredited_user.has_role?(:document_controller)
+    assert @accredited_user.has_role?(:data_controller)
     assert_forbidden
     sign_out @accredited_user
   end
@@ -385,12 +385,12 @@ class RolesControllerTest < ActionController::TestCase
   end
 
   test "admin can revoke global role" do
-    @accredited_user.grant(:document_controller)
+    @accredited_user.grant(:data_controller)
     sign_in @admin
     delete :destroy, params: { user_id: @accredited_user.id, 
-                id: @accredited_user.roles.where(name: :document_controller, resource: nil).first.id,
+                id: @accredited_user.roles.where(name: :data_controller, resource: nil).first.id,
                 role_return_path: roles_path }
-    refute @accredited_user.has_role?(:document_controller)
+    refute @accredited_user.has_role?(:data_controller)
     assert_equal flash_message('global', :revoke), flash[:success]
     assert_redirected_to roles_url
     sign_out @admin

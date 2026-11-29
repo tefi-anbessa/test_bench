@@ -12,7 +12,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
 
   setup do
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
+    setup_disciplines(name: "Electrical")
     setup_accredited_users(:designer)
   end
 

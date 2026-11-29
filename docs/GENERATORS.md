@@ -127,6 +127,7 @@ The tag model provides the following functionality:
         * `app/models/#{module_name}.rb`
       * from template `lib/generators/project_assistant/module/templates/base.rb.erb`, to provide shared functionality for all models in the module:
         * `app/models/#{module_name}/base.rb`
+        * This includes `self.required_role`, defaulting to `:designer` - the role required for content-modification actions on every model in the module (see `docs/ROLES_AND_PERMISSIONS.md`). A model that needs a different role (e.g. a catalog-type model like `CableType`, which needs `:custodian`) overrides `self.required_role` directly on itself, the same way `app/models/doc_type.rb` does - there is no separate method for this.
       * for each locale in `I18n.available_locales`, files with no content:
         * `config/locales/#{module_name}/#{locale}.#{module_name}.yml`
         * `config/locales/#{module_name}/#{locale}.#{module_name}.models.yml`

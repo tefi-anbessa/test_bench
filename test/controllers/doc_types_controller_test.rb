@@ -10,8 +10,8 @@ class DocTypesControllerTest < ActionController::TestCase
     @nesting = :discipline
     # Cannot use standard setup because DocType class module has no matching discipline
     setup_projects_and_users
-    setup_disciplines(name: "Electrical", required_role: :designer)
-    setup_accredited_users(:document_controller)
+    setup_disciplines(name: "Electrical")
+    setup_accredited_users(:data_controller)
     # Give accredited user the required role just to pass the setup test.
     @accredited_user.grant(:designer, @discipline)
     setup_discipline_resources

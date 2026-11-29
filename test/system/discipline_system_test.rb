@@ -9,7 +9,7 @@ class DisciplineSystemTest < ApplicationSystemTestCase
   
   setup do
     setup_projects_and_users
-    setup_disciplines(name: 'Electrical', required_role: :designer)
+    setup_disciplines(name: 'Electrical')
     setup_accredited_users(:designer)
     setup_tags
     model_specific_setup
@@ -94,14 +94,10 @@ class DisciplineSystemTest < ApplicationSystemTestCase
       refute_selector "a[href='#{new_project_discipline_path(@project)}']", text: I18n.t('actions.new') # New discipline link
       # Discipline attribute labels
       assert_text I18n.t('activerecord.attributes.discipline.notes')
-      assert_text I18n.t('activerecord.attributes.discipline.required_role')
-      assert_text I18n.t('activerecord.attributes.discipline.catalog_required_role')
       assert_text I18n.t('activerecord.attributes.discipline.prefix_schema')
       refute_text I18n.t('activerecord.models.swatch', count: 1)
       # Discipline attributes
       assert_text disc.notes if disc.notes.present?
-      assert_text disc.required_role if disc.required_role.present?
-      assert_text disc.catalog_required_role if disc.catalog_required_role.present?
       collapsible_attribute_assertions(
         dom_id: disc.prefix_schema['name'],
         header_text: [I18n.t('activerecord.attributes.discipline.prefix_schema'), disc.prefix_schema['name']].join(': ')
@@ -169,7 +165,7 @@ class DisciplineSystemTest < ApplicationSystemTestCase
             assert_nav_button(:show, user, icon_only: true)
             assert_text user.name
             assert_text user.email
-            assert_text role.name
+            assert_text I18n.t("rolify.names.#{role.name}")
           end
         end
       else
@@ -227,7 +223,7 @@ class DisciplineSystemTest < ApplicationSystemTestCase
 
   test "document controller can see doc_type links" do
     # Make a document controller user for this test
-    @team_member.grant(:document_controller, @project)
+    @team_member.grant(:data_controller, @project)
     sign_in @team_member
     # Mock current_project for this test
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
@@ -280,7 +276,6 @@ class DisciplineSystemTest < ApplicationSystemTestCase
     fill_in "discipline_name", with: "Alternative"
     fill_in "discipline_code", with: "ALT"
     select "default", from: "discipline_schema_key"
-    select "Designer", from: "discipline_required_role"
     select "app_theme", from: "discipline_swatch_id"
 
     # Save the new project
@@ -306,8 +301,6 @@ class DisciplineSystemTest < ApplicationSystemTestCase
     assert_equal "Process", find_field("discipline_name").value
     assert_equal "P", find_field("discipline_code").value
     assert_equal "30", find_field("discipline_sort_order").value
-    assert_equal "designer", find_field("discipline_required_role").value
-    assert_equal "custodian", find_field("discipline_catalog_required_role").value
     assert_equal "dim2", find_field("discipline_schema_key").value
 
     select "app_theme", from: "discipline_swatch_id"
@@ -477,7 +470,6 @@ class DisciplineSystemTest < ApplicationSystemTestCase
       assert_field "discipline[name]"
       assert_selector "select[name='discipline[schema_key]']"
       assert_selector "select[name='discipline[swatch_id]']"
-      assert_selector "select[name='discipline[required_role]']"
       assert_selector "button[type='submit']"
       assert_selector "a.btn.btn-warning", text: I18n.t('actions.discard')
     end

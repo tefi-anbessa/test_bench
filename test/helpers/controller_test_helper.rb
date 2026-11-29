@@ -35,7 +35,12 @@ module ControllerTestHelper
     assert @regular_user.persisted?
     assert @accredited_user.valid?
     assert @accredited_user.persisted?
-    assert @accredited_user.has_role?(@discipline.required_role, @discipline)
+    # Discipline itself has no required_role concept (its own accreditation
+    # is project_manager/project_admin, handled by DisciplinePolicy directly) -
+    # every other discipline-nested resource does, via its own model class.
+    if resource_class.respond_to?(:required_role)
+      assert @accredited_user.has_role?(resource_class.required_role, @discipline)
+    end
   end
 
   # Ensure that the including controller test creates valid in and out of scope resources
