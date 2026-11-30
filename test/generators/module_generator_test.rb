@@ -92,7 +92,7 @@ module ProjectAssistant
       end
 
       # Test locale files with language folders and correct naming
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
         lang = locale.to_s
         
         # Check language directory exists
@@ -143,7 +143,7 @@ module ProjectAssistant
       end
 
       # Test locale files with language folders and correct naming
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
         lang = locale.to_s
         
         # Check language directory exists

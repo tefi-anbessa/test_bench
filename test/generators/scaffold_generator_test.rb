@@ -875,7 +875,7 @@ nr: "Not Required"
 
     test "creates model translations" do
       run_generator [@class_name, *@args]
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
 
         # Check models file
         models_file = File.join(destination_root, "config", "locales", folder,
@@ -917,7 +917,7 @@ nr: "Not Required"
 
     test "creates views translations" do
       run_generator [@class_name, *@args]
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
       views_file = File.join(destination_root, "config", "locales", folder, 
             locale.to_s, "#{locale.to_s}.#{module_name.underscore}.views.yml")
         assert_file views_file do |content|
@@ -938,7 +938,7 @@ nr: "Not Required"
       run_generator [@class_name, *@args]
       enum_translated_fields = @fields.select { |f| f[:type] == :enum_translated }
       if enum_translated_fields.any?
-        I18n.available_locales.each do |locale|
+        Locale.full_locales.each do |locale|
           # Check models file
           models_file = File.join(destination_root, "config", "locales", folder, 
             locale.to_s, "#{locale.to_s}.#{module_name.underscore}.models.yml")

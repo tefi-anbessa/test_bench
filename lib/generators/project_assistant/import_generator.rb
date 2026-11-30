@@ -223,7 +223,7 @@ module ProjectAssistant
 
     def inject_locales
       values = import_locale_values_for(human_name_plural: human_name.pluralize)
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
         file = i18n_views_file(locale)
         next unless File.exist?(file)
 
