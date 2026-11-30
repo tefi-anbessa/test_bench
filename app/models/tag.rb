@@ -23,7 +23,7 @@ class Tag < ApplicationRecord
   attr_readonly :discipline_id
 
   # === Associations ===
-    belongs_to :location, optional: true
+  belongs_to :location, optional: true
   delegated_type :tagable, types: Constants.tagable, optional: true, dependent: :destroy
   belongs_to :discipline
   has_one :project, through: :discipline

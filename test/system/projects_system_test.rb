@@ -169,10 +169,11 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text I18n.t('activerecord.attributes.project.description')
     assert_text @project.description
 
-    # Project scoped tag and document links 
+    # Project scoped tag and document links
     assert_selector "a[href='#{project_tags_path(@project)}']"
     assert_selector "a[href='#{project_documents_path(@project)}']"
     refute_selector "a[href='#{project_doc_types_path(@project)}']"
+    assert_selector "a[href='#{project_locations_path(@project)}']" # Any project role can see locations
 
     # Discipline links 
     assert_selector "h5", text: I18n.t('disciplines.index.header', scope_text: @project.label)

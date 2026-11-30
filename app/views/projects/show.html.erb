@@ -117,6 +117,18 @@
                         <span class="badge bg-info ms-1"><%= @project.cable_types.count %></span>
                       <% end %>
                     <% end %>
+
+                    <% if policy_for(@project, LocationPolicy).index? %>
+                      <%= link_to project_locations_path(@project),
+                          class: "btn btn-outline-info btn-sm",
+                          aria: {
+                            label: t('activerecord.models.location', count: @project.locations.count)
+                          } do %>
+                        <%== bs_icon('geo-alt') %>
+                        <%= t('activerecord.models.location', count: @project.locations.count) %>
+                        <span class="badge bg-info ms-1"><%= @project.locations.count %></span>
+                      <% end %>
+                    <% end %>
                   </div> <!-- end d-flex -->
                 </div> <!-- end col -->
               </div> <!-- end row -->
