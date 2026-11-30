@@ -424,7 +424,17 @@ module ProjectAssistant
           anchor = /^[ \t]*<\/div> <!-- end #{singular_name} card body -->\n/
 
           if @kind == :association
-            line = "                <% collection = options_for_select(#{field_name.pluralize}, selected: #{singular_name}.#{field_name}_id) %>\n" \
+            # @#{field_name.pluralize} is read directly from the controller's
+            # instance variable here, not passed in as an explicit local like
+            # the form's other fields - a deliberate exception for
+            # select-dropdown collections. Passing it through as a local
+            # would mean also wiring it into every render of this partial
+            # (new.html.erb, edit.html.erb, ...), which is an easy
+            # touchpoint to miss and silently breaks the form with no
+            # warning until the field is actually rendered.
+            line = "                <!-- @#{field_name.pluralize} is read directly, not passed in as a local like the fields above -\n" \
+              "                     deliberate exception for select-dropdown collections. -->\n" \
+              "                <% collection = options_for_select(@#{field_name.pluralize}, selected: #{singular_name}.#{field_name}_id) %>\n" \
               "                <%= form_field(f, :#{field_name}, type: :select, collection: collection) %>\n"
           else
             opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys)

@@ -24,22 +24,22 @@ class TagsSystemTest < ApplicationSystemTestCase
     # List fields that should appear in index. 
     # The generator will include test for sort link header for each column, 
     # and try to find an appropriate value field for the type.
-    @index_fields = [:stage, :full_tag, :service, :location, :parent, :notes]
+    @index_fields = %i[stage full_tag service parent notes]
 
     # List index fields that should have ransack search capability.
     # The generator will only test for "contains" fields (_cont).
     # Don't include numeric or date fields, add model specific tests for these later in this file.
-    @search_fields = [:prefix, :serial, :service, :location, :notes]
+    @search_fields = %i[prefix serial service notes]
 
     # List all fields that should appear in show (usually all)
-    @show_fields = [:stage, :location, :notes]
-    @show_associations = [:parent, :tagable, :project, :discipline]
+    @show_fields = %i[stage notes]
+    @show_associations = %i[parent tagable project discipline location]
 
     # List all fields that should appear in forms (usually all).
     # New and edit required separately because some models have read only fields that can't be edited.
     # Set a valid value for each field if required to be unique, set nil for factory default.
     # Document model has its own way to ensure uniqueness by setting serial internally.
-    @new_fields = { stage: nil, location: nil, notes: nil, parent: nil }
+    @new_fields = { stage: nil, notes: nil, parent: nil, location: nil }
     @edit_fields = @new_fields
 
     @model_special_cases = { parent: nil, tagable: nil }
@@ -451,12 +451,12 @@ class TagsSystemTest < ApplicationSystemTestCase
     assert_field "tag[prefix]"
 
     # Update the form
-    fill_in "tag_location", with: "NEW LOCATION"
+    fill_in "tag_notes", with: "NEW NOTES"
     click_button I18n.t('actions.update')
     sleep 1.0  # Give server time to respond
     @tag.reload
     assert_current_path tag_path(c_tag)
-    assert_text "NEW LOCATION"
+    assert_text "NEW NOTES"
     assert_text I18n.t("flash.update.notice", resource_name: I18n.t("activerecord.models.tag.one"))
 
     # Make another edit to test the show view link, and then discard
@@ -547,7 +547,6 @@ class TagsSystemTest < ApplicationSystemTestCase
       assert_field "tag[serial]"
       assert_field "tag[suffix]"
       assert_field "tag[service]"
-      assert_field "tag[location]"
       assert_field "tag[notes]"
       if tagable_type_expected
         assert_selector "select[name='tag[tagable_type]']"

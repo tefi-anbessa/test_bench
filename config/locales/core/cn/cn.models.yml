@@ -125,11 +125,11 @@ cn:
         serial:           "Loop"
         suffix:           "Suffix"
         service:          "Service"
-        location:         "Location"
         stage:            "Stage"
         notes:            "Notes"
         full_tag:         "Tag"
         tagable_type:     "Tag Type"
+        location: "Location"
       cable:
         from: "From"
         to: "To"

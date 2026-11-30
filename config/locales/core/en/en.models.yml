@@ -157,7 +157,6 @@ en:
         serial:           "Loop"
         suffix:           "Suffix"
         service:          "Service"
-        location:         "Location"
         stage:            "Stage"
         notes:            "Notes"
         full_tag:         "Tag"
@@ -166,6 +165,7 @@ en:
         tagable_type:     "Tag Type"
         parent:           "Parent"
         children:         "Children"
+        location: "Location"
       cable:
         tag_id: "Tag"
         from: "From"

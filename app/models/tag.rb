@@ -11,7 +11,7 @@ class Tag < ApplicationRecord
   # The single allowlist for what a user (via the manual form) or a
   # spreadsheet import may set directly - see TagsController#tag_params and
   # Import::Tags#permitted_attributes.
-  IMPORTABLE_ATTRIBUTES = %i[discipline_id stage prefix serial suffix service location notes tagable_type parent_id].freeze
+  IMPORTABLE_ATTRIBUTES = %i[discipline_id stage prefix serial suffix service notes tagable_type parent_id location_id].freeze
 
   # === Gem macros ===
   has_paper_trail
@@ -23,6 +23,7 @@ class Tag < ApplicationRecord
   attr_readonly :discipline_id
 
   # === Associations ===
+    belongs_to :location, optional: true
   delegated_type :tagable, types: Constants.tagable, optional: true, dependent: :destroy
   belongs_to :discipline
   has_one :project, through: :discipline
@@ -376,11 +377,11 @@ class Tag < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      ["discipline_id", "prefix", "serial", "suffix", "full_tag", "loop_id", "service", "location", "stage",
+      ["discipline_id", "prefix", "serial", "suffix", "full_tag", "loop_id", "service", "stage",
         "notes", "parent_id", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      ["discipline", "project", "parent", "children"] + Tag.tagable_types.map { |type| type.underscore.pluralize }
+      ["discipline", "project", "parent", "children", "location"] + Tag.tagable_types.map { |type| type.underscore.pluralize }
     end
 end
