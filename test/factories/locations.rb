@@ -1,6 +1,7 @@
 FactoryBot.define do
   factory :location, class: Location do
     # Associations
+    parent { nil }
     association :project
 
     # Attributes

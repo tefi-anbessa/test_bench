@@ -63,8 +63,8 @@
     <%- when :references, :belongs_to -%>
                 <!-- @<%= field[:name].pluralize %> is read directly, not passed in as a local like the fields above -
                      deliberate exception for select-dropdown collections. -->
-                <%% collection = options_for_select(@<%= field[:name].pluralize %>, selected: <%= singular_name %>.<%= field[:name] %>_id) %>
-                <%%= form_field(f, :<%= field[:name] %>, type: :select, collection: collection<%= ", #{opts}" unless opts.empty? %>) %>
+                <%% collection = options_from_collection_for_select(@<%= field[:name].pluralize %>, :id, :label, <%= singular_name %>.<%= field[:name] %>_id) %>
+                <%%= form_field(f, :<%= field[:name] %>_id, type: :select, collection: collection<%= ", #{opts}" unless opts.empty? %>) %>
   <%- end -%>
 <%- end -%>
                 

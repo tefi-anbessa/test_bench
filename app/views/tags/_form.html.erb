@@ -76,8 +76,8 @@
 
             <!-- @locations is read directly, not passed in as a local like the fields above -
                  deliberate exception for select-dropdown collections. -->
-            <% collection = options_for_select(@locations, selected: tag.location_id) %>
-            <%= form_field(f, :location, type: :select, collection: collection) %>
+            <% collection = options_from_collection_for_select(@locations, :id, :label, tag.location_id) %>
+            <%= form_field(f, :location_id, type: :select, collection: collection) %>
           </div>
         </div>
       </div> <!-- end tag card body -->

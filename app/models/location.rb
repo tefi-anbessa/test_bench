@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class Location < ApplicationRecord
   # === Mixins ===
+    include Hierarchical
 
   # === Constants ===
     # Fixed single nesting - see NestedResourcesController#nesting.
@@ -30,6 +31,10 @@ class Location < ApplicationRecord
     :data_controller
   end
 
+  def self.swatch
+    Swatch.find_by(name: "app_theme")
+  end
+
   # === Class methods - Queries ===
   # Provide SQL for ordering records in the navigator
   def self.navigator_order_sql
@@ -44,7 +49,15 @@ class Location < ApplicationRecord
   def long_label
     "#{project.code} - #{name}"
   end
-    
+
+  protected
+
+    # Location reaches its hierarchy scope directly - see
+    # Hierarchical#hierarchy_scope.
+    def hierarchy_scope
+      project
+    end
+
   # === Private methods ===
   private
 
@@ -54,6 +67,6 @@ class Location < ApplicationRecord
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:project]
+      [:project, :parent]
     end
 end

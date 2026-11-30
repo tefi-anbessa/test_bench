@@ -181,6 +181,7 @@ cn:
         resource_type:    "Resource"
         resource_type_help: "Leave blank for global role"
         resource_id:      "Instance"
+      parent: "Parent"
     help:
       tag: 
         prefix:           "Build prefix using discipline specific schema"
@@ -206,12 +207,15 @@ cn:
         module_name:      "ignore: not implemented"
         notes:            "Additional information"
     errors:
-      custom_messages:
+      custom:
         invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
         unique: "%{model} %{attribute} has already been taken, must be unique"
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
         record_invalid: "Record is invalid"
+        self_reference: "cannot be itself"
+        circular_reference: "cannot create a circular reference"
+        cross_scope_reference: "must be in the same %{scope_name}"
       models:
         role:
           attributes:

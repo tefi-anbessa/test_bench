@@ -47,14 +47,14 @@ require "helpers/nested_resource_system_tests"
       @show_fields = %i[name description exposure exposure_notes corrosivity corrosivity_notes]
 
       # List all associations that should have a collapsible card on the show view.
-      @show_associations = %i[]
+      @show_associations = %i[parent]
 
       # List all fields that should appear in forms (usually all).
       # New and edit required separately because some models have read only fields that can't be edited.
       # Set a differrent valid value for the field if it is required to be unique, otherwise set nil for factory default.
       # name is unique per project - can't default to the factory value here,
       # it would collide with @resource's existing name.
-      @new_fields = { name: "New Location Name", description: nil, exposure: nil, exposure_notes: nil, corrosivity: nil, corrosivity_notes: nil }
+      @new_fields = { name: "New Location Name", description: nil, exposure: nil, exposure_notes: nil, corrosivity: nil, corrosivity_notes: nil, parent: nil }
       @edit_fields = @new_fields
       @edit_attributes = { description: "REVISED FOR TEST" }
     end

@@ -41,6 +41,10 @@
                 <%= form_field(f, :corrosivity, type: :enum_translated) %>
                 <%= form_field(f, :corrosivity_notes, type: :text) %>
                 
+                <!-- @parents is read directly, not passed in as a local like the fields above -
+                     deliberate exception for select-dropdown collections. -->
+                <% collection = options_from_collection_for_select(@parents, :id, :label, location.parent_id) %>
+                <%= form_field(f, :parent_id, type: :select, collection: collection) %>
               </div> <!-- end location card body -->
             </div> <!-- end location card -->
 

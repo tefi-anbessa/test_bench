@@ -192,6 +192,7 @@ km:
         name:             "Name"
         resource_type:    "Resource"
         resource_id:      "Instance"
+      parent: "Parent"
     help:
       project:
         code:             "2 uppercase characters"
@@ -229,6 +230,9 @@ km:
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
         record_invalid: "Record is invalid"
+        self_reference: "cannot be itself"
+        circular_reference: "cannot create a circular reference"
+        cross_scope_reference: "must be in the same %{scope_name}"
       models:
         tag:
           base:
@@ -242,10 +246,6 @@ km:
               invalid: "Invalid type %{tagable_type}"
               taken: "This %{tagable_type} is already associated with another tag"
               discipline_mismatch: "does not belong to this discipline"
-            parent:
-              self: "cannot be itself"
-              circular: "cannot create a circular reference"
-              project: "must be in the same project"
         role:
           attributes:
             name:

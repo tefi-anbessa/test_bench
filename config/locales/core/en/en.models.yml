@@ -76,6 +76,7 @@ en:
           # including structures partly immersed in seawater.
           cx: "CX - Extreme"
         corrosivity_notes: "Corrosivity notes"
+        parent: "Parent"
       document:
         doc_type_id: "Document Type"
         doc_type: "Document Type"
@@ -261,6 +262,9 @@ en:
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
         record_invalid: "Record is invalid"
+        self_reference: "cannot be itself"
+        circular_reference: "cannot create a circular reference"
+        cross_scope_reference: "must be in the same %{scope_name}"
       models:
         tag:
           base:
@@ -274,10 +278,6 @@ en:
               invalid: "Invalid type %{tagable_type}"
               taken: "This %{tagable_type} is already associated with another tag"
               discipline_mismatch: "does not belong to this discipline"
-            parent:
-              self: "cannot be itself"
-              circular: "cannot create a circular reference"
-              project: "must be in the same project"
         role:
           attributes:
             name:

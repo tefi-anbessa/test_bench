@@ -32,7 +32,8 @@ require "helpers/controller_test_helper"
           exposure: "other",
           exposure_notes: nil,
           corrosivity: "other",
-          corrosivity_notes: nil
+          corrosivity_notes: nil,
+          parent_id: nil
         } }
       end
 

@@ -41,6 +41,9 @@
 
       def setup_additional_form_data
         # Include setup for form variables such as select fields.
+        # Excludes @location itself and any of its descendants - either
+        # would create a circular reference (see Hierarchical#prospective_parents).
+        @parents = @location.prospective_parents(policy_scope(Location))
       end
 
       def after_create_hook(resource)
@@ -54,6 +57,6 @@
       def resource_params
         params.require(:location)
         .permit(:name, :description, :exposure, :exposure_notes, :corrosivity, 
-          :corrosivity_notes)
+          :corrosivity_notes, :parent_id)
       end
   end

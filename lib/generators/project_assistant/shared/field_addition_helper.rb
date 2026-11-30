@@ -434,8 +434,8 @@ module ProjectAssistant
             # warning until the field is actually rendered.
             line = "                <!-- @#{field_name.pluralize} is read directly, not passed in as a local like the fields above -\n" \
               "                     deliberate exception for select-dropdown collections. -->\n" \
-              "                <% collection = options_for_select(@#{field_name.pluralize}, selected: #{singular_name}.#{field_name}_id) %>\n" \
-              "                <%= form_field(f, :#{field_name}, type: :select, collection: collection) %>\n"
+              "                <% collection = options_from_collection_for_select(@#{field_name.pluralize}, :id, :label, #{singular_name}.#{field_name}_id) %>\n" \
+              "                <%= form_field(f, :#{field_name}_id, type: :select, collection: collection) %>\n"
           else
             opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys)
             opts_text = opts.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")

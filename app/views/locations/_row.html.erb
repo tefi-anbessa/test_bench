@@ -13,6 +13,7 @@
   <td><%= index_attribute(row, :corrosivity, type: :enum_translated) %></td>
 
   <td><%= index_attribute(row, :corrosivity_notes, type: :text) %></td>
+  <td><%= index_attribute(row, :parent, type: :association) %></td>
   <td>
     <% if policy(row).show? %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>
