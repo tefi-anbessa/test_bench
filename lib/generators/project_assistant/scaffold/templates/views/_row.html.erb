@@ -18,17 +18,6 @@
   <%- end -%>
 <%- end -%>
   <td>
-<%- if @nesting == :tagable -%>
-    <%% if can_show %>
-      <%%= nav_button(action: :show_tagable, record: row, icon_only: true) %>
-    <%% end %>
-    <%% if can_edit %>
-      <%%= nav_button(action: :edit_tagable, record: row, icon_only: true) %>
-    <%% end %>
-    <%% if can_delete %>
-      <%%= nav_button(action: :delete_tagable, record: row, icon_only: true) %>
-    <%% end %>
-<%- else -%>
     <%% if policy(row).show? %>
       <%%= nav_button(action: :show, record: row, icon_only: true) %>
     <%% end %>
@@ -36,9 +25,8 @@
       <%%= nav_button(action: :edit, record: row, path: edit_<%= singular_table_name %>_path(row), icon_only: true) %>
     <%% end %>
     <%% if policy(row).destroy? %>
-      <%%= nav_button(action: :destroy, record: row, icon_only: true) %>
+      <%%= nav_button(action: :delete, record: row, icon_only: true) %>
     <%% end %>
-<%- end -%>
   </td>
 </tr>
        

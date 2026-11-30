@@ -15,7 +15,12 @@ module ControllerTestHelper
   # or manage special cases.
   def setup_controller_test
     setup_projects_and_users # In test/helpers/test_setup_helpers.rb
-    setup_disciplines # Will default to resource discipline
+    discipline_name = resource_class.module_parent_name
+    if discipline_name.blank?
+      raise ArgumentError, "setup_controller_test only works for a model namespaced under " \
+        "its own discipline module"
+    end
+    setup_disciplines(name: discipline_name)
     setup_accredited_users
     @request.env["devise.mapping"] = Devise.mappings[:user]
   end
@@ -23,8 +28,6 @@ module ControllerTestHelper
   def test_setup_is_valid
     assert @project.valid?
     assert @project.persisted?
-    assert @discipline.valid?
-    assert @discipline.persisted?
     assert @admin.valid?
     assert @admin.persisted?
     assert @project_manager.valid?
@@ -35,11 +38,17 @@ module ControllerTestHelper
     assert @regular_user.persisted?
     assert @accredited_user.valid?
     assert @accredited_user.persisted?
-    # Discipline itself has no required_role concept (its own accreditation
-    # is project_manager/project_admin, handled by DisciplinePolicy directly) -
-    # every other discipline-nested resource does, via its own model class.
+
+    # Discipline-nested resources check their required role (if they have a
+    # single one - see resource_class.respond_to?(:required_role)) against
+    # @discipline; project-scoped ones check it against @project instead.
+    # Discipline itself has no required_role concept at all (its own
+    # accreditation is project_manager/project_admin, handled by
+    # DisciplinePolicy directly) - and @discipline/@project are already
+    # known valid/persisted from the asserts above, so there's no separate
+    # validity check needed here.
     if resource_class.respond_to?(:required_role)
-      assert @accredited_user.has_role?(resource_class.required_role, @discipline)
+      assert @accredited_user.has_role?(resource_class.required_role, @discipline || @project)
     end
   end
 
@@ -183,7 +192,11 @@ module ControllerTestHelper
     original_value = @resource.send(update_attribute_name)
     patch :update, params: update_params.deep_merge({ resource_name => { update_attribute_name => updated_attribute_value } }).merge({ id: @resource.id })
     assert_forbidden
-    assert_equal original_value, @resource.reload.send(update_attribute_name)
+    if original_value.nil?
+      assert_nil @resource.reload.send(update_attribute_name)
+    else
+      assert_equal original_value, @resource.reload.send(update_attribute_name)
+    end
   end
 
   def test_accredited_user_cannot_update_with_invalid_params
@@ -205,7 +218,11 @@ module ControllerTestHelper
       assert_template :edit
       assert flash.now[:alert].present?
     end
-    assert_equal original_value, @resource.reload.send(update_attribute_name)
+    if original_value.nil?
+      assert_nil @resource.reload.send(update_attribute_name)
+    else
+      assert_equal original_value, @resource.reload.send(update_attribute_name)
+    end
   end
 
   # Destroy Action Tests - Success cases

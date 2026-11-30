@@ -11,7 +11,7 @@ class LocationTest < ActiveSupport::TestCase
   end
   
   def setup_model_specific_data
-    @resource = create(:location, project: @parent)
+    @resource = create(:location, project: @project)
     # Insert model specific test setup here, including relationships with other models.
     # E.g. setup electrical_demand for electrical models.
   end
@@ -24,5 +24,11 @@ class LocationTest < ActiveSupport::TestCase
 
   # Insert model specific tests here.
   # E.g. test electrical_demand for electrical models.
+
+  test "name must not be too long" do
+    @resource.name = "a" * 51
+    refute @resource.valid?
+    assert_includes @resource.errors[:name], I18n.t("errors.messages.too_long", count: 50)
+  end
 
 end

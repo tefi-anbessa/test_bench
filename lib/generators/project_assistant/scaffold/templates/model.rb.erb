@@ -6,12 +6,9 @@ module <%= module_name %>
 class <%= model_class_name %> < ApplicationRecord
 <%- end -%>
   # === Mixins ===
-<%- if @nesting == :tagable -%>
-    include Tagable
-<%- end -%>
 
   # === Constants ===
-<%- unless @nesting.in?(%i[none tagable]) -%>
+<%- unless @nesting == :none -%>
     # Fixed single nesting - see NestedResourcesController#nesting.
     NESTED_SCOPES = %i[<%= @nesting %>].freeze
 <%- end -%>
@@ -21,9 +18,7 @@ class <%= model_class_name %> < ApplicationRecord
 <%- end -%>
 
   # === Gem macros ===
-<%- unless @nesting == :tagable -%>
     has_paper_trail
-<%- end -%>
 
   # === Attributes ===
 
@@ -31,7 +26,7 @@ class <%= model_class_name %> < ApplicationRecord
 <%- @association_fields.each do |field| -%>
     belongs_to :<%= field[:name] %><%- unless field[:options][:required] == true -%>, optional: true<%- end %>
 <%- end -%>
-<%- unless @nesting.in?(%i[none tagable]) -%>
+<%- unless @nesting == :none -%>
     belongs_to <%= @nesting.inspect %>
 <%- end -%>
 <%- if @nesting == :discipline -%>
@@ -59,12 +54,10 @@ class <%= model_class_name %> < ApplicationRecord
   # === Class methods ===
 
   # === Class methods - Queries ===
-<%- unless @nesting == :tagable -%>
     # Provide SQL for ordering records in the navigator
     def self.navigator_order_sql
       "<%= table_name %>.created_at ASC"
     end
-<%- end -%>
 
   # === Public methods ===
 

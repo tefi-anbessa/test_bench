@@ -24,14 +24,14 @@ module <%= module_name %>
       setup_common_data
 <%- case @nesting -%>
 <%- when :discipline -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_accredited_users
 <%- when :tag -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_accredited_users
       setup_tags
 <%- when :document -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_accredited_users
       setup_documents
 <%- when :project -%>

@@ -27,17 +27,6 @@
         <div class="row justify-content-center">
           <div class="col-12 col-md-10 col-lg-8 col-xl-6">        <!-- Adjust to fit field width requirements -->
 
-<%- if @nesting == :tagable %>
-            <!-- Tag -->
-            <%% if tag.persisted? %>
-              <%%= render'tags/tag', tag: tag, swatch: swatch %>
-            <%% else %>
-              <%%= f.fields_for tag do |tag_f| %>
-                <%%= render 'tags/form_nested', tag_f: tag_f, tag: tag %>
-              <%% end %>
-            <%% end %>
-            <%%= hidden_field_tag :tagable_type, tag.tagable_type %>
-<%- end -%>
             <!-- <%= human_name %> Details -->
             <div class="card mb-1" style="<%%= card_styles(@swatch) %>">
               <div class="card-header p-2" style="<%%= card_header_styles(@swatch) %>">

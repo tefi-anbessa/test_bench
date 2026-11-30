@@ -1,32 +1,42 @@
 # frozen_string_literal: true
 require "helpers/controller_test_helper"
-require "helpers/tagable_controller_tests"
 <%- if @namespaced -%>
 module <%= module_name %>
 <%- end -%>
   class <%= model_class_name.pluralize %>ControllerTest < ActionController::TestCase
     include Devise::Test::ControllerHelpers
-<%- case @nesting -%>
-<%- when :tagable %>
-    include TagableControllerTests
-<%- else %>
     include ControllerTestHelper
-<%- end -%>
+<%- if @nesting == :project -%>
+    setup do
+      @nesting = :project
+      setup_projects_and_users
+      # TODO: grant whatever role(s) this resource's own policy requires -
+      # :project nesting has no single role convention the way
+      # discipline-nested resources do (see
+      # test/controllers/change_management/requests_controller_test.rb for
+      # a resource that needs more than one).
+      @accredited_user = create(:user)
+      @accredited_user_other_project = create(:user)
+
+      # Set up in and out of scope instances of <%= singular_name %>
+      @resource = create(:<%= singular_table_name %>, project: @project)
+      @other_resource = create(:<%= singular_table_name %>, project: @other_project)
+    end
+<%- else -%>
     setup do
       @nesting = <%= @nesting.inspect %>
       setup_controller_test # In test/helpers/controller_test_helper.rb or test/helpers/tagable_controller_tests
-<%- case @nesting -%>
-<%- when :none %>
+<%- if @nesting == :none -%>
       # Set up in and out of scope instances of <%= singular_name %>
       @resource = create(:<%= singular_table_name %>)
       @other_resource = create(:<%= singular_table_name %>)
-<%- when :tagable %>
-<%- else %>
+<%- else -%>
       # Set up in and out of scope instances of <%= singular_name %>
       @resource = create(:<%= singular_table_name %>, <%= @nesting.to_s %>: @<%= @nesting.to_s %>)
       @other_resource = create(:<%= singular_table_name %>, <%= @nesting.to_s %>: @other_<%= @nesting.to_s %>)
 <%- end -%>
     end
+<%- end -%>
 
     private
 

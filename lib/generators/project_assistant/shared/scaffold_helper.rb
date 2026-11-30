@@ -73,6 +73,18 @@ module ProjectAssistant
           class_name.split("::")[0..-2].join("::")  # "ModuleName::SubModule"
         end
 
+        # The discipline name to generate into a test's setup_disciplines(name: ...)
+        # call, as a Ruby source literal. A namespaced model's own module is a real
+        # discipline-backing module (e.g. Electrical::) and resolves correctly at
+        # generation time, the same way ControllerTestHelper#setup_controller_test
+        # resolves it at runtime for genuinely namespaced models; a core model has
+        # no module to infer from, so this falls back to the same "Electrical" every
+        # hand-written core-model test already uses as a convenient, always-present
+        # fixture discipline.
+        def discipline_name_for_setup
+          (@namespaced ? module_name : "Electrical").inspect
+        end
+
         def folder
           File.join(*@class_path) # "existing_module/sub_module"
         end
@@ -1084,7 +1096,7 @@ module ProjectAssistant
           @association_fields.each do |field|
             assert_includes content, "t.references :#{field[:name]}, foreign_key: true"
           end
-          unless nesting == :none
+          unless nesting.in?(%i[none tagable])
             assert_includes content, "t.references :#{nesting}, foreign_key: true"
           end
           @unique_fields.each do |field|
@@ -1349,11 +1361,25 @@ module ProjectAssistant
         def test_assertions_controller_test(content, nesting)
           assert_includes content, "class #{@model_class_name.pluralize}ControllerTest"
           case nesting
-          when :tag, :document, :discipline, :project
+          when :tag, :document, :discipline
             assert_includes content, "@nesting = #{nesting.inspect}"
             assert_includes content, "setup_controller_test"
             assert_includes content, "include ControllerTestHelper"
             assert_includes content, "@resource = create(:#{@singular_table_name}, #{nesting.to_s}: @#{nesting.to_s})"
+          when :project
+            # Project-scoped resources have no single universal "required
+            # role" convention the way discipline-nested ones do (see
+            # ChangeManagement::RequestsControllerTest) - setup_controller_test
+            # doesn't apply here, so the generator writes the manual setup
+            # instead, with a TODO for whatever role(s) this resource needs.
+            # test_setup_is_valid (ControllerTestHelper) adapts itself to the
+            # absence of @discipline, so no override is needed here.
+            assert_includes content, "@nesting = :project"
+            assert_includes content, "include ControllerTestHelper"
+            assert_includes content, "setup_projects_and_users"
+            assert_includes content, "@accredited_user = create(:user)"
+            assert_includes content, "@accredited_user_other_project = create(:user)"
+            assert_includes content, "@resource = create(:#{@singular_table_name}, project: @project)"
           when :tagable
             # Confirmed against every real tagable controller test (e.g.
             # test/controllers/electrical/switchboards_controller_test.rb) -

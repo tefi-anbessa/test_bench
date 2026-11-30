@@ -20,33 +20,33 @@ class Location < ApplicationRecord
   # === Scopes ===
 
   # === Validations ===
-    # Presence validation for required fields.
-    validates :name, presence: true
-    
-    # Uniqueness validation for unique fields.
+    validates :name, presence: true, length: { maximum: 50 }
     validates :name, uniqueness: { scope: :project_id }
 
   # === Callbacks ===
 
   # === Class methods ===
+  def self.required_role
+    :data_controller
+  end
 
   # === Class methods - Queries ===
-    # Provide SQL for ordering records in the navigator
-    def self.navigator_order_sql
-      "locations.created_at ASC"
-    end
+  # Provide SQL for ordering records in the navigator
+  def self.navigator_order_sql
+    "locations.name ASC"
+  end
 
   # === Public methods ===
-    def label
-      name
-    end
+  def label
+    name
+  end
 
-    def long_label
-      "#{project.code} - #{name}"
-    end
+  def long_label
+    "#{project.code} - #{name}"
+  end
     
   # === Private methods ===
-    private
+  private
 
     def self.ransackable_attributes(auth_object = nil)
       [:name, :description, :exposure, :exposure_notes, :corrosivity, :corrosivity_notes,

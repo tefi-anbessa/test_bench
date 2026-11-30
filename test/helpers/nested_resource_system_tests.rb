@@ -202,7 +202,7 @@ module NestedResourceSystemTests
 
     find("a[href='#{edit_resource_path(@resource)}']").click
     assert_current_path edit_resource_path(@resource)
-    assert_text I18n.t("#{view_key}.edit.header", label: @resource.long_label)
+    assert_text I18n.t("#{view_key}.edit.header", label: @resource.label)
     assert page.title.include?(I18n.t("#{view_key}.edit.title"))
 
     edit_resource_form_assertions

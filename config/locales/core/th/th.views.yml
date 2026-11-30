@@ -139,42 +139,42 @@ th:
       message_html:     "Assign a new user role for %{resource}"
       no_roles_assigned:  "No roles have been assigned yet"
       existing_roles:  "Existing roles"
-    swatches:
-      index:
-        title:            "Swatches"
-        header:           "Swatches Collection"
-      edit:
-        title:            "Edit Swatch"
-        header:           "Edit Swatch: %{label}"
-      new:
-        title:            "New Swatch"
-        header:           "New Swatch"
-      show:
-        title:            "Swatch"
-        header:           "Swatch: %{label}"    
-    documents:
-      index:
-        title:            "Documents"
-        header:           "Documents Register for %{scope_text}"
-      edit:
-        title:            "Edit Document"
-        header:           "Edit Document: %{label}"
-      new:
-        title:            "New Document"
-        header:           "New Document"
-      show:
-        title:            "Document"
-        header:           "Document: %{label}"
-    locations:
-      index:
-        title:            "Locations"
-        header:           "Locations Schedule for %{scope_text}"
-      edit:
-        title:            "Edit Location"
-        header:           "Edit Location: %{label}"
-      new:
-        title:            "New Location"
-        header:           "New Location in %{scope_text}"
-      show:
-        title:            "Location"
-        header:           "Location: %{label}"
+  swatches:
+    index:
+      title:            "Swatches"
+      header:           "Swatches Collection"
+    edit:
+      title:            "Edit Swatch"
+      header:           "Edit Swatch: %{label}"
+    new:
+      title:            "New Swatch"
+      header:           "New Swatch"
+    show:
+      title:            "Swatch"
+      header:           "Swatch: %{label}"
+  documents:
+    index:
+      title:            "Documents"
+      header:           "Documents Register for %{scope_text}"
+    edit:
+      title:            "Edit Document"
+      header:           "Edit Document: %{label}"
+    new:
+      title:            "New Document"
+      header:           "New Document"
+    show:
+      title:            "Document"
+      header:           "Document: %{label}"
+  locations:
+    index:
+      title:            "Locations"
+      header:           "Locations Schedule for %{scope_text}"
+    edit:
+      title:            "Edit Location"
+      header:           "Edit Location: %{label}"
+    new:
+      title:            "New Location"
+      header:           "New Location in %{scope_text}"
+    show:
+      title:            "Location"
+      header:           "Location: %{label}"

@@ -19,17 +19,18 @@ require "helpers/nested_resource_system_tests"
 
     setup do
       setup_common_data
-      # Reuse the project-scoped tiers setup_projects_and_users already
-      # created - this resource isn't discipline-scoped, so there's no
-      # functional role to grant a separate accredited_user.
-      @accredited_user = @project_manager
+      # Location has a single required role (Location.required_role),
+      # scoped to the project rather than a discipline - grant it directly,
+      # matching locations_controller_test.rb/location_policy_test.rb.
+      @accredited_user = create(:user)
+      @accredited_user.grant(resource_class.required_role, @project)
       @admin = @project_admin
       setup_model_specific_data
     end
 
     def setup_model_specific_data
       setup_nested_resources(:project, @project)
-      @resource_index_header = I18n.t("locations.index.header", scope_text: [t('activerecord.models.project.one'), @project.label].join(': '))
+      @resource_index_header = I18n.t("locations.index.header", scope_text: [I18n.t('activerecord.models.project.one'), @project.label].join(': '))
       @resource_index_title = I18n.t("locations.index.title")
 
       # List fields that should appear in index.
@@ -51,8 +52,11 @@ require "helpers/nested_resource_system_tests"
       # List all fields that should appear in forms (usually all).
       # New and edit required separately because some models have read only fields that can't be edited.
       # Set a differrent valid value for the field if it is required to be unique, otherwise set nil for factory default.
-      @new_fields = { name: nil, description: nil, exposure: nil, exposure_notes: nil, corrosivity: nil, corrosivity_notes: nil }
+      # name is unique per project - can't default to the factory value here,
+      # it would collide with @resource's existing name.
+      @new_fields = { name: "New Location Name", description: nil, exposure: nil, exposure_notes: nil, corrosivity: nil, corrosivity_notes: nil }
       @edit_fields = @new_fields
+      @edit_attributes = { description: "REVISED FOR TEST" }
     end
 
     def fill_in_model_specific_fields

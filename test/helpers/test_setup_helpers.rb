@@ -42,17 +42,19 @@ module TestSetupHelpers
     @other_project = create(:project)
   end
 
-  def setup_disciplines(name: nil)
-    # Priority 1: Use explicitly provided name
-    # Priority 2: Try to find from resource_class module
-    discipline_name = name || (defined?(resource_class) && resource_class.module_parent_name)
+  # name is always explicit - guessing it from resource_class's module only
+  # ever worked for a model genuinely namespaced under its own discipline
+  # module (e.g. Electrical::); every other case (core models, project-scoped
+  # resources, modules that aren't disciplines at all) needs a real name
+  # anyway, so callers that can infer one (see
+  # ControllerTestHelper#setup_controller_test) do it themselves and pass it
+  # in, rather than this method guessing on their behalf.
+  def setup_disciplines(name:)
+    @discipline = @project.disciplines.find_by(name: name)
+    @other_discipline = @other_project.disciplines.find_by(name: name)
 
-    @discipline = @project.disciplines.find_by(name: discipline_name)
-    @other_discipline = @other_project.disciplines.find_by(name: discipline_name)
-
-    # Priority 3: Fail loudly if not found
-    raise ArgumentError, "Could not find discipline '#{discipline_name}' in project. " \
-                        "Specify a valid name or ensure resource_class is defined." if @discipline.nil?
+    raise ArgumentError, "Could not find discipline '#{name}' in project. " \
+                        "Specify a valid name." if @discipline.nil?
 
     @discipline.update(swatch: @swatch)
     @other_discipline.update(swatch: @swatch)

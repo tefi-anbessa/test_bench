@@ -12,8 +12,9 @@
       </div>
     </div>
 
-    <%= bootstrap_form_with(model: [project, location],
+    <%= bootstrap_form_with(model: location,
           html: { novalidate: true },
+          url: location.persisted? ? location : project_locations_path(project),
           local: true,
           layout: :horizontal,
           label_col: "col-sm-4",

@@ -14,7 +14,7 @@ module <%= module_name %>
     end
     
     def setup_model_specific_data
-      @resource = create(:<%= singular_table_name %><%= ", #{@nesting.inspect}: @parent" unless @nesting == :none %>)
+      @resource = create(:<%= singular_table_name %><%= ", #{@nesting.inspect}: @#{@nesting.inspect}" unless @nesting == :none %>)
       # Insert model specific test setup here, including relationships with other models.
       # E.g. setup electrical_demand for electrical models.
     end

@@ -58,12 +58,6 @@ module ProjectAssistant
 nr: "Not Required"
         YAML
       
-      # Create clean tagable.yml
-      File.write(File.join(destination_root, 'config', 'constants', 'tagable.yml'), <<~YAML)
-        tagable:
-          # Document
-        YAML
-
       # Create clean core models locale file, with one pre-existing entry,
       # for a non-namespaced model's insert_translations to edit.
       FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
@@ -412,7 +406,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -441,7 +435,7 @@ nr: "Not Required"
         end
       end
       # Core factory
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -486,7 +480,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -529,7 +523,7 @@ nr: "Not Required"
         end
       end
       # Core policy: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -559,7 +553,7 @@ nr: "Not Required"
         end
       end
       # Core policy: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -581,23 +575,14 @@ nr: "Not Required"
         # Reset the namedbase substitutes
         name_setup_for_test
         run_generator [@class_name, *@args, "--nesting=#{nesting}"]
-        case nesting 
-        when :tagable
-          extension_file = File.join(destination_root, 'app', 'controllers', @folder, 
-            "#{@singular_name}_extension.rb")
-          assert_file extension_file do |content|
-            test_assertions_controller_extension(content)
-          end
-        else
-          controller_file = File.join(destination_root, 'app', 'controllers', @folder, 
-            "#{@plural_name}_controller.rb")
-          assert_file controller_file do |content|
-            test_assertions_controller(content, nesting)
-          end
+        controller_file = File.join(destination_root, 'app', 'controllers', @folder,
+          "#{@plural_name}_controller.rb")
+        assert_file controller_file do |content|
+          test_assertions_controller(content, nesting)
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -663,7 +648,7 @@ nr: "Not Required"
       end
 
       # Core views: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -732,7 +717,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -762,7 +747,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -786,18 +771,11 @@ nr: "Not Required"
         run_generator [@class_name, *@args, "--nesting=#{nesting}"]
         routes_file = File.join(destination_root, "config", "routes.rb")
         assert_file routes_file do |content|
-          case nesting
-          when :tagable
-            refute_match(/resources\s+:#{@plural_name}/, content)
-          when :none
-            assert_match(/resources\s+:#{@plural_name}/, content)
-          else
-            assert_match(/resources\s+:#{@plural_name}/, content)
-          end
+          assert_match(/resources\s+:#{@plural_name}/, content)
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -828,7 +806,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -865,7 +843,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test

@@ -1,13 +1,21 @@
 # frozen_string_literal: true
 require "helpers/controller_test_helper"
-require "helpers/tagable_controller_tests"
   class LocationsControllerTest < ActionController::TestCase
     include Devise::Test::ControllerHelpers
 
     include ControllerTestHelper
     setup do
       @nesting = :project
-      setup_controller_test # In test/helpers/controller_test_helper.rb or test/helpers/tagable_controller_tests
+      setup_projects_and_users
+
+      # Location has a single required role (Location.required_role) -
+      # grant it directly, the way ChangeManagement::Request grants
+      # :team_member (:project nesting has no single role convention the
+      # way discipline-nested resources do).
+      @accredited_user = create(:user)
+      @accredited_user.grant(resource_class.required_role, @project)
+      @accredited_user_other_project = create(:user)
+      @accredited_user_other_project.grant(resource_class.required_role, @other_project)
 
       # Set up in and out of scope instances of location
       @resource = create(:location, project: @project)
@@ -18,28 +26,33 @@ require "helpers/tagable_controller_tests"
 
       # Set the expected params for a valid resource
       def create_params
-        {
+        { location: {
           name: "Location Name",
-					description: nil,
-					exposure: "other",
-					exposure_notes: nil,
-					corrosivity: "other",
-					corrosivity_notes: nil
-        }
+          description: "Test",
+          exposure: "other",
+          exposure_notes: nil,
+          corrosivity: "other",
+          corrosivity_notes: nil
+        } }
+      end
+
+      # Attribute changes can reuse create_params - no read-only attributes.
+      def update_params
+        create_params
       end
 
       # Set invalid resource param for tests.
       def invalid_param
-        { }  # Set an invalid value for an attribute.
+        { location: { name: "a" * 51 } }  # Exceeds maximum length
       end
 
       # Nominate an attribute to get changed during update tests.
       def update_attribute_name
-        # Set one attribute name as a symbol
+        :description
       end
 
       # Nominate a valid value to update the attribute to, observe the correct type.
       def updated_attribute_value
-        "new_value"
+        "New description"
       end
   end

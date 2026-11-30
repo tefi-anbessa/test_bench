@@ -21,7 +21,7 @@
       <%= nav_button(action: :edit, record: row, path: edit_location_path(row), icon_only: true) %>
     <% end %>
     <% if policy(row).destroy? %>
-      <%= nav_button(action: :destroy, record: row, icon_only: true) %>
+      <%= nav_button(action: :delete, record: row, icon_only: true) %>
     <% end %>
   </td>
 </tr>

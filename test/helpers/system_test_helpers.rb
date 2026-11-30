@@ -163,7 +163,11 @@ module SystemTestHelpers
       if check_project_index
         assert_nav_button(:index_project, path: project_resource_index_path(@project), label: @project.code) # Link back to project resource index
       end
-      assert_nav_button(:index_discipline, path: discipline_resource_index_path(@discipline), label: @discipline.code) # Link back to discipline resource index
+      # Resources with no discipline at all (project-only nesting, e.g.
+      # Location) have no discipline index button to check.
+      if @discipline.present?
+        assert_nav_button(:index_discipline, path: discipline_resource_index_path(@discipline), label: @discipline.code) # Link back to discipline resource index
+      end
 
       # Field labels
       @show_fields.each do |field|
