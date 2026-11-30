@@ -1,5 +1,6 @@
 class Tag < ApplicationRecord
   # === Mixins ===
+  include Hierarchical
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this
@@ -11,7 +12,7 @@ class Tag < ApplicationRecord
   # The single allowlist for what a user (via the manual form) or a
   # spreadsheet import may set directly - see TagsController#tag_params and
   # Import::Tags#permitted_attributes.
-  IMPORTABLE_ATTRIBUTES = %i[discipline_id stage prefix serial suffix service location notes tagable_type parent_id].freeze
+  IMPORTABLE_ATTRIBUTES = %i[discipline_id stage prefix serial suffix service notes tagable_type parent_id location_id].freeze
 
   # === Gem macros ===
   has_paper_trail
@@ -26,9 +27,7 @@ class Tag < ApplicationRecord
   delegated_type :tagable, types: Constants.tagable, optional: true, dependent: :destroy
   belongs_to :discipline
   has_one :project, through: :discipline
-  belongs_to :parent, class_name: 'Tag', optional: true
-  has_many :children, class_name: 'Tag', foreign_key: 'parent_id', inverse_of: :parent, 
-    dependent: :nullify
+  belongs_to :location, optional: true
 
   has_many :loop_elements,
            ->(tag) { where(discipline_id: tag.discipline_id) },
@@ -73,10 +72,6 @@ class Tag < ApplicationRecord
   # This is required because of doubts over using a database uniqueness contraint with 
   # suffix, which may be null.
   validate :validate_tag_uniqueness
-
-  # Validations for the parent child relationship
-  validate :prevent_circular_reference
-  validate :prevent_cross_project_reference
 
   # === Callbacks ===
   before_validation :clear_tagable_id_if_invalid, on: :update
@@ -233,56 +228,13 @@ class Tag < ApplicationRecord
     end
   end
 
-  # Parent child methods
-  def root?
-    parent_id.nil?
-  end
+  protected
 
-  def leaf?
-    children.empty?
-  end
-
-  def depth
-    return 0 if root?
-    1 + parent.depth
-  end
-
-  def ancestor_ids
-    return [] if root?
-    current = parent
-    found = Set.new
-    while current && !found.include?(current.id)
-      found.add(current.id)
-      current = current.parent
+    # Tag reaches its hierarchy scope indirectly, through its discipline -
+    # see Hierarchical#hierarchy_scope.
+    def hierarchy_scope
+      discipline.project
     end
-    found.to_a
-  end
-
-  def ancestors
-    Tag.where(id: ancestor_ids)
-  end
-
-  def descendant_ids
-    return [] if leaf? || new_record?
-    queue = children.to_a
-    found = Set.new
-
-    while queue.any?
-      node = queue.shift
-      next if found.include?(node.id)
-
-      found.add(node.id)
-      queue.concat(node.children)
-    end
-    found.to_a
-  end
-
-  def prospective_parents(scope)
-    # Return all tags from the provided scope that are not descendants of this tag, or this tag itself
-    # Use for selector
-    return scope if new_record?
-    scope.where.not(id: descendant_ids + [id])
-  end
 
   # === Private methods ===
 
@@ -357,30 +309,12 @@ class Tag < ApplicationRecord
       errors.add(:base, I18n::t("activerecord.errors.models.tag.attributes.tagable_type.change_tagable")) 
     end
 
-    # Parent child association validations
-    def prevent_circular_reference
-      return unless parent
-
-      if parent == self
-        errors.add(:parent, :self)
-      elsif id && parent.ancestor_ids.include?(id)
-        errors.add(:parent, :circular)
-      end
-    end
-
-    def prevent_cross_project_reference
-      return unless parent
-      if parent.project.id != project.id
-        errors.add(:parent, I18n.t("activerecord.errors.models.tag.attributes.parent.project"))
-      end
-    end
-
     def self.ransackable_attributes(auth_object = nil)
-      ["discipline_id", "prefix", "serial", "suffix", "full_tag", "loop_id", "service", "location", "stage",
+      ["discipline_id", "prefix", "serial", "suffix", "full_tag", "loop_id", "service", "stage",
         "notes", "parent_id", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      ["discipline", "project", "parent", "children"] + Tag.tagable_types.map { |type| type.underscore.pluralize }
+      ["discipline", "project", "parent", "children", "location"] + Tag.tagable_types.map { |type| type.underscore.pluralize }
     end
 end

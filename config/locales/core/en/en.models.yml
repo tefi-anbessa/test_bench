@@ -1,6 +1,9 @@
 en:
   activerecord:
     models:
+      location:
+        one: "Location"
+        other: "Locations"
       document:
         one: "Document"
         other: "Documents"
@@ -37,6 +40,43 @@ en:
         other: "Source Formats"
       role:               "Role"
     attributes:
+      location:
+        name: "Name"
+        description: "Description"
+        exposure: "Exposure"
+        exposures:
+          other: "Other"
+          controlled_atmosphere: "Controlled atmosphere"
+          indoor: "Indoor"
+          outdoor_sheltered: "Outdoor sheltered"
+          outdoor_exposed: "Outdoor exposed"
+        exposure_notes: "Exposure notes"
+        corrosivity: "Corrosivity"
+        # ISO 9223 atmospheric corrosivity categories (also used in ISO 12944-2
+        # for coating selection):
+        corrosivities:
+          other: "Other"
+          # Heated indoor spaces with clean air (offices, shops, schools).
+          c1: "C1 - Very low"
+          # Unheated indoor spaces where condensation can occur (depots,
+          # sports halls); low-pollution rural outdoor areas.
+          c2: "C2 - Low"
+          # Indoor spaces with high humidity and some airborne pollution
+          # (food processing, laundries, breweries); urban/industrial areas
+          # with moderate SO2 pollution; low-salinity coastal areas.
+          c3: "C3 - Medium"
+          # Chemical plants, swimming pools, coastal shipyards; industrial
+          # and moderate-salinity coastal areas.
+          c4: "C4 - High"
+          # Near-permanent condensation with heavy pollution (aggressive
+          # industrial atmospheres); high-salinity coastal/offshore areas.
+          c5: "C5 - Very high"
+          # Subtropical/tropical high-humidity industrial atmospheres with
+          # near-permanent condensation and heavy pollution; offshore areas,
+          # including structures partly immersed in seawater.
+          cx: "CX - Extreme"
+        corrosivity_notes: "Corrosivity notes"
+        parent: "Parent"
       document:
         doc_type_id: "Document Type"
         doc_type: "Document Type"
@@ -118,7 +158,6 @@ en:
         serial:           "Loop"
         suffix:           "Suffix"
         service:          "Service"
-        location:         "Location"
         stage:            "Stage"
         notes:            "Notes"
         full_tag:         "Tag"
@@ -127,6 +166,7 @@ en:
         tagable_type:     "Tag Type"
         parent:           "Parent"
         children:         "Children"
+        location: "Location"
       cable:
         tag_id: "Tag"
         from: "From"
@@ -222,6 +262,9 @@ en:
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
         record_invalid: "Record is invalid"
+        self_reference: "cannot be itself"
+        circular_reference: "cannot create a circular reference"
+        cross_scope_reference: "must be in the same %{scope_name}"
       models:
         tag:
           base:
@@ -235,10 +278,6 @@ en:
               invalid: "Invalid type %{tagable_type}"
               taken: "This %{tagable_type} is already associated with another tag"
               discipline_mismatch: "does not belong to this discipline"
-            parent:
-              self: "cannot be itself"
-              circular: "cannot create a circular reference"
-              project: "must be in the same project"
         role:
           attributes:
             name:

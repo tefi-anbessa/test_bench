@@ -79,7 +79,7 @@
               <%= show_attribute(@tag, :suffix) %>
               <%= show_attribute(@tag, :notes, type: :text) %>
               <%= show_attribute(@tag, :stage) %>
-              <%= show_attribute(@tag, :location) %>
+              <%= show_attribute(@tag, :service) %>
             </div>  <!-- temporary end inner card body -->
 
             <!-- Associations -->
@@ -135,7 +135,8 @@
                   <%= render 'shared/children', parent: @tag, association: :loop_elements %>
                 </div>
               <% end %>
-            </div> <!-- inner card body -->
+              <%= show_association(@tag, :location) %>
+            </div>  <!-- end inner card body -->
           </div> <!-- inner card -->
         </div> <!-- responsive columns -->
       </div> <!-- row -->

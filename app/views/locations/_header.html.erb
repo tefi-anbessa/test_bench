@@ -1,0 +1,13 @@
+<thead>
+  <% unless current_project %>
+    <th><%= sort_link(@q, :project_code, t('activerecord.models.project.one')) %></th>
+  <% end %>
+  <th><%= sort_link(@q, :name) %></th>
+  <th><%= sort_link(@q, :description) %></th>
+  <th><%= sort_link(@q, :exposure) %></th>
+  <th><%= sort_link(@q, :exposure_notes) %></th>
+  <th><%= sort_link(@q, :corrosivity) %></th>
+  <th><%= sort_link(@q, :corrosivity_notes) %></th>
+  <th><%= sort_link(@q, :parent) %></th>
+  <th width="150px"><%= t('table.links')%></th>
+</thead>

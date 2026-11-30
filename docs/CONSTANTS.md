@@ -57,7 +57,7 @@ Translations of role names and associated messages are stored in
 
 ### Disciplines
 
-Disciplines are an edge case for constants. The application originally hard coded disciplines, then switched to a database model with no UI. As the concept evolved, and the need for improved isolation between projects became apparent, it was realized that disciplines were a suitable vehicle for allowing projects to customize themselves to suit end user requirements. Disciplines are a means of grouping engineering objects such as documents and tags, but their functionality has been extended here. Prefix schema, associated functional modules, access control, and form colour swatches are linked to discipline.
+Disciplines are an edge case for constants. The application originally hard coded disciplines, then switched to a database model with no UI. As the concept evolved, and the need for improved isolation between projects became apparent, it was realized that disciplines were a suitable vehicle for allowing projects to customize themselves to suit end user requirements. Disciplines are a means of grouping engineering objects such as documents and tags, but their functionality has been extended here. Prefix schema, associated functional modules, and form colour swatches are linked to discipline.
 
 #### The discipline registry
 

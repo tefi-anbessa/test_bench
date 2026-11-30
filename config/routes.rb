@@ -47,6 +47,7 @@ Rails.application.routes.draw do
       namespace :change_management do
         resources :requests, shallow: true
       end
+      resources :locations, shallow: true
     end # project nested routes
 
     resources :disciplines, shallow: true, only: [] do

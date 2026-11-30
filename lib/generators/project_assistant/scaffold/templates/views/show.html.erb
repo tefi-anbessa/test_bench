@@ -13,8 +13,7 @@
             <%% end %>
 
             <!-- Previous Button -->
-<%- action = @nesting == :tagable ? "previous_tagable" : "previous" -%>
-            <%%= nav_button(action: :<%= action %>, record: @neighbours[0]) %>
+            <%%= nav_button(action: :previous, record: @neighbours[0]) %>
           </div>
         </div>
 
@@ -34,21 +33,19 @@
         <div class="col-auto">
           <div class="d-flex align-items-center">
             <!-- Next Button -->
-<%- action = @nesting == :tagable ? "next_tagable" : "next" -%>
-            <%%= nav_button(action: :<%= action %>, record: @neighbours[1]) %>
+            <%%= nav_button(action: :next, record: @neighbours[1]) %>
 
             <!-- Action Buttons -->
-<%- policy_target = @nesting == :tagable ? "@#{singular_name}.tag" : "@#{singular_name}" -%>
             <div class="btn-group btn-group-sm gap-1">
-              <%% if policy(<%= policy_target %>).edit? %>
+              <%% if policy(@<%= singular_name %>).edit? %>
                 <%%= nav_button(action: :<%= edit_button_action(@nesting) %>, record: @<%= singular_name %>) %>
               <%% end %>
 
-              <%% if policy(<%= policy_target %>).destroy? %>
+              <%% if policy(@<%= singular_name %>).destroy? %>
                 <%%= nav_button(action: :<%= delete_button_action(@nesting) %>, record: @<%= singular_name %>) %>
               <%% end %>
 
-              <%% if policy(<%= policy_target %>).new? %>
+              <%% if policy(@<%= singular_name %>).new? %>
                 <%%= nav_button(action: :new, path: <%= new_path(@nesting) %>, record: @<%= singular_name %>) %>
               <%% end %>
             </div> <!-- button group -->
@@ -93,11 +90,8 @@
             </div>
 
             <div class="card-body p-3" style="<%%= card_styles(@swatch) %>">
-<%- case @nesting -%>
-<%- when :tag, :discipline, :project -%>
+<%- if @nesting.in?(%i[tag discipline project]) -%>
               <%%= show_association(@<%= singular_name %>, :<%= @nesting %>) %>
-<%- when :tagable -%>
-              <%%= show_association(@<%= singular_name %>, :tag) %>
 <%- end -%>
 <%- @association_fields.each do |field| -%>
               <%%= show_association(@<%= singular_name %>, :<%= field[:name] %>) %>

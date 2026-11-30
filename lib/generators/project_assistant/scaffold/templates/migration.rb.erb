@@ -19,6 +19,9 @@ class Create<%= singular_table_name.camelize %> < ActiveRecord::Migration[<%= Ra
 <%- @association_fields.each do |field| -%>
       t.references :<%= field[:name] %>, foreign_key: true
 <%- end -%>
+<%- unless @nesting == :none -%>
+      t.references <%= @nesting.inspect %>, foreign_key: true
+<%- end -%>
       t.timestamps
     end
 <%- @unique_fields.each do |field| -%>

@@ -204,15 +204,13 @@ module ProjectAssistant
       project_file = Pathname.new(File.join(destination_root, "app", "models", "project.rb"))
       if File.exist?(project_file)
         content = File.read(project_file)
-        # \s in the indentation capture would also match \n - with ^/$ as
-        # line anchors, the regex engine then prefers the leftmost match,
-        # which lets \s* swallow the blank line above the marker into $1
-        # instead of stopping at just this line's own indentation
-        # (confirmed: content.match(/^(\s*)(# === Scopes ===)$/)[1] comes
-        # back as "\n  ", not "  "). Matching the preceding \n explicitly
-        # and restricting the capture to [ \t] keeps it on one line and
-        # preserves that newline rather than reinserting a second one.
-        insertion_pattern = /\n([ \t]*)(# === Scopes ===)/
+        # The optional ([ \t]*\n)? captures the blank line that normally
+        # separates the Associations block from the Scopes comment, if one
+        # is present, so it can be reinserted after the new association
+        # rather than above it - keeping the new line directly below the
+        # last existing association, with the usual blank line preserved
+        # immediately before the next section's comment.
+        insertion_pattern = /\n([ \t]*\n)?([ \t]*)(# === Scopes ===)/
         if content.match?(insertion_pattern)
           association = if @namespaced
             "has_many :#{table_name}, class_name: \"#{class_name}\", dependent: :destroy"
@@ -220,8 +218,9 @@ module ProjectAssistant
             "has_many :#{table_name}, dependent: :destroy"
           end
           content.sub!(insertion_pattern) do
-            # $1 is the captured indentation, $2 is the scopes comment line
-            "\n#{$1}#{association}\n#{$1}#{$2}"
+            # $1 is the blank line (nil if there wasn't one), $2 is the
+            # Scopes comment's indentation, $3 is the comment line itself.
+            "\n#{$2}#{association}\n#{$1}#{$2}#{$3}"
           end
         else
           say_status :error, "#{project_file.relative_path_from(Rails.root)}: Could not find associations section", :red

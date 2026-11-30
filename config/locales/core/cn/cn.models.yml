@@ -1,6 +1,9 @@
 cn:
   activerecord:
     models:
+    location:
+      one: "Location"
+      other: "Locations"
       document:
         one: "Document"
         other: "Documents"
@@ -37,6 +40,27 @@ cn:
         other: "Source Formats"
       role:               "Role"
     attributes:
+    location:
+      name: "Name"
+      description: "Description"
+      exposure: "Exposure"
+      exposures:
+        other: "Other"
+        controlled_atmosphere: "Controlled atmosphere"
+        indoor: "Indoor"
+        outdoor_sheltered: "Outdoor sheltered"
+        outdoor_exposed: "Outdoor exposed"
+      exposure_notes: "Exposure notes"
+      corrosivity: "Corrosivity"
+      corrosivities:
+        other: "Other"
+        c1: "C1"
+        c2: "C2"
+        c3: "C3"
+        c4: "C4"
+        c5: "C5"
+        cx: "Cx"
+      corrosivity_notes: "Corrosivity notes"
       document:
         serial: "Serial"
         title: "Title"
@@ -101,11 +125,11 @@ cn:
         serial:           "Loop"
         suffix:           "Suffix"
         service:          "Service"
-        location:         "Location"
         stage:            "Stage"
         notes:            "Notes"
         full_tag:         "Tag"
         tagable_type:     "Tag Type"
+        location: "Location"
       cable:
         from: "From"
         to: "To"
@@ -157,6 +181,7 @@ cn:
         resource_type:    "Resource"
         resource_type_help: "Leave blank for global role"
         resource_id:      "Instance"
+      parent: "Parent"
     help:
       tag: 
         prefix:           "Build prefix using discipline specific schema"
@@ -182,12 +207,15 @@ cn:
         module_name:      "ignore: not implemented"
         notes:            "Additional information"
     errors:
-      custom_messages:
+      custom:
         invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
         unique: "%{model} %{attribute} has already been taken, must be unique"
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
         record_invalid: "Record is invalid"
+        self_reference: "cannot be itself"
+        circular_reference: "cannot create a circular reference"
+        cross_scope_reference: "must be in the same %{scope_name}"
       models:
         role:
           attributes:

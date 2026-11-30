@@ -74,7 +74,7 @@ FactoryBot.define do
 
   # Alias matching CableType's own bare model name, for shared test
   # helpers that build a resource from resource_class.model_name.param_key
-  # (e.g. DisciplineModelTests, ControllerTestHelper) - defaults to the
+  # (e.g. NestedResourceModelTests, ControllerTestHelper) - defaults to the
   # Electrical flavour, the longest-established one.
   factory :cable_type, parent: :electrical_cable_type
 end

@@ -18,6 +18,12 @@ topic or session. Having discussed the change isn't permission to make it.
 Never run git commands. Suggest the exact command for the developer to run
 themselves, and work from the output they share back.
 
+## Database
+
+Never run `rails db:migrate`, `db:rollback`, or any other command that
+changes database schema/state. Suggest the exact command for the
+developer to run themselves, and work from the output they share back.
+
 ## Testing
 
 - Minitest and FactoryBot only - never suggest RSpec code or fixtures.

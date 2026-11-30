@@ -152,9 +152,8 @@ class TagsControllerTest < ActionController::TestCase
           suffix: "",
           stage: 1,
           service: 'Test service',
-          location: "Test location",
           notes: "Test notes"
-        }
+        }, location: nil
     }
     end
 

@@ -1,0 +1,72 @@
+<div class="container mt-3" style="<%= container_styles(@swatch) %>">
+  <div class="card" style="<%= card_styles(@swatch) %>">
+    <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+
+      <!-- Center Tag Info -->
+      <div class="col text-center">
+        <div class="d-flex flex-column align-items-center">
+            <span class="badge fs-6" style="<%= badge_styles(@swatch) %>">
+            <%= yield(:header) %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <%= bootstrap_form_with(model: location,
+          html: { novalidate: true },
+          url: location.persisted? ? location : project_locations_path(project),
+          local: true,
+          layout: :horizontal,
+          label_col: "col-sm-4",
+          control_col: "col-sm-8"
+        ) do |f| %>
+
+      <div class="card-body p-2" style="<%= card_styles(@swatch) %>">
+        <div class="row justify-content-center">
+          <div class="col-12 col-md-10 col-lg-8 col-xl-6">        <!-- Adjust to fit field width requirements -->
+
+            <!-- Location Details -->
+            <div class="card mb-1" style="<%= card_styles(@swatch) %>">
+              <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+                <h6><%= yield(:header) %></h6>
+              </div>
+
+              <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
+                <%= render 'shared/error_messages', object: f.object %>
+
+                <%= form_field(f, :name, required: true) %>
+                <%= form_field(f, :description, type: :text) %>
+                <%= form_field(f, :exposure, type: :enum_translated) %>
+                <%= form_field(f, :exposure_notes, type: :text) %>
+                <%= form_field(f, :corrosivity, type: :enum_translated) %>
+                <%= form_field(f, :corrosivity_notes, type: :text) %>
+                
+                <!-- @parents is read directly, not passed in as a local like the fields above -
+                     deliberate exception for select-dropdown collections. -->
+                <% collection = options_from_collection_for_select(@parents, :id, :label, location.parent_id) %>
+                <%= form_field(f, :parent_id, type: :select, collection: collection) %>
+              </div> <!-- end location card body -->
+            </div> <!-- end location card -->
+
+            <!-- Card Footer with Actions -->
+            <div class="card-footer bg-transparent text-end p-2">
+              <%= link_to(location.persisted? ? 
+                location : 
+                project_locations_path(project),
+                    class: 'btn btn-warning',
+                    data: { confirm: t('actions.sure'), turbo: false }) do %>
+                <%= t('actions.discard') %>
+                <%== bs_icon('x-square') %>
+              <% end %>
+
+              <%= f.button :submit, class: 'btn btn-primary', name: 'form[:submit]' do %>
+                <%= yield(:button_text) %>
+                <%== bs_icon('save') %>
+              <% end %>
+            </div> <!-- end card footer -->
+          </div> <!-- end responsive columns -->
+        </div> <!-- end row -->
+      </div> <!-- end card body -->
+    <% end %> <!-- end bootstrap_form_with -->
+  </div> <!-- end card -->
+</div> <!-- end container -->

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_29_034533) do
+ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -348,6 +348,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_034533) do
     t.bigint "project_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "parent_id"
+    t.index ["parent_id"], name: "index_locations_on_parent_id"
     t.index ["project_id", "name"], name: "index_locations_on_project_id_and_name", unique: true
     t.index ["project_id"], name: "index_locations_on_project_id"
   end
@@ -414,12 +416,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_034533) do
     t.datetime "updated_at", null: false
     t.string "tagable_type"
     t.integer "tagable_id"
-    t.string "location"
     t.virtual "full_tag", type: :string, as: "(((COALESCE(prefix, ''::character varying))::text || lpad((serial)::text, 4, '0'::text)) || (COALESCE(suffix, ''::character varying))::text)", stored: true
     t.virtual "loop_id", type: :string, as: "(upper(\"left\"((COALESCE(prefix, ''::character varying))::text, 1)) || lpad((serial)::text, 4, '0'::text))", stored: true
     t.bigint "parent_id"
+    t.bigint "location_id"
     t.index ["discipline_id", "full_tag"], name: "index_tags_on_discipline_and_full_tag", unique: true
     t.index ["discipline_id"], name: "index_tags_on_discipline_id"
+    t.index ["location_id"], name: "index_tags_on_location_id"
     t.index ["loop_id"], name: "index_tags_on_loop_id"
     t.index ["parent_id"], name: "index_tags_on_parent_id"
     t.index ["tagable_type", "tagable_id"], name: "index_tags_on_tagable"
@@ -490,8 +493,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_29_034533) do
   add_foreign_key "import_batches", "disciplines"
   add_foreign_key "import_batches", "projects"
   add_foreign_key "issues", "source_formats"
+  add_foreign_key "locations", "locations", column: "parent_id"
   add_foreign_key "locations", "projects"
   add_foreign_key "projects", "swatches"
   add_foreign_key "tags", "disciplines"
+  add_foreign_key "tags", "locations"
   add_foreign_key "tags", "tags", column: "parent_id"
 end

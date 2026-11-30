@@ -277,3 +277,16 @@ en:
     show:
       title:            "Issue"
       header:           "Issue: %{label}"
+  locations:
+    index:
+      title:            "Locations"
+      header:           "List of locations for %{scope_text}"
+    edit:
+      title:            "Edit Location"
+      header:           "Edit Location: %{label}"
+    new:
+      title:            "New Location"
+      header:           "New Location in %{scope_text}"
+    show:
+      title:            "Location"
+      header:           "Location: %{label}"

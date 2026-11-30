@@ -483,7 +483,7 @@ class TagTest < ActiveSupport::TestCase
   test "tag parent cannot reference itself" do
     @tag.parent = @tag
     refute @tag.valid?
-    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.models.tag.attributes.parent.self")
+    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.custom.self_reference")
   end
 
   test "tag parent cannot create circular reference" do
@@ -491,7 +491,7 @@ class TagTest < ActiveSupport::TestCase
     child.update!(parent: @tag)
     @tag.parent = child
     refute @tag.valid?
-    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.models.tag.attributes.parent.circular")
+    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.custom.circular_reference")
   end
 
   test "tag parent cannot be in a different project" do
@@ -500,6 +500,6 @@ class TagTest < ActiveSupport::TestCase
     other_tag = create(:tag, :unique_tag, discipline: other_discipline)
     @tag.parent = other_tag
     refute @tag.valid?
-    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.models.tag.attributes.parent.project")
+    assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.custom.cross_scope_reference", scope_name: Project.model_name.human)
   end
 end

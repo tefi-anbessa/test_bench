@@ -44,7 +44,6 @@
             <%= form_field(f, :suffix, label_cols: 3, control_cols: 3, data: { action: 'tag#updatePreview' },
                   id: 'tag_suffix' ) %>
             <%= form_field(f, :service, label_cols: 3, control_cols: 9) %>
-            <%= form_field(f, :location, label_cols: 3, control_cols: 9) %>
             <%= form_field(f, :notes, type: :text, label_cols: 3, control_cols: 9) %>
 
             <!-- Parent Tag - Tom Select-enhanced remote search (see
@@ -74,9 +73,14 @@
                 <div class="form-text"><%= t('.no_tagable_types') %></div>
               </div>
             <% end %>
+
+            <!-- @locations is read directly, not passed in as a local like the fields above -
+                 deliberate exception for select-dropdown collections. -->
+            <% collection = options_from_collection_for_select(@locations, :id, :label, tag.location_id) %>
+            <%= form_field(f, :location_id, type: :select, collection: collection) %>
           </div>
         </div>
-      </div>
+      </div> <!-- end tag card body -->
 
       <!-- Card Footer with Actions -->
       <div class="card-footer bg-transparent text-end p-2">

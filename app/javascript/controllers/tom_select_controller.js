@@ -55,6 +55,10 @@ export default class extends Controller {
     }
 
     if (this.hasUrlValue) {
+      // Show a preliminary batch of results (whatever the endpoint returns
+      // for a blank query) the first time the field is focused, rather than
+      // leaving the dropdown empty until the user types.
+      options.preload = "focus"
       options.load = (query, callback) => {
         const params = new URLSearchParams({ q: query, ...this.paramsValue })
         fetch(`${this.urlValue}?${params}`)

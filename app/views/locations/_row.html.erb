@@ -1,0 +1,29 @@
+<tr>
+  <% unless current_project %>
+    <td><%= row.project.code %></td>
+  <% end %>
+  <td><%= index_attribute(row, :name) %></td>
+
+  <td><%= index_attribute(row, :description, type: :text) %></td>
+
+  <td><%= index_attribute(row, :exposure, type: :enum_translated) %></td>
+
+  <td><%= index_attribute(row, :exposure_notes, type: :text) %></td>
+
+  <td><%= index_attribute(row, :corrosivity, type: :enum_translated) %></td>
+
+  <td><%= index_attribute(row, :corrosivity_notes, type: :text) %></td>
+  <td><%= index_attribute(row, :parent, type: :association) %></td>
+  <td>
+    <% if policy(row).show? %>
+      <%= nav_button(action: :show, record: row, icon_only: true) %>
+    <% end %>
+    <% if policy(row).edit? %>
+      <%= nav_button(action: :edit, record: row, path: edit_location_path(row), icon_only: true) %>
+    <% end %>
+    <% if policy(row).destroy? %>
+      <%= nav_button(action: :delete, record: row, icon_only: true) %>
+    <% end %>
+  </td>
+</tr>
+       

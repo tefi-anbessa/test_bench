@@ -19,8 +19,7 @@
 
         <!-- New Button (Right) -->
         <div class="col-2 align-content-end">
-<%- new_policy_target = @nesting == :tagable ? "@discipline.tags.build()" : new_build(@nesting) -%>
-          <%% if policy(<%= new_policy_target %>).new? %>
+          <%% if policy(<%= new_build(@nesting) %>).new? %>
             <%%= nav_button(action: :new, path: <%= new_path(@nesting) %>, record: <%= new_build(@nesting) %>) %>
           <%% end %>
         </div>
@@ -30,9 +29,6 @@
     <div class="card-body">
       <div class="row search-form">
 <%- case @nesting -%>
-<%- when :tagable -%>
-        <%%= search_form_for @q, url: discipline_tagables_path(@discipline) do |f| %>
-          <%%= hidden_field_tag :tagable_type, <%= class_name %> %>
 <%- when :none -%>
         <%%= search_form_for @q do |f| %>
 <%- else -%>
@@ -50,25 +46,15 @@
       </div>
 
       <!-- <% human_name %> -->
-<%- if @nesting == :tagable %>
-      <!-- Policies for tagables are invariate over the scope , so no need to look up policy for each record. -->
-      <%% can_show = policy(@discipline.tags.build()).show? %>
-      <%% can_edit = policy(@discipline.tags.build()).edit? %>
-      <%% can_delete = policy(@discipline.tags.build()).destroy? %>
-<%- end -%>
       <table id='<%= table_name %>' class='table table-responsive table-condensed table-striped table-hoverable table-bordered' >
         <%%= render '<%= File.join(controller_file_path, "header") %>' %>
         <tbody>
           <%% @<%= plural_name %>.each do |row| %>
-<%- if @nesting == :tagable %>
-            <%%= render '<%= File.join(controller_file_path, "row") %>', row: row, can_show: can_show, can_edit: can_edit, can_delete: can_delete %>
-<%- else %>
             <%%= render '<%= File.join(controller_file_path, "row") %>', row: row %>
-<%- end %>
           <%% end %>
         </tbody>
       </table>
-    <div class="card-footer">
+    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
       <%%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
       <%%== pagy_info(@pagy) %>
       <%%== pagy_limit_selector_js(@pagy) %>

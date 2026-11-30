@@ -84,8 +84,8 @@ The tag model provides the following functionality:
      git commit -m "checkpoint before generator trial"
      ```
 
-  2. Run the generator (`--pretend` first if you want to preview before committing to it for real).
-  3. To revert back to the checkpoint, restore tracked files with a hard reset, then remove the generator's untracked output interactively rather than with a blind `-f`:
+  1. Run the generator (`--pretend` first if you want to preview before committing to it for real).
+  1. To revert back to the checkpoint, restore tracked files with a hard reset, then remove the generator's untracked output interactively rather than with a blind `-f`:
 
      ```bash
      git reset --hard HEAD
@@ -95,7 +95,7 @@ The tag model provides the following functionality:
      `git reset --hard HEAD` only touches tracked files and resets them to the exact checkpoint commit - safe, since there's no merge involved and nothing is lost as long as the checkpoint has everything you want kept. **This also means: commit everything you want to keep before running it, including edits unrelated to the current generator trial - it resets the whole repository to the checkpoint, not just the files the trial touched.**
 
      `git clean -i` (interactive mode) lists every untracked file/directory under the given paths and lets you choose what to remove, rather than deleting blindly. Scoping it to the directories a generator actually writes to (`app/ test/ config/ db/migrate/`, adjust as needed - the module and scaffold generators create new, untracked files under `config/constants/` and `config/locales/` too, not just `app/`/`test/`) also means it physically can't touch unrelated untracked work sitting elsewhere in the repo.
-  4. **Never run `git clean -f`/`-fd` without either `-i` or a prior `-n` dry run, and never run it unscoped (no paths) across the whole repo.** Untracked files have no git-based recovery path at all once deleted this way - not even `git fsck` can find them, since they were never staged.
+  1. **Never run `git clean -f`/`-fd` without either `-i` or a prior `-n` dry run, and never run it unscoped (no paths) across the whole repo.** Untracked files have no git-based recovery path at all once deleted this way - not even `git fsck` can find them, since they were never staged.
 * This procedure also works for correcting bugs found in a generator itself: commit the fix, retry the generator, and reset-and-clean again if the output still isn't right - without needing `destroy` at all.
 
 ## MODULE GENERATOR
@@ -375,7 +375,7 @@ No helper file is created.
 
     The generator shall provide a success message if the file edit is completed. If the file is not found, the generator shall log an error message.
 
-2. For each locale in I18n.available_locales, the generator shall edit the matching views translations file, appending the model name at the end of the file, with the standard actions translations. Example:
+1. For each locale in I18n.available_locales, the generator shall edit the matching views translations file, appending the model name at the end of the file, with the standard actions translations. Example:
 
     ```yml
         requests:
@@ -399,11 +399,11 @@ No helper file is created.
 
 #### Preparation
 
-Usage is explained using the example used by the generator test, which covers all types and options. The generator can be run entirely from the command line, or using a definitions file. The choice is largely down to complexity of the target datasheet. Using a definition file provides the added benefit of recording the "starting point" in git history.
+Usage is explained using the example used by the generator test, which covers all types and options. The generator can be run entirely from the command line, or using a definitions file. The choice is largely down to complexity of the target model1. Using a definition file provides the added benefit of recording the "starting point" in git history.
 
 1. Before running this complex generator, it is strongly recommended to commit all changes to git, so there is a safe return point if things get messy. Generators can be partly reversed with destroy action, but this does not undo the edits made (in fact destroy repeats the edits), nor does it remove migrations because they are timestamped. The safest way for recovering is to use git.
 
-2. The second and most important step is to make a list of all the model's attributes, determine their types, and record the options required. Include all the necessary fields required to specify items of the new type. Unless the model is very simple, it is recommended to use an editor to prepare either the command line or a definition file.
+1. The second and most important step is to make a list of all the model's attributes, determine their types, and record the options required. Include all the necessary fields required to specify items of the new type. Unless the model is very simple, it is recommended to use an editor to prepare either the command line or a definition file.
 
     * Field names must be valid ruby identifiers.
 
@@ -441,13 +441,13 @@ Usage is explained using the example used by the generator test, which covers al
         * :si is only available for :float and :decimal types. The value must be a boolean. When true, the show views will scale the value to an engineering value between 1 and 1000, and use the scale to add the appropriate SI prefix to the units.
         * :step is only available for number types (:integer, :bigint, :float, :decimal). The value must be a decimal. It is used for number fields on forms only. Use with caution with real numbers: the step option causes input to be rejected if it does not fall exactly on a step value.
 
-3. Note that enum field option keys become class methods for the model, so have to be unique across the whole class, and may not include Ruby method names. "None" is an easy trap to fall into, but is a standard class method so cannot be used as an option. For this reason the generator adds the prefix option in the model definition.
+1. Note that enum field option keys become class methods for the model, so have to be unique across the whole class, and may not include Ruby method names. "None" is an easy trap to fall into, but is a standard class method so cannot be used as an option. For this reason the generator adds the prefix option in the model definition.
 
-4. The generator has dependencies, which should automatically be met if the module generator has been used for setting up the module (for a namespaced model). Refer to the module generator documentation to see what is expected, and check that all requirements are in place.
+1. The generator has dependencies in the folders structure, which should automatically be met if the module generator has been used for setting up the module (for a namespaced model). Refer to the module generator documentation to see what is expected, and check that all requirements are in place.
 
-5. The generator uses the `SEARCHABLE_TYPES`/`INDEX_TYPES` constants in [scaffold_helper.rb](../lib/generators/project_assistant/shared/scaffold_helper.rb) to make assumptions on how to present the various field types. Only field types in `SEARCHABLE_TYPES` will have search fields on the index view. Only field types in `INDEX_TYPES` will appear in the index view. If these assumptions don't suit the model being generated, it is acceptable to edit these constants temporarily, but ensure they are restored when complete. For minor differences, it may be easier to edit the generated scaffold after the run, but be aware of the dependencies: test files need to match the code files.
+1. The generator uses the `SEARCHABLE_TYPES`/`INDEX_TYPES` constants in [scaffold_helper.rb](../lib/generators/project_assistant/shared/scaffold_helper.rb) to make assumptions on how to present the various field types. Only field types in `SEARCHABLE_TYPES` will have search fields on the index view. Only field types in `INDEX_TYPES` will appear in the index view. If these assumptions don't suit the model being generated, it is acceptable to edit these constants temporarily, but ensure they are restored when complete. For minor differences, it may be easier to edit the generated scaffold after the run, but be aware of the dependencies: test files need to match the code files.
 
-6. With all the fields ready, it's time to prepare the command line.
+1. With all the fields ready, it's time to prepare the command line.
 
 #### Command with Definition File
 
@@ -466,7 +466,7 @@ You can type the command directly into a terminal, but if you are building a lar
 Here is the example command line tweaked using the generator test arguments:
 
   ```bash
-  rails generate project_assistant:scaffold ChangeManagement::Request name:string:required:valid="Test_name" description:text:valid="Factory_generated_description" selector:enum:keys=["s1","s2","s3"] status:enum_translated:keys=["draft","published","archived"] sort_order:integer:index:valid=100 power:float:precision=4:units=m:si=true:valid=5.555 money:decimal:precision=5:scale=2:valid=1.55 switch:boolean birthday:date created:datetime flex_field:jsonb code:string:uniq parent:references owner:belongs_to:required=true --nesting=project
+  rails generate project_assistant:scaffold ChangeManagement::Request name:string:required:valid="Test_name" description:text:valid="Factory_generated_description" selector:enum:keys=["s1","s2","s3"] status:enum_translated:keys=["draft","published","archived"] sort_order:integer:index:valid=100 power:float:precision=4:units=m:si=true:valid=5.555 money:decimal:precision=5:scale=2:valid=1.55 switch:boolean birthday:date created:datetime flex_field:jsonb code:string:uniq=[parent,owner] parent:references owner:belongs_to:required=true --nesting=project
   ```
 
 Note the limitations of the command line: no spaces allowed. This mainly affects string option values: you cannot have multi-word valid values. Also be sure there are no spaces in the enum value arrays. Note also the option-order requirement above: `--nesting` goes at the end, after every field argument.
@@ -483,16 +483,34 @@ Run the generator command using the --pretend option (or simply -p) first. This 
 
 1. If using guard for testing, it is probably better to exit before completing follow up, as some edits will trigger lots of failing tests.
 
-2. Open the model file (in our example app/models/change_management/request.rb).
+1. In case any of the following checks reveal mistakes in the generator command line or definition file, it is probably easier to undo the generation and repeat. When this happens using a definition file, it is easy to lose track of the tweaks made to the file. To avoid this, first save the definition file outside git tracked folders, e.g. the tmp/ folder:
 
-    * Check that associations are correctly defined for :references fields. The generator adds `belongs_to` statements, but no options. These must be added if required. The generator assumes that the referenced class is in the same module/sub-module as the generated model. Add the inverse relation (has_many or has_one) to the referenced model, then save and close that file.
+    ```bash
+    cp lib/generators/project_assistant/scaffold/definitions/definition_file.yml tmp/definition_file.yml.bak
+    ```
+
+    Then, run:
+
+    ```bash
+    git reset --hard HEAD
+    git clean -i app/ test/ config/ db/migrate/
+    cp tmp/definition_file.yml.bak lib/generators/project_assistant/scaffold/definitions/definition_file.yml
+    ```
+
+    That last line restores the definition file to its latest tweaked state, undoing the part of the reset you didn't want. Now edit the definition file and generate again.
+
+1. Open the model file (in our example app/models/change_management/request.rb).
+
+    * Check that associations are correctly defined for :references and :belongs_to fields, and for the chosed nesting option (if any). The generator adds `belongs_to` statements. The generator assumes that the referenced class is in the same module/sub-module as the generated model.
+    * Except for :project nesting, add the inverse relation (has_many or has_one) to the referenced model. Typically, the inverse relation for `belongs_to` should include `dependent: :destroy` or `dependent: :nullify`. Save and close the associated model file. (Project nesting inverse relation is added by the generator.)
     * Check that any required :enum and :enum_translated type fields are specified as enum with reference to the constants defining the field options.
     * Check that the fields with :required option have presence validations.
     * Add any other validations required, such as range limits, numericality, format, etc.
+    * Add any required public methods such as label and long label.
     * If the `ransackable_attributes` line is too long, split it after a comma for ease of reading.
     * Check that `ransackable_associations` meet requirements.
 
-3. Open the module constants file (in our example config/constants/change_management.yml).
+1. Open the module constants file (in our example config/constants/change_management.yml).
 
     * There should be a new key for the model (request: in our example)
     * For each enum field, there should be a line with the field name as key.
@@ -501,21 +519,21 @@ Run the generator command using the --pretend option (or simply -p) first. This 
       * Note this prefix only affects the class method names, it doesn't change the values that are displayed in forms or views.
     * Save the model file and the module constants file.
 
-4. Open the default locale file for models (in our example config/locales/change_management/en/en.change_management.models.yml).
+1. Open the default locale file for models (in our example config/locales/change_management/en/en.change_management.models.yml).
 
     * Check that the model translation and all field translations are included as expected. The translations have been defaulted using Rails' `humanize` method, but they can be edited as required.
     * For any enum_translated fields, there should be a key for the options as plural of the field name, and a line for each option. Again, the translations are defaulted using Rails' humanize method.
     * Edit the translations for all locales (this can be deferred and passed to translators).
     * Save and close all the model translation files.
 
-5. Open the default locale file for views (in our example config/locales/change_management/en/en.change_management.views.yml).
+1. Open the default locale file for views (in our example config/locales/change_management/en/en.change_management.views.yml).
 
     * Check that the view translations are included as expected. The translations have been defaulted using Rails `humanize` method, but they can be edited as required.
     * In particular, the header for the index page should be checked to match group noun expectations for the model. For example, cables use schedule, instruments typically use index, others may use list, catalog, etc.
     * Edit the translations for all locales (this can be deferred and passed to translators).
     * Save and close all the view files.
 
-6. Open the migration file (which should be the last migration created), in our example db/migrate/20251226040639_create_change_management_requests.rb.
+1. Open the migration file (which should be the last migration created), in our example db/migrate/20251226040639_create_change_management_requests.rb.
 
     * Check all fields are included as expected.
     * Check index and uniq/unique options have been correctly implemented.
@@ -526,7 +544,7 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Other options are available, but not usually required. Refer to [http://api.rubyonrails.org/classes/ActiveRecord/ConnectionAdapters/SchemaStatements.html#method-i-add_column]
     * Save and close the migration file, then in a terminal, run `rails db:migrate`.
 
-7. Open the factory file (in our example test/factories/change_management/requests.rb).
+1. Open the factory file (in our example test/factories/change_management/requests.rb).
 
     * Check all fields are included as expected.
     * Ensure a valid value has been provided for any required fields, as the factory setup is used in testing and tests will fail if no value is entered.
@@ -535,7 +553,7 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * In the terminal, run `rails test test/factories_test.rb` and ensure there are no errors related to the present model.
     * Close the factory file.
 
-8. Open the model test file (in our example `test/models/change_management/request_test.rb`).
+1. Open the model test file (in our example `test/models/change_management/request_test.rb`).
 
     * Check that validations are tested for required fields.
     * Add tests for any other validations that have been added.
@@ -545,11 +563,11 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * In the terminal, run the test (in our example `rails test test/models/change_management/request_test.rb`).
     * Clear any errors before proceeding, then close the model test file.
 
-9. Unless the new model has special permissions requirements, the policy and policy_test files should not need editing.
+1. Unless the new model has special permissions requirements, the policy and policy_test files should not need editing.
 
     * Run the policy test (in our example `test/policies/change_management/request_policy_test.rb`).
 
-10. Open the controller file for review.
+1. Open the controller file for review.
 
     * This is the dedicated controller (in our example `app/controllers/change_management/requests_controller.rb`).
     If the safe params line (`resource_params`) is too long, insert new lines after commas as required so it is readable. Add any required additional functionality for form setup, create, or update in `setup_additional_form_data`/`after_create_hook`/`after_update_hook`.
@@ -558,11 +576,11 @@ Run the generator command using the --pretend option (or simply -p) first. This 
        * If the model has other requirements (for example, a model whose create also builds child records), this can be built into `after_create_hook` and `after_update_hook`.
     * Save and close the controller file.
 
-11. Open the routes file config/routes.rb.
+1. Open the routes file config/routes.rb.
 
     * The generator should have added one `resources :#{plural_name}` line for the new model. If the model is namespaced and its module already has its own `namespace :#{module_name} do ... end` block in the same routes section, it's tidier to move the generated line into that namespace list along with the module's other models, then remove the line the generator added. Save and close the routes file.
 
-12. Open the controller test file (in our example `test/controllers/change_management/requests_controller_test.rb`).
+1. Open the controller test file (in our example `test/controllers/change_management/requests_controller_test.rb`).
 
     * The controller test has a method called `create_params` which sets the expected params from a form submission for testing. Check there is an entry for each field. Ensure that any field with the :required option has a valid value set.
     * The controller test has a method called `invalid_param` which sets up a failing test, to test controller validation failure paths. Set one parameter to an invalid state here. It could be setting a required field to nil, or out of range, or an enum to a value not included in the enum options.
@@ -572,12 +590,12 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Save the controller test file, then run the controller tests (in our example `rails test test/controllers/change_management/requests_controller_test.rb`).
     * Clear any errors before proceeding, then save and close the controller test file.
 
-13. If the model is electrical and has load information, edit the [electrical constants file](../config/constants/electrical.yml).
+1. If the model is electrical and has load information, edit the [electrical constants file](../config/constants/electrical.yml).
 
     * Under the key `loadable:` add a new line with the new model class.
     * Save and close the electrical constants file.
 
-14. With the controller tests working, it is time to test the model in dev.
+1. With the controller tests working, it is time to test the model in dev.
 
     * Start (or restart) the dev server.
     * Open a browser and navigate to local_host:3000.
@@ -591,7 +609,7 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Also through the process, there may have been parts of the model that didn't meet expectations. Log them, and build a correction process.
     * Depending on the complexity of change required, the correction process might entail using git to revert the whole generation, modify the arguments, and repeat the generation and checking process.
 
-15. When any necessary corrections are complete, open the system test file (in our example `test/system/change_management/requests_system_test.rb`).
+1. When any necessary corrections are complete, open the system test file (in our example `test/system/change_management/requests_system_test.rb`).
 
     * System tests are abstracted by nesting option, so all models sharing a nesting value follow the same basic tests.
     * The field sets in the system test are set up by the generator according to the `SEARCHABLE_TYPES`/`INDEX_TYPES` constants in [scaffold_helper.rb](../lib/generators/project_assistant/shared/scaffold_helper.rb). Any special field types will need to be coded in the provided hooks. For example, a model may have a float field that the form presents as a select. The generator doesn't know how this works, so the system test has to set that field specially.
@@ -667,10 +685,10 @@ Prepare the field list as for the scaffold generator (see [Preparation](#prepara
     * For electrical tagable models with load information (most), add `include Electrical::Demandable` directly after `include Tagable`.
     * [TODO future: similar for process module].
     * Apply the same checks as for the scaffold generator (associations, enum prefixes, validations, ransackable lists).
-2. Open the extension file (in our example `app/controllers/electrical/heater_extension.rb`), which is mixed into the shared `TagablesController`. There is no dedicated controller to review. Check `tagable_params`, and add any form setup or create and update behaviour to the hooks.
-3. Run the migration with `rails db:migrate`, then check `db/schema.rb`.
-4. Run the model test and the system test for the new model.
-5. In dev, the show view should have a dropdown card for the item's tag. Open it, and navigate to the tag. The tag view should have a dropdown card for the tagable model.
+1. Open the extension file (in our example `app/controllers/electrical/heater_extension.rb`), which is mixed into the shared `TagablesController`. There is no dedicated controller to review. Check `tagable_params`, and add any form setup or create and update behaviour to the hooks.
+1. Run the migration with `rails db:migrate`, then check `db/schema.rb`.
+1. Run the model test and the system test for the new model.
+1. In dev, the show view should have a dropdown card for the item's tag. Open it, and navigate to the tag. The tag view should have a dropdown card for the tagable model.
 
 ## IMPORT GENERATOR
 
@@ -764,9 +782,9 @@ The generator shall create these files:
 
 1. Commit or otherwise safeguard current work first, same as for the scaffold generator - this generator edits several existing files in place.
 
-2. Confirm the target model already meets the Prerequisites above. Run with `--pretend` first if unsure; every validation step reports a clear error and aborts before touching anything if something's missing.
+1. Confirm the target model already meets the Prerequisites above. Run with `--pretend` first if unsure; every validation step reports a clear error and aborts before touching anything if something's missing.
 
-3. Decide whether the model is a plain discipline-resource or a tagable delegated type, and pass `--tagable` accordingly.
+1. Decide whether the model is a plain discipline-resource or a tagable delegated type, and pass `--tagable` accordingly.
 
 #### Running the Command
 
@@ -779,15 +797,15 @@ Run with `--pretend` first, exactly as for the scaffold generator, to see every 
     * The `own_column_definitions`/`column_definitions` method is only a starting point - review every label, add any `:aliases` a real spreadsheet header might realistically use, and add a `:coercer` for anything that isn't a plain string (see `Import::Electrical::Motors` for a worked example, including an enum coercer that normalizes case/spacing before matching an enum key).
     * If the generator flagged any non-discipline foreign keys as unresolved (printed at the end of the run), decide how each should be resolved - the generator never guesses at natural-key semantics for these.
 
-2. Add the suggested `IMPORTABLE_ATTRIBUTES` constant to the model (the generator prints the exact line to add, derived from the host controller's own strong params).
+1. Add the suggested `IMPORTABLE_ATTRIBUTES` constant to the model (the generator prints the exact line to add, derived from the host controller's own strong params).
 
-3. For a non-tagable model, open the controller file and confirm the injected `importer_key`/`authorize_import!` methods are correct, and that the extended `before_action` lists still make sense.
+1. For a non-tagable model, open the controller file and confirm the injected `importer_key`/`authorize_import!` methods are correct, and that the extended `before_action` lists still make sense.
 
-4. Open the generated view file, fixture, and three test files, and run each test file individually (per this project's own testing convention - never combine multiple files in one `rails test` invocation). Adjust the fixture/tests as needed - the generator's own auto-filled sample values are a starting point, not guaranteed to be meaningful for every model's own validations (e.g. an enum column needs a real key, not a generic placeholder string).
+1. Open the generated view file, fixture, and three test files, and run each test file individually (per this project's own testing convention - never combine multiple files in one `rails test` invocation). Adjust the fixture/tests as needed - the generator's own auto-filled sample values are a starting point, not guaranteed to be meaningful for every model's own validations (e.g. an enum column needs a real key, not a generic placeholder string).
 
-5. For `--tagable`, note that `Import::TagableBase` already provides two things for free, with nothing to add here: optional Tag-level columns (Service/Stage/Location/Tag Notes) that can also be set while importing, and an opt-in "create tags that don't exist" checkbox on the mapping page. Just be aware they're available on the generated import form.
+1. For `--tagable`, note that `Import::TagableBase` already provides two things for free, with nothing to add here: optional Tag-level columns (Service/Stage/Location/Tag Notes) that can also be set while importing, and an opt-in "create tags that don't exist" checkbox on the mapping page. Just be aware they're available on the generated import form.
 
-6. Test the feature in dev: start the server, sign in, navigate to the model's own index view, and confirm the new Import button reaches the upload form, walks through mapping -> review -> commit, and lands back on the index view with the new/updated record(s) visible.
+1. Test the feature in dev: start the server, sign in, navigate to the model's own index view, and confirm the new Import button reaches the upload form, walks through mapping -> review -> commit, and lands back on the index view with the new/updated record(s) visible.
 
 Congratulations! The model can now be bulk-imported from a spreadsheet.
 
@@ -880,13 +898,13 @@ rails generate project_assistant:add_field <Model> <field_spec> [--force] [--pre
 
 #### Validation
 
-Three things are hard preconditions - checked before anything is touched, and `--force` has no effect on any of them, because they aren't "couldn't match a pattern" failures, they're "there is nothing to add":
+Three things are hard preconditions - checked before anything is touched, and `--force` has no effect on any of them:
 
 * The model/class must resolve to a real, loaded `ActiveRecord::Base` subclass.
 * The field name must **not** already exist as a column or association on it - the mirror of the remove generator's "must exist" check.
 * The field spec must pass the same validation the scaffold generator's own field parsing applies (valid type, valid options for that type, `:ip` rejected as tagable-only).
 
-One more hard precondition is specific to this generator: **`required:` without `valid:` is refused outright**, for an attribute field. A required field being added to a table that may already have rows needs an explicit value to backfill existing rows with before the column can be made `NOT NULL`, and this generator will not invent one - that would mask exactly the kind of coding error this project's own "don't invent default values" convention exists to catch. Add `:valid=<value>` to the field spec, or drop `:required` and enforce it going forward only. This check doesn't apply to a required *association* - see Touchpoints below for why.
+One more hard precondition is specific to this generator: **`required:` without `valid:` is refused outright**, for an attribute field. A required field being added to a table that may already have rows needs an explicit value to backfill existing rows with before the column can be made `NOT NULL`, and this generator will not invent one. Add `:valid=<value>` to the field spec, or drop `:required` and enforce it going forward only. This check doesn't apply to a required *association* - see Touchpoints below for why.
 
 #### Verify-then-insert
 

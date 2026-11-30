@@ -58,12 +58,21 @@ module ProjectAssistant
 nr: "Not Required"
         YAML
       
-      # Create clean tagable.yml
-      File.write(File.join(destination_root, 'config', 'constants', 'tagable.yml'), <<~YAML)
-        tagable:
-          # Document
+      # Create clean core models locale file, with one pre-existing entry,
+      # for a non-namespaced model's insert_translations to edit.
+      FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
+      File.write(File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml'), <<~YAML)
+        en:
+          activerecord:
+            models:
+              existing_core_model:
+                one: "Existing Core Model"
+                other: "Existing Core Models"
+            attributes:
+              existing_core_model:
+                name: "Name"
         YAML
-      
+
       # Ensure test app includes config/application.rb
       File.write(File.join(destination_root, 'config/application.rb'), <<~RUBY
         module TestApp
@@ -397,7 +406,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -426,7 +435,7 @@ nr: "Not Required"
         end
       end
       # Core factory
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -471,7 +480,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -514,7 +523,7 @@ nr: "Not Required"
         end
       end
       # Core policy: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -544,7 +553,7 @@ nr: "Not Required"
         end
       end
       # Core policy: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -566,23 +575,14 @@ nr: "Not Required"
         # Reset the namedbase substitutes
         name_setup_for_test
         run_generator [@class_name, *@args, "--nesting=#{nesting}"]
-        case nesting 
-        when :tagable
-          extension_file = File.join(destination_root, 'app', 'controllers', @folder, 
-            "#{@singular_name}_extension.rb")
-          assert_file extension_file do |content|
-            test_assertions_controller_extension(content)
-          end
-        else
-          controller_file = File.join(destination_root, 'app', 'controllers', @folder, 
-            "#{@plural_name}_controller.rb")
-          assert_file controller_file do |content|
-            test_assertions_controller(content, nesting)
-          end
+        controller_file = File.join(destination_root, 'app', 'controllers', @folder,
+          "#{@plural_name}_controller.rb")
+        assert_file controller_file do |content|
+          test_assertions_controller(content, nesting)
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -648,7 +648,7 @@ nr: "Not Required"
       end
 
       # Core views: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -717,7 +717,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -747,7 +747,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -771,18 +771,11 @@ nr: "Not Required"
         run_generator [@class_name, *@args, "--nesting=#{nesting}"]
         routes_file = File.join(destination_root, "config", "routes.rb")
         assert_file routes_file do |content|
-          case nesting
-          when :tagable
-            refute_match(/resources\s+:#{@plural_name}/, content)
-          when :none
-            assert_match(/resources\s+:#{@plural_name}/, content)
-          else
-            assert_match(/resources\s+:#{@plural_name}/, content)
-          end
+          assert_match(/resources\s+:#{@plural_name}/, content)
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -813,7 +806,7 @@ nr: "Not Required"
         end
       end
       # Core model: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -850,7 +843,7 @@ nr: "Not Required"
         end
       end
       # Core controller: Set class name without namespace module
-      @nesting_options.excluding(:tagable).each do |nesting|
+      @nesting_options.each do |nesting|
         @class_name = original_model_class_name + nesting.to_s.classify
         # Reset the namedbase substitutes
         name_setup_for_test
@@ -897,6 +890,28 @@ nr: "Not Required"
             assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
           end
         end
+      end
+    end
+
+    test "nests a non-namespaced (core) model's translations correctly" do
+      # Regression test: insert_translations used to indent a new model's
+      # own key one level too shallow for a non-namespaced model (correct
+      # by coincidence for a single-level-namespaced one), making it a
+      # sibling of models:/attributes: instead of their child - silently
+      # merging its content into whatever key preceded it. Loose
+      # substring/regex assertions can't catch that; only an actual parse
+      # of the YAML structure can.
+      core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
+      @class_name = @model_class_name
+      name_setup_for_test
+      run_generator [@class_name, *@args, "--nesting=none"]
+
+      activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
+      assert_equal "Existing Core Model", activerecord.dig("models", "existing_core_model", "one")
+      assert_equal @human_name, activerecord.dig("models", @singular_name, "one")
+      assert_equal "Name", activerecord.dig("attributes", "existing_core_model", "name")
+      @fields.each do |field|
+        assert_equal field[:name].humanize, activerecord.dig("attributes", @singular_name, field[:name].to_s)
       end
     end
 

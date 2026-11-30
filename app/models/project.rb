@@ -3,6 +3,7 @@ class Project < ApplicationRecord
   # === Mixins ===
 
   # === Constants ===
+  VALID_CODE_REGEX = /[A-Z][A-Z]/
 
   # === Gem macros ===
   # Rolify can set roles scoped to project
@@ -23,13 +24,15 @@ class Project < ApplicationRecord
   has_many :documents, through: :disciplines
   has_many :doc_types, through: :disciplines
   has_many :cable_types, through: :disciplines
-  has_many :change_management_requests, class_name: "ChangeManagement::Request", dependent: :destroy
-
+  has_many :change_management_requests, 
+              class_name: "ChangeManagement::Request", 
+              dependent: :destroy
+  has_many :locations, dependent: :destroy
+  
   # === Scopes ===
   scope :ordered, -> { order(:code) }
 
   # === Validations ===
-  VALID_CODE_REGEX = /[A-Z][A-Z]/
   validates :code,        presence: true, length: { is: 2},
                           format: { with: VALID_CODE_REGEX },
                           uniqueness: true

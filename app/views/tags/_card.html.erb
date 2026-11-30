@@ -15,7 +15,7 @@
 
     <%= show_attribute(tag, :stage) %>
     <%= show_attribute(tag, :service) %>
-    <%= show_attribute(tag, :location) %>
     <%= show_attribute(tag, :notes, type: :text) %>
-  </div>
+      <%= show_attribute(tag, :location, type: :association) %>
+  </div> <!-- end container-fluid -->
 <% end %>

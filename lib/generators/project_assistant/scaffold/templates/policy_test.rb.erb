@@ -18,21 +18,21 @@ module <%= module_name %>
 <%- when :project -%>
       setup_project_resources
 <%- when :discipline -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_discipline_resources
       setup_accredited_users
 <%- when :tag -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_tags
       setup_nested_discipline_resources(:tag, @tag, @other_tag)
       setup_accredited_users
 <%- when :document -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_documents
       setup_nested_discipline_resources(:document, @document, @other_document)
       setup_accredited_users
 <%- when :issue -%>
-      setup_disciplines
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
       setup_documents
       setup_issues
       setup_nested_discipline_resources(:issue, @issue, @other_issue)

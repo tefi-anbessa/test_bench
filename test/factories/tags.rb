@@ -2,13 +2,16 @@
 
 FactoryBot.define do
   factory :tag do
+    # Attributes
     prefix { 'AA' }  # Default prefix if not provided
     sequence(:serial) { |n| n % 10000 }  # 0-9999
     suffix { '' }    # Default suffix if not provided
     service { "Test #{prefix}-#{'%04d' % serial}#{suffix}" }
     stage { 0 }  # Default stage to 0
     notes { Faker::Lorem.paragraph(sentence_count: 2) }
-    location { Faker::Lorem.words(number: 2).join(' ') }
+
+    # Associations
+    association :location
     association :discipline
 
     # Allow passing project through to discipline

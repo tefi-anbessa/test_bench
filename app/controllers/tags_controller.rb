@@ -102,6 +102,7 @@ class TagsController < ApplicationController
       @safe_tagable_types = Tag.safe_tagable_types
       @schema = @discipline.schema_for_form.with_indifferent_access
       @parts = @tag.prefix_parts
+        @locations = policy_scope(Location)
     end
 
     def resource_params

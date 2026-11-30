@@ -27,17 +27,6 @@
         <div class="row justify-content-center">
           <div class="col-12 col-md-10 col-lg-8 col-xl-6">        <!-- Adjust to fit field width requirements -->
 
-<%- if @nesting == :tagable %>
-            <!-- Tag -->
-            <%% if tag.persisted? %>
-              <%%= render'tags/tag', tag: tag, swatch: swatch %>
-            <%% else %>
-              <%%= f.fields_for tag do |tag_f| %>
-                <%%= render 'tags/form_nested', tag_f: tag_f, tag: tag %>
-              <%% end %>
-            <%% end %>
-            <%%= hidden_field_tag :tagable_type, tag.tagable_type %>
-<%- end -%>
             <!-- <%= human_name %> Details -->
             <div class="card mb-1" style="<%%= card_styles(@swatch) %>">
               <div class="card-header p-2" style="<%%= card_header_styles(@swatch) %>">
@@ -72,8 +61,10 @@
     <%- when :enum_translated -%>
                 <%%= form_field(f, :<%= field[:name] %>, type: :enum_translated<%= ", #{opts}" unless opts.empty? %>) %>
     <%- when :references, :belongs_to -%>
-                <%% collection = options_for_select(<%= field[:name].pluralize %>, selected: <%= singular_name %>.<%= field[:name] %>_id) %>
-                <%%= form_field(f, :<%= field[:name] %>, type: :select, collection: collection<%= ", #{opts}" unless opts.empty? %>) %>
+                <!-- @<%= field[:name].pluralize %> is read directly, not passed in as a local like the fields above -
+                     deliberate exception for select-dropdown collections. -->
+                <%% collection = options_from_collection_for_select(@<%= field[:name].pluralize %>, :id, :label, <%= singular_name %>.<%= field[:name] %>_id) %>
+                <%%= form_field(f, :<%= field[:name] %>_id, type: :select, collection: collection<%= ", #{opts}" unless opts.empty? %>) %>
   <%- end -%>
 <%- end -%>
                 

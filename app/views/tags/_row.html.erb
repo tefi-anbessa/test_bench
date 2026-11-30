@@ -4,13 +4,13 @@
   <% end %>
   <td><%= row.stage %></td>
   <td><%= row.long_label %></td>
+  <td><%= index_attribute(row, :location, type: :association) %></td>
   <td>
     <span title="<%= row.notes %>">
       <%= truncate(strip_tags(row.notes.to_s), length: 20) %>
     </span>
   </td>
   <td><%= row.service %></td>
-  <td><%= row.location %></td>
   <td><%= row.parent.present? ? index_link(action: :show_tag, record: row.parent) : "-" %></td>
   <td><%= @children_counts ? @children_counts.fetch(row.id, 0) : row.children.count %></td>
   <td>

@@ -1,0 +1,17 @@
+name:
+  type: string
+  required: true
+  unique: project
+  valid: "Location Name"
+description:
+  type: text
+exposure:
+  type: enum_translated
+  keys: [other, controlled_atmosphere, indoor, outdoor_sheltered, outdoor_exposed]
+exposure_notes:
+  type: text
+corrosivity:
+  type: enum_translated
+  keys: [other, c1, c2, c3, c4, c5, cx]
+corrosivity_notes:
+  type: text
