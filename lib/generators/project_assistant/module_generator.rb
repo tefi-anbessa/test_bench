@@ -89,8 +89,10 @@ module ProjectAssistant
       dir_path = File.join(destination_root, 'config', 'locales', @full_path)
       empty_directory(dir_path)
 
-      # Create locales subfolder for each language
-      I18n.available_locales.each do |locale|
+      # Create locales subfolder for each full (non-region) language - a
+      # region variant relies on I18n's fallback chain instead of its own
+      # files (see config/locales/INTERNATIONALIZATION.md).
+      Locale.full_locales.each do |locale|
         language = locale.to_s
         dir_path = File.join(destination_root, 'config', 'locales', @full_path, language)
         empty_directory(dir_path)

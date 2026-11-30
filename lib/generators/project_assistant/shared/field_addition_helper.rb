@@ -789,7 +789,7 @@ module ProjectAssistant
         end
 
         def locale_touchpoints
-          I18n.available_locales.flat_map do |locale|
+          Locale.full_locales.flat_map do |locale|
             path = locale_model_file(locale)
             tab = "  "
 

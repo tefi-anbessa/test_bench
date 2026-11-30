@@ -282,7 +282,7 @@ module ProjectAssistant
 
     test "creates model translations" do
       run_generator [@class_name, *@args]
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
         models_file = File.join(destination_root, "config", "locales", @folder,
           locale.to_s, "#{locale}.#{@module_name.underscore}.models.yml")
         assert_file models_file do |content|
@@ -297,7 +297,7 @@ module ProjectAssistant
 
     test "creates views translations" do
       run_generator [@class_name, *@args]
-      I18n.available_locales.each do |locale|
+      Locale.full_locales.each do |locale|
         views_file = File.join(destination_root, "config", "locales", @folder,
           locale.to_s, "#{locale}.#{@module_name.underscore}.views.yml")
         assert_file views_file do |content|

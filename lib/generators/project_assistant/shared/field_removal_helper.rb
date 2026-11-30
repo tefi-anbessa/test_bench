@@ -393,7 +393,11 @@ module ProjectAssistant
         def form_view_touchpoints
           path = view_path("_form.html.erb")
           if @kind == :association
-            line_regex = /^[ \t]*<%\s*collection = options_for_select\(#{field_name.pluralize},.*?\n[ \t]*<%=\s*form_field\(f, :#{field_name},.*?%>\n/m
+            # Spans all four lines of the association block as one unit -
+            # the explanatory HTML comment, the options_from_collection_for_select
+            # line, and the form_field(..._id, type: :select, ...) line -
+            # see ScaffoldHelper's own form template for the exact shape.
+            line_regex = /^[ \t]*<!--\s*@#{field_name.pluralize}\s+is\s+read\s+directly.*?-->\n[ \t]*<%\s*collection\s*=\s*options_from_collection_for_select\(@#{field_name.pluralize},.*?\n[ \t]*<%=\s*form_field\(f, :#{field_name}_id,.*?%>\n/m
             [tp(
               key: :view_form, path: path,
               locate: ->(c) { c.match?(line_regex) },
@@ -750,7 +754,7 @@ module ProjectAssistant
         end
 
         def locale_touchpoints
-          I18n.available_locales.flat_map do |locale|
+          Locale.full_locales.flat_map do |locale|
             path = locale_model_file(locale)
             field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*".*?"\n/
 

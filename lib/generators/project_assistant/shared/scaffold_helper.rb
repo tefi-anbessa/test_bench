@@ -832,7 +832,7 @@ module ProjectAssistant
         # model translations file for each locale. No nesting-specific logic
         # anywhere in this method.
         def insert_translations
-          I18n.available_locales.each do |locale|
+          Locale.full_locales.each do |locale|
             if @namespaced
               translation_file = Pathname.new(File.join(destination_root, "config", "locales",
               folder, locale.to_s, "#{locale}.#{class_path[-1]}.models.yml"))
@@ -1218,7 +1218,7 @@ module ProjectAssistant
           else
             assert_includes content, "nav_button(action: :show, record: row, icon_only: true)"
             assert_includes content, "nav_button(action: :edit, record: row, path: edit_#{singular_table_name}_path(row), icon_only: true)"
-            assert_includes content, "nav_button(action: :destroy, record: row, icon_only: true)"
+            assert_includes content, "nav_button(action: :delete, record: row, icon_only: true)"
           end
         end
 
@@ -1326,7 +1326,8 @@ module ProjectAssistant
             when :enum_translated
               assert_match(/form_field\(f,\s*:#{field[:name]},\s*type:\s*:enum_translated/, content)
             when :references, :belongs_to
-              assert_match(/form_field\(f,\s*:#{field[:name]},\s*type:\s*:select/, content)
+              assert_match(/options_from_collection_for_select\(@#{field[:name].to_s.pluralize},\s*:id,\s*:label/, content)
+              assert_match(/form_field\(f,\s*:#{field[:name]}_id,\s*type:\s*:select/, content)
             when :ip
               assert_match(%r{render\s*["']shared/ip_rating["']}, content)
             end
