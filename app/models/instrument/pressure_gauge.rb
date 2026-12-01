@@ -6,18 +6,18 @@ module Instrument
 
   # === Constants ===
     # enum declarations
-    enum :measurement_type, Constants.instrument.pressure_gauge.measurement_type.to_h, prefix: true
+    enum :measurement_type, Constants.enums.measurement_type.to_h, prefix: true
     enum :pressure_unit, Constants.enums.pressure_unit.to_h, prefix: true
-    enum :fluid_phase, Constants.instrument.pressure_gauge.fluid_phase.to_h, prefix: true
-    enum :process_fluid, Constants.instrument.pressure_gauge.process_fluid.to_h, prefix: true
-    enum :accuracy_class, Constants.instrument.pressure_gauge.accuracy_class.to_h, prefix: true
-    enum :dial_size, Constants.instrument.pressure_gauge.dial_size.to_h, prefix: true
-    enum :connection_type, Constants.instrument.pressure_gauge.connection_type.to_h, prefix: true
-    enum :connection_size, Constants.instrument.pressure_gauge.connection_size.to_h, prefix: true
-    enum :case_material, Constants.instrument.pressure_gauge.case_material.to_h, prefix: true
-    enum :wetted_material, Constants.instrument.pressure_gauge.wetted_material.to_h, prefix: true
-    enum :movement_type, Constants.instrument.pressure_gauge.movement_type.to_h, prefix: true
-    enum :fill_fluid, Constants.instrument.pressure_gauge.fill_fluid.to_h, prefix: true
+    enum :fluid_phase, Constants.enums.fluid_phase.to_h, prefix: true
+    enum :process_fluid, Constants.enums.process_fluid.to_h, prefix: true
+    enum :accuracy_class, Constants.enums.accuracy_class.to_h, prefix: true
+    enum :dial_size, Constants.enums.dial_size.to_h, prefix: true
+    enum :connection_type, Constants.enums.connection_type.to_h, prefix: true
+    enum :connection_size, Constants.enums.connection_size.to_h, prefix: true
+    enum :case_material, Constants.enums.case_material.to_h, prefix: true
+    enum :wetted_material, Constants.enums.wetted_material.to_h, prefix: true
+    enum :movement_type, Constants.enums.movement_type.to_h, prefix: true
+    enum :fill_fluid, Constants.enums.fill_fluid.to_h, prefix: true
 
   # === Gem macros ===
 

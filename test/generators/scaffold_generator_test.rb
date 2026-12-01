@@ -74,7 +74,7 @@ enums:
                 other: "Existing Core Models"
             attributes:
               enums:
-                existing_shareds:
+                existing_shared:
                   foo: "Foo"
                   bar: "Bar"
               existing_core_model:
@@ -998,7 +998,7 @@ enums:
       activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
       assert_equal "Flavor", activerecord.dig("attributes", @singular_name, "flavor")
       refute activerecord.dig("attributes", @singular_name, "flavors")
-      assert_equal "Alpha", activerecord.dig("attributes", "enums", "brand_new_shareds", "alpha")
+      assert_equal "Alpha", activerecord.dig("attributes", "enums", "brand_new_shared", "alpha")
     end
 
     private

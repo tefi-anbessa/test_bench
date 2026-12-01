@@ -27,11 +27,11 @@ class CableType < ApplicationRecord
   enum :primary_role, Constants.cable.primary_roles.to_h, prefix: true
   enum :construction, Constants.cable.constructions.to_h
   enum :conductor_material, Constants.cable.conductor_materials.to_h
-  insulation_materials = Constants.cable.insulation_materials.to_h
-  enum :insulation, insulation_materials, prefix: true
-  enum :bedding, insulation_materials, prefix: true
+  cable_insulation_material = Constants.enums.cable_insulation_material.to_h
+  enum :insulation, cable_insulation_material, prefix: true
+  enum :bedding, cable_insulation_material, prefix: true
   enum :armour, Constants.cable.armour_materials.to_h, prefix: true
-  enum :sheath, insulation_materials, prefix: true
+  enum :sheath, cable_insulation_material, prefix: true
   enum :voltage_rating, Constants.cable.voltage_ratings.to_h
   enum :temperature_rating, Constants.cable.temperature_rating.each_with_index.to_h
   enum :fire_protection, Constants.cable.fire_protection.to_h

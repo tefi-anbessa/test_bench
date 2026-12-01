@@ -41,12 +41,78 @@ en:
       role:               "Role"
     attributes:
       enums:
-        pressure_units:
+        pressure_unit:
           bar: "bar"
           psi: "psi"
           kpa: "kPa"
           kgf_cm2: "kgf cm2"
           in_hg: "in Hg"
+          other: "Other"
+        measurement_type:
+          positive_pressure: "Positive pressure"
+          vacuum: "Vacuum"
+          absolute: "Absolute"
+          differential: "Differential"
+        fluid_phase:
+          gas: "Gas"
+          liquid: "Liquid"
+          other: "Other"
+        process_fluid:
+          air: "Air"
+          water: "Water"
+          oil: "Oil"
+          steam: "Steam"
+          other: "Other"
+        accuracy_class:
+          grade_1_0: "Grade 1.0"
+          grade_1_6: "Grade 1.6"
+          grade_2_5: "Grade 2.5"
+          other: "Other"
+        connection_type:
+          npt: "NPT"
+          bsp: "BSP"
+          flanged: "Flanged"
+          other: "Other"
+        connection_size:
+          in_1_4: "1/4\""
+          in_1_2: "1/2\""
+          in_3_4: "3/4\""
+          other: "Other"
+        case_material:
+          stainless_steel: "Stainless steel"
+          carbon_steel: "Carbon steel"
+          aluminium: "Aluminium"
+          phenolic: "Phenolic"
+          other: "Other"
+        wetted_material:
+          ss316: "SS316"
+          brass: "Brass"
+          monel: "Monel"
+          other: "Other"
+        movement_type:
+          bourdon_tube: "Bourdon tube"
+          diaphragm: "Diaphragm"
+          bellows: "Bellows"
+          other: "Other"
+        dial_size:
+          mm63: "63mm"
+          mm100: "100mm"
+          mm150: "150mm"
+          other: "Other"
+        fill_fluid:
+          none: "None"
+          glycerine: "Glycerine"
+          silicone: "Silicone"
+          other: "Other"
+        signal:
+          ma_4_20: "4-20mA"
+          voltage_1_5: "1-5V"
+          voltage_0_10: "0-10V"
+          other: "Other"
+        communication:
+          hart: "Hart"
+          profibus: "Profibus"
+          foundation_fieldbus: "Foundation Fieldbus"
           other: "Other"
       location:
         name: "Name"

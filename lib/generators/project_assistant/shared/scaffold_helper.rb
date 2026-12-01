@@ -984,7 +984,8 @@ module ProjectAssistant
           translated_new_fields.each do |field|
             name = shared_enum_name(field)
             indent = enums_match[1]
-            insertion_text = "#{indent}#{tab}#{name.to_s.pluralize}:\n"
+            # Singular - see ApplicationRecord#enum_translation_key.
+            insertion_text = "#{indent}#{tab}#{name}:\n"
             field[:options][:keys].each do |key|
               insertion_text += "#{indent}#{tab*2}#{key}: \"#{key.to_s.humanize}\"\n"
             end

@@ -16,7 +16,12 @@ class ApplicationRecord < ActiveRecord::Base
   def self.enum_translation_key(enum_name, enum_value)
     specific = "activerecord.attributes.#{model_name.i18n_key}.#{enum_name.to_s.pluralize}.#{enum_value}"
     return specific if I18n.exists?(specific)
-    "activerecord.attributes.enums.#{enum_name.to_s.pluralize}.#{enum_value}"
+    # Singular, not pluralized like the model-specific key above - that
+    # pluralization exists only to disambiguate an enum's options from the
+    # field's own label, translated as a sibling under the same model key.
+    # Nothing shares a key with an enum's own name under enums:, so there's
+    # nothing to disambiguate from - the key here is just the enum's name.
+    "activerecord.attributes.enums.#{enum_name}.#{enum_value}"
   end
 
   def self.human_enum_name(enum_name, enum_value)

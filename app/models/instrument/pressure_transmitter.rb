@@ -6,18 +6,18 @@ module Instrument
 
   # === Constants ===
     # enum declarations
-    enum :measurement_type, Constants.instrument.pressure_transmitter.measurement_type.to_h, prefix: true
+    enum :measurement_type, Constants.enums.measurement_type.to_h, prefix: true
     enum :pressure_unit, Constants.enums.pressure_unit.to_h, prefix: true
-    enum :signal, Constants.instrument.pressure_transmitter.signal.to_h, prefix: true
-    enum :communication, Constants.instrument.pressure_transmitter.communication.to_h, prefix: true
-    enum :fluid_phase, Constants.instrument.pressure_transmitter.fluid_phase.to_h, prefix: true
-    enum :process_fluid, Constants.instrument.pressure_transmitter.process_fluid.to_h, prefix: true
-    enum :accuracy_class, Constants.instrument.pressure_transmitter.accuracy_class.to_h, prefix: true
-    enum :connection_type, Constants.instrument.pressure_transmitter.connection_type.to_h, prefix: true
-    enum :connection_size, Constants.instrument.pressure_transmitter.connection_size.to_h, prefix: true
-    enum :case_material, Constants.instrument.pressure_transmitter.case_material.to_h, prefix: true
-    enum :wetted_material, Constants.instrument.pressure_transmitter.wetted_material.to_h, prefix: true
-    enum :movement_type, Constants.instrument.pressure_transmitter.movement_type.to_h, prefix: true
+    enum :signal, Constants.enums.signal.to_h, prefix: true
+    enum :communication, Constants.enums.communication.to_h, prefix: true
+    enum :fluid_phase, Constants.enums.fluid_phase.to_h, prefix: true
+    enum :process_fluid, Constants.enums.process_fluid.to_h, prefix: true
+    enum :accuracy_class, Constants.enums.accuracy_class.to_h, prefix: true
+    enum :connection_type, Constants.enums.connection_type.to_h, prefix: true
+    enum :connection_size, Constants.enums.connection_size.to_h, prefix: true
+    enum :case_material, Constants.enums.case_material.to_h, prefix: true
+    enum :wetted_material, Constants.enums.wetted_material.to_h, prefix: true
+    enum :movement_type, Constants.enums.movement_type.to_h, prefix: true
 
   # === Gem macros ===
 

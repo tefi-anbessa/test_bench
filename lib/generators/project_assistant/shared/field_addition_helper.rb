@@ -859,9 +859,10 @@ module ProjectAssistant
                     m = shared_enums_match(c)
                     next c unless m
                     block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-                    plural_block = +"#{m[1]}#{tab}#{shared_name.to_s.pluralize}:\n"
-                    @enum_keys.each { |key| plural_block << "#{m[1]}#{tab}#{tab}#{key}: \"#{key.to_s.humanize}\"\n" }
-                    c[0...block_end] + plural_block + c[block_end..]
+                    # Singular - see ApplicationRecord#enum_translation_key.
+                    name_block = +"#{m[1]}#{tab}#{shared_name}:\n"
+                    @enum_keys.each { |key| name_block << "#{m[1]}#{tab}#{tab}#{key}: \"#{key.to_s.humanize}\"\n" }
+                    c[0...block_end] + name_block + c[block_end..]
                   }
                 )
               else
