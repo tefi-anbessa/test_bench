@@ -59,19 +59,30 @@ module ProjectAssistant
       assert_nothing_raised do
         run_generator [@nested_module_array.first]
       end
-      # Run the generator for the second module in the nested module array
+      # Run the generator for the second module in the nested module array.
+      # --force: the second run touches shared top-level files (e.g.
+      # config/routes.rb, config/constants/tagable.yml) the first run
+      # already wrote, which Thor treats as a collision. Without --force
+      # it prompts interactively via the readline gem, which has no TTY to
+      # talk to in a test run - it either hangs (STDIN left open) or
+      # silently corrupts the rest of the run (STDIN closed/redirected) -
+      # see issue #69.
       assert_nothing_raised do
-        run_generator ["#{@nested_module_array[0]}::#{@nested_module_array[1]}"]
+        run_generator ["#{@nested_module_array[0]}::#{@nested_module_array[1]}", "--force"]
       end
     end
 
     test "generator runs without errors for a nested module" do
-      # Run the generator for each module in the nested module array
+      # Run the generator for each module in the nested module array.
+      # --force from the second run on - see the comment in "generator runs
+      # without errors for a single nested module" above (issue #69).
       path = []
-      @nested_module_array.each do |mod|
+      @nested_module_array.each_with_index do |mod, index|
         path << mod
+        args = [path.join("::")]
+        args << "--force" if index > 0
         assert_nothing_raised do
-          run_generator [path.join("::")]
+          run_generator args
         end
       end
     end
@@ -121,15 +132,19 @@ module ProjectAssistant
     end
 
     test "creates all required directories and files for nested module" do
-      # Run the generator for each module in the nested module array
-      path = []
-      @nested_module_array.each do |mod|
-        path << mod
-        run_generator [path.join("::")]
+      assert_nothing_raised do
+        run_nested_module_generator
       end
     end
 
     test "creates more required directories and files for nested module" do
+      # Each test gets a freshly wiped destination_root (setup
+      # :prepare_destination), so - unlike the test above, which only
+      # checks the generator doesn't raise - this one can't rely on a
+      # sibling test having already run the generator; it has to run it
+      # itself.
+      run_nested_module_generator
+
       # Test app directory structure
       @app_dirs.each do |dir|
         assert_directory File.join("app", dir, @nested_module_dir)
@@ -164,9 +179,11 @@ module ProjectAssistant
         end
       end
 
-      # Test template files - base.rb is now under models/<module_name>/
+      # Test template files - base.rb is now under models/<module_name>/,
+      # and the module file itself is its sibling, not nested inside it
+      # (matches app/models/#{@module_name}.rb in the non-nested case above).
       assert_file File.join("app", "models", @nested_module_dir, "base.rb")
-      assert_file File.join("app", "models", @nested_module_dir, "#{@nested_module_name}.rb")
+      assert_file "#{File.join("app", "models", @nested_module_dir)}.rb"
     end
     
     test "updates routes with an empty module namespace at both insertion points" do
@@ -189,9 +206,28 @@ module ProjectAssistant
     end
 
     test "updates constants tagable.yml with module comment" do
-      run_generator [@module_name] 
+      run_generator [@module_name]
       content = File.read(File.join(destination_root, 'config', 'constants', 'tagable.yml'))
       assert_includes content, "# #{@module_class}", "Should include module comment in tagable.yml"
     end
+
+    private
+
+      # Runs the generator once per level of @nested_module_array, each
+      # invocation deepening the namespace by one (e.g. "ExistingModule",
+      # then "ExistingModule::ExistingSubModule", ...). --force from the
+      # second run on: each later run touches shared top-level files
+      # (config/routes.rb, config/constants/tagable.yml) the earlier run(s)
+      # already wrote, which Thor would otherwise treat as a collision
+      # needing an interactive prompt - see issue #69.
+      def run_nested_module_generator
+        path = []
+        @nested_module_array.each_with_index do |mod, index|
+          path << mod
+          args = [path.join("::")]
+          args << "--force" if index > 0
+          run_generator args
+        end
+      end
   end
 end
