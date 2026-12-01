@@ -29,10 +29,11 @@ module ProjectAssistant
           # Insertion point for non-nested routes
         end
       RUBY
-      File.write(File.join(destination_root, "config", "constants", "core.yml"), "nr: \"Not Required\"\n")
+      File.write(File.join(destination_root, "config", "constants", "core.yml"),
+        "nr: \"Not Required\"\nenums:\n  existing_shared:\n    foo: 0\n    bar: 1\n")
       %w[en km th cn].each do |locale|
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml"),
-          "#{locale}:\n  activerecord:\n    models:\n    attributes:\n")
+          "#{locale}:\n  activerecord:\n    models:\n    attributes:\n      enums:\n        existing_shared:\n          foo: \"Foo\"\n          bar: \"Bar\"\n")
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.views.yml"), "#{locale}:\n")
       end
       File.write(File.join(destination_root, "config", "application.rb"), <<~RUBY)
@@ -126,6 +127,40 @@ module ProjectAssistant
       locale = locale_content("en")
       assert_match(/new_status_t: "New status t"/i, locale)
       assert_match(/new_status_ts:\n(\s+(red|blue): "(Red|Blue)"\n)+/i, locale)
+    end
+
+    test "adds an enum field reusing an existing shared enum - issue #21" do
+      run_add_field("new_level:enum:shared=existing_shared")
+      assert_added_to_model(/enum :new_level, Constants\.enums\.existing_shared\.to_h, prefix: true\n/)
+      # Nothing new under Constants.enums.existing_shared itself - it
+      # already has everything this field needs. assert_equal, not just a
+      # presence match, so a stray duplicate "existing_shared:" block
+      # (inserted alongside the original rather than reusing it) fails
+      # loudly instead of slipping past a loose substring check.
+      assert_equal 1, constants_content.scan(/^\s+existing_shared:\n/).size
+      assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, constants_content)
+      refute_match(/new_level:/, constants_content)
+      # The field's own label is still added here, but not an enum-values
+      # block - those translations already exist under
+      # activerecord.attributes.enums.existing_shared.
+      locale = locale_content("en")
+      assert_match(/new_level: "New level"/i, locale)
+      refute_match(/new_levels:/, locale)
+    end
+
+    test "defines a new shared enum the first time it's used - issue #21" do
+      run_add_field("new_flavor:enum_translated:shared=brand_new_shared:keys=alpha,beta")
+      assert_added_to_model(/enum :new_flavor, Constants\.enums\.brand_new_shared\.to_h, prefix: true\n/)
+      # Defined under the top-level enums: key, not this model's own.
+      assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, constants_content)
+      refute_match(/new_flavor:\n\s+alpha/, constants_content)
+      locale = locale_content("en")
+      assert_match(/new_flavor: "New flavor"/i, locale)
+      assert_match(/brand_new_shared:\n\s+alpha: "Alpha"\n\s+beta: "Beta"\n/, locale)
+    end
+
+    test "rejects a shared= value that isn't a valid identifier" do
+      assert_raises(Thor::Error) { run_add_field("new_level:enum:shared=not a valid name") }
     end
 
     test "adds an optional reference field, including the migration's add_reference" do

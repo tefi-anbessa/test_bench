@@ -2,11 +2,11 @@ nr: "Not Required"
 cable:
   # CableType's own constants - shared across every discipline that builds
   # cable types (see app/models/cable_type.rb), not Electrical-specific.
-  constructions:
+  construction:
     core: 1
     pair: 2
     triple: 3
-  primary_roles:
+  primary_role:
     power_distribution: 0
     electrical_control: 1
     analog_signal: 2
@@ -19,7 +19,7 @@ cable:
     flame_retardant: 1
     low_smoke_zero_halogen: 2
     fire_resistant: 3
-  conductor_materials:
+  conductor_material:
     "Cu": 0  # Copper
     "Al": 1  # Aluminium
   conductor_csa:
@@ -44,18 +44,13 @@ cable:
     - 300.0
     - 400.0
     - 500.0
-  insulation_materials:
-    "PVC": 0   # Polyvinyl Chloride
-    "XLPE": 1  # Cross-linked Polyethylene
-    "EPR": 2   # Ethylene Propylene Rubber
-    "PUR": 3   # Polyurethane
-  armour_materials:
+  armour_material:
     "SWA": 0    # Steel Wire Armour
     "STA": 1    # Steel Tape Armour
     "AWA": 2    # Aluminium Wire Armour
     "ATA": 3    # Aluminium Tape Armour
     "GSWA": 4   # Galvanized Steel Wire Armour
-  voltage_ratings:
+  voltage_rating:
     other: 0
     "50/120V": 1  # ELV - extra-low voltage
     "300/500V": 2
@@ -112,6 +107,92 @@ si_prefix:
   12: "T"
   15: "P"
   18: "E"
+enums:
+  # Enum option sets shared across more than one model - see
+  # app/models/application_record.rb#enum_translation_key and
+  # docs/GENERATORS.md's `shared=` field option. A model-specific enum
+  # (the common case) stays under that model's own key, as before; only
+  # genuinely shared ones belong here, since a shared enum can't belong to
+  # any one module's own constants file without creating a dependency for
+  # every other module that also uses it.
+  pressure_unit:
+    bar: 0
+    psi: 1
+    kpa: 2
+    kgf_cm2: 3
+    in_hg: 4
+    other: 5
+  measurement_type:
+    positive_pressure: 0
+    vacuum: 1
+    absolute: 2
+    differential: 3
+  fluid_phase:
+    gas: 0
+    liquid: 1
+    other: 2
+  process_fluid:
+    air: 0
+    water: 1
+    oil: 2
+    steam: 3
+    other: 4
+  accuracy_class:
+    grade_1_0: 0
+    grade_1_6: 1
+    grade_2_5: 2
+    other: 3
+  connection_type:
+    npt: 0
+    bsp: 1
+    flanged: 2
+    other: 3
+  connection_size:
+    in_1_4: 0
+    in_1_2: 1
+    in_3_4: 2
+    other: 3
+  case_material:
+    stainless_steel: 0
+    carbon_steel: 1
+    aluminium: 2
+    phenolic: 3
+    other: 4
+  wetted_material:
+    ss316: 0
+    brass: 1
+    monel: 2
+    other: 3
+  movement_type:
+    bourdon_tube: 0
+    diaphragm: 1
+    bellows: 2
+    other: 3
+  dial_size:
+    mm63: 0
+    mm100: 1
+    mm150: 2
+    other: 3
+  fill_fluid:
+    none: 0
+    glycerine: 1
+    silicone: 2
+    other: 3
+  signal:
+    ma_4_20: 0
+    voltage_1_5: 1
+    voltage_0_10: 2
+    other: 3
+  communication:
+    hart: 0
+    profibus: 1
+    foundation_fieldbus: 2
+    other: 3
+  cable_insulation_material:
+    "PVC": 0   # Polyvinyl Chloride
+    "XLPE": 1  # Cross-linked Polyethylene
+    "EPR": 2   # Ethylene Propylene Rubber
+    "PUR": 3   # Polyurethane
 location:
   exposure:
     other: 0

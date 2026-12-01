@@ -40,27 +40,101 @@ cn:
         other: "Source Formats"
       role:               "Role"
     attributes:
-    location:
-      name: "Name"
-      description: "Description"
-      exposure: "Exposure"
-      exposures:
-        other: "Other"
-        controlled_atmosphere: "Controlled atmosphere"
-        indoor: "Indoor"
-        outdoor_sheltered: "Outdoor sheltered"
-        outdoor_exposed: "Outdoor exposed"
-      exposure_notes: "Exposure notes"
-      corrosivity: "Corrosivity"
-      corrosivities:
-        other: "Other"
-        c1: "C1"
-        c2: "C2"
-        c3: "C3"
-        c4: "C4"
-        c5: "C5"
-        cx: "Cx"
-      corrosivity_notes: "Corrosivity notes"
+      enums:
+        pressure_unit:
+          bar: "Bar"
+          psi: "Psi"
+          kpa: "Kpa"
+          kgf_cm2: "Kgf cm2"
+          in_hg: "In hg"
+          other: "Other"
+        measurement_type:
+          positive_pressure: "Positive pressure"
+          vacuum: "Vacuum"
+          absolute: "Absolute"
+          differential: "Differential"
+        fluid_phase:
+          gas: "Gas"
+          liquid: "Liquid"
+          other: "Other"
+        process_fluid:
+          air: "Air"
+          water: "Water"
+          oil: "Oil"
+          steam: "Steam"
+          other: "Other"
+        accuracy_class:
+          grade_1_0: "Grade 1 0"
+          grade_1_6: "Grade 1 6"
+          grade_2_5: "Grade 2 5"
+          other: "Other"
+        connection_type:
+          npt: "Npt"
+          bsp: "Bsp"
+          flanged: "Flanged"
+          other: "Other"
+        connection_size:
+          in_1_4: "In 1 4"
+          in_1_2: "In 1 2"
+          in_3_4: "In 3 4"
+          other: "Other"
+        case_material:
+          stainless_steel: "Stainless steel"
+          carbon_steel: "Carbon steel"
+          aluminium: "Aluminium"
+          phenolic: "Phenolic"
+          other: "Other"
+        wetted_material:
+          ss316: "Ss316"
+          brass: "Brass"
+          monel: "Monel"
+          other: "Other"
+        movement_type:
+          bourdon_tube: "Bourdon tube"
+          diaphragm: "Diaphragm"
+          bellows: "Bellows"
+          other: "Other"
+        dial_size:
+          mm63: "Mm63"
+          mm100: "Mm100"
+          mm150: "Mm150"
+          other: "Other"
+        fill_fluid:
+          none: "None"
+          glycerine: "Glycerine"
+          silicone: "Silicone"
+          other: "Other"
+        signal:
+          ma_4_20: "Ma 4 20"
+          voltage_1_5: "Voltage 1 5"
+          voltage_0_10: "Voltage 0 10"
+          other: "Other"
+        communication:
+          hart: "Hart"
+          profibus: "Profibus"
+          foundation_fieldbus: "Foundation fieldbus"
+          other: "Other"
+      location:
+        name: "Name"
+        description: "Description"
+        exposure: "Exposure"
+        exposures:
+          other: "Other"
+          controlled_atmosphere: "Controlled atmosphere"
+          indoor: "Indoor"
+          outdoor_sheltered: "Outdoor sheltered"
+          outdoor_exposed: "Outdoor exposed"
+        exposure_notes: "Exposure notes"
+        corrosivity: "Corrosivity"
+        corrosivities:
+          other: "Other"
+          c1: "C1"
+          c2: "C2"
+          c3: "C3"
+          c4: "C4"
+          c5: "C5"
+          cx: "Cx"
+        corrosivity_notes: "Corrosivity notes"
       document:
         serial: "Serial"
         title: "Title"

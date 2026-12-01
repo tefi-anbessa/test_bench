@@ -3,7 +3,7 @@
     <td scope = "col"><%= row.project.code %></td>
   <% end %>
   <td><%= row.code %></td>
-  <td><%= row.primary_role.present? ? CableType.human_enum_name(:primary_roles, row.primary_role) : '-' %></td>
+  <td><%= row.primary_role.present? ? CableType.human_enum_name(:primary_role, row.primary_role) : '-' %></td>
   <td>
     <span title="<%= row.notes %>">
       <%= truncate(strip_tags(row.notes.to_s), length: 20) %>

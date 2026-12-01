@@ -7,7 +7,7 @@ module ModelTestMacros
 
   class_methods do
     # constants_path overrides the default per-model path for enums shared
-    # between models (e.g. electrical.voltage_ratings).
+    # between models (e.g. cable.voltage_rating, enums.pressure_unit).
     def test_enum_field(field, prefix: false, constants_path: nil)
       define_method("test_#{field}_enum_matches_constants") do
         path = constants_path ? constants_path.split(".") : [*@resource.class.name.underscore.split("/"), field]
@@ -30,7 +30,7 @@ module ModelTestMacros
         fields.each do |field|
           @resource.class.public_send(field.to_s.pluralize).keys.each do |key|
             I18n.available_locales.each do |locale|
-              translation_key = "activerecord.attributes.#{@resource.class.model_name.i18n_key}.#{field.to_s.pluralize}.#{key}"
+              translation_key = @resource.class.enum_translation_key(field, key)
               assert I18n.exists?(translation_key, locale),
                 "Missing #{locale} translation for #{translation_key}"
             end

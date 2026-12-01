@@ -22,7 +22,12 @@ module SystemTestHelpers
 
     def field_type(field)
       if resource_class.defined_enums.key?(field.to_s)
-        if I18n.exists?("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field.to_s.pluralize}")
+        # Checks both the model-specific pluralized key and the shared one
+        # (see ApplicationRecord#enum_translation_key) - a field whose enum
+        # is shared has no model-specific translation at all, only the
+        # singular key under activerecord.attributes.enums.
+        if I18n.exists?("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field.to_s.pluralize}") ||
+           I18n.exists?("activerecord.attributes.enums.#{field}")
           :translated_enum
         else
           :enum
@@ -409,7 +414,7 @@ module SystemTestHelpers
       assert_text tag.full_tag
       assert_text tag.service
       assert_text tag.stage
-      assert_text tag.location
+      assert_text tag.location.label if tag.location
       assert_text tag.notes
       assert_text tag.tagable_type.safe_constantize.model_name.human
     end
@@ -541,7 +546,8 @@ module SystemTestHelpers
         value = value.nil? ? @resource.send(field) : value
         case field_type(field)
         when :translated_enum
-          select(resource_class.human_enum_name(field.to_s.pluralize, value), from: name)
+          # field, not field.to_s.pluralize - see field_form_edit_assertions.
+          select(resource_class.human_enum_name(field, value), from: name)
         when :enum
           find("select[name='#{name}'] option[value='#{value}']").select_option
         when :reference
@@ -605,8 +611,15 @@ module SystemTestHelpers
         value = @resource.send(field) # Value will initially be original value from @resource
         case field_type(field)
         when :translated_enum
-          assert_selector "select[name='#{name}'] option[selected]", 
-              text: resource_class.human_enum_name(field.to_s.pluralize, value)
+          # field, not field.to_s.pluralize - human_enum_name pluralizes
+          # internally (matches field_display_assertions's own usage
+          # above). Passing it already-pluralized happened to work by
+          # coincidence while every translated enum was model-specific
+          # (pluralize of a plural is a no-op, and that's the shape the
+          # model-specific key always used) - it breaks against a shared
+          # enum's singular key (see ApplicationRecord#enum_translation_key).
+          assert_selector "select[name='#{name}'] option[selected]",
+              text: resource_class.human_enum_name(field, value)
         when :enum
           assert_selector "select[name='#{name}'] option[selected]", text: value
         when :reference

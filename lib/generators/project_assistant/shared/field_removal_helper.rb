@@ -693,38 +693,54 @@ module ProjectAssistant
         def constants_touchpoints
           return [] unless @is_enum
           path = constants_path
-          key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*\n/
+          model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*\n/
+          field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*\n/
           [tp(
             key: :constants_enum_block, path: path,
-            locate: ->(c) { c.match?(key_regex) },
-            remove: ->(c) { remove_nested_yaml_block(c, key_regex, singular_name) }
+            # Scoped to the model's own key block, not a bare search of the
+            # whole file - a field whose enum is shared (see issue #21,
+            # Constants.enums.<name>) is never written under the model's
+            # own key at all, so an unscoped search could otherwise match
+            # a same-named key elsewhere in the file instead (the shared
+            # enums: block itself, or another model's identically-named
+            # field) and wrongly report/remove that instead of correctly
+            # finding nothing here.
+            locate: ->(c) {
+              m = c.match(model_key_regex)
+              next false unless m
+              block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+              c[m.end(0)...block_end].match?(field_key_regex)
+            },
+            remove: ->(c) { remove_nested_yaml_block(c, model_key_regex, field_key_regex, singular_name) }
           )]
         end
 
-        # Removes an indented YAML sub-block whose own key matches
-        # key_regex (capturing its indentation as group 1), using
-        # block_end_offset to find where it ends. If removing it empties
-        # the enclosing model's own block entirely, collapses that to
-        # "<model>: {}" - matching exactly what insert_enum_constants
-        # itself writes for an enum-less model, so removal stays idempotent
-        # with a fresh scaffold.
-        def remove_nested_yaml_block(content, key_regex, singular_name)
-          match = content.match(key_regex)
-          return content unless match
+        # Removes the field's own sub-block, found within the model's own
+        # key block only (never a bare file-wide search - see
+        # constants_touchpoints). If that empties the model's block
+        # entirely, collapses it to "<model>: {}" - matching exactly what
+        # insert_enum_constants itself writes for an enum-less model, so
+        # removal stays idempotent with a fresh scaffold.
+        def remove_nested_yaml_block(content, model_key_regex, field_key_regex, singular_name)
+          model_match = content.match(model_key_regex)
+          return content unless model_match
 
-          indent = match[1]
-          block_start = match.end(0)
-          block_end = block_end_offset(content, after_index: block_start, indent: indent)
-          new_content = content[0...match.begin(0)] + content[block_end..]
+          model_indent = model_match[1]
+          model_block_start = model_match.end(0)
+          model_block_end = block_end_offset(content, after_index: model_block_start, indent: model_indent)
 
-          model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*\n/
-          model_match = new_content.match(model_key_regex)
-          if model_match
-            model_indent = model_match[1]
-            model_block_start = model_match.end(0)
-            model_block_end = block_end_offset(new_content, after_index: model_block_start, indent: model_indent)
-            if new_content[model_block_start...model_block_end].strip.empty?
-              new_content = new_content[0...model_match.begin(0)] + "#{model_indent}#{singular_name}: {}\n" + new_content[model_block_end..]
+          field_match = content.match(field_key_regex, model_block_start)
+          return content unless field_match && field_match.begin(0) < model_block_end
+
+          field_block_end = block_end_offset(content, after_index: field_match.end(0), indent: field_match[1])
+          new_content = content[0...field_match.begin(0)] + content[field_block_end..]
+
+          model_match2 = new_content.match(model_key_regex)
+          if model_match2
+            model_block_start2 = model_match2.end(0)
+            model_block_end2 = block_end_offset(new_content, after_index: model_block_start2, indent: model_match2[1])
+            if new_content[model_block_start2...model_block_end2].strip.empty?
+              new_content = new_content[0...model_match2.begin(0)] + "#{model_match2[1]}#{singular_name}: {}\n" + new_content[model_block_end2..]
             end
           end
           new_content

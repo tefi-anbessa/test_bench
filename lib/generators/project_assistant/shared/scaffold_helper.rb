@@ -428,6 +428,22 @@ module ProjectAssistant
                   end
                   options[key] = key_list
 
+                when :shared
+                  unless %i[enum enum_translated].include?(type)
+                    errors << "#{name}: #{key} is not a valid option for #{type}."
+                    # clear flag
+                    @valid = false
+                    next
+                  end
+                  unless value.to_s.match?(IDENTIFIER_REGEX)
+                    errors << "#{name} option #{key}: #{value} must be a valid ruby identifier - the name of " \
+                      "the shared enum to reuse or define under Constants.enums."
+                    # clear flag
+                    @valid = false
+                    next
+                  end
+                  options[key] = value.to_sym
+
                 when :precision, :scale
                   unless %i[decimal float].include?(type)
                     errors << "#{name}: #{key} is not a valid option for #{type}." 
@@ -562,6 +578,56 @@ module ProjectAssistant
         def field_unique?(field)
           value = field[:options][:unique] || field[:options][:uniq]
           value == true || value.is_a?(Array)
+        end
+
+        # The shared enum name a :shared option names, or nil for an
+        # ordinary (non-shared) field.
+        def shared_enum_name(field)
+          field[:options][:shared]
+        end
+
+        # Whether Constants.enums.<name> already exists - i.e. whether a
+        # :shared field is reusing an existing shared enum (true) or
+        # defining a new one for the first time (false). Reads core.yml's
+        # own text at destination_root directly, rather than the live
+        # Constants object - Constants is loaded once from this app's own
+        # real config/constants files, which is a different tree from a
+        # generator test's sandboxed destination_root, and would never see
+        # a test fixture's shared enum names.
+        def shared_enum_defined?(name)
+          core_file = Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
+          return false unless File.exist?(core_file)
+          content = File.read(core_file)
+          match = content.match(/^enums:[ \t]*\n/)
+          return false unless match
+          block_end = block_end_offset(content, after_index: match.end(0), indent: "")
+          content[match.end(0)...block_end].match?(/^[ \t]+#{Regexp.escape(name.to_s)}:[ \t]*\n/)
+        end
+
+        # An existing shared enum's keys, read the same way
+        # shared_enum_defined? does - from core.yml's own text at
+        # destination_root, not the live Constants object (same reason).
+        # Only meaningful when shared_enum_defined?(name) is true.
+        def shared_enum_keys(name)
+          core_file = Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
+          return [] unless File.exist?(core_file)
+          content = File.read(core_file)
+          enums_match = content.match(/^enums:[ \t]*\n/)
+          return [] unless enums_match
+          name_match = content.match(/^([ \t]+)#{Regexp.escape(name.to_s)}:[ \t]*\n/, enums_match.end(0))
+          return [] unless name_match
+          block_end = block_end_offset(content, after_index: name_match.end(0), indent: name_match[1])
+          content[name_match.end(0)...block_end].scan(/^[ \t]+(\w+):/).flatten
+        end
+
+        # The Constants path for a field's enum values - Constants.enums.<name>
+        # for a shared field, Constants.<i18n_scope>.<field_name> otherwise
+        # (the existing per-model convention). Used by both the model
+        # templates (scaffold and tagable share this) and the touchpoints
+        # that insert/validate against it.
+        def enum_constant_path(field, i18n_scope)
+          name = shared_enum_name(field)
+          name ? "enums.#{name}" : "#{i18n_scope}.#{field[:name]}"
         end
 
         # The migration/removal column set for a unique field: each scope
@@ -783,15 +849,34 @@ module ProjectAssistant
         # enum-constants key for the new model into its module's constants
         # file (or core.yml for a non-namespaced model). No nesting-specific
         # logic at all; genuinely identical for every nesting type.
+        # A :shared enum field never gets its own entry in the model's own
+        # constants key - either it reuses Constants.enums.<name> (nothing
+        # to write at all) or it defines that shared entry for the first
+        # time (written under the top-level enums: key instead - see
+        # insert_shared_enum_constants).
+        def own_enum_fields
+          @enum_fields.reject { |field| shared_enum_name(field) }
+        end
+
+        # Memoized - shared_enum_defined? reads core.yml's file content
+        # live, but insert_enum_constants and insert_translations are
+        # separate steps that each write to disk immediately, so a live
+        # re-check on the second call would see this very run's own
+        # earlier write and wrongly conclude the field already existed.
+        # Computed once, from the state before this run touched anything.
+        def new_shared_enum_fields
+          @new_shared_enum_fields ||= @enum_fields.select { |field| shared_enum_name(field) && !shared_enum_defined?(shared_enum_name(field)) }
+        end
+
         def insert_enum_constants
           constants_file = @namespaced ? "#{class_path[0]}.yml" : "core.yml"
           constants_file = Pathname.new(File.join(destination_root, "config", "constants", constants_file))
           if File.exist?(constants_file)
             content = File.read(constants_file)
             tab = "  "
-            if @enum_fields.any?
+            if own_enum_fields.any?
               insertion_text = "#{singular_name}:\n"
-              @enum_fields.each do |field|
+              own_enum_fields.each do |field|
                 field_name = field[:name]
                 field_indent = tab * (1 + class_path.count)
                 insertion_text += "#{field_indent}#{field_name}:\n"
@@ -826,6 +911,91 @@ module ProjectAssistant
           else
             say_status :error, "#{constants_file.relative_path_from(Rails.root)}: Not found", :red
           end
+
+          insert_shared_enum_constants
+        end
+
+        # Defines, in core.yml's top-level enums: key, each :shared enum
+        # field that names a Constants.enums entry which doesn't exist yet
+        # - i.e. this field is the first one to use that shared name.
+        # Fields whose shared name already exists need nothing written
+        # here at all (they just reference it - see own_enum_fields).
+        def insert_shared_enum_constants
+          return if new_shared_enum_fields.empty?
+
+          core_file = Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
+          unless File.exist?(core_file)
+            say_status :error, "#{core_file.relative_path_from(Rails.root)}: Not found", :red
+            return
+          end
+          content = File.read(core_file)
+          tab = "  "
+          key_pattern = /^enums:[ \t]*\n/
+          unless (match = content.match(key_pattern))
+            say_status :error, "#{core_file.relative_path_from(Rails.root)}: Could not find top-level enums: key - " \
+              "add it by hand first (see app/models/application_record.rb#enum_translation_key)", :red
+            return
+          end
+
+          new_shared_enum_fields.each do |field|
+            name = shared_enum_name(field)
+            insertion_text = "#{tab}#{name}:\n"
+            field[:options][:keys].each_with_index do |key, index|
+              insertion_text += "#{tab*2}#{key}: #{index}\n"
+            end
+            # enums: is always a top-level key (no indent of its own), so
+            # its block ends at the next line with zero leading whitespace.
+            insert_at = block_end_offset(content, after_index: match.end(0), indent: "")
+            needs_newline = insert_at > 0 && content[insert_at - 1] != "\n"
+            content = content[0...insert_at] + (needs_newline ? "\n" : "") + insertion_text + content[insert_at..]
+          end
+          File.write(core_file, content) unless options[:pretend]
+          say_status :update, "#{core_file.relative_path_from(Rails.root)}: Added #{new_shared_enum_fields.map { |f| shared_enum_name(f) }.join(', ')} to enums:", :green
+        end
+
+        # Translations for a brand-new shared enum (see
+        # insert_shared_enum_constants) go into the given locale's core
+        # models.yml under activerecord.attributes.enums, not the model's
+        # own section - a plain (untranslated) :enum field needs nothing
+        # written here at all.
+        def insert_new_shared_enum_translations(locale)
+          translated_new_fields = new_shared_enum_fields.select { |f| f[:type] == :enum_translated }
+          return if translated_new_fields.empty?
+
+          core_models_file = Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
+          unless File.exist?(core_models_file)
+            say_status :error, "#{core_models_file.relative_path_from(Rails.root)}: Not found", :red
+            return
+          end
+          content = File.read(core_models_file)
+          tab = "  "
+          attrs = content.match(/^[ \t]*attributes:[ \t]*\n/)
+          unless attrs
+            say_status :error, "#{core_models_file.relative_path_from(Rails.root)}: Attributes key not found", :red
+            return
+          end
+          enums_match = content.match(/^([ \t]*)enums:[ \t]*\n/, attrs.end(0))
+          unless enums_match
+            say_status :error, "#{core_models_file.relative_path_from(Rails.root)}: Could not find " \
+              "activerecord.attributes.enums: key - add it by hand first", :red
+            return
+          end
+
+          translated_new_fields.each do |field|
+            name = shared_enum_name(field)
+            indent = enums_match[1]
+            # Singular - see ApplicationRecord#enum_translation_key.
+            insertion_text = "#{indent}#{tab}#{name}:\n"
+            field[:options][:keys].each do |key|
+              insertion_text += "#{indent}#{tab*2}#{key}: \"#{key.to_s.humanize}\"\n"
+            end
+            insert_at = block_end_offset(content, after_index: enums_match.end(0), indent: indent)
+            needs_newline = insert_at > 0 && content[insert_at - 1] != "\n"
+            content = content[0...insert_at] + (needs_newline ? "\n" : "") + insertion_text + content[insert_at..]
+          end
+          File.write(core_models_file, content) unless options[:pretend]
+          say_status :update, "#{core_models_file.relative_path_from(Rails.root)}: Added " \
+            "#{translated_new_fields.map { |f| shared_enum_name(f) }.join(', ')} to attributes.enums:", :green
         end
 
         # Shared between ScaffoldGenerator and TagableGenerator - edits the
@@ -853,9 +1023,15 @@ module ProjectAssistant
                 tab*4 + "other: \"#{human_name.pluralize}\"\n"
               attributes_section = tab*3 + "#{i18n_model_scope}:\n"
 
+              # A :shared field's own label always belongs to this model
+              # (it's not shared, only the enum's value set is) - only the
+              # pluralized enum-values sub-block is skipped here, either
+              # because it already exists under enums: (reusing), or
+              # because it's being written there for the first time
+              # instead (see shared_enum_translations_section below).
               @fields.each do |field|
                 attributes_section += tab*4 + "#{field[:name]}: \"#{field[:name].humanize}\"\n"
-                if field[:type] == :enum_translated
+                if field[:type] == :enum_translated && !shared_enum_name(field)
                   attributes_section += tab*4 + "#{field[:name].pluralize}:\n"
                   field[:options][:keys].each do |key|
                     attributes_section += tab*5 + "#{key}: \"#{key.to_s.humanize}\"\n"
@@ -882,6 +1058,8 @@ module ProjectAssistant
             else
               say_status :error, "#{translation_file.relative_path_from(Rails.root)}: Not found", :red
             end
+
+            insert_new_shared_enum_translations(locale)
 
             if @namespaced
               views_file = Pathname.new(File.join(destination_root, "config", "locales",
