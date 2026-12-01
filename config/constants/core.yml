@@ -112,6 +112,21 @@ si_prefix:
   12: "T"
   15: "P"
   18: "E"
+enums:
+  # Enum option sets shared across more than one model - see
+  # app/models/application_record.rb#enum_translation_key and
+  # docs/GENERATORS.md's `shared=` field option. A model-specific enum
+  # (the common case) stays under that model's own key, as before; only
+  # genuinely shared ones belong here, since a shared enum can't belong to
+  # any one module's own constants file without creating a dependency for
+  # every other module that also uses it.
+  pressure_unit:
+    bar: 0
+    psi: 1
+    kpa: 2
+    kgf_cm2: 3
+    in_hg: 4
+    other: 5
 location:
   exposure:
     other: 0

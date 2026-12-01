@@ -6,13 +6,6 @@ instrument:
       vacuum: 1
       absolute: 2
       differential: 3
-    pressure_unit:
-      bar: 0
-      psi: 1
-      kpa: 2
-      kgf_cm2: 3
-      in_hg: 4
-      other: 5
     fluid_phase:
       gas: 0
       liquid: 1
@@ -70,13 +63,6 @@ instrument:
       vacuum: 1
       absolute: 2
       differential: 3
-    pressure_unit:
-      bar: 0
-      psi: 1
-      kpa: 2
-      kgf_cm2: 3
-      in_hg: 4
-      other: 5
     signal:
       ma_4_20: 0
       voltage_1_5: 1

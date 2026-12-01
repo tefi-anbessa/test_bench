@@ -409,7 +409,7 @@ module SystemTestHelpers
       assert_text tag.full_tag
       assert_text tag.service
       assert_text tag.stage
-      assert_text tag.location
+      assert_text tag.location.label if tag.location
       assert_text tag.notes
       assert_text tag.tagable_type.safe_constantize.model_name.human
     end

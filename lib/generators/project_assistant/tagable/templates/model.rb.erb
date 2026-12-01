@@ -7,7 +7,7 @@ module <%= module_name %>
   # === Constants ===
     # enum declarations
 <%- @enum_fields.each do |field| -%>
-    enum :<%= field[:name] %>, Constants.<%= i18n_scope %>.<%= field[:name] %>.to_h, prefix: true
+    enum :<%= field[:name] %>, Constants.<%= enum_constant_path(field, i18n_scope) %>.to_h, prefix: true
 <%- end -%>
 
   # === Gem macros ===

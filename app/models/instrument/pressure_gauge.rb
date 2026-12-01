@@ -7,7 +7,7 @@ module Instrument
   # === Constants ===
     # enum declarations
     enum :measurement_type, Constants.instrument.pressure_gauge.measurement_type.to_h, prefix: true
-    enum :pressure_unit, Constants.instrument.pressure_gauge.pressure_unit.to_h, prefix: true
+    enum :pressure_unit, Constants.enums.pressure_unit.to_h, prefix: true
     enum :fluid_phase, Constants.instrument.pressure_gauge.fluid_phase.to_h, prefix: true
     enum :process_fluid, Constants.instrument.pressure_gauge.process_fluid.to_h, prefix: true
     enum :accuracy_class, Constants.instrument.pressure_gauge.accuracy_class.to_h, prefix: true

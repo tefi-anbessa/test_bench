@@ -30,7 +30,7 @@ module ModelTestMacros
         fields.each do |field|
           @resource.class.public_send(field.to_s.pluralize).keys.each do |key|
             I18n.available_locales.each do |locale|
-              translation_key = "activerecord.attributes.#{@resource.class.model_name.i18n_key}.#{field.to_s.pluralize}.#{key}"
+              translation_key = @resource.class.enum_translation_key(field, key)
               assert I18n.exists?(translation_key, locale),
                 "Missing #{locale} translation for #{translation_key}"
             end

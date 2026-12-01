@@ -17,7 +17,7 @@ module Instrument
 
     test_required_fields(:measurement_type, :range_min, :range_max)
     test_enum_field(:measurement_type, prefix: true)
-    test_enum_field(:pressure_unit, prefix: true)
+    test_enum_field(:pressure_unit, prefix: true, constants_path: "enums.pressure_unit")
     test_enum_field(:fluid_phase, prefix: true)
     test_enum_field(:process_fluid, prefix: true)
     test_enum_field(:accuracy_class, prefix: true)

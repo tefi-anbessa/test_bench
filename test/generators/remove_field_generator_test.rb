@@ -133,6 +133,34 @@ module ProjectAssistant
       assert_match(/plain_field: "Plain field"/i, locale_content("en")) # sibling survives
     end
 
+    test "removing a field whose enum is shared never touches the shared enums: block - issue #21" do
+      # Hand-extend the live model/table and the generated model file with
+      # a field whose enum is shared (Constants.enums.shared_level) -
+      # add_field never writes such a field under the model's own
+      # constants key at all (see field_addition_helper.rb), so removal
+      # must find nothing there and, critically, must not fall through to
+      # an unscoped match elsewhere in the file - deliberately naming the
+      # field the same as the shared enum itself here, matching the real
+      # pressure_unit case (same name on both sides) this was found from.
+      File.write(File.join(destination_root, "config", "constants", "core.yml"),
+        "nr: \"Not Required\"\nenums:\n  shared_level:\n    low: 0\n    high: 1\n")
+
+      ActiveRecord::Base.connection.add_column(TABLE_NAME, :shared_level, :integer)
+      Object.const_get(CLASS_NAME).enum(:shared_level, { low: 0, high: 1 }, prefix: true)
+      Object.const_get(CLASS_NAME).reset_column_information
+
+      model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
+      File.write(model_path, File.read(model_path).sub(
+        "# enum declarations\n",
+        "# enum declarations\n    enum :shared_level, Constants.enums.shared_level.to_h, prefix: true\n"
+      ))
+
+      run_remove_field("shared_level", force: true)
+      assert_removed_from_model(/enum :shared_level, Constants\.enums\.shared_level\.to_h, prefix: true\n/)
+      # The shared definition itself must survive completely untouched.
+      assert_match(/enums:\n\s+shared_level:\n\s+low: 0\n\s+high: 1\n/, constants_content)
+    end
+
     test "removes a reference field, including the migration's remove_reference" do
       run_remove_field("owner")
       assert_removed_from_model(/belongs_to :owner(?:, optional: true)?\n/)

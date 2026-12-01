@@ -350,9 +350,8 @@ module TagableControllerTests
         serial: 123,
         suffix: '', 
         service: 'TEST', 
-        stage: 1, 
-        location: 'TEST', 
-        notes: 'TEST', 
+        stage: 1,
+        notes: 'TEST',
         tagable_id: nil, 
         tagable_type: nil } }
     end

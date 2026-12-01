@@ -40,6 +40,14 @@ en:
         other: "Source Formats"
       role:               "Role"
     attributes:
+      enums:
+        pressure_units:
+          bar: "bar"
+          psi: "psi"
+          kpa: "kPa"
+          kgf_cm2: "kgf cm2"
+          in_hg: "in Hg"
+          other: "Other"
       location:
         name: "Name"
         description: "Description"

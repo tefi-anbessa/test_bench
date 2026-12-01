@@ -80,6 +80,12 @@ module ProjectAssistant
           end
           @valid = @field[:options][:valid]
           @enum_keys = @field[:options][:keys] || []
+          # Reusing an existing shared enum: its keys come from the live
+          # Constants.enums entry, not the field spec - :keys doesn't need
+          # repeating (and is ignored if given).
+          if (shared_name = shared_enum_name(@field)) && shared_enum_defined?(shared_name)
+            @enum_keys = shared_enum_keys(shared_name)
+          end
           @classification_type = @field[:type].in?(%i[enum enum_translated]) ? :enum : @field[:type]
           @sql_type = @classification_type == :enum ? :integer : @field[:type]
 
@@ -201,7 +207,7 @@ module ProjectAssistant
 
           if @classification_type == :enum
             anchor = /^[ \t]*# enum declarations\n/
-            line = "    enum :#{field_name}, Constants.#{i18n_scope}.#{field_name}.to_h, prefix: true\n"
+            line = "    enum :#{field_name}, Constants.#{enum_constant_path(@field, i18n_scope)}.to_h, prefix: true\n"
             points << tp(
               key: :model_enum, path: path,
               locate: ->(c) { c.match?(anchor) },
@@ -732,13 +738,47 @@ module ProjectAssistant
 
         def constants_touchpoints
           return [] unless @classification_type == :enum
-          path = constants_path
-          model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*(\{\})?[ \t]*\n/
-          [tp(
-            key: :constants_enum_block, path: path,
-            locate: ->(c) { c.match?(model_key_regex) },
-            insert: ->(c) { insert_nested_yaml_block(c, model_key_regex) }
-          )]
+
+          shared_name = shared_enum_name(@field)
+          # Reusing an existing shared enum: Constants.enums.<name> already
+          # has everything this field needs - nothing to insert anywhere.
+          return [] if shared_name && shared_enum_defined?(shared_name)
+
+          if shared_name
+            # Defining that shared enum for the first time: it belongs
+            # under core.yml's top-level enums: key, not this model's own.
+            path = Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
+            key_regex = /^(enums:)[ \t]*\n/
+            [tp(
+              key: :constants_enum_block, path: path,
+              locate: ->(c) { c.match?(key_regex) },
+              insert: ->(c) { insert_shared_enum_block(c, shared_name) }
+            )]
+          else
+            path = constants_path
+            model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*(\{\})?[ \t]*\n/
+            [tp(
+              key: :constants_enum_block, path: path,
+              locate: ->(c) { c.match?(model_key_regex) },
+              insert: ->(c) { insert_nested_yaml_block(c, model_key_regex) }
+            )]
+          end
+        end
+
+        # The new-shared-enum equivalent of insert_nested_yaml_block - the
+        # enum's own key goes directly under the top-level enums: key
+        # (which has no indent of its own), not under a model's key.
+        def insert_shared_enum_block(content, shared_name)
+          match = content.match(/^enums:[ \t]*\n/)
+          return content unless match
+
+          tab = "  "
+          field_block = +"#{tab}#{shared_name}:\n"
+          @enum_keys.each_with_index do |key, index|
+            field_block << "#{tab*2}#{key}: #{index}\n"
+          end
+          block_end = block_end_offset(content, after_index: match.end(0), indent: "")
+          content[0...block_end] + field_block + content[block_end..]
         end
 
         # Inserts the new enum field's own sub-block inside the model's
@@ -805,23 +845,52 @@ module ProjectAssistant
               }
             )]
 
-            if @field[:type] == :enum_translated
-              points << tp(
-                key: :"locale_#{locale}_enum_translated_block", path: path,
-                locate: ->(c) { !!locale_attributes_model_match(c) },
-                insert: ->(c) {
-                  m = locale_attributes_model_match(c)
-                  next c unless m
-                  block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-                  plural_block = +"#{m[1]}#{tab}#{field_name.pluralize}:\n"
-                  @enum_keys.each { |key| plural_block << "#{m[1]}#{tab}#{tab}#{key}: \"#{key.to_s.humanize}\"\n" }
-                  c[0...block_end] + plural_block + c[block_end..]
-                }
-              )
+            shared_name = shared_enum_name(@field)
+            if @field[:type] == :enum_translated && !(shared_name && shared_enum_defined?(shared_name))
+              if shared_name
+                # Defining this shared enum's translations for the first
+                # time - they belong in core's own locale file, under
+                # activerecord.attributes.enums, not this model's file.
+                shared_path = Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
+                points << tp(
+                  key: :"locale_#{locale}_enum_translated_block", path: shared_path,
+                  locate: ->(c) { !!shared_enums_match(c) },
+                  insert: ->(c) {
+                    m = shared_enums_match(c)
+                    next c unless m
+                    block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+                    plural_block = +"#{m[1]}#{tab}#{shared_name.to_s.pluralize}:\n"
+                    @enum_keys.each { |key| plural_block << "#{m[1]}#{tab}#{tab}#{key}: \"#{key.to_s.humanize}\"\n" }
+                    c[0...block_end] + plural_block + c[block_end..]
+                  }
+                )
+              else
+                points << tp(
+                  key: :"locale_#{locale}_enum_translated_block", path: path,
+                  locate: ->(c) { !!locale_attributes_model_match(c) },
+                  insert: ->(c) {
+                    m = locale_attributes_model_match(c)
+                    next c unless m
+                    block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+                    plural_block = +"#{m[1]}#{tab}#{field_name.pluralize}:\n"
+                    @enum_keys.each { |key| plural_block << "#{m[1]}#{tab}#{tab}#{key}: \"#{key.to_s.humanize}\"\n" }
+                    c[0...block_end] + plural_block + c[block_end..]
+                  }
+                )
+              end
             end
 
             points
           end
+        end
+
+        # Finds activerecord.attributes.enums: in a core locale models.yml
+        # - the mirror of locale_attributes_model_match, but for the
+        # shared-enums key instead of a specific model's own key.
+        def shared_enums_match(content)
+          attrs = content.match(/^[ \t]*attributes:[ \t]*\n/)
+          return nil unless attrs
+          content.match(/^([ \t]*)enums:[ \t]*\n/, attrs.end(0))
         end
     end
   end
