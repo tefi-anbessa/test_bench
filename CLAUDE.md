@@ -15,8 +15,11 @@ topic or session. Having discussed the change isn't permission to make it.
 
 ## Git
 
-Never run git commands. Suggest the exact command for the developer to run
-themselves, and work from the output they share back.
+Read-only git commands (`status`, `log`, `diff`, `show`, `branch` with no
+mutating flags) may be run directly. Never run any git command that writes
+or mutates anything - commit, push, merge, rebase, reset, checkout,
+restore, clean, branch -d/-D, etc. Suggest the exact command for the
+developer to run themselves, and work from the output they share back.
 
 ## Database
 
