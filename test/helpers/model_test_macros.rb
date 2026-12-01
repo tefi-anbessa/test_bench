@@ -7,7 +7,7 @@ module ModelTestMacros
 
   class_methods do
     # constants_path overrides the default per-model path for enums shared
-    # between models (e.g. electrical.voltage_ratings).
+    # between models (e.g. cable.voltage_rating, enums.pressure_unit).
     def test_enum_field(field, prefix: false, constants_path: nil)
       define_method("test_#{field}_enum_matches_constants") do
         path = constants_path ? constants_path.split(".") : [*@resource.class.name.underscore.split("/"), field]

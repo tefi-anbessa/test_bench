@@ -2,11 +2,11 @@ nr: "Not Required"
 cable:
   # CableType's own constants - shared across every discipline that builds
   # cable types (see app/models/cable_type.rb), not Electrical-specific.
-  constructions:
+  construction:
     core: 1
     pair: 2
     triple: 3
-  primary_roles:
+  primary_role:
     power_distribution: 0
     electrical_control: 1
     analog_signal: 2
@@ -19,7 +19,7 @@ cable:
     flame_retardant: 1
     low_smoke_zero_halogen: 2
     fire_resistant: 3
-  conductor_materials:
+  conductor_material:
     "Cu": 0  # Copper
     "Al": 1  # Aluminium
   conductor_csa:
@@ -44,13 +44,13 @@ cable:
     - 300.0
     - 400.0
     - 500.0
-  armour_materials:
+  armour_material:
     "SWA": 0    # Steel Wire Armour
     "STA": 1    # Steel Tape Armour
     "AWA": 2    # Aluminium Wire Armour
     "ATA": 3    # Aluminium Tape Armour
     "GSWA": 4   # Galvanized Steel Wire Armour
-  voltage_ratings:
+  voltage_rating:
     other: 0
     "50/120V": 1  # ELV - extra-low voltage
     "300/500V": 2

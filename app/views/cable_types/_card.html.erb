@@ -27,7 +27,7 @@
 
       <div class="row mb-1">
         <div class="col-4 text-muted"><%= cable_type.class.human_attribute_name(:primary_role) %></div>
-        <div class="col-8"><%= cable_type.primary_role.present? ? CableType.human_enum_name(:primary_roles, cable_type.primary_role) : '-' %></div>
+        <div class="col-8"><%= cable_type.primary_role.present? ? CableType.human_enum_name(:primary_role, cable_type.primary_role) : '-' %></div>
       </div>
 
       <div class="row mb-1">

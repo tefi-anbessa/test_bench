@@ -44,9 +44,9 @@ electrical:
     - 50
     - 63
   # Cable type construction/material constants (conductor_csa,
-  # conductor_materials, insulation_materials, armour_materials,
-  # voltage_ratings, temperature_rating) are shared, not Electrical-
-  # specific - see Constants.cable in config/constants/core.yml.
+  # conductor_material, armour_material, voltage_rating,
+  # temperature_rating) are shared, not Electrical-specific - see
+  # Constants.cable in config/constants/core.yml.
   load_basis:
     summation:      1
     power_pf:       2
