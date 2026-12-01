@@ -33,9 +33,10 @@ module ProjectAssistant
           File.join("config", "locales", @parent_directory)
         ]
         paths_to_check.each do |path|
-          unless Dir.exist?(path)
+          full_path = File.join(destination_root, path)
+          unless Dir.exist?(full_path)
             say_status :error, "#{path}: Parent module path does not exist. Aborting.", :red
-            exit
+            raise Thor::Error, "Aborting generator"
           end
         end
       end
