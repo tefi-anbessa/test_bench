@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 class SourceFormatsController < ApplicationController
+  include Versionable
   before_action :authenticate_user!
-  before_action :set_source_format, only: [:show, :edit, :update, :destroy]
+  before_action :set_source_format, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
   before_action :set_swatch, only: [:index, :show]
 
   # GET /source_formats
@@ -15,6 +16,7 @@ class SourceFormatsController < ApplicationController
   def show
     authorize @source_format
     @neighbours = Navigator.new(scope: @scope, record: @source_format).neighbours
+    @versions = @source_format.version_history
   end
 
   # GET /source_formats/new
@@ -76,6 +78,14 @@ class SourceFormatsController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @source_format
+    end
+
+    def resource_var_name
+      "@source_format"
+    end
 
     def set_source_format
       @scope = policy_scope(SourceFormat)

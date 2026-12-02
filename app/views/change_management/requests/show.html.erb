@@ -37,16 +37,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm">
-              <% if policy(@request).edit? %>
-                <%= nav_button(action: :edit, path: edit_change_management_request_path(@request), record: @request) %>
-              <% end %>
-              
-              <% if policy(@request).destroy? %>
-                <%= nav_button(action: :delete, record: @request) %>
+              <% unless @historical_version %>
+                <% if policy(@request).edit? %>
+                  <%= nav_button(action: :edit, path: edit_change_management_request_path(@request), record: @request) %>
+                <% end %>
+
+                <% if policy(@request).destroy? %>
+                  <%= nav_button(action: :delete, record: @request) %>
+                <% end %>
+
+                <% if policy(@request).new? %>
+                  <%= nav_button(action: :new, path: new_project_change_management_request_path(@project), record: @request) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@request).new? %>
-                <%= nav_button(action: :new, path: new_project_change_management_request_path(@project), record: @request) %>
+              <% if @historical_version && policy(@request).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@request, @historical_version), record: @request) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -55,6 +61,7 @@
     </div> <!-- card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -71,6 +78,11 @@
               <%= show_attribute(@request, :duration, type: :enum_translated) %>
               <%= show_attribute(@request, :reason, type: :text) %>
               <%= show_attribute(@request, :summary, type: :text) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @request, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

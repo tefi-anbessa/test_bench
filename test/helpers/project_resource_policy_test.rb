@@ -159,6 +159,25 @@ module ProjectResourcePolicyTest
       refute policy(nil, @project, @resource).show?
     end
 
+    # history?/restore? are plain delegations (see
+    # ApplicationPolicy#history?/#restore?) - rather than re-deriving the
+    # whole access matrix above a second time, this just confirms the
+    # delegation itself holds across a representative spread of
+    # user/project/record combinations.
+    test 'history? mirrors show?, restore? mirrors update?' do
+      [
+        [@admin, @project, @resource],
+        [@accredited_user, @project, @other_resource],
+        [@accredited_user_other_project, @project, @resource],
+        [@regular_user, @project, @resource],
+        [nil, @project, @resource]
+      ].each do |user, project, record|
+        p = policy(user, project, record)
+        assert_equal p.show?, p.history?, "history? should match show? for #{p.class}"
+        assert_equal p.update?, p.restore?, "restore? should match update? for #{p.class}"
+      end
+    end
+
     # New tests
     test 'new allows admins and accredited users on current project to access new form' do
       assert policy(@admin, @project, @new_resource).new?

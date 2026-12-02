@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class DocTypesController < ApplicationController
   include NestedResourcesController
+  include Versionable
 
   # GET /discipline/:discipline_id/doc_types or GET /project/:project_id/doc_types
   # Can't use the generic index_resource - DocTypePolicy#index? needs the
@@ -55,6 +56,10 @@ class DocTypesController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @resource
+    end
 
     def index_includes(scope)
       scope.includes(discipline: :project)

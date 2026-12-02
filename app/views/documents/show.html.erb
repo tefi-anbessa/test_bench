@@ -37,16 +37,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@document).edit? %>
-                <%= nav_button(action: :edit, record: @document, path: edit_document_path(@document)) %>
+              <% unless @historical_version %>
+                <% if policy(@document).edit? %>
+                  <%= nav_button(action: :edit, record: @document, path: edit_document_path(@document)) %>
+                <% end %>
+
+                <% if policy(@document).destroy? %>
+                  <%= nav_button(action: :delete, record: @document, path: document_path(@document)) %>
+                <% end %>
+
+                <% if @discipline && policy(Document.new(creation_discipline: @discipline)).new? %>
+                  <%= nav_button(action: :new, record: @document, path: new_discipline_document_path(@discipline)) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@document).destroy? %>
-                <%= nav_button(action: :delete, record: @document, path: document_path(@document)) %>
-              <% end %>
-
-              <% if @discipline && policy(Document.new(creation_discipline: @discipline)).new? %>
-                <%= nav_button(action: :new, record: @document, path: new_discipline_document_path(@discipline)) %>
+              <% if @historical_version && policy(@document).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@document, @historical_version), record: @document) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -55,6 +61,7 @@
     </div> <!-- card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -83,6 +90,11 @@
               <div class="row mb-1">
                 <%= render "issues/issues", object: @document %>
               </div> <!-- end row -->
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @document, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

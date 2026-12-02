@@ -1,6 +1,7 @@
 class Project < ApplicationRecord
   
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
   VALID_CODE_REGEX = /[A-Z][A-Z]/

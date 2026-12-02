@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
 

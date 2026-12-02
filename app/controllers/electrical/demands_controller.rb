@@ -1,9 +1,10 @@
 module Electrical
   class DemandsController < ApplicationController
+    include Versionable
     before_action :authenticate_user!
     before_action :set_tag, only: %i[new create]
     before_action :set_discipline, only: %i[index]
-    before_action :set_demand, only: %i[ show edit update destroy ]
+    before_action :set_demand, only: %i[ show edit update destroy show_version restore_version ]
     before_action :set_swatch, only: %i[index show new edit]
 
     # GET /demands
@@ -22,6 +23,7 @@ module Electrical
     def show
       authorize @demand
       @neighbours = Navigator.new(scope: @scope, record: @demand).neighbours
+      @versions = @demand.version_history
       set_downstream_totals
     end
 
@@ -82,6 +84,14 @@ module Electrical
       def set_discipline
         @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])
         raise ApplicationController::ConflictError, :out_of_scope if @discipline.nil?
+      end
+
+      def versioned_record
+        @demand
+      end
+
+      def resource_var_name
+        "@demand"
       end
 
       def set_demand

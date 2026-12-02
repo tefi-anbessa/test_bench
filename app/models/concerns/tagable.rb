@@ -8,6 +8,9 @@ module Tagable
     accepts_nested_attributes_for :tag
     delegate :full_tag, :stage, :label, :long_label, :service, :location, to: :tag, allow_nil: true  
     
+    # === Mixins ===
+    include PaperTrailHistory
+
     # === Gem macros ===
     has_paper_trail
 

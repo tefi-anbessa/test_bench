@@ -1,6 +1,7 @@
 class TagsController < ApplicationController
   include NestedResourcesController
   include Importable
+  include Versionable
 
   # import/create_import need the same @discipline/@project resolution as
   # index/new/create, and set_swatch for their own view - neither is in
@@ -73,6 +74,10 @@ class TagsController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @resource
+    end
 
     def set_parent_for_import
       set_parent

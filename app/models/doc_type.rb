@@ -2,6 +2,7 @@
 class DocType < ApplicationRecord
   
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this

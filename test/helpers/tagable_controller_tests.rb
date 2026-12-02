@@ -80,6 +80,54 @@ module TagableControllerTests
     assert_response :success
   end
 
+  # Version History Tests
+  def test_team_member_can_view_a_past_version
+    sign_in_and_set_project(@team_member, @project)
+    version = create_version_for(@resource)
+    get :show_version, params: { tag_id: @tag.id, version_id: version.id }
+    assert_response :success
+  end
+
+  def test_user_cannot_view_a_past_version_without_project_role
+    sign_in_and_set_project(@regular_user, @project)
+    version = create_version_for(@resource)
+    get :show_version, params: { tag_id: @tag.id, version_id: version.id }
+    assert_conflict
+  end
+
+  # The latest version has nothing newer to reify, so snapshot_as_of
+  # returns the live record itself - confirm the view renders as an
+  # ordinary #show (no @historical_version), not as a read-only
+  # historical snapshot of data that's actually current.
+  def test_viewing_the_latest_version_renders_as_live_not_historical
+    sign_in_and_set_project(@team_member, @project)
+    version = create_version_for(@resource)
+    get :show_version, params: { tag_id: @tag.id, version_id: version.id }
+    assert_response :success
+    assert_nil assigns(:historical_version)
+  end
+
+  # Restore Tests
+  def test_accredited_user_can_restore_a_past_version
+    sign_in_and_set_project(@accredited_user, @project)
+    original_value = @resource.send(update_attribute_name)
+    version = version_before_change(@resource) { @resource.update!(update_attribute_name => updated_attribute_value) }
+    post :restore_version, params: { tag_id: @tag.id, version_id: version.id }
+    assert_redirected_to tag_tagable_path(@tag)
+    if original_value.nil?
+      assert_nil @resource.reload.send(update_attribute_name)
+    else
+      assert_equal original_value, @resource.reload.send(update_attribute_name)
+    end
+  end
+
+  def test_team_member_cannot_restore_a_past_version
+    sign_in_and_set_project(@team_member, @project)
+    version = version_before_change(@resource) { @resource.update!(update_attribute_name => updated_attribute_value) }
+    post :restore_version, params: { tag_id: @tag.id, version_id: version.id }
+    assert_forbidden
+  end
+
   # New Action Tests
   def test_team_member_cannot_access_new_form
     sign_in_and_set_project(@team_member, @project)
@@ -327,6 +375,26 @@ module TagableControllerTests
   private
 
     # Helper methods
+
+    # See ControllerTestHelper's identical helpers for why: save_with_version
+    # forces a version with nothing dirty (needed since not every model has
+    # a convenient column to touch), and the forced baseline plus the
+    # block's own real change must share one with_versioning call, since
+    # PaperTrail is disabled by default in test env.
+    def create_version_for(record)
+      with_versioning { record.paper_trail.save_with_version }
+      record.versions.last
+    end
+
+    def version_before_change(record)
+      version = nil
+      with_versioning do
+        record.paper_trail.save_with_version
+        version = record.versions.last
+        yield
+      end
+      version
+    end
 
     def resource_class
       self.class.name.sub('ControllerTest', '').singularize.constantize

@@ -39,16 +39,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@project).edit? %>
-                <%= nav_button(action: :edit, record: @project, path: edit_project_path(@project)) %>
+              <% unless @historical_version %>
+                <% if policy(@project).edit? %>
+                  <%= nav_button(action: :edit, record: @project, path: edit_project_path(@project)) %>
+                <% end %>
+
+                <% if policy(@project).destroy? %>
+                  <%= nav_button(action: :delete, record: @project, path: project_path(@project)) %>
+                <% end %>
+
+                <% if policy(@project).new? %>
+                  <%= nav_button(action: :new, record: @project, path: new_project_path) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@project).destroy? %>
-                <%= nav_button(action: :delete, record: @project, path: project_path(@project)) %>
-              <% end %>
-
-              <% if policy(@project).new? %>
-                <%= nav_button(action: :new, record: @project, path: new_project_path) %>
+              <% if @historical_version && policy(@project).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@project, @historical_version), record: @project) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -57,6 +63,7 @@
     </div> <!-- card header -->
 
     <div class="card-body" style="<%= form_styles(@swatch) %>">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
 
@@ -132,6 +139,11 @@
                   </div> <!-- end d-flex -->
                 </div> <!-- end col -->
               </div> <!-- end row -->
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @project, versions: @versions %>
+              </div>
             </div> <!-- end project card body -->
           </div> <!-- end project card -->
         </div> <!-- end responsive columns -->

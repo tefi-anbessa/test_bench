@@ -1,5 +1,6 @@
 class CableTypesController < ApplicationController
   include NestedResourcesController
+  include Versionable
 
   # GET /cable_types or /cable_types.json
   # Can't use the generic index_resource - CableTypePolicy#index? needs the
@@ -52,6 +53,10 @@ class CableTypesController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @resource
+    end
 
     def index_includes(scope)
       # :detail (delegated_type, so polymorphic) needs its own .preload -

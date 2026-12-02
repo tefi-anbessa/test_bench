@@ -7,6 +7,7 @@
 class SourceFormat < ApplicationRecord
 
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
 

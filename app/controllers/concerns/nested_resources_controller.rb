@@ -4,7 +4,7 @@ module NestedResourcesController
     before_action :authenticate_user!
     before_action :require_project!, only: [:new, :create, :edit, :update]
     before_action :set_parent, only: %i[index new create]
-    before_action :set_resource, only: [:show, :edit, :update, :destroy]
+    before_action :set_resource, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
   end
 
   private
@@ -49,6 +49,7 @@ module NestedResourcesController
       authorize @resource, :show?
       instance_variable_set(resource_var_name, @resource)
       @neighbours = Navigator.new(scope: @scope, record: @resource).neighbours
+      @versions = @resource.version_history
       set_swatch
     end
 

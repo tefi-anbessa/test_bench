@@ -2,6 +2,7 @@
 class Location < ApplicationRecord
   # === Mixins ===
     include Hierarchical
+    include PaperTrailHistory
 
   # === Constants ===
     # Fixed single nesting - see NestedResourcesController#nesting.

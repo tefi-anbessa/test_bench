@@ -132,4 +132,36 @@ class CableTypeTest < ActiveSupport::TestCase
     assert_respond_to @resource, :primary_role_power_distribution?
     assert_respond_to @resource, :fire_protection
   end
+
+  test "version_history pairs each version with its post-change state, not its pre-change one" do
+    # Untracked baseline (versioning is off outside the block) - guarantees
+    # both in-block updates below are real changes, regardless of whatever
+    # the factory's own default conductor_material happens to be.
+    @cable_type.update!(conductor_material: "Al")
+    with_versioning do
+      @cable_type.update!(conductor_material: "Cu")
+      @cable_type.update!(conductor_material: "Al")
+
+      versions = @cable_type.version_history
+      assert_equal 2, versions.count
+      first_version, second_version = versions.to_a
+
+      # A version's own `object` column holds the state immediately
+      # BEFORE that version's change - snapshot_as_of inverts that.
+      assert_equal "Cu", @cable_type.snapshot_as_of(first_version).conductor_material
+      # The most recent version has no newer version to reify - its
+      # snapshot is simply the live record.
+      assert_equal "Al", @cable_type.snapshot_as_of(second_version).conductor_material
+      assert_equal @cable_type.conductor_material, @cable_type.snapshot_as_of(second_version).conductor_material
+    end
+  end
+
+  test "whodunnit_user resolves the recording user from the bigint whodunnit column" do
+    user = create(:user)
+    with_versioning do
+      PaperTrail.request.whodunnit = user.id
+      @cable_type.update!(conductor_material: "Al")
+    end
+    assert_equal user, @cable_type.versions.last.whodunnit_user
+  end
 end

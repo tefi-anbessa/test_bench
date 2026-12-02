@@ -36,16 +36,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm">
-              <% if policy(@source_format).edit? %>
-                <%= nav_button(action: :edit, path: edit_source_format_path(@source_format), record: @source_format) %>
-              <% end %>
-              
-              <% if policy(@source_format).destroy? %>
-                <%= nav_button(action: :delete, path: source_format_path(@source_format), record: @source_format) %>
+              <% unless @historical_version %>
+                <% if policy(@source_format).edit? %>
+                  <%= nav_button(action: :edit, path: edit_source_format_path(@source_format), record: @source_format) %>
+                <% end %>
+
+                <% if policy(@source_format).destroy? %>
+                  <%= nav_button(action: :delete, path: source_format_path(@source_format), record: @source_format) %>
+                <% end %>
+
+                <% if policy(@source_format).new? %>
+                  <%= nav_button(action: :new, path: new_source_format_path, record: @source_format) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@source_format).new? %>
-                <%= nav_button(action: :new, path: new_source_format_path, record: @source_format) %>
+              <% if @historical_version && policy(@source_format).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@source_format, @historical_version), record: @source_format) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -54,6 +60,7 @@
     </div> <!-- card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -70,6 +77,11 @@
               <%= show_attribute(@source_format, :file_extension) %>
               <%= show_attribute(@source_format, :revision) %>
               <%= show_attribute(@source_format, :notes, type: :text) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @source_format, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

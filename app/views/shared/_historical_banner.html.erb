@@ -1,0 +1,8 @@
+<!-- Expecting version to be passed in. Shown at the top of a show view when
+viewing a read-only historical snapshot (@historical_version present) -
+see app/controllers/concerns/versionable.rb#show_version. -->
+<div class="alert alert-warning mb-3">
+  <%= t('show.historical_banner',
+        date: I18n.l(version.created_at, format: :default),
+        user: version.whodunnit_user&.label || t('show.unknown_user')) %>
+</div>

@@ -11,6 +11,8 @@ km:
     save_change:  "រក្សាការផ្លាស់ប្តូរ"
     delete:       "លុប"
     delete_sure:  "តើអ្នកប្រាកដឬទេ? មិនអាចមានការដកហូតបានទេ។"
+    restore:      "ស្តារ"
+    restore_sure: "តើអ្នកប្រាកដឬទេ? វានឹងសរសេរជាន់លើទិន្នន័យបច្ចុប្បន្ន។"
     discard:      "បោះបង់ការផ្លាស់ប្តូរ"
     sure:         "តើអ្នកប្រាកដឬទេ?"
     show:         "បង្ហាញ"
@@ -25,6 +27,11 @@ km:
   show:
     orphan: "មិនមាន %{model} ដែលភ្ជាប់ជាមួយ"
     unassigned: "%{model} មិនទាន់បានចាត់ចែង"
+    version_history: "ប្រវត្តិកំណែ"
+    no_versions: "គ្មានប្រវត្តិដែលបានកត់ត្រា"
+    current_version: "បច្ចុប្បន្ន"
+    unknown_user: "ប្រព័ន្ធ"
+    historical_banner: "អ្នកកំពុងមើលទិន្នន័យអតីតកាលចាប់ពី %{date} ដែលបានកត់ត្រាដោយ %{user}។ នេះមិនមែនជាទិន្នន័យផ្ទាល់ទេ។"
 
   form:
     other: "ផ្សេងៗ"
@@ -61,6 +68,11 @@ km:
       destroy:
         notice: "%{resource_name} ត្រូវបានលុបដោយជោគជ័យ។"
         alert: "មិនអាចលុប %{resource_name} បានទេ។"
+    restore:
+      notice: "%{resource_name} ត្រូវបានស្តារឡើងវិញដោយជោគជ័យ។"
+      alert: "មិនអាចស្តារ %{resource_name} បានទេ។"
+    history:
+      unavailable: "មិនអាចបង្ហាញកំណែនេះបានទេ ព្រោះវាកើតមុនការផ្លាស់ប្តូរគ្រោងសាងទិន្នន័យ។"
 
   projects:
     selected: "គម្រោង '%{code}' ត្រូវបានជ្រើសរើស"

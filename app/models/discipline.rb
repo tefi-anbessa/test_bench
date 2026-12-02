@@ -1,5 +1,6 @@
 class Discipline < ApplicationRecord
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
 

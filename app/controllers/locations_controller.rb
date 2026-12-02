@@ -1,6 +1,7 @@
 # frozen_string_literal: true
   class LocationsController < ApplicationController
     include NestedResourcesController
+    include Versionable
 
     # GET /resource or /resource.json
     def index
@@ -38,6 +39,10 @@
     end
 
     private
+
+      def versioned_record
+        @resource
+      end
 
       def setup_additional_form_data
         # Include setup for form variables such as select fields.

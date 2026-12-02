@@ -37,16 +37,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm">
-              <% if policy(@tag).edit? %>
-                <%= nav_button(action: :edit, path: edit_tag_path(@tag), record: @tag) %>
-              <% end %>
-              
-              <% if policy(@tag).destroy? %>
-                <%= nav_button(action: :delete, record: @tag) %>
+              <% unless @historical_version %>
+                <% if policy(@tag).edit? %>
+                  <%= nav_button(action: :edit, path: edit_tag_path(@tag), record: @tag) %>
+                <% end %>
+
+                <% if policy(@tag).destroy? %>
+                  <%= nav_button(action: :delete, record: @tag) %>
+                <% end %>
+
+                <% if policy(@tag).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_tag_path(@discipline), record: @tag) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@tag).new? %>
-                <%= nav_button(action: :new, path: new_discipline_tag_path(@discipline), record: @tag) %>
+              <% if @historical_version && policy(@tag).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@tag, @historical_version), record: @tag) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -55,6 +61,7 @@
     </div> <!-- card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-sm-12 col-10 col-md-8 col-lg-6 col-xl-6">
 
@@ -136,6 +143,11 @@
                 </div>
               <% end %>
               <%= show_association(@tag, :location) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @tag, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- inner card -->
         </div> <!-- responsive columns -->

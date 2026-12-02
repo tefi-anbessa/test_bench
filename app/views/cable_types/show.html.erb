@@ -39,16 +39,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@cable_type).edit? %>
-                <%= nav_button(action: :edit, path: edit_cable_type_path(@cable_type), record: @cable_type) %>
+              <% unless @historical_version %>
+                <% if policy(@cable_type).edit? %>
+                  <%= nav_button(action: :edit, path: edit_cable_type_path(@cable_type), record: @cable_type) %>
+                <% end %>
+
+                <% if policy(@cable_type).destroy? %>
+                  <%= nav_button(action: :delete, record: @cable_type) %>
+                <% end %>
+
+                <% if policy(@cable_type).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_cable_type_path(@discipline), record: @cable_type) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@cable_type).destroy? %>
-                <%= nav_button(action: :delete, record: @cable_type) %>
-              <% end %>
-
-              <% if policy(@cable_type).new? %>
-                <%= nav_button(action: :new, path: new_discipline_cable_type_path(@discipline), record: @cable_type) %>
+              <% if @historical_version && policy(@cable_type).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@cable_type, @historical_version), record: @cable_type) %>
               <% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
@@ -57,6 +63,7 @@
     </div> <!-- end card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
 
@@ -102,6 +109,11 @@
               <!-- Children card -->
               <div class="row mb-1">
                 <%= render 'shared/children', parent: @cable_type, association: :cables %>
+              </div>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @cable_type, versions: @versions %>
               </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->

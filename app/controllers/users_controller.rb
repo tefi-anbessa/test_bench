@@ -1,6 +1,8 @@
 class UsersController < ApplicationController
+  include Versionable
   before_action :authenticate_user!
   before_action :set_swatch
+  before_action :set_user_for_history, only: [:show_version, :restore_version]
 
   def index
     @q = User.ransack(params[:q])
@@ -13,6 +15,7 @@ class UsersController < ApplicationController
     authorize @user
     @scope = policy_scope(User)
     @neighbours = Navigator.new(scope: @scope, record: @user).neighbours
+    @versions = @user.version_history
   end
 
   def edit
@@ -43,6 +46,29 @@ class UsersController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @user
+    end
+
+    def resource_var_name
+      "@user"
+    end
+
+    def set_user_for_history
+      @user = User.find(params[:id])
+    end
+
+    # #edit/#update only ever permit these same columns (see #user_params
+    # below) - has_paper_trail has no skip: on User, so every column,
+    # including Devise security ones (encrypted_password,
+    # reset_password_token, etc.), is in every version's snapshot. Scoping
+    # restore to the same allowlist keeps it at the model's ordinary
+    # update? bar without reopening a stale password hash/reset token as a
+    # side effect of restoring unrelated fields.
+    def restorable_attributes(snapshot)
+      snapshot.attributes.slice("login", "job_title", "time_zone", "preferred_locale", "avatar")
+    end
 
     # Users have no project/discipline of their own to theme from - use the
     # same app-wide default swatch every other context-free view falls back

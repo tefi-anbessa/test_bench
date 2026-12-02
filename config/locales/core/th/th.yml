@@ -8,6 +8,8 @@ th:
     save:         ".th Save changes"
     delete:       ".th Delete"
     delete_sure:  ".th Are you sure? Delete cannot be undone."
+    restore:      ".th Restore"
+    restore_sure: ".th Are you sure? This will overwrite the current data."
     discard:      ".th Discard changes"
     sure:         ".th Are you sure?"
     show:         ".th Show"

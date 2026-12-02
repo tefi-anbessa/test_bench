@@ -2,6 +2,7 @@
 module Electrical
   class Demand < Base
     # === Mixins ===
+    include PaperTrailHistory
 
     # === Constants ===
     # Enums

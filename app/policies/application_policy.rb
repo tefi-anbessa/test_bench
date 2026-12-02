@@ -80,6 +80,22 @@ class ApplicationPolicy
     false
   end
 
+  # Viewing a past snapshot is a read-only variant of viewing the live
+  # record - same visibility bar.
+  def history?
+    show?
+  end
+
+  # Restoring overwrites current column values but never deletes a
+  # versions row - the state being replaced is still recoverable by
+  # restoring again, so this is an ordinary content-modification action,
+  # not an irreversible one like destroy?. Reuses whatever bar a given
+  # model already uses for editing, rather than escalating to destroy?'s
+  # hardcoded admin/app_owner-only default.
+  def restore?
+    update?
+  end
+
   # Only global admins or app owner can destroy records by default
   # Override in specific policies if different rules are needed
   def destroy?
