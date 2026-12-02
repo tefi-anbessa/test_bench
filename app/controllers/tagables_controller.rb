@@ -1,9 +1,10 @@
 class TagablesController < ApplicationController
     include Importable
+    include Versionable
 
     before_action :authenticate_user!
     before_action :require_project!, only: [:new, :create, :edit, :update, :import, :create_import]
-    before_action :set_tagable, only: [:show, :edit, :update, :destroy]
+    before_action :set_tagable, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
     # import/create_import (see app/controllers/concerns/importable.rb) need
     # @discipline/@type resolved the same way index does - set_discipline/
     # set_type aren't before_actions elsewhere in this controller (index/new/
@@ -55,6 +56,7 @@ class TagablesController < ApplicationController
       authorize @tag
       instance_variable_set(resource_var_name, @tagable)
       @neighbours = Navigator.new(scope: @scope, record: @tagable).neighbours
+      @versions = @tagable.version_history
       set_swatch
       render template: "#{@resource_class.model_name.collection}/show"
     end
@@ -187,6 +189,24 @@ class TagablesController < ApplicationController
     end
 
   private
+
+    def versioned_record
+      @tagable
+    end
+
+    # Tagable authorization always runs through TagPolicy - same as #show
+    # above, which authorizes @tag, never @tagable itself.
+    def authorization_record
+      @tag
+    end
+
+    def render_version_snapshot(status: nil)
+      render(**{ template: "#{@resource_class.model_name.collection}/show", status: status }.compact)
+    end
+
+    def redirect_path_after_restore(record)
+      tag_tagable_path(@tag)
+    end
 
     def set_tagable
       @tag = policy_scope(Tag).find_by(id: params[:tag_id])

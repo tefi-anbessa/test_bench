@@ -1,8 +1,9 @@
 module Electrical
   class CircuitsController < ApplicationController
+    include Versionable
     before_action :authenticate_user!
     before_action :set_switchboard, only: [:index, :new, :create]
-    before_action :set_circuit, only: [:show, :edit, :update, :destroy]
+    before_action :set_circuit, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
     
     def index
       if @switchboard.present?
@@ -26,6 +27,7 @@ module Electrical
     def show
       authorize @circuit.switchboard.tag
       @neighbours = Navigator.new(scope: @scope, record: @circuit).neighbours
+      @versions = @circuit.version_history
       set_swatch
     end
     
@@ -181,6 +183,20 @@ module Electrical
           @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])
           raise ApplicationController::ConflictError, :out_of_scope if @discipline.nil?
         end
+      end
+
+      def versioned_record
+        @circuit
+      end
+
+      def resource_var_name
+        "@circuit"
+      end
+
+      # Circuits authorize through their switchboard's tag, same as #show
+      # above - a circuit has no policy of its own.
+      def authorization_record
+        @circuit.switchboard.tag
       end
 
       def set_circuit

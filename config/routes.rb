@@ -16,13 +16,22 @@ Rails.application.routes.draw do
     # (job title, time zone, preferred locale, avatar) only - Devise's own
     # routes above cover account/security (email, password), and remain the
     # only way to change those.
-    resources :users, only: [:show, :index, :edit, :update]
-    
+    resources :users, only: [:show, :index, :edit, :update] do
+      member do
+        get  'versions/:version_id',         action: :show_version,    as: :version
+        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+      end
+    end
+
     # App wide resources
     resources :projects do
       collection do
         get "select"
         post "set"
+      end
+      member do
+        get  'versions/:version_id',         action: :show_version,    as: :version
+        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
       end
 
       # Project nested index routes
@@ -42,12 +51,26 @@ Rails.application.routes.draw do
       # Project nested routes
       resources :disciplines, shallow: true do
         get :schema, on: :member, constraints: { format: 'json' }
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
       end
       # Namespace for change management
       namespace :change_management do
-        resources :requests, shallow: true
+        resources :requests, shallow: true do
+          member do
+            get  'versions/:version_id',         action: :show_version,    as: :version
+            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+          end
+        end
       end
-      resources :locations, shallow: true
+      resources :locations, shallow: true do
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
+      end
     end # project nested routes
 
     resources :disciplines, shallow: true, only: [] do
@@ -62,14 +85,32 @@ Rails.application.routes.draw do
           post :import, action: :create_import
           get :parent_search
         end
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
       end
       resources :documents, shallow: true do
         # Document nested resources
         resources :issues
           # Issue nested resources
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
       end # document nested routes
-      resources :doc_types
-      resources :cable_types
+      resources :doc_types do
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
+      end
+      resources :cable_types do
+        member do
+          get  'versions/:version_id',         action: :show_version,    as: :version
+          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+        end
+      end
       namespace :electrical do
         resources :circuits, :demands, only: [:index]
       end
@@ -80,13 +121,21 @@ Rails.application.routes.draw do
       namespace :electrical do
         # Demands are special case, not tagable but require tagable for create and update,
         # nested under tag for this requirement.
-        resources :demands, except: [:index]
+        resources :demands, except: [:index] do
+          member do
+            get  'versions/:version_id',         action: :show_version,    as: :version
+            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+          end
+        end
       end
     end # tag nested routes
 
     # Tagable routes
     resources :tags, only: [] do
-      resource :tagable
+      resource :tagable do
+        get  'versions/:version_id',         action: :show_version,    as: :version
+        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+      end
     end
     resources :disciplines, only: [] do
       resource :tagable, only: [:new, :create], controller: :tagables
@@ -104,7 +153,12 @@ Rails.application.routes.draw do
     # (not a discipline), scoped only by that parent.
     namespace :electrical do
       resources :switchboards, only: [] do
-        resources :circuits, shallow: true
+        resources :circuits, shallow: true do
+          member do
+            get  'versions/:version_id',         action: :show_version,    as: :version
+            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+          end
+        end
       end
     end
 
@@ -132,8 +186,18 @@ Rails.application.routes.draw do
     end
 
     # Global resource routes
-    resources :source_formats
-    resources :swatches
+    resources :source_formats do
+      member do
+        get  'versions/:version_id',         action: :show_version,    as: :version
+        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+      end
+    end
+    resources :swatches do
+      member do
+        get  'versions/:version_id',         action: :show_version,    as: :version
+        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+      end
+    end
     # Insertion point for non-nested routes
 
     # Routes for the RBAC system. 

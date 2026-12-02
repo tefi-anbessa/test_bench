@@ -37,17 +37,23 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@heater.tag).edit? %>
-                <%= nav_button(action: :edit_tagable, path: edit_tag_tagable_path(@tag), record: @heater) %>
+              <% unless @historical_version %>
+                <% if policy(@heater.tag).edit? %>
+                  <%= nav_button(action: :edit_tagable, path: edit_tag_tagable_path(@tag), record: @heater) %>
+                <% end %>
+
+                <% if policy(@heater.tag).destroy? %>
+                  <%= nav_button(action: :delete, path: tag_tagable_path(@tag), record: @heater) %>
+                <% end %>
+
+                <% if policy(@heater.tag).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::Heater"),
+                    record: Electrical::Heater.new) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@heater.tag).destroy? %>
-                <%= nav_button(action: :delete, path: tag_tagable_path(@tag), record: @heater) %>
-              <% end %>
-
-              <% if policy(@heater.tag).new? %>
-                <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::Heater"),
-                  record: Electrical::Heater.new) %>
+              <% if @historical_version && policy(@heater.tag).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@heater, @historical_version), record: @heater) %>
               <% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
@@ -56,6 +62,7 @@
     </div> <!-- end card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-sm-12 col-10 col-md-8 col-lg-6 col-xl-6">
 
@@ -96,6 +103,11 @@
                   </div>
                 </div>
               <% end %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @heater, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

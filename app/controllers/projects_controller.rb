@@ -1,9 +1,10 @@
 class ProjectsController < ApplicationController
   include RolesHelper
   include ProjectRolesConcern
-  
+  include Versionable
+
   before_action :authenticate_user!
-  before_action :get_project, only: [ :show, :edit, :update, :destroy ]
+  before_action :get_project, only: [ :show, :edit, :update, :destroy, :show_version, :restore_version ]
   before_action :set_project, only: :set
   before_action :set_swatch, only: [ :index, :show ]
   before_action :ensure_html_format, except: [ :show ]
@@ -20,6 +21,7 @@ class ProjectsController < ApplicationController
   def show
     authorize @project
     @neighbours = Navigator.new(scope: @scope, record: @project).neighbours
+    @versions = @project.version_history
     setup_user_roles
   end
 
@@ -110,7 +112,19 @@ class ProjectsController < ApplicationController
   end
 
   private
-  
+
+    def versioned_record
+      @project
+    end
+
+    def resource_var_name
+      "@project"
+    end
+
+    def additional_history_setup
+      setup_user_roles
+    end
+
     def get_project
       @project = policy_scope(Project).find_by(id: params[:id])
       raise ApplicationController::ConflictError, :out_of_scope if @project.nil?

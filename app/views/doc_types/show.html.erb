@@ -41,16 +41,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@doc_type).edit? %>
-                <%= nav_button(action: :edit, record: @doc_type, path: edit_doc_type_path(@doc_type)) %>
+              <% unless @historical_version %>
+                <% if policy(@doc_type).edit? %>
+                  <%= nav_button(action: :edit, record: @doc_type, path: edit_doc_type_path(@doc_type)) %>
+                <% end %>
+
+                <% if policy(@doc_type).destroy? %>
+                  <%= nav_button(action: :delete, record: @doc_type, path: doc_type_path(@doc_type)) %>
+                <% end %>
+
+                <% if @discipline && policy(@discipline.doc_types.build()).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_doc_type_path(@discipline), record: @doc_type) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@doc_type).destroy? %>
-                <%= nav_button(action: :delete, record: @doc_type, path: doc_type_path(@doc_type)) %>
-              <% end %>
-
-              <% if @discipline && policy(@discipline.doc_types.build()).new? %>
-                <%= nav_button(action: :new, path: new_discipline_doc_type_path(@discipline), record: @doc_type) %>
+              <% if @historical_version && policy(@doc_type).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@doc_type, @historical_version), record: @doc_type) %>
               <% end %>
             </div> <!-- Button group -->
           </div> <!-- End of action buttons -->
@@ -59,6 +65,7 @@
     </div> <!-- End of card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -87,6 +94,11 @@
               <!-- Children card -->
               <div class="row mb-1">
                 <%= render 'shared/children', parent: @doc_type, association: :documents, text_method: :title %>
+              </div>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @doc_type, versions: @versions %>
               </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->

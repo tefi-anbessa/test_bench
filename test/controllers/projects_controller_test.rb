@@ -304,4 +304,47 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_redirected_to select_projects_path
   end
 
+  # Version history action tests
+  test "team member can view a past version of their project" do
+    sign_in @team_member
+    version = nil
+    with_versioning { @project.paper_trail.save_with_version; version = @project.versions.last }
+    get :show_version, params: { id: @project.id, version_id: version.id }
+    assert_response :success
+  end
+
+  test "user without a project role cannot view a past version" do
+    sign_in @regular_user
+    version = nil
+    with_versioning { @project.paper_trail.save_with_version; version = @project.versions.last }
+    get :show_version, params: { id: @project.id, version_id: version.id }
+    assert_response :conflict
+  end
+
+  # Restore action tests
+  test "project manager can restore their project to a past version" do
+    sign_in @project_manager
+    original_title = @project.title
+    version = nil
+    with_versioning do
+      @project.paper_trail.save_with_version
+      version = @project.versions.last
+      @project.update!(title: "Changed Title")
+    end
+    post :restore_version, params: { id: @project.id, version_id: version.id }
+    assert_redirected_to project_path(@project)
+    assert_equal original_title, @project.reload.title
+  end
+
+  test "team member cannot restore their project" do
+    sign_in @team_member
+    version = nil
+    with_versioning do
+      @project.paper_trail.save_with_version
+      version = @project.versions.last
+      @project.update!(title: "Changed Title")
+    end
+    post :restore_version, params: { id: @project.id, version_id: version.id }
+    assert_forbidden
+  end
 end

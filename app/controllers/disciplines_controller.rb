@@ -1,11 +1,12 @@
 class DisciplinesController < ApplicationController
   include RolesHelper
+  include Versionable
   before_action :authenticate_user!
   before_action :require_project!, only: [:new, :create, :edit, :update]
   before_action :set_project, only: [:index, :new, :create]
-  before_action :set_discipline, only: [:show, :edit, :update, :destroy, :schema]
+  before_action :set_discipline, only: [:show, :edit, :update, :destroy, :schema, :show_version, :restore_version]
   before_action :set_swatch, only: [:index, :show]
-  before_action :setup_discipline_users, only: :show
+  before_action :setup_discipline_users, only: [:show, :show_version]
 
   # GET /disciplines or /disciplines.json
   def index
@@ -26,6 +27,7 @@ class DisciplinesController < ApplicationController
     authorize @discipline
     @scope = policy_scope(Discipline).joins(:project)
     @neighbours = Navigator.new(scope: @scope, record: @discipline).neighbours
+    @versions = @discipline.version_history
     setup_dashboard
   end
 
@@ -100,6 +102,18 @@ class DisciplinesController < ApplicationController
   end
 
   private
+    def versioned_record
+      @discipline
+    end
+
+    def resource_var_name
+      "@discipline"
+    end
+
+    def additional_history_setup
+      setup_dashboard
+    end
+
     # Use callbacks to share common setup or constraints between actions.
     def set_project
       if current_project.nil? || params[:project_id].to_i != current_project.id

@@ -141,6 +141,37 @@ class TagsControllerTest < ActionController::TestCase
     end
   end
 
+  # === Version history resilience (see Versionable#historical_snapshot) ===
+  #
+  # Tag#location used to be a plain string column, replaced by a
+  # belongs_to :location association in commit b84deaf - any version row
+  # recorded before that migration still has "location" as a bare string
+  # in its jsonb object, which collides with the association's setter on
+  # reify. Simulate that shape directly (no live code path still produces
+  # it) rather than relying on it recurring naturally.
+
+  def inject_legacy_location_string(version)
+    version.update_columns(object: version.object.except("location_id").merge("location" => "TEST"))
+  end
+
+  test "viewing a version whose later sibling predates the location rename redirects instead of 500ing" do
+    sign_in_and_set_project(@accredited_user, @project)
+    baseline = version_before_change(@resource) { @resource.update!(service: "Updated service") }
+    inject_legacy_location_string(@resource.versions.last)
+    get :show_version, params: { discipline_id: @discipline.id, id: @resource.id, version_id: baseline.id }
+    assert_redirected_to @resource
+    assert_equal I18n.t("flash.history.unavailable"), flash[:alert]
+  end
+
+  test "restoring to a version whose later sibling predates the location rename redirects instead of 500ing" do
+    sign_in_and_set_project(@accredited_user, @project)
+    baseline = version_before_change(@resource) { @resource.update!(service: "Updated service") }
+    inject_legacy_location_string(@resource.versions.last)
+    post :restore_version, params: { discipline_id: @discipline.id, id: @resource.id, version_id: baseline.id }
+    assert_redirected_to @resource
+    assert_equal I18n.t("flash.history.unavailable"), flash[:alert]
+  end
+
   private
 
     # Set the minimum required params for a valid resource

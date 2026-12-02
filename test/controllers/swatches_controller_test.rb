@@ -166,4 +166,47 @@ class SwatchesControllerTest < ActionController::TestCase
     end
 
   # Helper methods
+
+  # Version history action tests
+  test "any signed in user can view a past version" do
+    sign_in @other_user
+    version = nil
+    with_versioning { @swatch.paper_trail.save_with_version; version = @swatch.versions.last }
+    get :show_version, params: { id: @swatch.id, version_id: version.id }
+    assert_response :success
+  end
+
+  test "unauthenticated user cannot view a past version" do
+    version = nil
+    with_versioning { @swatch.paper_trail.save_with_version; version = @swatch.versions.last }
+    get :show_version, params: { id: @swatch.id, version_id: version.id }
+    assert_unauthenticated
+  end
+
+  # Restore action tests
+  test "admin can restore a swatch to a past version" do
+    sign_in @admin
+    original_bg = @swatch.bg
+    version = nil
+    with_versioning do
+      @swatch.paper_trail.save_with_version
+      version = @swatch.versions.last
+      @swatch.update!(bg: "#123456")
+    end
+    post :restore_version, params: { id: @swatch.id, version_id: version.id }
+    assert_redirected_to swatch_path(@swatch)
+    assert_equal original_bg, @swatch.reload.bg
+  end
+
+  test "a user without admin/app_owner cannot restore a swatch" do
+    sign_in @other_user
+    version = nil
+    with_versioning do
+      @swatch.paper_trail.save_with_version
+      version = @swatch.versions.last
+      @swatch.update!(bg: "#123456")
+    end
+    post :restore_version, params: { id: @swatch.id, version_id: version.id }
+    assert_forbidden
+  end
 end

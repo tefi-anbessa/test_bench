@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class SwatchesController < ApplicationController
+  include Versionable
   before_action :authenticate_user!
-  before_action :set_swatch, only: [:show, :edit, :update, :destroy]
+  before_action :set_swatch, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
 
   # GET /swatches
   def index
@@ -19,6 +20,7 @@ class SwatchesController < ApplicationController
   def show
     authorize @swatch
     @neighbours = Navigator.new(scope: @scope, record: @swatch).neighbours
+    @versions = @swatch.version_history
   end
 
   # GET /swatches/new
@@ -72,6 +74,21 @@ class SwatchesController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @swatch
+    end
+
+    def resource_var_name
+      "@swatch"
+    end
+
+    # @swatch is both the resource and its own render theme - already set
+    # by Versionable#show_version's instance_variable_set, nothing further
+    # to do here (unlike every other controller, #set_swatch here means
+    # "load the live @swatch record", not "set theme variables").
+    def set_theme_for_history
+    end
 
     def set_swatch
       @swatch = Swatch.find_by(id: params[:id])

@@ -103,6 +103,63 @@ module ControllerTestHelper
     assert_conflict
   end
 
+  # Version History Tests - Success cases - skipped for a resource that
+  # isn't paper_trail-enabled (e.g. Issue), which this shared module also
+  # covers but which has no show_version/restore_version routes at all.
+  def test_team_member_can_view_a_past_version
+    skip "#{resource_class} is not paper_trail-enabled" unless resource_class.include?(PaperTrailHistory)
+    sign_in_and_set_project @team_member, @project
+    version = create_version_for(@resource)
+    get :show_version, params: { id: @resource.id, version_id: version.id }
+    assert_response :success
+  end
+
+  # Version History Tests - Failure cases
+  def test_user_cannot_view_a_past_version_without_project_role
+    skip "#{resource_class} is not paper_trail-enabled" unless resource_class.include?(PaperTrailHistory)
+    sign_in_and_set_project @regular_user, @project
+    version = create_version_for(@resource)
+    get :show_version, params: { id: @resource.id, version_id: version.id }
+    assert_conflict
+  end
+
+  # The latest version has nothing newer to reify, so snapshot_as_of
+  # returns the live record itself - confirm the view renders as an
+  # ordinary #show (no @historical_version), not as a read-only
+  # historical snapshot of data that's actually current.
+  def test_viewing_the_latest_version_renders_as_live_not_historical
+    skip "#{resource_class} is not paper_trail-enabled" unless resource_class.include?(PaperTrailHistory)
+    sign_in_and_set_project @team_member, @project
+    version = create_version_for(@resource)
+    get :show_version, params: { id: @resource.id, version_id: version.id }
+    assert_response :success
+    assert_nil assigns(:historical_version)
+  end
+
+  # Restore Tests - Success cases
+  def test_accredited_user_can_restore_a_past_version
+    skip "#{resource_class} is not paper_trail-enabled" unless resource_class.include?(PaperTrailHistory)
+    sign_in_and_set_project @accredited_user, @project
+    original_value = @resource.send(update_attribute_name)
+    version = version_before_change(@resource) { @resource.update!(update_attribute_name => updated_attribute_value) }
+    post :restore_version, params: { id: @resource.id, version_id: version.id }
+    assert_redirected_to @resource
+    if original_value.nil?
+      assert_nil @resource.reload.send(update_attribute_name)
+    else
+      assert_equal original_value, @resource.reload.send(update_attribute_name)
+    end
+  end
+
+  # Restore Tests - Failure cases
+  def test_team_member_cannot_restore_a_past_version
+    skip "#{resource_class} is not paper_trail-enabled" unless resource_class.include?(PaperTrailHistory)
+    sign_in_and_set_project @team_member, @project
+    version = version_before_change(@resource) { @resource.update!(update_attribute_name => updated_attribute_value) }
+    post :restore_version, params: { id: @resource.id, version_id: version.id }
+    assert_forbidden
+  end
+
   # New Action Tests - Success cases
   def test_accredited_user_can_access_new_form
     sign_in_and_set_project @accredited_user, @project
@@ -245,8 +302,34 @@ module ControllerTestHelper
   end
 
   private
-  
+
   # Helper methods
+
+  # A generic way to produce a real version row regardless of the model's
+  # own attributes (some, like Discipline, have no updated_at column at
+  # all) - save_with_version forces PaperTrail to record a version even
+  # with nothing dirty, so this needs no model-specific business field.
+  def create_version_for(record)
+    with_versioning { record.paper_trail.save_with_version }
+    record.versions.last
+  end
+
+  # Returns the version representing record's state just before the
+  # change the block makes - both the forced baseline version and the
+  # block's own real change must happen inside the SAME with_versioning
+  # call, otherwise the second change (made with PaperTrail disabled, as
+  # it is by default in test env) never becomes a version at all, and
+  # restoring the baseline ends up reapplying whatever the live value
+  # already is instead of reverting it.
+  def version_before_change(record)
+    version = nil
+    with_versioning do
+      record.paper_trail.save_with_version
+      version = record.versions.last
+      yield
+    end
+    version
+  end
 
   def resource_class
    self.class.name.sub('ControllerTest', '').singularize.constantize

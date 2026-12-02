@@ -37,12 +37,18 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@demand).edit? %>
-                <%= nav_button(action: :edit, path: edit_electrical_demand_path(@demand), record: @demand) %>
+              <% unless @historical_version %>
+                <% if policy(@demand).edit? %>
+                  <%= nav_button(action: :edit, path: edit_electrical_demand_path(@demand), record: @demand) %>
+                <% end %>
+
+                <% if policy(@demand).destroy? %>
+                  <%= nav_button(action: :delete, record: @demand) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@demand).destroy? %>
-                <%= nav_button(action: :delete, record: @demand) %>
+              <% if @historical_version && policy(@demand).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@demand, @historical_version), record: @demand) %>
               <% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
@@ -51,6 +57,7 @@
     </div> <!-- end card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
 
@@ -115,6 +122,11 @@
 
               <!-- Incomer Section -->
               <%= show_association(@demand, :incomer) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @demand, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

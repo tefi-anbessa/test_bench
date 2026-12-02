@@ -36,16 +36,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@swatch).edit? %>
-                <%= nav_button(action: :edit, record: @swatch, path: edit_swatch_path(@swatch)) %>
+              <% unless @historical_version %>
+                <% if policy(@swatch).edit? %>
+                  <%= nav_button(action: :edit, record: @swatch, path: edit_swatch_path(@swatch)) %>
+                <% end %>
+
+                <% if policy(@swatch).destroy? %>
+                  <%= nav_button(action: :delete, record: @swatch) %>
+                <% end %>
+
+                <% if policy(@swatch).new? %>
+                  <%= nav_button(action: :new, record: @swatch, path: new_swatch_path) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@swatch).destroy? %>
-                <%= nav_button(action: :delete, record: @swatch) %>
-              <% end %>
-
-              <% if policy(@swatch).new? %>
-                <%= nav_button(action: :new, record: @swatch, path: new_swatch_path) %>
+              <% if @historical_version && policy(@swatch).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@swatch, @historical_version), record: @swatch) %>
               <% end %>
             </div>
           </div>
@@ -54,6 +60,7 @@
     </div>
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -113,6 +120,11 @@
                 <div class="col-4 text-muted"><%= t("activerecord.attributes.swatch.link_hover") %></div>
                 <div class="col-8" style="<%= link_hover_styles(@swatch) %>"><%= @swatch.link_hover || '-' %></div>
               </div> <!-- end row -->
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @swatch, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

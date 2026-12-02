@@ -39,16 +39,22 @@
             <%= nav_button(action: :next, record: @neighbours[1]) %>
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@discipline).edit? %>
-                <%= nav_button(action: :edit, record: @discipline, path: edit_discipline_path(@discipline)) %>
+              <% unless @historical_version %>
+                <% if policy(@discipline).edit? %>
+                  <%= nav_button(action: :edit, record: @discipline, path: edit_discipline_path(@discipline)) %>
+                <% end %>
+
+                <% if policy(@discipline).destroy? %>
+                  <%= nav_button(action: :delete, record: @discipline) %>
+                <% end %>
+
+                <% if policy(@project.disciplines.build()).new? %>
+                  <%= nav_button(action: :new, record: @project.disciplines.build(), path: new_project_discipline_path(@discipline.project)) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@discipline).destroy? %>
-                <%= nav_button(action: :delete, record: @discipline) %>
-              <% end %>
-
-              <% if policy(@project.disciplines.build()).new? %>
-                <%= nav_button(action: :new, record: @project.disciplines.build(), path: new_project_discipline_path(@discipline.project)) %>
+              <% if @historical_version && policy(@discipline).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@discipline, @historical_version), record: @discipline) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -58,6 +64,7 @@
 
     <div class="d-flex flex-column justify-content-center">
       <div class="card-body">
+        <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
         <div class="row justify-content-center">
           <div class="col-12 col-md-10 col-lg-8 col-xl-6">
             <!-- Discipline Details Card -->
@@ -93,6 +100,11 @@
                   <% if policy(@discipline).edit? && @discipline.swatch.present? %>
                     <%= show_association(@discipline, :swatch) %>
                   <% end %>
+
+                  <!-- Version history card -->
+                  <div class="row mb-1">
+                    <%= render 'shared/versions', record: @discipline, versions: @versions %>
+                  </div>
                 </div> <!-- end discipline details card-body -->
               </div> <!-- end discipline card -->
             </div> <!-- end row -->

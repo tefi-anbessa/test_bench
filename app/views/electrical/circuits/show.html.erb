@@ -36,16 +36,22 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@switchboard.tag).edit? %>
-                <%= nav_button(action: :edit, path: edit_electrical_circuit_path(@circuit), record: @circuit) %>
+              <% unless @historical_version %>
+                <% if policy(@switchboard.tag).edit? %>
+                  <%= nav_button(action: :edit, path: edit_electrical_circuit_path(@circuit), record: @circuit) %>
+                <% end %>
+
+                <% if policy(@switchboard.tag).destroy? %>
+                  <%= nav_button(action: :delete, record: @circuit) %>
+                <% end %>
+
+                <% if policy(@switchboard.tag).new? %>
+                  <%= nav_button(action: :new, path: new_electrical_switchboard_circuit_path(@switchboard), record: @circuit) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@switchboard.tag).destroy? %>
-                <%= nav_button(action: :delete, record: @circuit) %>
-              <% end %>
-
-              <% if policy(@switchboard.tag).new? %>
-                <%= nav_button(action: :new, path: new_electrical_switchboard_circuit_path(@switchboard), record: @circuit) %>
+              <% if @historical_version && policy(@switchboard.tag).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@circuit, @historical_version), record: @circuit) %>
               <% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
@@ -54,6 +60,7 @@
     </div> <!-- end card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
 
@@ -90,6 +97,11 @@
 
               <!-- Demand Card -->
               <%= show_association(@circuit, :demand, header: :association) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @circuit, versions: @versions %>
+              </div>
             </div> <!-- inner card body -->
           </div> <!-- inner card -->
         </div> <!-- responsive columns -->

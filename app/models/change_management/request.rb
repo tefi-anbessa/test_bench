@@ -2,6 +2,7 @@
 module ChangeManagement
   class Request < Base
     # === Mixins ===
+    include PaperTrailHistory
 
     # === Constants ===
     # enum declarations

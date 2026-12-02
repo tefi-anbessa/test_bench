@@ -26,11 +26,17 @@
         <div class="col-auto">
           <div class="d-flex align-items-center">
             <%= nav_button(action: :next, record: @neighbours[1]) %>
-            <% if policy(@user).edit? %>
-              <%= nav_button(action: :edit, path: edit_user_path(@user), record: @user) %>
+            <% unless @historical_version %>
+              <% if policy(@user).edit? %>
+                <%= nav_button(action: :edit, path: edit_user_path(@user), record: @user) %>
+              <% end %>
+              <% if policy(@user).destroy? %>
+                <%= nav_button(action: :delete, record: @user) %>
+              <% end %>
             <% end %>
-            <% if policy(@user).destroy? %>
-              <%= nav_button(action: :delete, record: @user) %>
+
+            <% if @historical_version && policy(@user).restore? %>
+              <%= nav_button(action: :restore, path: restore_version_path_for(@user, @historical_version), record: @user) %>
             <% end %>
           </div>
         </div>
@@ -38,7 +44,13 @@
     </div>
 
     <div class="card-body p-3">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <%= render @user %>
+
+      <!-- Version history card -->
+      <div class="row mb-1">
+        <%= render 'shared/versions', record: @user, versions: @versions %>
+      </div>
     </div>
   </div>
 </div>

@@ -12,6 +12,8 @@ cn:
     save_change:  "Save Changes"
     delete:       "Delete"
     delete_sure:  "Are you sure? Delete cannot be undone."
+    restore:      "Restore"
+    restore_sure: "Are you sure? This will overwrite the current data."
     discard:      "Discard changes"
     discard_new:  "Discard new"
     sure:         "Are you sure?"
@@ -42,6 +44,11 @@ cn:
     model:        "model"
     label:        "Label"
     details:      "%{model} Details"
+    version_history:    "Version history"
+    no_versions:        "No recorded history"
+    current_version:    "Current"
+    unknown_user:       "system"
+    historical_banner:  "You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data."
 
   form:
     other:        "Other"
@@ -98,7 +105,12 @@ cn:
     destroy:
       notice: "%{resource_name} was successfully deleted."
       alert: "Could not delete %{resource_name}."
-    assigned: 
+    restore:
+      notice: "%{resource_name} was successfully restored."
+      alert: "Could not restore %{resource_name}."
+    history:
+      unavailable: "This version can't be displayed - it predates a database schema change."
+    assigned:
       one: "%{count} %{resource_name} was successfully assigned."
       other: "%{count} %{resource_name} were successfully assigned."
     destroyed: 

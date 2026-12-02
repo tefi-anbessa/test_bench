@@ -208,4 +208,41 @@ class SourceFormatsControllerTest < ActionController::TestCase
       assert_equal I18n.t("flash.create.notice", resource: I18n.t("activerecord.models.source_format.one")), flash[:notice]
     end
 
+  # Version history action tests
+  test "any signed in user can view a past version" do
+    sign_in @team_member
+    version = nil
+    with_versioning { @source_format.paper_trail.save_with_version; version = @source_format.versions.last }
+    get :show_version, params: { id: @source_format.id, version_id: version.id }
+    assert_response :success
+  end
+
+  # Restore action tests
+  test "admin can restore a source format to a past version" do
+    sign_in @admin
+    original_revision = @source_format.revision
+    version = nil
+    with_versioning do
+      @source_format.paper_trail.save_with_version
+      version = @source_format.versions.last
+      @source_format.update!(revision: "9.9")
+    end
+    post :restore_version, params: { id: @source_format.id, version_id: version.id }
+    assert_redirected_to source_format_path(@source_format)
+    assert_equal original_revision, @source_format.reload.revision
+  end
+
+  # Edit SourceFormat is global-admin-only - a team member with the
+  # required_role (accredited for create) still cannot restore.
+  test "accredited team member without admin/app_owner cannot restore a source format" do
+    sign_in @accredited_team_member
+    version = nil
+    with_versioning do
+      @source_format.paper_trail.save_with_version
+      version = @source_format.versions.last
+      @source_format.update!(revision: "9.9")
+    end
+    post :restore_version, params: { id: @source_format.id, version_id: version.id }
+    assert_forbidden
+  end
 end

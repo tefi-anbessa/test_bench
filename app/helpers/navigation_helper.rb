@@ -97,6 +97,10 @@ module NavigationHelper
     children: {
       bs_color: "info",
       bs_icon: "diagram-3-fill"
+    },
+    restore: {
+      bs_color: "success",
+      bs_icon: "arrow-counterclockwise"
     }
   }.freeze
 
@@ -130,6 +134,8 @@ module NavigationHelper
         I18n.t("actions.edit")
       when :delete, :delete_tagable
         I18n.t("actions.delete")
+      when :restore
+        I18n.t("actions.restore")
       when :previous, :next, :show, :index, :import
         I18n.t("actions.#{action}")
       when :show_tagable, :edit_tagable, :previous_tagable, :next_tagable
@@ -213,6 +219,16 @@ module NavigationHelper
         class: classes,
         form: { class: "d-inline" },
         data: { turbo_confirm: [help_text, t('actions.delete_sure')].join(". ") },
+        title: help_text,
+        aria: { label: help_text } do
+        button_face(bs_icon, label, icon_only)
+      end
+    when :restore
+      button_to path,
+        method: :post,
+        class: classes,
+        form: { class: "d-inline" },
+        data: { turbo_confirm: [help_text, t('actions.restore_sure')].join(". ") },
         title: help_text,
         aria: { label: help_text } do
         button_face(bs_icon, label, icon_only)
@@ -355,4 +371,30 @@ module NavigationHelper
       Tag.safe_tagable_types.include?(record.class.name)
     record.tag.present? ? tag_tagable_path(record.tag) : nil
   end
+
+  # record may be a live record or a historical snapshot (from
+  # PaperTrailHistory#snapshot_as_of) - reify preserves the original row's
+  # id, so either way this resolves to the same record's routes.
+  def version_path_for(record, version)
+    if tagable_record?(record)
+      record.tag.present? ? version_tag_tagable_path(record.tag, version_id: version.id) : nil
+    else
+      polymorphic_path(record, action: "version", version_id: version.id)
+    end
+  end
+
+  def restore_version_path_for(record, version)
+    if tagable_record?(record)
+      record.tag.present? ? restore_version_tag_tagable_path(record.tag, version_id: version.id) : nil
+    else
+      polymorphic_path(record, action: "restore_version", version_id: version.id)
+    end
+  end
+
+  private
+
+    def tagable_record?(record)
+      record.present? && record.class.respond_to?(:name) &&
+        Tag.safe_tagable_types.include?(record.class.name)
+    end
 end

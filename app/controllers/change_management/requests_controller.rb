@@ -2,6 +2,7 @@
 module ChangeManagement
   class RequestsController < ApplicationController
     include NestedResourcesController
+    include Versionable
 
     # GET change_management/requests
     def index
@@ -39,6 +40,10 @@ module ChangeManagement
     end
 
     private
+
+      def versioned_record
+        @resource
+      end
 
       def nesting
         :project

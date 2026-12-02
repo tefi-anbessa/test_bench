@@ -1,6 +1,7 @@
 module Electrical
   class Circuit < Base
     # === Mixins ===
+    include PaperTrailHistory
 
     # === Constants ===
     enum :phase, Constants.electrical.phase_designation.to_h

@@ -53,6 +53,10 @@ module ChangeManagement
     # For requests, team member can update.
     undef test_team_member_cannot_update
 
+    # For requests, team member can update - restore? mirrors update? (see
+    # ApplicationPolicy#restore?), so the same applies here.
+    undef test_team_member_cannot_restore_a_past_version
+
     private
 
       # Set the minimum required params for a valid resource

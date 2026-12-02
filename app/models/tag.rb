@@ -1,6 +1,7 @@
 class Tag < ApplicationRecord
   # === Mixins ===
   include Hierarchical
+  include PaperTrailHistory
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this

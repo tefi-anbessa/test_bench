@@ -1,5 +1,6 @@
 class Swatch < ApplicationRecord
   # === Mixins ===
+  include PaperTrailHistory
 
   # === Constants ===
 

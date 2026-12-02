@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class DocumentsController < ApplicationController
   include NestedResourcesController
+  include Versionable
 
   # GET /documents
   def index
@@ -62,6 +63,10 @@ class DocumentsController < ApplicationController
   end
 
   private
+
+    def versioned_record
+      @resource
+    end
 
     def index_includes(scope)
       scope.includes(doc_type: { discipline: :project })

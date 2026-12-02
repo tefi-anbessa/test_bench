@@ -1,0 +1,34 @@
+<!-- Expecting record, versions to be passed in (versions: record.version_history,
+oldest first - see app/models/concerns/paper_trail_history.rb). Presents a
+collapsible card listing this record's version history (date + whodunnit),
+each linking to a read-only snapshot of the record as it looked at that
+version. Rendered on both the live show view and the historical snapshot
+view, so a version can be reached from either. -->
+<%= render 'components/collapsible',
+    id: "#{record.model_name.element}_versions",
+    title: [t('show.version_history'), versions.count].join(': '),
+    expanded: false,
+    header_class: 'py-1' do %>
+
+  <div class="container-fluid">
+    <% if versions.any? %>
+      <% latest_version = versions.last %>
+      <% versions.reverse_each do |version| %>
+        <div class="row">
+          <div class="col-8">
+            <%= link_to I18n.l(version.created_at, format: :default),
+                  version == latest_version ? tagable_or_record_path(record) : version_path_for(record, version) %>
+            <% if version == latest_version %>
+              <span class="badge text-bg-success"><%= t('show.current_version') %></span>
+            <% end %>
+          </div>
+          <div class="col-4 text-muted">
+            <%= version.whodunnit_user&.label || t('show.unknown_user') %>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="text-muted"><%= t('show.no_versions') %></div>
+    <% end %>
+  </div>
+<% end %>

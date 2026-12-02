@@ -37,17 +37,23 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@pressure_gauge.tag).edit? %>
-                <%= nav_button(action: :edit_tagable, record: @pressure_gauge) %>
+              <% unless @historical_version %>
+                <% if policy(@pressure_gauge.tag).edit? %>
+                  <%= nav_button(action: :edit_tagable, record: @pressure_gauge) %>
+                <% end %>
+
+                <% if policy(@pressure_gauge.tag).destroy? %>
+                  <%= nav_button(action: :delete_tagable, record: @pressure_gauge) %>
+                <% end %>
+
+                <% if policy(@pressure_gauge.tag).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline,
+                      tagable_type: 'Instrument::PressureGauge'), record: @pressure_gauge) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@pressure_gauge.tag).destroy? %>
-                <%= nav_button(action: :delete_tagable, record: @pressure_gauge) %>
-              <% end %>
-
-              <% if policy(@pressure_gauge.tag).new? %>
-                <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, 
-                    tagable_type: 'Instrument::PressureGauge'), record: @pressure_gauge) %>
+              <% if @historical_version && policy(@pressure_gauge.tag).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@pressure_gauge, @historical_version), record: @pressure_gauge) %>
               <% end %>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
@@ -56,6 +62,7 @@
     </div> <!-- card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
 
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
@@ -96,6 +103,11 @@
 
             <div class="card-body p-3" style="<%= card_styles(@swatch) %>">
               <%= show_association(@pressure_gauge, :tag) %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @pressure_gauge, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->
