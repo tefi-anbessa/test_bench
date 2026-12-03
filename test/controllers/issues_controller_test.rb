@@ -15,11 +15,66 @@ class IssuesControllerTest < ActionController::TestCase
     @source_format = create(:source_format)
     @dt = create(:doc_type, discipline: @discipline)
     @document = create(:document, doc_type: @dt)
+    @milestone = create(:compliance_strategy_step, compliance_strategy: @dt.compliance_strategy)
     @resource = create(:issue, document: @document, source_format: @source_format)
     @other_dt = create(:doc_type, discipline: @other_discipline)
     @other_document = create(:document, doc_type: @other_dt)
     @other_resource = create(:issue, document: @other_document, source_format: @source_format)
     @request.env["devise.mapping"] = Devise.mappings[:user]
+  end
+
+  # === Workflow transitions (see Versionable's sibling concern for the
+  # equivalent version-history member actions; this is the same shape, for
+  # WorkflowTransitionEvent instead) ===
+
+  test "an accredited user can fire an available transition, advancing the issue's stage and recording an event" do
+    next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage, required_role: "designer")
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_difference("WorkflowTransitionEvent.count", 1) do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
+    end
+    assert_equal next_stage, @resource.reload.current_stage
+    assert_redirected_to @resource
+    assert_equal I18n.t("flash.transition.notice", transition: transition.name), flash[:success]
+  end
+
+  test "a user without the transition's required role cannot fire it" do
+    next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage, required_role: "checker")
+    sign_in_and_set_project(@accredited_user, @project) # only accredited as :designer
+
+    assert_no_difference("WorkflowTransitionEvent.count") do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
+    end
+    assert_response :forbidden
+    assert_not_equal next_stage, @resource.reload.current_stage
+  end
+
+  test "firing a transition that isn't available from the issue's current stage is rejected" do
+    unrelated_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: unrelated_stage, to_stage: next_stage, required_role: "designer")
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_no_difference("WorkflowTransitionEvent.count") do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
+    end
+    assert_response :conflict
+  end
+
+  test "firing a comment-required transition without a comment is rejected with a translated flash" do
+    next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage,
+      required_role: "designer", comment_required: true)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_no_difference("WorkflowTransitionEvent.count") do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
+    end
+    assert_redirected_to @resource
+    assert_equal I18n.t("flash.transition.alert_missing_comment", transition: transition.name), flash[:alert]
   end
 
   private
@@ -30,7 +85,8 @@ class IssuesControllerTest < ActionController::TestCase
         issue: {
           code: 'TEST-001',
           reason: 'Test issue',
-          source_format_id: @source_format.id
+          source_format_id: @source_format.id,
+          compliance_strategy_step_id: @milestone.id
         }
       }
     end

@@ -20,6 +20,7 @@ class DocType < ApplicationRecord
   belongs_to :discipline
   has_one :project, through: :discipline
   has_many :documents, dependent: :destroy
+  belongs_to :compliance_strategy
 
   # === Scopes ===
 

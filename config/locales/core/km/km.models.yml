@@ -35,9 +35,27 @@ km:
       issue:
         one: "Issue"
         other: "Issues"
-      source_format: 
+      source_format:
         one: "Source Format"
         other: "Source Formats"
+      workflow:
+        one: "Workflow"
+        other: "Workflows"
+      workflow_stage:
+        one: "Stage"
+        other: "Stages"
+      workflow_transition:
+        one: "Transition"
+        other: "Transitions"
+      workflow_transition_event:
+        one: "Transition Event"
+        other: "Transition Events"
+      compliance_strategy:
+        one: "Compliance Strategy"
+        other: "Compliance Strategies"
+      compliance_strategy_step:
+        one: "Milestone"
+        other: "Milestones"
       role:               "Role"
     attributes:
       enums:
@@ -190,6 +208,7 @@ km:
       issue:
         code: "Code"
         reason: "Reason for Issue"
+        compliance_strategy_step_id: "Milestone"
       source_format:
         vendor: "Vendor"
         title: "Software Title"

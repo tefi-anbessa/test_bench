@@ -9,6 +9,10 @@ class Issue < ApplicationRecord
   # === Gem macros ===
 
   # === Attributes ===
+  # Lock the milestone (and therefore which workflow governs it) after
+  # creation - changing it after transitions have already fired against
+  # the original workflow would leave current_stage pointing nowhere.
+  attr_readonly :compliance_strategy_step_id
 
   # === Associations ===
   belongs_to :document
@@ -17,16 +21,25 @@ class Issue < ApplicationRecord
 
   belongs_to :source_format, optional: true
 
+  belongs_to :compliance_strategy_step, optional: true
+  belongs_to :current_stage, class_name: "WorkflowStage", optional: true
+  has_many :transition_events, as: :issuable, class_name: "WorkflowTransitionEvent"
+
   # === Scopes ===
 
   # === Validations ===
-  validates :code, presence: true, 
-    length: { maximum: 10 }, 
+  validates :code, presence: true,
+    length: { maximum: 10 },
     uniqueness: { scope: :document_id }
-  validates :reason, presence: true, 
+  validates :reason, presence: true,
     length: { maximum: 50 }
+  # Existing issues predate this feature and are left without a milestone -
+  # only required going forward, not retroactively (see
+  # docs/ROLES_AND_PERMISSIONS.md's Issue section on the pending rethink).
+  validates :compliance_strategy_step, presence: true, on: :create
 
   # === Callbacks ===
+  before_validation :set_initial_stage
 
   # === Class methods ===
 
@@ -66,6 +79,14 @@ class Issue < ApplicationRecord
   private
 
     # === Private methods ===
+
+    # An issue's starting stage is always its milestone's workflow's own
+    # initial stage - never user-chosen.
+    def set_initial_stage
+      return if compliance_strategy_step.blank? || current_stage.present?
+      self.current_stage = compliance_strategy_step.workflow.initial_stage
+    end
+
     def self.ransackable_attributes(auth_object = nil)
       [:code, :reason, :created_at, :updated_at]
     end

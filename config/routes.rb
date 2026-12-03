@@ -92,7 +92,11 @@ Rails.application.routes.draw do
       end
       resources :documents, shallow: true do
         # Document nested resources
-        resources :issues
+        resources :issues do
+          member do
+            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
+          end
+        end
           # Issue nested resources
         member do
           get  'versions/:version_id',         action: :show_version,    as: :version

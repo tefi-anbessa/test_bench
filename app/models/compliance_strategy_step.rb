@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+# One milestone in a ComplianceStrategy's sequence, naming the Workflow
+# that governs reaching it (e.g. "Issued for Review" -> the "Simple
+# Review" workflow). The workflow itself is shared/global, not copied per
+# strategy - only the ComplianceStrategy is project-owned.
+class ComplianceStrategyStep < ApplicationRecord
+  # === Mixins ===
+
+  # === Constants ===
+
+  # === Gem macros ===
+
+  # === Attributes ===
+
+  # === Associations ===
+  belongs_to :compliance_strategy
+  belongs_to :workflow
+
+  # === Scopes ===
+
+  # === Validations ===
+  validates :name, presence: true, length: { maximum: 50 }
+  validates :position, presence: true, uniqueness: { scope: :compliance_strategy_id }
+
+  # === Callbacks ===
+
+  # === Class methods ===
+
+  # === Public methods ===
+  def label
+    name
+  end
+
+  private
+
+    # === Private methods ===
+    def self.ransackable_attributes(auth_object = nil)
+      [:name, :position]
+    end
+
+    def self.ransackable_associations(auth_object = nil)
+      [:compliance_strategy, :workflow]
+    end
+end

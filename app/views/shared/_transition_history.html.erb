@@ -1,0 +1,37 @@
+<!-- Expecting issuable, events to be passed in (events:
+issuable.transition_events.order(:created_at)). Presents a collapsible
+card listing every workflow transition fired against this issuable - who,
+when, which transition, and any comment. This is the compliance history
+paper_trail doesn't provide: reasoning behind a change of stage, not just
+the change itself. -->
+<%= render 'components/collapsible',
+    id: "#{issuable.model_name.element}_transition_history",
+    title: [t('show.transition_history'), events.count].join(': '),
+    expanded: false,
+    header_class: 'py-1' do %>
+
+  <div class="container-fluid">
+    <% if events.any? %>
+      <% events.reverse_each do |event| %>
+        <div class="row mb-1">
+          <div class="col-4">
+            <%= I18n.l(event.created_at, format: :default) %>
+          </div>
+          <div class="col-4">
+            <%= event.transition.name %>
+          </div>
+          <div class="col-4 text-muted">
+            <%= event.user&.label || t('show.unknown_user') %>
+          </div>
+        </div>
+        <% if event.comment.present? %>
+          <div class="row mb-2">
+            <div class="col-12 text-muted ps-4"><%= event.comment %></div>
+          </div>
+        <% end %>
+      <% end %>
+    <% else %>
+      <div class="text-muted"><%= t('show.no_transition_history') %></div>
+    <% end %>
+  </div>
+<% end %>

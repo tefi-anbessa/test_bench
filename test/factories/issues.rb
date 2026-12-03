@@ -4,6 +4,10 @@ FactoryBot.define do
     association :document
     code { generate_next_code_for_document(document) }
     reason { "Issued for Design" }
+    # A self-contained milestone/workflow (see the compliance_strategy_step
+    # factory) - not tied to the document's own doc_type/compliance
+    # strategy, since nothing validates that cross-link.
+    association :compliance_strategy_step
     # Handle source_format - use provided one or leave nil
     after(:build) do |issue, evaluator|
       if evaluator.source_format

@@ -79,6 +79,10 @@ en:
     current_version:    "Current"
     unknown_user:       "system"
     historical_banner:  "You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data."
+    current_stage:      "Current stage"
+    transition_history: "Transition history"
+    no_transition_history: "No transitions recorded yet"
+    transition_comment_placeholder: "Comment"
 
   field:
     type:
@@ -139,6 +143,10 @@ en:
       alert: "Could not restore %{resource_name}."
     history:
       unavailable: "This version can't be displayed - it predates a database schema change."
+    transition:
+      notice: "%{transition} completed successfully."
+      alert: "Could not complete %{transition}."
+      alert_missing_comment: "%{transition} requires a comment."
     assigned:
       one: "%{count} %{resource_name} was successfully assigned."
       other: "%{count} %{resource_name} were successfully assigned."

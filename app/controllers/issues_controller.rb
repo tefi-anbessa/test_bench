@@ -3,7 +3,7 @@ class IssuesController < ApplicationController
   before_action :authenticate_user!
   before_action :require_project!, only: [ :new, :create, :edit, :update ]
   before_action :set_document, only: [ :index, :new, :create ]
-  before_action :set_issue, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition ]
   before_action :set_swatch, only: [ :index, :show ]
 
   # GET /documents/:document_id/issues
@@ -22,6 +22,9 @@ class IssuesController < ApplicationController
   def show
     authorize @document
     @neighbours = Navigator.new(scope: @scope, record: @issue).neighbours
+    @available_transitions = Array(@issue.current_stage&.transitions).select do |transition|
+      policy_for([@issue, transition], WorkflowTransitionPolicy).perform?
+    end
   end
 
   # GET /documents/:document_id/issues/new
@@ -33,7 +36,7 @@ class IssuesController < ApplicationController
 
   # POST /documents/:document_id/issues
   def create
-    @issue = @document.issues.build(issue_params)
+    @issue = @document.issues.build(create_params)
     authorize @document
 
     if @issue.save
@@ -58,7 +61,7 @@ class IssuesController < ApplicationController
   # PATCH/PUT /issues/1
   def update
     authorize @document
-    if @issue.update(issue_params)
+    if @issue.update(resource_params)
       flash[:success] = t('flash.update.notice', 
         resource_name: t('activerecord.models.issue.one'))
       set_swatch
@@ -69,6 +72,38 @@ class IssuesController < ApplicationController
       setup_form
       render :edit, status: :unprocessable_content 
     end
+  end
+
+  # POST /issues/1/transitions/1
+  def perform_transition
+    @transition = @issue.current_stage&.transitions&.find_by(id: params[:transition_id])
+    raise ApplicationController::ConflictError, :not_found if @transition.nil?
+    # Not a plain `authorize [@issue, @transition], ...` call - Pundit's
+    # NotAuthorizedError carries whatever record it's given straight into
+    # ApplicationController's shared rescue_from handler, which calls
+    # record.model_name on it (see app/controllers/application_controller.rb);
+    # an array record would raise NoMethodError there instead of a clean
+    # 403. policy_for (same "explicit policy class" helper used elsewhere
+    # in this controller base) does the check without raising, so the
+    # record handed to Pundit on failure can stay the plain @issue.
+    unless policy_for([@issue, @transition], WorkflowTransitionPolicy).perform?
+      raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: WorkflowTransitionPolicy)
+    end
+
+    event = @issue.transition_events.build(
+      transition: @transition,
+      user: current_user,
+      comment: params[:comment]
+    )
+    if event.save
+      @issue.update!(current_stage: @transition.to_stage)
+      flash[:success] = t('flash.transition.notice', transition: @transition.name)
+    elsif event.errors[:comment].any?
+      flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.name)
+    else
+      flash[:alert] = t('flash.transition.alert', transition: @transition.name)
+    end
+    redirect_to @issue
   end
 
   # DELETE /issues/1
@@ -110,10 +145,19 @@ class IssuesController < ApplicationController
 
     def setup_form
       @source_formats = policy_scope(SourceFormat).order(:vendor, :title, :revision)
+      @compliance_strategy_steps = @document.doc_type.compliance_strategy.steps
       set_swatch
     end
 
-    def issue_params
+    def create_params
+      params.require(:issue)
+      .permit(:code, :reason, :source_format_id, :compliance_strategy_step_id)
+    end
+
+    # compliance_strategy_step_id is set once at creation and not changed
+    # on edit (attr_readonly on Issue - matches Document's
+    # create_params/resource_params split).
+    def resource_params
       params.require(:issue)
       .permit(:code, :reason, :source_format_id)
     end

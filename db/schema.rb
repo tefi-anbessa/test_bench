@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -104,6 +104,28 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
     t.index ["title", "project_id"], name: "index_change_management_requests_on_title_and_project_id", unique: true
   end
 
+  create_table "compliance_strategies", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "code", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "code"], name: "index_compliance_strategies_on_project_id_and_code", unique: true
+    t.index ["project_id"], name: "index_compliance_strategies_on_project_id"
+  end
+
+  create_table "compliance_strategy_steps", force: :cascade do |t|
+    t.bigint "compliance_strategy_id", null: false
+    t.bigint "workflow_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["compliance_strategy_id", "position"], name: "idx_on_compliance_strategy_id_position_14bf0d14b6", unique: true
+    t.index ["compliance_strategy_id"], name: "index_compliance_strategy_steps_on_compliance_strategy_id"
+    t.index ["workflow_id"], name: "index_compliance_strategy_steps_on_workflow_id"
+  end
+
   create_table "disciplines", force: :cascade do |t|
     t.string "name"
     t.bigint "project_id", null: false
@@ -126,6 +148,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "compliance_strategy_id", null: false
+    t.index ["compliance_strategy_id"], name: "index_doc_types_on_compliance_strategy_id"
     t.index ["discipline_id", "code"], name: "index_doc_types_on_discipline_id_and_code", unique: true
     t.index ["discipline_id"], name: "index_doc_types_on_discipline_id"
   end
@@ -333,6 +357,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
     t.bigint "source_format_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "compliance_strategy_step_id"
+    t.bigint "current_stage_id"
+    t.index ["compliance_strategy_step_id"], name: "index_issues_on_compliance_strategy_step_id"
+    t.index ["current_stage_id"], name: "index_issues_on_current_stage_id"
     t.index ["document_id", "code"], name: "index_issues_on_document_id_and_code", unique: true
     t.index ["document_id"], name: "index_issues_on_document_id"
     t.index ["source_format_id"], name: "index_issues_on_source_format_id"
@@ -481,22 +509,79 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_30_074524) do
     t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
+  create_table "workflow_stages", force: :cascade do |t|
+    t.bigint "workflow_id", null: false
+    t.string "name", null: false
+    t.integer "position", default: 0, null: false
+    t.boolean "initial", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["workflow_id"], name: "index_workflow_stages_on_workflow_id"
+  end
+
+  create_table "workflow_transition_events", force: :cascade do |t|
+    t.bigint "transition_id", null: false
+    t.string "issuable_type", null: false
+    t.bigint "issuable_id", null: false
+    t.bigint "user_id", null: false
+    t.text "comment"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["issuable_type", "issuable_id"], name: "index_workflow_transition_events_on_issuable"
+    t.index ["transition_id"], name: "index_workflow_transition_events_on_transition_id"
+    t.index ["user_id"], name: "index_workflow_transition_events_on_user_id"
+  end
+
+  create_table "workflow_transitions", force: :cascade do |t|
+    t.bigint "from_stage_id", null: false
+    t.bigint "to_stage_id", null: false
+    t.string "name", null: false
+    t.string "required_role", null: false
+    t.boolean "comment_required", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["from_stage_id"], name: "index_workflow_transitions_on_from_stage_id"
+    t.index ["to_stage_id"], name: "index_workflow_transitions_on_to_stage_id"
+  end
+
+  create_table "workflows", force: :cascade do |t|
+    t.bigint "project_id"
+    t.string "name", null: false
+    t.string "code", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_workflows_on_code", unique: true
+    t.index ["project_id"], name: "index_workflows_on_project_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cable_types", "disciplines"
   add_foreign_key "cables", "cable_types"
+  add_foreign_key "compliance_strategies", "projects"
+  add_foreign_key "compliance_strategy_steps", "compliance_strategies"
+  add_foreign_key "compliance_strategy_steps", "workflows"
   add_foreign_key "disciplines", "projects"
   add_foreign_key "disciplines", "swatches"
+  add_foreign_key "doc_types", "compliance_strategies"
   add_foreign_key "doc_types", "disciplines"
   add_foreign_key "documents", "doc_types"
   add_foreign_key "electrical_circuits", "electrical_switchboards"
   add_foreign_key "import_batches", "disciplines"
   add_foreign_key "import_batches", "projects"
+  add_foreign_key "issues", "compliance_strategy_steps"
   add_foreign_key "issues", "source_formats"
+  add_foreign_key "issues", "workflow_stages", column: "current_stage_id"
   add_foreign_key "locations", "locations", column: "parent_id"
   add_foreign_key "locations", "projects"
   add_foreign_key "projects", "swatches"
   add_foreign_key "tags", "disciplines"
   add_foreign_key "tags", "locations"
   add_foreign_key "tags", "tags", column: "parent_id"
+  add_foreign_key "workflow_stages", "workflows"
+  add_foreign_key "workflow_transition_events", "users"
+  add_foreign_key "workflow_transition_events", "workflow_transitions", column: "transition_id"
+  add_foreign_key "workflow_transitions", "workflow_stages", column: "from_stage_id"
+  add_foreign_key "workflow_transitions", "workflow_stages", column: "to_stage_id"
+  add_foreign_key "workflows", "projects"
 end
