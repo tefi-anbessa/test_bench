@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
-# The definition of one allowed move between two WorkflowStages of the
+# The definition of one allowed move between two Workflows::Stages of the
 # same Workflow - fixed by the workflow, reusable across every issuable
 # that goes through it. One instance of this definition being fired is
-# recorded as a WorkflowTransitionEvent (who, when, optional comment).
-class WorkflowTransition < ApplicationRecord
+# recorded as a Workflows::TransitionEvent (who, when, optional comment).
+# Purely a labeled edge - who may fire it is entirely a property of the
+# stage it leaves (Workflows::Stage#required_role), not of the
+# transition itself.
+class Workflows::Transition < ApplicationRecord
   # === Mixins ===
 
   # === Constants ===
@@ -14,16 +17,14 @@ class WorkflowTransition < ApplicationRecord
   # === Attributes ===
 
   # === Associations ===
-  belongs_to :from_stage, class_name: "WorkflowStage"
-  belongs_to :to_stage, class_name: "WorkflowStage"
-  has_many :transition_events, class_name: "WorkflowTransitionEvent", dependent: :restrict_with_error
+  belongs_to :from_stage, class_name: "Workflows::Stage"
+  belongs_to :to_stage, class_name: "Workflows::Stage"
+  has_many :transition_events, class_name: "Workflows::TransitionEvent", dependent: :restrict_with_error
 
   # === Scopes ===
 
   # === Validations ===
   validates :name, presence: true, length: { maximum: 50 }
-  validates :required_role, presence: true,
-    inclusion: { in: ->(_record) { Role.valid_roles_for(Discipline) } }
   validate :stages_belong_to_the_same_workflow
 
   # === Callbacks ===
@@ -44,7 +45,7 @@ class WorkflowTransition < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :required_role, :comment_required]
+      [:name, :comment_required]
     end
 
     def self.ransackable_associations(auth_object = nil)

@@ -37,6 +37,6 @@ class WorkflowTransitionEventTest < ActiveSupport::TestCase
   test "cannot be destroyed once created" do
     event = create(:workflow_transition_event, transition: @transition, issuable: @issue, user: @user)
     refute event.destroy
-    assert WorkflowTransitionEvent.exists?(event.id)
+    assert Workflows::TransitionEvent.exists?(event.id)
   end
 end

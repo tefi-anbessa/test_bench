@@ -1,5 +1,5 @@
 FactoryBot.define do
-  factory :compliance_strategy_step do
+  factory :compliance_strategy_step, class: "ComplianceStrategies::Step" do
     association :compliance_strategy
     # Self-contained by default - its own workflow with an initial stage,
     # so Issue#set_initial_stage always has somewhere to go without every

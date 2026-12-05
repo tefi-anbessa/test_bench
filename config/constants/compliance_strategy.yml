@@ -1,12 +1,11 @@
 # Standard compliance strategies available in the system.
 #
-# Keyed by `code` - the stable identifier set on each project's own
+# Keyed by `code` - the stable identifier set on each shared, global
 # ComplianceStrategy row (see app/models/compliance_strategy.rb), the same
-# role Discipline#code plays for config/constants/discipline.yml. Every
-# project is installed with its own copy of every entry here at creation
-# (see ComplianceStrategy.install_standard_for_project) - a starting point
-# the project is free to edit or delete afterward, not a shared row other
-# projects depend on.
+# role Discipline#code plays for config/constants/discipline.yml. Each
+# entry here is seeded once, system-wide - see
+# db/migrate/20261205120006_seed_standard_compliance_strategies.rb - not
+# installed per project.
 #
 # Fields:
 #   name: Default display name for the strategy.

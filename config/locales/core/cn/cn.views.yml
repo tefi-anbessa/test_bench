@@ -1,180 +1,292 @@
 cn:
   site:
     home:
-      title:        "Home"
+      title: Home
     about:
-      title:        "About"
+      title: About
     contact:
-      title:        "Contact"
+      title: Contact
     help:
-      title:        "Help"
+      title: Help
   users:
     index:
-      title:        "Users"
-      header:       "Users Index"
-      message:      "Sign in"
-      avatar:       "Avatar"
+      title: Users
+      header: Users Index
+      message: Sign in
+      avatar: Avatar
     show:
-      title:        "User"
-      header:       "Show User"
-      message:      "Sign in"
-      avatar:       "Avatar"
+      title: User
+      header: Show User
+      message: Sign in
+      avatar: Avatar
     edit:
-      title:        "Edit %{name}"
-      header:       "Edit Profile: %{name}"
-      use_app_default: "Use app default"
+      title: Edit %{name}
+      header: 'Edit Profile: %{name}'
+      use_app_default: Use app default
+    users:
+      header: Team for %{scope_text}
+      no_users: No users in %{scope_text}
   errors:
     forbidden:
-      title:        "Forbidden"
-      header:       "Forbidden"
-      subheader:    "Insufficient Permissions"
-      message:      "You are not authorized to perform this action."
-      action:       "Action:"
-      resource:     "Resource:"
-      policy:       "Policy:"
-      roles:        "Roles:"
-      project:      "Current Project:"
-      back_to_home: "Back to Home"
-      go_back:      "Go Back"
+      title: Forbidden
+      header: Forbidden
+      subheader: Insufficient Permissions
+      message: You are not authorized to perform this action.
+      action: 'Action:'
+      resource: 'Resource:'
+      policy: 'Policy:'
+      roles: 'Roles:'
+      project: 'Current Project:'
+      back_to_home: Back to Home
+      go_back: Go Back
+    not_found:
+      title: Not Found
+      header: Page Not Found
+      message: The page you are looking for doesn't exist, or the item you were working on has been removed.
+      back_to_home: Back to Home
+      go_back: Go Back
     conflict:
-      title:        "Conflict"
-      header:       "Conflict Detected"
-      subheader:    "This action cannot be completed"
-      reason:       "Reason:"
-      resource:     "Resource"
-      user:         "User"
-      roles:        "Roles"
-      show_details: "Show technical details"
-      back_to_home: "Back to Home"
-      go_back:      "Go Back"
-      tag_not_found: "The specified tag could not be found"
-      tag_already_assigned: "This tag has already been assigned to another item"
-      tagable_type_mismatch: "This tag has been assigned a different tag type"
-      invalid_enum: "Invalid enum value"
+      title: Conflict
+      header: Conflict Detected
+      subheader: This action cannot be completed
+      reason: 'Reason:'
+      resource: Resource
+      user: User
+      roles: Roles
+      show_details: Show technical details
+      back_to_home: Back to Home
+      go_back: Go Back
+      tag_not_found: The specified tag could not be found
+      tag_already_assigned: This tag has already been assigned to another item
+      tagable_type_mismatch: This tag has been assigned a different tag type
+      invalid_enum: Invalid enum value
+      tagable_not_set: The tag has no object to assign the load
+      tag_not_demandable: The tag type is not an electric load
+      out_of_scope: The item requested is not in the current project scope
+      invalid_assignment: The record is not valid for the assignment
+      record_is_orphan: The item requested does not have a valid parent
+      already_assigned: This item is already assigned to another object
+      missing_param: The request is missing a required parameter
+      invalid_type: Invalid type
   projects:
     index:
-      title:            "Projects"
-      header:           "Projects Index"
+      title: Projects
+      header: Projects Index
     select:
-      title:            "Select Project"
-      header:           "Project Selection"
-      select:           "Select"
-      no_description:   "No description"
-      cancel:           "Cancel"
+      title: Select Project
+      header: Project Selection
+      select: Select
+      no_description: No description
+      cancel: Cancel
     new:
-      title:            "New Project"
-      header:           "New Project"
+      title: New Project
+      header: New Project
     show:
-      title:            "Project"
-      header:           "Project: %{label}"
+      title: Project
+      header: 'Project: %{label}'
     edit:
-      title:            "Edit Project"
-      header:           "Edit Project: %{label}"
+      title: Edit Project
+      header: 'Edit Project: %{label}'
+    form:
+      disciplines_label: Disciplines
+      disciplines_help: Choose the disciplines this project needs. More can be added later.
+      module_ready: Ready
+      module_pending: Coming soon
   disciplines:
     index:
-      title:            "Disciplines"
-      header:           "Disciplines for %{scope_text}"
+      title: Disciplines
+      header: Disciplines for %{scope_text}
     new:
-      title:            "New Discipline"
-      header:           "New Discipline"
+      title: New Discipline
+      header: New Discipline
     show:
-      title:            "Discipline"
-      header:           "Discipline: %{label}"
+      title: Discipline
+      header: 'Discipline: %{label}'
     edit:
-      title:            "Edit Discipline"
-      header:           "Edit Discipline: %{label}"
+      title: Edit Discipline
+      header: 'Edit Discipline: %{label}'
   cable_types:
     index:
-      title:            "Cable Types"
-      header:           "Cable Types"
+      title: Cable Types
+      header: Cable Types
     edit:
-      title:            "Edit Cable Type"
-      header:           "Edit Cable Type %{label}"
+      title: Edit Cable Type
+      header: Edit Cable Type %{label}
     new:
-      title:            "New Cable Type"
-      header:           "New Cable Type"
+      title: New Cable Type
+      header: New Cable Type
     show:
-      title:            "Cable Type"
-      header:           "Cable Type %{label}"
+      title: Cable Type
+      header: Cable Type %{label}
   cables:
     index:
-      title:            "Cables"
-      header:           "Cable Schedule"
+      title: Cables
+      header: Cable Schedule
     edit:
-      title:            "Edit Cable"
-      header:           "Edit Cable %{label}"
+      title: Edit Cable
+      header: Edit Cable %{label}
     new:
-      title:            "New Cable"
-      header:           "New Cable"
+      title: New Cable
+      header: New Cable
     show:
-      title:            "Cable"
-      header:           "Cable %{label}"
+      title: Cable
+      header: Cable %{label}
     header:
-      cable_type: "Cable Type"
+      cable_type: Cable Type
   tags:
     index:
-      title:            "Tags"
-      header:           "Tag List for %{scope_text}"
+      title: Tags
+      header: Tag List for %{scope_text}
     new:
-      title:            "New Tag"
-      header:           "New Tag"
+      title: New Tag
+      header: New Tag
     show:
-      title:            "Tag"
-      header:           "Tag: %{label}"
+      title: Tag
+      header: 'Tag: %{label}'
     edit:
-      title:            "Edit Tag"
-      header:           "Edit Tag: %{label}"
+      title: Edit Tag
+      header: 'Edit Tag: %{label}'
     form:
-      no_tagable_types: "No equipment types are available for this discipline yet."
+      no_tagable_types: No equipment types are available for this discipline yet.
+    import:
+      title: Import Tags
+      header_discipline: Import Tags into %{discipline}
+      header_project: Import Tags into %{project}
   roles:
     index:
-      title:            "Roles"
-      header:           "Roles Index"
+      title: Roles
+      header: Roles Index
     new:
-      title:            "New Role"
-      header:           "Assign New Role"
-      message_global_html:   "<small>This form can only submit global and resource roles. Submit instance roles from the resource view (if available).</small>"
+      title: New Role
+      header: Assign New Role
+      message_global_html: "<small>This form can only submit global and resource roles. Submit instance roles from the resource view (if available).</small>"
       message_instance_html: "<small>This form can only submit instance roles. Submit global and resource roles from the roles index view (if available).</small>"
     partial:
-      message_html:     "Assign a new user role for %{resource}"
-      no_roles_assigned:  "No roles have been assigned yet"
-      existing_roles:  "Existing roles"
+      message_html: Assign a new user role for %{resource}
+      no_roles_assigned: No roles have been assigned yet
+      existing_roles: Existing roles
+  import:
+    upload_form:
+      help: Upload a spreadsheet (.csv, .xlsx or .ods). You'll be able to review every row before anything is saved.
+      file_label: Spreadsheet
+      file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
+      submit: Upload
+    batches:
+      show:
+        already_finished: This import has already been finished.
+      select_sheet:
+        title: Choose a Worksheet
+        header: Choose a Worksheet - %{filename}
+        help: This file has more than one worksheet. Choose the one that contains the tags to import.
+        sheet_label: Worksheet
+        submit: Continue
+      mapping:
+        title: Map Columns
+        header: Map Columns - %{filename}
+        help: Match each column in your file to a field. Columns left as "Ignore this column" won't be imported.
+        column_header: Column in your file
+        field_header: Field
+        ignore_column: Ignore this column
+        create_missing_tags_label: Create a new tag for any reference that doesn't already exist
+        single_discipline_label: Discipline for this whole file
+        single_discipline_blank: Select a discipline
+        single_discipline_help: Only needed if you didn't map a Discipline column above - every row will use this discipline.
+        submit: Continue
+      review:
+        title: Review Import
+        header: Review Import - %{filename}
+        all_valid: All %{count} rows are valid and ready to import.
+        some_invalid: "%{valid} row(s) are valid, %{invalid} have a problem - fix them or choose to skip them below."
+        row_number: Row
+        status: Status
+        details: Details
+        valid: Valid
+        invalid: Invalid
+        partial_label: Skip the %{invalid} invalid row(s) and import the rest
+        back_to_mapping: Back to column mapping
+        commit: Import
+        refresh_file_label: Found a mistake? Upload a corrected file
+        refresh_file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
+        refresh_file_submit: Refresh file
+      commit:
+        notice: Imported %{imported} tag(s). Skipped %{skipped}.
+      destroy:
+        notice: Import cancelled.
   swatches:
     index:
-      title:            "Swatches"
-      header:           "Swatches Collection"
+      title: Swatches
+      header: Swatches Collection
     edit:
-      title:            "Edit Swatch"
-      header:           "Edit Swatch: %{label}"
+      title: Edit Swatch
+      header: 'Edit Swatch: %{label}'
     new:
-      title:            "New Swatch"
-      header:           "New Swatch"
+      title: New Swatch
+      header: New Swatch
     show:
-      title:            "Swatch"
-      header:           "Swatch: %{label}"
+      title: Swatch
+      header: 'Swatch: %{label}'
   documents:
     index:
-      title:            "Documents"
-      header:           "Documents Schedule for %{scope_text}"
+      title: Documents
+      header: Documents Schedule for %{scope_text}
     edit:
-      title:            "Edit Document"
-      header:           "Edit Document: %{label}"
+      title: Edit Document
+      header: 'Edit Document: %{label}'
     new:
-      title:            "New Document"
-      header:           "New Document"
+      title: New Document
+      header: New Document
     show:
-      title:            "Document"
-      header:           "Document: %{label}"
+      title: Document
+      header: 'Document: %{label}'
+  doc_types:
+    index:
+      title: Document types
+      header: Document types list for %{scope_text}
+    edit:
+      title: Edit Document Type
+      header: 'Edit Document Type: %{label}'
+    new:
+      title: New Document Type
+      header: New Document Type
+    show:
+      title: Document Type
+      header: 'Document Type: %{label}'
+  source_formats:
+    index:
+      title: Source Formats
+      header: Source Formats list for all projects
+    edit:
+      title: Edit Source Format
+      header: 'Edit Source Format: %{label}'
+    new:
+      title: New Source Format
+      header: New Source Format
+    show:
+      title: Source Format
+      header: 'Source Format: %{label}'
+  issues:
+    index:
+      title: Revision History
+      header: Revision History for %{document}
+    edit:
+      title: Edit Issue
+      header: 'Edit Issue: %{label}'
+    new:
+      title: New Issue
+      header: New Issue
+    show:
+      title: Issue
+      header: 'Issue: %{label}'
   locations:
     index:
-      title:            "Locations"
-      header:           "Locations Schedule for %{scope_text}"
+      title: Locations
+      header: Locations Schedule for %{scope_text}
     edit:
-      title:            "Edit Location"
-      header:           "Edit Location: %{label}"
+      title: Edit Location
+      header: 'Edit Location: %{label}'
     new:
-      title:            "New Location"
-      header:           "New Location in %{scope_text}"
+      title: New Location
+      header: New Location in %{scope_text}
     show:
-      title:            "Location"
-      header:           "Location: %{label}"
+      title: Location
+      header: 'Location: %{label}'

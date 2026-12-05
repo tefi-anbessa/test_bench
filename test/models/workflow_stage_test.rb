@@ -24,4 +24,20 @@ class WorkflowStageTest < ActiveSupport::TestCase
     other_initial = build(:workflow_stage, workflow: other_workflow, initial: true)
     assert other_initial.valid?
   end
+
+  test "required_role must be a valid discipline role when present" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role: "not_a_role")
+    refute stage.valid?
+    assert_includes stage.errors[:required_role], I18n.t("errors.messages.inclusion")
+  end
+
+  test "required_role accepts any standard discipline role" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role: "checker")
+    assert stage.valid?
+  end
+
+  test "required_role is allowed to be blank - a stage with no outgoing transitions has nobody left to authorize" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role: nil)
+    assert stage.valid?
+  end
 end

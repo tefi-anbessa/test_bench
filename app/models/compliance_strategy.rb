@@ -1,18 +1,25 @@
 # frozen_string_literal: true
 
-# An ordered sequence of milestones (ComplianceStrategySteps) a document
-# must pass through, each governed by its own Workflow - the dimension a
-# DocType alone can't provide, since different milestones in a document's
-# life (e.g. "Issued for Design" vs "Issued for Construction") need
-# different levels of rigor.
+# An ordered sequence of milestones (ComplianceStrategies::Steps) a
+# document must pass through, each governed by its own Workflow - the
+# dimension a DocType alone can't provide, since different milestones in
+# a document's life (e.g. "Issued for Design" vs "Issued for Construction")
+# need different levels of rigor.
 #
-# Every project gets its own real, independently-editable rows copied
-# from config/constants/compliance_strategy.yml at creation (see
-# .install_standard_for_project and Project#after_create) - the same
-# provisioning pattern Discipline already uses (config/constants/
-# discipline.yml + Discipline.create_selected_for_project). A project's
-# copy is its own from that point on, not a shared row other projects
-# depend on - "a starting point... can trim their sails to suit."
+# A global, project-optional system resource - like Workflow/SourceFormat,
+# not a row copied into every project like Discipline. This represents
+# standard practice (ISO 19650's suitability-code system, and ordinary
+# PLM/QMS workflow-template libraries, both keep this kind of definition
+# as one shared thing), so letting every project fork its own copy would
+# undermine the point of calling it a standard. What a strategy applies
+# to is a DocType-level fact (what kind of document this is) - see
+# DocType#compliance_strategy - not a project-level one. A project needing
+# a bespoke *workflow* for one of this strategy's steps clones the step's
+# standard Workflow instead (see Workflow#clone_for/ComplianceStrategies::
+# Step#workflow_for) - the strategy itself and its steps never change.
+#
+# ComplianceStrategies::Step is namespaced under the bare ComplianceStrategies
+# module, not under this class - see app/models/compliance_strategies.rb.
 class ComplianceStrategy < ApplicationRecord
   # === Mixins ===
 
@@ -23,48 +30,26 @@ class ComplianceStrategy < ApplicationRecord
   # === Attributes ===
 
   # === Associations ===
-  belongs_to :project
-  has_many :steps, -> { order(:position) }, class_name: "ComplianceStrategyStep", dependent: :destroy
+  has_many :steps, -> { order(:position) }, class_name: "ComplianceStrategies::Step", dependent: :destroy
 
   # === Scopes ===
 
   # === Validations ===
   validates :name, presence: true, length: { maximum: 50 }
-  validates :code, presence: true, length: { maximum: 30 }, uniqueness: { scope: :project_id }
+  validates :code, presence: true, length: { maximum: 30 }, uniqueness: true
 
   # === Callbacks ===
 
   # === Class methods ===
 
   # The standard strategy registry (config/constants/compliance_strategy.yml),
-  # keyed by code - mirrors Discipline.standard_options exactly.
+  # keyed by code - mirrors Discipline.standard_options exactly. Used to
+  # seed the one shared row per entry (see
+  # db/migrate/20261205120006_seed_standard_compliance_strategies.rb), not
+  # to install a copy per project.
   def self.standard_options
     return {} unless Constants.respond_to?(:compliance_strategies)
     Constants.compliance_strategies.to_h
-  end
-
-  # Installs every entry from the standard registry as real, project-owned
-  # rows - no selection step (unlike Discipline.create_selected_for_project's
-  # checkbox-at-creation UI): "trim to suit" means install everything, let
-  # the project edit or delete afterward.
-  #
-  # A step whose workflow_code doesn't resolve to a seeded Workflow is
-  # skipped rather than raising - most notably in the test database, which
-  # is prepared from db/schema.rb and therefore never replays the data
-  # seeded by migrations (see db/migrate/20261203100008_seed_simple_review_workflow.rb).
-  # Every real project (migrated normally) has the seeded workflow and
-  # gets the step as intended.
-  def self.install_standard_for_project(project)
-    return [] unless project.compliance_strategies.count == 0
-    standard_options.filter_map do |code, attrs|
-      strategy = create!(project: project, code: code.to_s, name: attrs[:name])
-      Array(attrs[:steps]).each.with_index do |step_attrs, index|
-        workflow = Workflow.find_by(code: step_attrs[:workflow_code].to_s)
-        next if workflow.nil?
-        strategy.steps.create!(name: step_attrs[:name], workflow: workflow, position: index)
-      end
-      strategy
-    end
   end
 
   # === Public methods ===
@@ -73,11 +58,11 @@ class ComplianceStrategy < ApplicationRecord
   end
 
   def long_label
-    "#{project.label}: #{name}"
+    name
   end
 
   # This strategy's entry in the standard registry, if it has one - a
-  # project-defined (or already-edited) strategy whose code isn't in
+  # custom (or already-edited) strategy whose code isn't in
   # compliance_strategy.yml simply has none. Mirrors Discipline#registry_entry.
   def registry_entry
     self.class.standard_options[code&.to_sym]
@@ -99,6 +84,6 @@ class ComplianceStrategy < ApplicationRecord
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:project, :steps]
+      [:steps]
     end
 end

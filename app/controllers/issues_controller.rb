@@ -23,7 +23,7 @@ class IssuesController < ApplicationController
     authorize @document
     @neighbours = Navigator.new(scope: @scope, record: @issue).neighbours
     @available_transitions = Array(@issue.current_stage&.transitions).select do |transition|
-      policy_for([@issue, transition], WorkflowTransitionPolicy).perform?
+      policy_for([@issue, transition], Workflows::TransitionPolicy).perform?
     end
   end
 
@@ -86,8 +86,8 @@ class IssuesController < ApplicationController
     # 403. policy_for (same "explicit policy class" helper used elsewhere
     # in this controller base) does the check without raising, so the
     # record handed to Pundit on failure can stay the plain @issue.
-    unless policy_for([@issue, @transition], WorkflowTransitionPolicy).perform?
-      raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: WorkflowTransitionPolicy)
+    unless policy_for([@issue, @transition], Workflows::TransitionPolicy).perform?
+      raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: Workflows::TransitionPolicy)
     end
 
     event = @issue.transition_events.build(
@@ -95,8 +95,11 @@ class IssuesController < ApplicationController
       user: current_user,
       comment: params[:comment]
     )
-    if event.save
-      @issue.update!(current_stage: @transition.to_stage)
+    # event.save and the current_stage update must succeed or fail
+    # together - without the transaction, a raised update! after a
+    # successful event.save would leave a TransitionEvent on record for a
+    # move current_stage never actually reflects.
+    if ActiveRecord::Base.transaction { event.save && @issue.update!(current_stage: @transition.to_stage) }
       flash[:success] = t('flash.transition.notice', transition: @transition.name)
     elsif event.errors[:comment].any?
       flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.name)

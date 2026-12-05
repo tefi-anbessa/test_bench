@@ -25,14 +25,16 @@ class IssuesControllerTest < ActionController::TestCase
 
   # === Workflow transitions (see Versionable's sibling concern for the
   # equivalent version-history member actions; this is the same shape, for
-  # WorkflowTransitionEvent instead) ===
+  # Workflows::TransitionEvent instead) ===
 
   test "an accredited user can fire an available transition, advancing the issue's stage and recording an event" do
+    # @resource.current_stage already has required_role: "designer" (the
+    # workflow_stage factory's default), matching @accredited_user below.
     next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
-    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage, required_role: "designer")
+    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage)
     sign_in_and_set_project(@accredited_user, @project)
 
-    assert_difference("WorkflowTransitionEvent.count", 1) do
+    assert_difference("Workflows::TransitionEvent.count", 1) do
       post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
     end
     assert_equal next_stage, @resource.reload.current_stage
@@ -41,11 +43,12 @@ class IssuesControllerTest < ActionController::TestCase
   end
 
   test "a user without the transition's required role cannot fire it" do
+    @resource.current_stage.update!(required_role: "checker")
     next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
-    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage, required_role: "checker")
+    transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage)
     sign_in_and_set_project(@accredited_user, @project) # only accredited as :designer
 
-    assert_no_difference("WorkflowTransitionEvent.count") do
+    assert_no_difference("Workflows::TransitionEvent.count") do
       post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
     end
     assert_response :forbidden
@@ -55,22 +58,24 @@ class IssuesControllerTest < ActionController::TestCase
   test "firing a transition that isn't available from the issue's current stage is rejected" do
     unrelated_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
     next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
-    transition = create(:workflow_transition, from_stage: unrelated_stage, to_stage: next_stage, required_role: "designer")
+    transition = create(:workflow_transition, from_stage: unrelated_stage, to_stage: next_stage)
     sign_in_and_set_project(@accredited_user, @project)
 
-    assert_no_difference("WorkflowTransitionEvent.count") do
+    assert_no_difference("Workflows::TransitionEvent.count") do
       post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
     end
     assert_response :conflict
   end
 
   test "firing a comment-required transition without a comment is rejected with a translated flash" do
+    # @resource.current_stage already has required_role: "designer" (the
+    # workflow_stage factory's default), matching @accredited_user below.
     next_stage = create(:workflow_stage, workflow: @resource.current_stage.workflow)
     transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: next_stage,
-      required_role: "designer", comment_required: true)
+      comment_required: true)
     sign_in_and_set_project(@accredited_user, @project)
 
-    assert_no_difference("WorkflowTransitionEvent.count") do
+    assert_no_difference("Workflows::TransitionEvent.count") do
       post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
     end
     assert_redirected_to @resource

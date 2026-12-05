@@ -1,361 +1,400 @@
 th:
   activerecord:
     models:
-    location:
-      one: "Location"
-      other: "Locations"
+      location:
+        one: Location
+        other: Locations
       document:
-        one: "Document"
-        other: "Documents"
-      swatch: 
-        one: "Swatch"
-        other: "Swatches"
-      resource:           "Resource"
+        one: Document
+        other: Documents
+      swatch:
+        one: Swatch
+        other: Swatches
+      resource: Resource
       user:
-        one:              "User"
-        other:            "Users"
+        one: User
+        other: Users
       project:
-        one:                "Project"
-        other:              "Projects"
+        one: Project
+        other: Projects
       discipline:
-        one:              "Discipline"
-        other:            "Disciplines"
+        one: Discipline
+        other: Disciplines
       tag:
-        one: "Tag"
-        other: "Tags"
+        one: Tag
+        other: Tags
       cable:
-        one: "Cable"
-        other: "Cables"
+        one: Cable
+        other: Cables
       cable_type:
-        one: "Cable Type"
-        other: "Cable Types"
+        one: Cable Type
+        other: Cable Types
       doc_type:
-        one: "Document Type"
-        other: "Document Types"
+        one: Document Type
+        other: Document Types
       issue:
-        one: "Issue"
-        other: "Issues"
+        one: Issue
+        other: Issues
       source_format:
-        one: "Source Format"
-        other: "Source Formats"
+        one: Source Format
+        other: Source Formats
       workflow:
-        one: "Workflow"
-        other: "Workflows"
-      workflow_stage:
-        one: "Stage"
-        other: "Stages"
-      workflow_transition:
-        one: "Transition"
-        other: "Transitions"
-      workflow_transition_event:
-        one: "Transition Event"
-        other: "Transition Events"
+        one: Workflow
+        other: Workflows
+      workflows/stage:
+        one: Stage
+        other: Stages
+      workflows/transition:
+        one: Transition
+        other: Transitions
+      workflows/transition_event:
+        one: Transition Event
+        other: Transition Events
       compliance_strategy:
-        one: "Compliance Strategy"
-        other: "Compliance Strategies"
-      compliance_strategy_step:
-        one: "Milestone"
-        other: "Milestones"
-      role:               "Role"
+        one: Compliance Strategy
+        other: Compliance Strategies
+      compliance_strategies/step:
+        one: Milestone
+        other: Milestones
+      role: Role
     attributes:
       enums:
         pressure_unit:
-          bar: "Bar"
-          psi: "Psi"
-          kpa: "Kpa"
-          kgf_cm2: "Kgf cm2"
-          in_hg: "In hg"
-          other: "Other"
+          bar: Bar
+          psi: Psi
+          kpa: Kpa
+          kgf_cm2: Kgf cm2
+          in_hg: In hg
+          other: Other
         measurement_type:
-          positive_pressure: "Positive pressure"
-          vacuum: "Vacuum"
-          absolute: "Absolute"
-          differential: "Differential"
+          positive_pressure: Positive pressure
+          vacuum: Vacuum
+          absolute: Absolute
+          differential: Differential
         fluid_phase:
-          gas: "Gas"
-          liquid: "Liquid"
-          other: "Other"
+          gas: Gas
+          liquid: Liquid
+          other: Other
         process_fluid:
-          air: "Air"
-          water: "Water"
-          oil: "Oil"
-          steam: "Steam"
-          other: "Other"
+          air: Air
+          water: Water
+          oil: Oil
+          steam: Steam
+          other: Other
         accuracy_class:
-          grade_1_0: "Grade 1 0"
-          grade_1_6: "Grade 1 6"
-          grade_2_5: "Grade 2 5"
-          other: "Other"
+          grade_1_0: Grade 1 0
+          grade_1_6: Grade 1 6
+          grade_2_5: Grade 2 5
+          other: Other
         connection_type:
-          npt: "Npt"
-          bsp: "Bsp"
-          flanged: "Flanged"
-          other: "Other"
+          npt: Npt
+          bsp: Bsp
+          flanged: Flanged
+          other: Other
         connection_size:
-          in_1_4: "In 1 4"
-          in_1_2: "In 1 2"
-          in_3_4: "In 3 4"
-          other: "Other"
+          in_1_4: In 1 4
+          in_1_2: In 1 2
+          in_3_4: In 3 4
+          other: Other
         case_material:
-          stainless_steel: "Stainless steel"
-          carbon_steel: "Carbon steel"
-          aluminium: "Aluminium"
-          phenolic: "Phenolic"
-          other: "Other"
+          stainless_steel: Stainless steel
+          carbon_steel: Carbon steel
+          aluminium: Aluminium
+          phenolic: Phenolic
+          other: Other
         wetted_material:
-          ss316: "Ss316"
-          brass: "Brass"
-          monel: "Monel"
-          other: "Other"
+          ss316: Ss316
+          brass: Brass
+          monel: Monel
+          other: Other
         movement_type:
-          bourdon_tube: "Bourdon tube"
-          diaphragm: "Diaphragm"
-          bellows: "Bellows"
-          other: "Other"
+          bourdon_tube: Bourdon tube
+          diaphragm: Diaphragm
+          bellows: Bellows
+          other: Other
         dial_size:
-          mm63: "Mm63"
-          mm100: "Mm100"
-          mm150: "Mm150"
-          other: "Other"
+          mm63: Mm63
+          mm100: Mm100
+          mm150: Mm150
+          other: Other
         fill_fluid:
-          none: "None"
-          glycerine: "Glycerine"
-          silicone: "Silicone"
-          other: "Other"
+          none: None
+          glycerine: Glycerine
+          silicone: Silicone
+          other: Other
         signal:
-          ma_4_20: "Ma 4 20"
-          voltage_1_5: "Voltage 1 5"
-          voltage_0_10: "Voltage 0 10"
-          other: "Other"
+          ma_4_20: Ma 4 20
+          voltage_1_5: Voltage 1 5
+          voltage_0_10: Voltage 0 10
+          other: Other
         communication:
-          hart: "Hart"
-          profibus: "Profibus"
-          foundation_fieldbus: "Foundation fieldbus"
-          other: "Other"
+          hart: Hart
+          profibus: Profibus
+          foundation_fieldbus: Foundation fieldbus
+          other: Other
       location:
-        name: "Name"
-        description: "Description"
-        exposure: "Exposure"
+        name: Name
+        description: Description
+        exposure: Exposure
         exposures:
-          other: "Other"
-          controlled_atmosphere: "Controlled atmosphere"
-          indoor: "Indoor"
-          outdoor_sheltered: "Outdoor sheltered"
-          outdoor_exposed: "Outdoor exposed"
-        exposure_notes: "Exposure notes"
-        corrosivity: "Corrosivity"
+          other: Other
+          controlled_atmosphere: Controlled atmosphere
+          indoor: Indoor
+          outdoor_sheltered: Outdoor sheltered
+          outdoor_exposed: Outdoor exposed
+        exposure_notes: Exposure notes
+        corrosivity: Corrosivity
         corrosivities:
-          other: "Other"
-          c1: "C1"
-          c2: "C2"
-          c3: "C3"
-          c4: "C4"
-          c5: "C5"
-          cx: "Cx"
-        corrosivity_notes: "Corrosivity notes"
+          other: Other
+          c1: C1
+          c2: C2
+          c3: C3
+          c4: C4
+          c5: C5
+          cx: Cx
+        corrosivity_notes: Corrosivity notes
+        parent: Parent
       document:
-        serial: "Serial"
-        doc_number: "Document Number"
-        title: "Title"
-        notes: "Notes"
+        doc_type_id: Document Type
+        doc_type: Document Type
+        serial: Serial
+        doc_number: Document Number
+        title: Title
+        notes: Notes
       swatch:
-        name: "Name"
-        bg: "Background"
-        text: "Text"
-        form_bg: "Form background"
-        form_field: "Form field"
-        card_bg: "Card background"
-        card_header_bg: "Card header background"
-        card_border: "Card border"
-        badge_bg: "Badge background"
-        badge_text: "Badge text"
-        link_text: "Link text"
-        link_hover: "Link hover"
+        name: Name
+        bg: Background
+        text: Text
+        form_bg: Form background
+        form_field: Form field
+        card_bg: Card background
+        card_header_bg: Card header background
+        card_border: Card border
+        badge_bg: Badge background
+        badge_text: Badge text
+        link_text: Link text
+        link_hover: Link hover
       resource:
-        id:               "ID"
+        id: ID
       user:
-        name:        "User"
-        email:            "Email"
-        password:         "Password"
-        password_confirmation:  "Confirm password"
-        avatar:           "Avatar"
-        job_title:        "Job title"
-        time_zone:        "Time zone"
-        preferred_locale: "Preferred locale"
+        name: User
+        email: Email
+        password: Password
+        password_confirmation: Confirm password
+        avatar: Avatar
+        job_title: Job title
+        time_zone: Time zone
+        preferred_locale: Preferred locale
       project:
-        code:             "Code"
-        title:            "Title"
-        description:      "Description"
+        swatch_id: Swatch
+        code: Code
+        title: Title
+        description: Description
       discipline:
-        project_id:       "Project"
-        swatch_id:        "Swatch"
-        name:             "Name"
-        code:             "Code"
-        sort_order:       "Sort Order"
-        prefix_schema:    "Prefix Schema"
-        default_prefix_schema_name: "user_defined"
+        project_id: Project
+        swatch_id: Swatch
+        name: Name
+        code: Code
+        sort_order: Sort Order
+        prefix_schema: Prefix Schema
+        default_prefix_schema_name: user_defined
         prefix_schema_keys:
-          name:             "Name"
-          type:             "Type"
-          schema:           "Schema"
-        module_name:      "Module Name"
-        notes:            "Notes"
-        copy_from_standard: "Copy from Standard" # Form label
+          name: Name
+          type: Type
+          schema: Schema
+        module_name: Module Name
+        notes: Notes
+        copy_from_standard: Copy from Standard
       doc_type:
-        code: "Code"
-        name: "Type"
-        description: "Description"
+        code: Code
+        name: Type
+        description: Description
       issue:
-        code: "Code"
-        reason: "Reason for Issue"
-        compliance_strategy_step_id: "Milestone"
+        source_format_id: Source Format
+        compliance_strategy_step_id: Milestone
+        code: Code
+        reason: Reason for Issue
+        created_at: Created at
       source_format:
-        vendor: "Vendor"
-        title: "Software Title"
-        file_extension: "File extension"
-        revision: "Revision"
-        notes: "Notes"
+        vendor: Vendor
+        title: Software Title
+        file_extension: File extension
+        revision: Revision
+        notes: Notes
+      workflow:
+        name: Name
+        code: Code
+        project_id: Project
+      workflows/stage:
+        name: Name
+        position: Position
+        initial: Initial Stage
+        required_role: Required Role
+        discipline_id: Discipline
+      workflows/transition:
+        name: Name
+        comment_required: Comment Required
+        from_stage_id: From Stage
+        to_stage_id: To Stage
+      compliance_strategy:
+        name: Name
+        code: Code
+      compliance_strategies/step:
+        name: Name
+        position: Position
+        workflow_id: Workflow
       tag:
-        prefix:           "Prefix"
+        discipline_id: Discipline
+        prefix: Prefix
         prefix_parts:
-          measured_variable: "Measured Variable"
-          modifier: "Modifier"
-          function: "Function"
-          readout_function: "Readout Function"
-          output_function: "Output Function"
-          modifier_function: "Modifier Function"
-          part1: "Part 1"
-          part2: "Part 2"
-        serial:           "Loop"
-        suffix:           "Suffix"
-        service:          "Service"
-        stage:            "Stage"
-        notes:            "Notes"
-        full_tag:         "Tag"
-        tagable_type:     "Tag Type"
-        location: "Location"
+          measured_variable: Measured Variable
+          modifier: Modifier
+          function: Function
+          readout_function: Readout Function
+          output_function: Output Function
+          modifier_function: Modifier Function
+          part1: Part 1
+          part2: Part 2
+        serial: Loop
+        suffix: Suffix
+        service: Service
+        stage: Stage
+        notes: Notes
+        full_tag: Tag
+        loop_id: Loop ID
+        tagable_id: Tag Type
+        tagable_type: Tag Type
+        parent: Parent
+        children: Children
+        location: Location
       cable:
-        from: "From"
-        to: "To"
-        route_length: "Route Length"
-        vertical_allowance: "Vertical Allowance"
-        termination_allowance: "Termination Allowance"
-        start_mark: "Installed Start Mark"
-        end_mark: "Installed End Mark"
-        notes: "Notes"
+        tag_id: Tag
+        from: From
+        from_type: From type
+        from_id: From selection
+        to: To
+        to_type: To type
+        to_id: To selection
+        cable_type: Cable Type
+        cable_type_id: Cable Type
+        route_length: Route Length
+        vertical_allowance: Vertical Allowance
+        termination_allowance: Termination Allowance
+        start_mark: Installed Start Mark
+        end_mark: Installed End Mark
+        notes: Notes
       cable_type:
-        id: "ID"
-        code: "Code"
-        spec_summary: "Spec Summary"
-        primary_role: "Primary Role"
+        id: ID
+        code: Code
+        spec_summary: Spec Summary
+        primary_role: Primary Role
         primary_roles:
-          power_distribution: "Power Distribution"
-          electrical_control: "Electrical Control"
-          analog_signal: "Analog Signal"
-          digital_signal: "Digital Signal"
-          communication: "Communication"
-          thermocouple: "Thermocouple"
-          other: "Other"
-        conductor_material: "Conductor Material"
-        groups: "Conductor Groups"
-        construction: "Construction"
+          power_distribution: Power Distribution
+          electrical_control: Electrical Control
+          analog_signal: Analog Signal
+          digital_signal: Digital Signal
+          communication: Communication
+          thermocouple: Thermocouple
+          other: Other
+        conductor_material: Conductor Material
+        groups: Conductor Groups
+        construction: Construction
         constructions:
-          core: "Core"
-          pair: "Pair"
-          triple: "Triple"
-        csa: "CSA"
-        insulation: "Insulation"
-        bedding: "Bedding"
-        armour: "Armour"
-        sheath: "Sheath"
-        bedding_od: "Bedding OD"
-        overall_od: "Overall OD"
-        temperature_rating: "Temperature Rating"
-        voltage_rating: "Voltage Rating"
-        fire_protection: "Fire Protection"
+          core: Core
+          pair: Pair
+          triple: Triple
+        csa: CSA
+        csa_units: mm²
+        insulation: Insulation
+        bedding: Bedding
+        armour: Armour
+        sheath: Sheath
+        bedding_od: Bedding OD
+        overall_od: Overall OD
+        od_units: mm
+        temperature_rating: Temperature Rating
+        voltage_rating: Voltage Rating
+        fire_protection: Fire Protection
         fire_protections:
-          standard: "Standard"
-          flame_retardant: "Flame Retardant"
-          low_smoke_zero_halogen: "Low Smoke Zero Halogen (LSZH)"
-          fire_resistant: "Fire Resistant"
-        environment_protection: "Environment Protection"
-        applicable_standard: "Applicable Standard(s)"
-        notes: "Notes"
+          standard: Standard
+          flame_retardant: Flame Retardant
+          low_smoke_zero_halogen: Low Smoke Zero Halogen (LSZH)
+          fire_resistant: Fire Resistant
+        environment_protection: Environment Protection
+        applicable_standard: Applicable Standard(s)
+        detail: Discipline-specific Details
+        notes: Notes
       role:
-        name:             "Name"
-        resource_type:    "Resource"
-        resource_id:      "Instance"
-      parent: "Parent"
+        name: Name
+        resource_type: Resource
+        resource_id: Instance
     help:
       project:
-        code:             "2 uppercase characters"
-        title:            "Maximum 50 characters"
-      tag: 
-        prefix:           "Build prefix using discipline specific schema"
-        serial:           "Loop should be 4 digits"
-        suffix:           "Suffix should be typically one character, blank if not required"
-        service:          "Service description (40 characters maximum)"
-        location:         "Physical location of design element"
-        stage:            "Construction stage or phase (0 to 10)"
-        notes:            "Record useful tag related design information here"
+        code: 2 uppercase characters
+        title: Maximum 50 characters
+      tag:
+        prefix: Build prefix using discipline specific schema
+        serial: Loop should be 4 digits
+        suffix: Suffix should be typically one character, blank if not required
+        service: Service description (40 characters maximum)
+        location: Physical location of design element
+        stage: Construction stage or phase (0 to 10)
+        notes: Record useful tag related design information here
       cable:
-        route_length: "Route length of cable run, plan view"
-        vertical_allowance: "Cable length to be added to plan view, e.g. for riser to switchboard. If routes are 3D modeled, set to zero."
-        termination_allowance: "Allowance for cable routing inside boxes"
-        notes: "Record useful cable related design references here"
+        route_length: Route length of cable run, plan view
+        vertical_allowance: Cable length to be added to plan view, e.g. for riser to switchboard. If routes are 3D modeled, set to zero.
+        termination_allowance: Allowance for cable routing inside boxes
+        notes: Record useful cable related design references here
       cable_type:
-        environment_protection: "Include applicable standards required for environment protection such as water penetration, oil resistance, termite resistance, UV resistance, etc."
-        applicable_standard: "Reference any applicable cable standards (e.g. Cat6, IEC 60332)"
-      role:
-        resource_type:    "Leave blank for global role"
+        environment_protection: Include applicable standards required for environment protection such as water penetration, oil resistance, termite resistance, UV resistance, etc.
+        applicable_standard: Reference any applicable cable standards (e.g. Cat6, IEC 60332)
       discipline:
-        name:             "Descriptive name, maximum 50 characters"
-        code:             "Unique code, maximum 5 characters"
-        sort_order:       "Sort order - deprecated"
-        prefix_schema:    "Select a standard schema or define a custom schema. Custom schema must have a unique name, defaults to project code + discipline code"
-        module_name:      "Links the discipline to a module in the application"
-        notes:            "Additional information"
-        required_role:    "Role required to work with elements in this discipline"
+        name: Descriptive name, maximum 50 characters
+        code: Unique code, maximum 5 characters
+        prefix_schema: Select a standard schema or define a custom schema. Custom schema must have a unique name, defaults to project code + discipline code
+        module_name: Links the discipline to a module in the application
+        notes: Additional information
+        required_role: Role required to work with elements in this discipline
     errors:
       custom:
         invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
         unique: "%{model} %{attribute} has already been taken, must be unique"
         custom_required: "%{model} %{attribute} is required"
         already_associated: "%{child} is already associated with another %{parent}"
-        record_invalid: "Record is invalid"
-        self_reference: "cannot be itself"
-        circular_reference: "cannot create a circular reference"
-        cross_scope_reference: "must be in the same %{scope_name}"
+        record_invalid: Record is invalid
+        self_reference: cannot be itself
+        circular_reference: cannot create a circular reference
+        cross_scope_reference: must be in the same %{scope_name}
       models:
         tag:
           base:
-            taken: "Tag %{tag} already exists"
+            taken: Tag %{tag} already exists
           attributes:
             prefix:
-              only_letters: "must contain only letters"
+              only_letters: must contain only letters
             tagable_type:
-              not_assigned: "Not assigned"
-              change_tagable: "Cannot change tagable association once set"
-              invalid: "Invalid type %{tagable_type}"
-              taken: "This %{tagable_type} is already associated with another tag"
-              discipline_mismatch: "does not belong to this discipline"
+              not_assigned: Not assigned
+              change_tagable: Cannot change tagable association once set
+              invalid: Invalid type %{tagable_type}
+              taken: This %{tagable_type} is already associated with another tag
+              discipline_mismatch: does not belong to this discipline
         role:
           attributes:
             name:
-              blank: "Role must be selected"
+              blank: Role must be selected
               invalid: "%{name} is not a valid role for %{resource}"
         cable:
           attributes:
             cable_type:
-              discipline_mismatch: "does not belong to this discipline"
+              discipline_mismatch: does not belong to this discipline
         cable_type:
           attributes:
             detail:
-              discipline_mismatch: "does not belong to this discipline"
+              discipline_mismatch: does not belong to this discipline
         document:
           attributes:
             doc_type:
-              discipline_mismatch: "does not belong to this discipline"
+              discipline_mismatch: does not belong to this discipline
       attributes:
         code:
           invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"

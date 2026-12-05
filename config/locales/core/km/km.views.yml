@@ -1,196 +1,305 @@
 km:
   site:
     home:
-      title:        "ទំព័រដើម"
+      title: ទំព័រដើម
     about:
-      title:        "អំពីយើង"
+      title: អំពីយើង
     contact:
-      title:        "ទំនាក់ទំនង"
+      title: ទំនាក់ទំនង
     help:
-      title:        "ជំនួយ"
+      title: ជំនួយ
   users:
     index:
-      title:        "អ្នកប្រើប្រាស់"
-      header:       "បញ្ជីអ្នកប្រើប្រាស់"
-      message:      "ចូលប្រើ"
-      avatar:       "រូបភាព"
+      title: អ្នកប្រើប្រាស់
+      header: បញ្ជីអ្នកប្រើប្រាស់
+      message: ចូលប្រើ
+      avatar: រូបភាព
     show:
-      title:        "អ្នកប្រើប្រាស់"
-      header:       "ព័ត៌មានអ្នកប្រើប្រាស់"
-      message:      "ចូលប្រើ"
-      avatar:       "រូបភាព"
+      title: អ្នកប្រើប្រាស់
+      header: ព័ត៌មានអ្នកប្រើប្រាស់
+      message: ចូលប្រើ
+      avatar: រូបភាព
     edit:
-      title:        "Edit %{name}"
-      header:       "Edit Profile: %{name}"
-      use_app_default: "Use app default"
+      title: Edit %{name}
+      header: 'Edit Profile: %{name}'
+      use_app_default: Use app default
+    users:
+      header: Team for %{scope_text}
+      no_users: No users in %{scope_text}
   errors:
     forbidden:
-      title:        "ហាមឃាត់"
-      header:       "អ្នកមិនមានសិទ្ធិ"
-      message:      "អ្នកមិនមានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ។"
+      title: ហាមឃាត់
+      header: អ្នកមិនមានសិទ្ធិ
+      subheader: Insufficient Permissions
+      message: អ្នកមិនមានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ។
+      action: 'Action:'
+      resource: 'Resource:'
+      policy: 'Policy:'
+      roles: 'Roles:'
+      project: 'Current Project:'
+      back_to_home: Back to Home
+      go_back: Go Back
+    not_found:
+      title: Not Found
+      header: Page Not Found
+      message: The page you are looking for doesn't exist, or the item you were working on has been removed.
+      back_to_home: Back to Home
+      go_back: Go Back
+    conflict:
+      title: Conflict
+      header: Conflict Detected
+      subheader: This action cannot be completed
+      reason: 'Reason:'
+      resource: Resource
+      user: User
+      roles: Roles
+      show_details: Show technical details
+      back_to_home: Back to Home
+      go_back: Go Back
+      tag_not_found: The specified tag could not be found
+      tag_already_assigned: This tag has already been assigned to another item
+      tagable_type_mismatch: This tag has been assigned a different tag type
+      invalid_enum: Invalid enum value
+      tagable_not_set: The tag has no object to assign the load
+      tag_not_demandable: The tag type is not an electric load
+      out_of_scope: The item requested is not in the current project scope
+      invalid_assignment: The record is not valid for the assignment
+      record_is_orphan: The item requested does not have a valid parent
+      already_assigned: This item is already assigned to another object
+      missing_param: The request is missing a required parameter
+      invalid_type: Invalid type
   projects:
     index:
-      title:            "គម្រោង"
-      header:           "បញ្ជីគម្រោង: %{label}"
+      title: គម្រោង
+      header: 'បញ្ជីគម្រោង: %{label}'
     select:
-      title:            "ជ្រើសរើសគម្រោង"
-      header:           "ការជ្រើសរើសគម្រោង"
-      select:           "ជ្រើសរើស"
-      no_description:   "គ្មានការពិពណ៌នា"
-      cancel:           "បោះបង់"
-    edit:
-      title:            "កែសម្រួលគម្រោង"
-      header:           "កែសម្រួលគម្រោង: %{label}"
+      title: ជ្រើសរើសគម្រោង
+      header: ការជ្រើសរើសគម្រោង
+      select: ជ្រើសរើស
+      no_description: គ្មានការពិពណ៌នា
+      cancel: បោះបង់
     new:
-      title:            "គម្រោងថ្មី"
-      header:           "គម្រោងថ្មី"
+      title: គម្រោងថ្មី
+      header: គម្រោងថ្មី
     show:
-      title:            "គម្រោង"
-      header:           "គម្រោង: %{label}"
+      title: គម្រោង
+      header: 'គម្រោង: %{label}'
+    edit:
+      title: កែសម្រួលគម្រោង
+      header: 'កែសម្រួលគម្រោង: %{label}'
+    form:
+      disciplines_label: Disciplines
+      disciplines_help: Choose the disciplines this project needs. More can be added later.
+      module_ready: Ready
+      module_pending: Coming soon
   disciplines:
     index:
-      title:            "Disciplines"
-      header:           "Disciplines for %{scope_text}"
+      title: Disciplines
+      header: Disciplines for %{scope_text}
     new:
-      title:            "New Discipline"
-      header:           "New Discipline in %{scope_text}"
+      title: New Discipline
+      header: New Discipline in %{scope_text}
     show:
-      title:            "Discipline"
-      header:           "Discipline %{label}"
+      title: Discipline
+      header: Discipline %{label}
     edit:
-      title:            "Edit Discipline"
-      header:           "Edit Discipline %{label} in %{scope_text}"
+      title: Edit Discipline
+      header: Edit Discipline %{label} in %{scope_text}
   cable_types:
     index:
-      title:            "Cable Types"
-      header:           "Cable Types"
+      title: ប្រភេទកាប៊ែល
+      header: ប្រភេទកាប៊ែល
     edit:
-      title:            "Edit Cable Type"
-      header:           "Edit Cable Type %{label}"
+      title: កែសម្រួលប្រភេទកាប៊ែល
+      header: កែសម្រួលប្រភេទកាប៊ែល
     new:
-      title:            "New Cable Type"
-      header:           "New Cable Type"
+      title: ប្រភេទកាប៊ែលថ្មី
+      header: ប្រភេទកាប៊ែលថ្មី
     show:
-      title:            "Cable Type"
-      header:           "Cable Type %{label}"
+      title: ប្រភេទកាប៊ែល %{id}
+      header: ប្រភេទកាប៊ែល %{id}
   cables:
     index:
-      title:            "Cables"
-      header:           "Cable Schedule"
+      title: កាប៊ែល
+      header: កាប៊ែល
     edit:
-      title:            "Edit Cable"
-      header:           "Edit Cable %{label}"
+      title: កែសម្រួលកាប៊ែល
+      header: កែសម្រួលកាប៊ែល
     new:
-      title:            "New Cable"
-      header:           "New Cable"
+      title: កាប៊ែលថ្មី
+      header: កាប៊ែលថ្មី
     show:
-      title:            "Cable"
-      header:           "Cable %{label}"
+      title: កាប៊ែល %{tag}
+      header: 'កាប៊ែល: %{tag}'
     header:
-      cable_type: "Cable Type"
+      cable_type: Cable Type
   tags:
     index:
-      title:            "ស្លាក"
-      header:           "បញ្ជីស្លាក"
-    edit:
-      title:            "កែសម្រួល %{tag}"
-      header:           "%{tag}"
-    form:
-      no_tagable_types: "No equipment types are available for this discipline yet."
+      title: ស្លាក
+      header: បញ្ជីស្លាក
     new:
-      title:            "ស្លាកថ្មី"
-      header:           "ស្លាកថ្មី"
+      title: ស្លាកថ្មី
+      header: ស្លាកថ្មី
     show:
-      title:            "ស្លាក %{tag}"
-      header:           "%{tag}"
+      title: ស្លាក %{tag}
+      header: "%{tag}"
+    edit:
+      title: កែសម្រួល %{tag}
+      header: "%{tag}"
+    form:
+      no_tagable_types: No equipment types are available for this discipline yet.
+    import:
+      title: Import Tags
+      header_discipline: Import Tags into %{discipline}
+      header_project: Import Tags into %{project}
   roles:
     index:
-      title:            "តួនាទី"
-      header:           "បញ្ជីតួនាទី"
+      title: តួនាទី
+      header: បញ្ជីតួនាទី
     new:
-      title:            "តួនាទីថ្មី"
-      header:           "ផ្តល់តួនាទីថ្មី"
+      title: តួនាទីថ្មី
+      header: ផ្តល់តួនាទីថ្មី
       message_global_html: "<small>ទម្រង់នេះអាចដាក់ឱ្យតែតួនាទីទូទៅ និងតួនាទីធនធាន។ ដាក់តួនាទីករណីជាក់លាក់ពីទិដ្ឋភាពធនធាន (បើមាន)។</small>"
       message_instance_html: "<small>ទម្រង់នេះអាចដាក់ឱ្យតែតួនាទីករណីជាក់លាក់។ ដាក់តួនាទីទូទៅ និងតួនាទីធនធានពីទិដ្ឋភាពបញ្ជីតួនាទី (បើមាន)។</small>"
     partial:
-      message_html:     "ផ្តល់តួនាទីអ្នកប្រើថ្មីសម្រាប់ %{resource}"
-      no_roles_assigned:  "មិនទាន់មានការផ្តល់តួនាទីណាមួយទេ"
-      existing_roles:  "តួនាទីដែលមានស្រាប់"
-  cable_types:
-    index:
-      title:            "ប្រភេទកាប៊ែល"
-      header:           "ប្រភេទកាប៊ែល"
-    edit:
-      title:            "កែសម្រួលប្រភេទកាប៊ែល"
-      header:           "កែសម្រួលប្រភេទកាប៊ែល"
-    new:
-      title:            "ប្រភេទកាប៊ែលថ្មី"
-      header:           "ប្រភេទកាប៊ែលថ្មី"
-    show:
-      title:            "ប្រភេទកាប៊ែល %{id}"
-      header:           "ប្រភេទកាប៊ែល %{id}"
-  cables:
-    index:
-      title:            "កាប៊ែល"
-      header:           "កាប៊ែល"
-    edit:
-      title:            "កែសម្រួលកាប៊ែល"
-      header:           "កែសម្រួលកាប៊ែល"
-    new:
-      title:            "កាប៊ែលថ្មី"
-      header:           "កាប៊ែលថ្មី"
-    show:
-      title:            "កាប៊ែល %{tag}"
-      header:           "កាប៊ែល: %{tag}"
-  demands:
-    index:
-      title:            "បញ្ជីបន្ទុក"
-      header:           "បញ្ជីបន្ទុក"
-    edit:
-      title:            "កែសម្រួលបន្ទុក"
-      header:           "កែសម្រួលបន្ទុក"
-    new:
-      title:            "បន្ទុកថ្មី"
-      header:           "បន្ទុកថ្មី"
-    show:
-      title:            "បន្ទុក %{tag}"
-      header:           "បន្ទុក: %{tag}"
+      message_html: ផ្តល់តួនាទីអ្នកប្រើថ្មីសម្រាប់ %{resource}
+      no_roles_assigned: មិនទាន់មានការផ្តល់តួនាទីណាមួយទេ
+      existing_roles: តួនាទីដែលមានស្រាប់
+  import:
+    upload_form:
+      help: Upload a spreadsheet (.csv, .xlsx or .ods). You'll be able to review every row before anything is saved.
+      file_label: Spreadsheet
+      file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
+      submit: Upload
+    batches:
+      show:
+        already_finished: This import has already been finished.
+      select_sheet:
+        title: Choose a Worksheet
+        header: Choose a Worksheet - %{filename}
+        help: This file has more than one worksheet. Choose the one that contains the tags to import.
+        sheet_label: Worksheet
+        submit: Continue
+      mapping:
+        title: Map Columns
+        header: Map Columns - %{filename}
+        help: Match each column in your file to a field. Columns left as "Ignore this column" won't be imported.
+        column_header: Column in your file
+        field_header: Field
+        ignore_column: Ignore this column
+        create_missing_tags_label: Create a new tag for any reference that doesn't already exist
+        single_discipline_label: Discipline for this whole file
+        single_discipline_blank: Select a discipline
+        single_discipline_help: Only needed if you didn't map a Discipline column above - every row will use this discipline.
+        submit: Continue
+      review:
+        title: Review Import
+        header: Review Import - %{filename}
+        all_valid: All %{count} rows are valid and ready to import.
+        some_invalid: "%{valid} row(s) are valid, %{invalid} have a problem - fix them or choose to skip them below."
+        row_number: Row
+        status: Status
+        details: Details
+        valid: Valid
+        invalid: Invalid
+        partial_label: Skip the %{invalid} invalid row(s) and import the rest
+        back_to_mapping: Back to column mapping
+        commit: Import
+        refresh_file_label: Found a mistake? Upload a corrected file
+        refresh_file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
+        refresh_file_submit: Refresh file
+      commit:
+        notice: Imported %{imported} tag(s). Skipped %{skipped}.
+      destroy:
+        notice: Import cancelled.
   swatches:
     index:
-      title:            "Swatches"
-      header:           "Swatches Collection"
+      title: Swatches
+      header: Swatches Collection
     edit:
-      title:            "Edit Swatch"
-      header:           "Edit Swatch: %{label}"
+      title: Edit Swatch
+      header: 'Edit Swatch: %{label}'
     new:
-      title:            "New Swatch"
-      header:           "New Swatch"
+      title: New Swatch
+      header: New Swatch
     show:
-      title:            "Swatch"
-      header:           "Swatch: %{label}"
+      title: Swatch
+      header: 'Swatch: %{label}'
   documents:
     index:
-      title:            "Documents"
-      header:           "Documents Schedule for %{scope_text}"
+      title: Documents
+      header: Documents Schedule for %{scope_text}
     edit:
-      title:            "Edit Document"
-      header:           "Edit Document: %{label}"
+      title: Edit Document
+      header: 'Edit Document: %{label}'
     new:
-      title:            "New Document"
-      header:           "New Document"
+      title: New Document
+      header: New Document
     show:
-      title:            "Document"
-      header:           "Document: %{label}"
+      title: Document
+      header: 'Document: %{label}'
+  doc_types:
+    index:
+      title: Document types
+      header: Document types list for %{scope_text}
+    edit:
+      title: Edit Document Type
+      header: 'Edit Document Type: %{label}'
+    new:
+      title: New Document Type
+      header: New Document Type
+    show:
+      title: Document Type
+      header: 'Document Type: %{label}'
+  source_formats:
+    index:
+      title: Source Formats
+      header: Source Formats list for all projects
+    edit:
+      title: Edit Source Format
+      header: 'Edit Source Format: %{label}'
+    new:
+      title: New Source Format
+      header: New Source Format
+    show:
+      title: Source Format
+      header: 'Source Format: %{label}'
+  issues:
+    index:
+      title: Revision History
+      header: Revision History for %{document}
+    edit:
+      title: Edit Issue
+      header: 'Edit Issue: %{label}'
+    new:
+      title: New Issue
+      header: New Issue
+    show:
+      title: Issue
+      header: 'Issue: %{label}'
   locations:
     index:
-      title:            "Locations"
-      header:           "Locations Schedule for %{scope_text}"
+      title: Locations
+      header: Locations Schedule for %{scope_text}
     edit:
-      title:            "Edit Location"
-      header:           "Edit Location: %{label}"
+      title: Edit Location
+      header: 'Edit Location: %{label}'
     new:
-      title:            "New Location"
-      header:           "New Location in %{scope_text}"
+      title: New Location
+      header: New Location in %{scope_text}
     show:
-      title:            "Location"
-      header:           "Location: %{label}"
+      title: Location
+      header: 'Location: %{label}'
+  demands:
+    index:
+      title: បញ្ជីបន្ទុក
+      header: បញ្ជីបន្ទុក
+    edit:
+      title: កែសម្រួលបន្ទុក
+      header: កែសម្រួលបន្ទុក
+    new:
+      title: បន្ទុកថ្មី
+      header: បន្ទុកថ្មី
+    show:
+      title: បន្ទុក %{tag}
+      header: 'បន្ទុក: %{tag}'

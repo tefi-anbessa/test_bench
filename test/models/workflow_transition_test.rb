@@ -18,15 +18,4 @@ class WorkflowTransitionTest < ActiveSupport::TestCase
     transition = build(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage)
     assert transition.valid?
   end
-
-  test "required_role must be a valid discipline role" do
-    transition = build(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage, required_role: "not_a_role")
-    refute transition.valid?
-    assert_includes transition.errors[:required_role], I18n.t("errors.messages.inclusion")
-  end
-
-  test "required_role accepts any standard discipline role" do
-    transition = build(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage, required_role: "checker")
-    assert transition.valid?
-  end
 end

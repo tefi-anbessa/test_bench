@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-# The audit record of one fired WorkflowTransition - who, when, and an
+# The audit record of one fired Workflows::Transition - who, when, and an
 # optional comment (required when the transition demands one). This is
 # the compliance history paper_trail doesn't provide: reasoning behind a
 # change of stage, not just the change itself. Never destroyed once
 # created - nothing in this app's compliance-facing history should
 # disappear.
-class WorkflowTransitionEvent < ApplicationRecord
+class Workflows::TransitionEvent < ApplicationRecord
   # === Mixins ===
 
   # === Constants ===
@@ -16,7 +16,7 @@ class WorkflowTransitionEvent < ApplicationRecord
   # === Attributes ===
 
   # === Associations ===
-  belongs_to :transition, class_name: "WorkflowTransition"
+  belongs_to :transition, class_name: "Workflows::Transition"
   belongs_to :issuable, polymorphic: true
   belongs_to :user
 

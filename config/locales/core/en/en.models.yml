@@ -41,19 +41,19 @@ en:
       workflow:
         one: "Workflow"
         other: "Workflows"
-      workflow_stage:
+      workflows/stage:
         one: "Stage"
         other: "Stages"
-      workflow_transition:
+      workflows/transition:
         one: "Transition"
         other: "Transitions"
-      workflow_transition_event:
+      workflows/transition_event:
         one: "Transition Event"
         other: "Transition Events"
       compliance_strategy:
         one: "Compliance Strategy"
         other: "Compliance Strategies"
-      compliance_strategy_step:
+      compliance_strategies/step:
         one: "Milestone"
         other: "Milestones"
       role:               "Role"
@@ -236,6 +236,28 @@ en:
         file_extension: "File extension"
         revision: "Revision"
         notes: "Notes"
+      workflow:
+        name: "Name"
+        code: "Code"
+        project_id: "Project"
+      workflows/stage:
+        name: "Name"
+        position: "Position"
+        initial: "Initial Stage"
+        required_role: "Required Role"
+        discipline_id: "Discipline"
+      workflows/transition:
+        name: "Name"
+        comment_required: "Comment Required"
+        from_stage_id: "From Stage"
+        to_stage_id: "To Stage"
+      compliance_strategy:
+        name: "Name"
+        code: "Code"
+      compliance_strategies/step:
+        name: "Name"
+        position: "Position"
+        workflow_id: "Workflow"
       tag:
         discipline_id:    "Discipline"
         prefix:           "Prefix"

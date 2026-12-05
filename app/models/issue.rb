@@ -21,9 +21,9 @@ class Issue < ApplicationRecord
 
   belongs_to :source_format, optional: true
 
-  belongs_to :compliance_strategy_step, optional: true
-  belongs_to :current_stage, class_name: "WorkflowStage", optional: true
-  has_many :transition_events, as: :issuable, class_name: "WorkflowTransitionEvent"
+  belongs_to :compliance_strategy_step, class_name: "ComplianceStrategies::Step", optional: true
+  belongs_to :current_stage, class_name: "Workflows::Stage", optional: true
+  has_many :transition_events, as: :issuable, class_name: "Workflows::TransitionEvent"
 
   # === Scopes ===
 
@@ -81,10 +81,12 @@ class Issue < ApplicationRecord
     # === Private methods ===
 
     # An issue's starting stage is always its milestone's workflow's own
-    # initial stage - never user-chosen.
+    # initial stage - never user-chosen. Resolved through workflow_for so
+    # a project that's cloned its own bespoke workflow for this milestone
+    # gets that one, not the standard.
     def set_initial_stage
       return if compliance_strategy_step.blank? || current_stage.present?
-      self.current_stage = compliance_strategy_step.workflow.initial_stage
+      self.current_stage = compliance_strategy_step.workflow_for(project).initial_stage
     end
 
     def self.ransackable_attributes(auth_object = nil)

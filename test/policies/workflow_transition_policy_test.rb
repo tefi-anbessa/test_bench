@@ -13,11 +13,11 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
     @checker.grant(:checker, @discipline)
 
     @workflow = create(:workflow)
-    @draft = create(:workflow_stage, workflow: @workflow, initial: true)
-    @checking = create(:workflow_stage, workflow: @workflow)
+    @draft = create(:workflow_stage, workflow: @workflow, initial: true, required_role: "designer")
+    @checking = create(:workflow_stage, workflow: @workflow, required_role: "checker")
     @approved = create(:workflow_stage, workflow: @workflow)
-    @submit = create(:workflow_transition, from_stage: @draft, to_stage: @checking, required_role: "designer")
-    @approve = create(:workflow_transition, from_stage: @checking, to_stage: @approved, required_role: "checker")
+    @submit = create(:workflow_transition, from_stage: @draft, to_stage: @checking)
+    @approve = create(:workflow_transition, from_stage: @checking, to_stage: @approved)
 
     @document = create(:document, discipline: @discipline)
     step = create(:compliance_strategy_step, workflow: @workflow)
@@ -26,7 +26,21 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
 
   def policy(user, transition)
     user_context = ApplicationPolicy::UserContext.new(user, @project)
-    WorkflowTransitionPolicy.new(user_context, [@issue, transition])
+    Workflows::TransitionPolicy.new(user_context, [@issue, transition])
+  end
+
+  test "a stage with its own discipline pin checks that discipline's role-holders, not the issuable's own" do
+    instrumentation = create(:discipline, project: @project)
+    instrumentation_checker = create(:user)
+    instrumentation_checker.grant(:checker, instrumentation)
+    pinned = create(:workflow_stage, workflow: @workflow, required_role: "checker", discipline: instrumentation)
+    cross_discipline = create(:workflow_transition, from_stage: pinned, to_stage: @approved)
+    @issue.update_columns(current_stage_id: pinned.id)
+
+    assert policy(instrumentation_checker, cross_discipline).perform?
+    # @checker is accredited checker on @discipline (Electrical, the
+    # issue's own) - not on the pinned stage's discipline.
+    refute policy(@checker, cross_discipline).perform?
   end
 
   test "an accredited designer can fire a designer-required transition from the issue's current stage" do

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_05_120007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -105,13 +105,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
   end
 
   create_table "compliance_strategies", force: :cascade do |t|
-    t.bigint "project_id", null: false
     t.string "code", null: false
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["project_id", "code"], name: "index_compliance_strategies_on_project_id_and_code", unique: true
-    t.index ["project_id"], name: "index_compliance_strategies_on_project_id"
+    t.index ["code"], name: "index_compliance_strategies_on_code", unique: true
   end
 
   create_table "compliance_strategy_steps", force: :cascade do |t|
@@ -516,6 +514,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
     t.boolean "initial", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "required_role"
+    t.bigint "discipline_id"
+    t.index ["discipline_id"], name: "index_workflow_stages_on_discipline_id"
     t.index ["workflow_id"], name: "index_workflow_stages_on_workflow_id"
   end
 
@@ -536,7 +537,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
     t.bigint "from_stage_id", null: false
     t.bigint "to_stage_id", null: false
     t.string "name", null: false
-    t.string "required_role", null: false
     t.boolean "comment_required", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -550,7 +550,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
     t.string "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["code"], name: "index_workflows_on_code", unique: true
+    t.index ["code"], name: "index_workflows_on_code_when_global", unique: true, where: "(project_id IS NULL)"
+    t.index ["project_id", "code"], name: "index_workflows_on_project_id_and_code", unique: true
     t.index ["project_id"], name: "index_workflows_on_project_id"
   end
 
@@ -558,7 +559,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cable_types", "disciplines"
   add_foreign_key "cables", "cable_types"
-  add_foreign_key "compliance_strategies", "projects"
   add_foreign_key "compliance_strategy_steps", "compliance_strategies"
   add_foreign_key "compliance_strategy_steps", "workflows"
   add_foreign_key "disciplines", "projects"
@@ -578,6 +578,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_100011) do
   add_foreign_key "tags", "disciplines"
   add_foreign_key "tags", "locations"
   add_foreign_key "tags", "tags", column: "parent_id"
+  add_foreign_key "workflow_stages", "disciplines"
   add_foreign_key "workflow_stages", "workflows"
   add_foreign_key "workflow_transition_events", "users"
   add_foreign_key "workflow_transition_events", "workflow_transitions", column: "transition_id"

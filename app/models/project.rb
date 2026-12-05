@@ -29,8 +29,7 @@ class Project < ApplicationRecord
               class_name: "ChangeManagement::Request",
               dependent: :destroy
   has_many :locations, dependent: :destroy
-  has_many :compliance_strategies, dependent: :destroy
-  
+
   # === Scopes ===
   scope :ordered, -> { order(:code) }
 
@@ -43,7 +42,6 @@ class Project < ApplicationRecord
   # === Callbacks ===
   before_validation { self.code = code.upcase }
   after_create :create_disciplines
-  after_create :install_compliance_strategies
 
   # === Class methods ===
   def self.swatch
@@ -83,12 +81,5 @@ class Project < ApplicationRecord
     # starts with none; disciplines can always be added individually later.
     def create_disciplines
       Discipline.create_selected_for_project(self, codes: discipline_codes || [])
-    end
-
-    # Every project starts with its own copy of the standard compliance
-    # strategies - see ComplianceStrategy.install_standard_for_project.
-    # Unlike create_disciplines, there's no selection step here.
-    def install_compliance_strategies
-      ComplianceStrategy.install_standard_for_project(self)
     end
 end
