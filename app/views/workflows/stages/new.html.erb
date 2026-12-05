@@ -1,0 +1,4 @@
+<% provide(:title, t('.title')) %>
+<% provide(:header, t('.header', workflow: @workflow.label)) %>
+<% provide(:button_text, t('actions.create')) %>
+<%= render "form", stage: @stage %>

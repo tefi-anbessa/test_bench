@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_05_120007) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -515,8 +515,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120007) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "required_role"
-    t.bigint "discipline_id"
-    t.index ["discipline_id"], name: "index_workflow_stages_on_discipline_id"
+    t.string "discipline_code"
     t.index ["workflow_id"], name: "index_workflow_stages_on_workflow_id"
   end
 
@@ -578,7 +577,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120007) do
   add_foreign_key "tags", "disciplines"
   add_foreign_key "tags", "locations"
   add_foreign_key "tags", "tags", column: "parent_id"
-  add_foreign_key "workflow_stages", "disciplines"
   add_foreign_key "workflow_stages", "workflows"
   add_foreign_key "workflow_transition_events", "users"
   add_foreign_key "workflow_transition_events", "workflow_transitions", column: "transition_id"

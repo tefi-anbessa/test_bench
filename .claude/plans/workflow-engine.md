@@ -303,6 +303,75 @@ controller, `required_role` of `:data_controller`, `edit?`/`update?`/
   project-nested pattern, as originally planned). `edit?`/`update?` still
   gated by `locked_for_editing?`.
 
+**Implemented.** `WorkflowsController`/`ComplianceStrategiesController`
+(standalone, mirroring `SourceFormatsController`), with
+`Workflows::StagesController`/`Workflows::TransitionsController`/
+`ComplianceStrategies::StepsController` nested underneath (shallow
+routes, matching this app's own convention and the Bullet Train
+article's routing warning from earlier in this plan) and managed inline
+on their parent's `show` page rather than getting their own index/show.
+`WorkflowPolicy`/`ComplianceStrategyPolicy` are new; `Workflows::StagePolicy`/
+`ComplianceStrategies::StepPolicy` are new, CRUD-only; `Workflows::TransitionPolicy`
+gained CRUD methods (`new?`/`create?`/`edit?`/`update?`/`destroy?`)
+alongside its pre-existing `perform?`, since Pundit resolves both to the
+same class by convention and they're invoked through entirely different
+call shapes (array vs. plain instance), so they don't collide. Both
+`Workflow`/`ComplianceStrategy` gained `self.required_role` (`:data_controller`,
+mirroring `SourceFormat.required_role`) and `self.navigator_order_sql`
+(required by `Navigator`, missed in the original model-layer pass).
+
+A few decisions made during the build that the plan text above didn't
+anticipate:
+
+- `clone_to_project` looks up its target `Project` with a plain
+  `Project.find_by(id:)`, not `policy_scope(Project)` - the action is
+  already gated by `WorkflowPolicy#clone_to_project?` (the same global
+  trust tier as `create?`), and shouldn't be additionally restricted to
+  only projects the current viewer personally holds a role on.
+- `ComplianceStrategyPolicy#edit?`/`destroy?` depend on `record.locked_for_editing?`,
+  which varies per row - unlike `SourceFormat`'s equivalent index view,
+  where edit/destroy permission is invariant across the whole scope and
+  gets computed once, `compliance_strategies/index`'s partial computes
+  `policy(row).edit?`/`destroy?` per row.
+- `Workflows::StagePolicy`/`Workflows::TransitionPolicy`/`ComplianceStrategies::StepPolicy`
+  all needed a (no-op) `Scope` class even though none of them back an
+  index action - `policy_scope` still requires one to resolve a single
+  record by id in their controllers' `set_stage`/`set_transition`/`set_step`.
+- Building a throwaway unsaved record to check `policy(...).new?` must
+  use `Model.new(parent: @parent)`, never `@parent.children.build` - the
+  latter both creates *and appends* to the already-loaded `children`
+  association array, leaking the blank throwaway record into any later
+  `@parent.children.each` in the same view (caught by a test:
+  `compliance_strategies/show.html.erb` was doing exactly this and
+  leaking a nil-`workflow` phantom step into its own steps table).
+
+**Follow-up fix after building the admin UI**: `Workflow::Stage#discipline`
+was built as `belongs_to :discipline, optional: true` - a real FK to one
+specific project's `Discipline` row. That's wrong for the same reason
+`ComplianceStrategy#project_id` was wrong (see Context) - a `Workflow`
+isn't necessarily project-scoped, so pinning a stage to one specific
+project's `Discipline` instance doesn't make sense for a standard/global
+workflow that might apply to many projects, or none yet. The admin UI's
+discipline selector was also offering real `Discipline` rows from every
+project, which made no sense to present for a global workflow either.
+
+Fixed the same way `Workflow#code`/`ComplianceStrategy#code` already
+work: `Workflow::Stage` now has `discipline_code` (a plain string,
+validated against `Discipline.standard_options.keys` - the same
+registry `config/constants/discipline.yml` backs), not a `belongs_to`.
+`#discipline_for(project)` resolves it to a real `Discipline` only once
+a specific project is known (`project.disciplines.find_by(code:
+discipline_code)`), returning `nil` if the project excluded that
+standard discipline at creation - callers (`Workflows::TransitionPolicy#perform?`)
+fall back to the issuable's own discipline in that case, same as a blank
+`discipline_code`. The admin form's selector now offers the standard
+discipline codes with translated names
+(`Discipline.standard_options.map { |code, attrs| [t("discipline.name.#{code}",
+default: attrs[:name]), code.to_s] }`), mirroring the exact pattern
+`disciplines/_form.html.erb`'s own `copy_from_standard` selector already
+uses. `Workflow#clone_for` copies `discipline_code` as a plain string
+field - no lookup needed, simpler than the FK version it replaced.
+
 ## 7. i18n
 
 Same shape as already built, with `required_role`/`discipline` attribute

@@ -1,0 +1,4 @@
+<% provide(:title, t('.title')) %>
+<% provide(:header, t('.header', compliance_strategy: @compliance_strategy.label)) %>
+<% provide(:button_text, t('actions.create')) %>
+<%= render "form", step: @step %>

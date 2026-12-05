@@ -202,6 +202,23 @@ Rails.application.routes.draw do
         post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
       end
     end
+    resources :workflows do
+      # Stages/transitions are managed inline on the Workflow's own show
+      # page (no index/show of their own) - shallow so edit/update/destroy
+      # don't need workflow_id in the URL, matching this file's own
+      # convention elsewhere (disciplines, documents, ...).
+      resources :stages, shallow: true, controller: "workflows/stages",
+        only: [:new, :create, :edit, :update, :destroy]
+      resources :transitions, shallow: true, controller: "workflows/transitions",
+        only: [:new, :create, :edit, :update, :destroy]
+      member do
+        post :clone_to_project
+      end
+    end
+    resources :compliance_strategies do
+      resources :steps, shallow: true, controller: "compliance_strategies/steps",
+        only: [:new, :create, :edit, :update, :destroy]
+    end
     # Insertion point for non-nested routes
 
     # Routes for the RBAC system. 

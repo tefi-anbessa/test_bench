@@ -264,6 +264,59 @@ en:
     show:
       title:            "Source Format"
       header:           "Source Format: %{label}"
+  workflows:
+    index:
+      title:            "Workflows"
+      header:           "Workflows"
+    edit:
+      title:            "Edit Workflow"
+      header:           "Edit Workflow: %{label}"
+    new:
+      title:            "New Workflow"
+      header:           "New Workflow"
+    show:
+      title:            "Workflow"
+      header:           "Workflow: %{label}"
+    clone_to_project:
+      header:           "Clone to project"
+      explanation:      "Create a project-owned copy of this workflow that can be customized independently - the standard definition is unaffected."
+      submit:           "Clone"
+      notice:           "Cloned into %{project}."
+    stages:
+      new:
+        title:          "New Stage"
+        header:         "New Stage for %{workflow}"
+      edit:
+        title:          "Edit Stage"
+        header:         "Edit Stage: %{label}"
+    transitions:
+      new:
+        title:          "New Transition"
+        header:         "New Transition for %{workflow}"
+      edit:
+        title:          "Edit Transition"
+        header:         "Edit Transition: %{label}"
+  compliance_strategies:
+    index:
+      title:            "Compliance Strategies"
+      header:           "Compliance Strategies"
+    edit:
+      title:            "Edit Compliance Strategy"
+      header:           "Edit Compliance Strategy: %{label}"
+    new:
+      title:            "New Compliance Strategy"
+      header:           "New Compliance Strategy"
+    show:
+      title:            "Compliance Strategy"
+      header:           "Compliance Strategy: %{label}"
+    locked_notice:      "This strategy is referenced by at least one document type or issue, so it can no longer be edited in place."
+    steps:
+      new:
+        title:          "New Milestone"
+        header:         "New Milestone for %{compliance_strategy}"
+      edit:
+        title:          "Edit Milestone"
+        header:         "Edit Milestone: %{label}"
   issues:
     index:
       title:            "Revision History"

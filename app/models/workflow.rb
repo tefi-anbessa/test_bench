@@ -21,7 +21,7 @@ class Workflow < ApplicationRecord
   # === Associations ===
   belongs_to :project, optional: true
   has_many :stages, class_name: "Workflows::Stage", dependent: :destroy
-  has_many :compliance_strategy_steps, dependent: :restrict_with_error
+  has_many :compliance_strategy_steps, class_name: "ComplianceStrategies::Step", dependent: :restrict_with_error
 
   # === Scopes ===
 
@@ -38,6 +38,13 @@ class Workflow < ApplicationRecord
   # === Callbacks ===
 
   # === Class methods ===
+  def self.required_role
+    :data_controller
+  end
+
+  def self.navigator_order_sql
+    "workflows.name ASC, workflows.code ASC"
+  end
 
   # === Public methods ===
   def label
@@ -66,7 +73,7 @@ class Workflow < ApplicationRecord
         position: stage.position,
         initial: stage.initial,
         required_role: stage.required_role,
-        discipline: stage.discipline
+        discipline_code: stage.discipline_code
       )
     end
     stages.each do |stage|

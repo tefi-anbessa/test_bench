@@ -30,10 +30,13 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
   end
 
   test "a stage with its own discipline pin checks that discipline's role-holders, not the issuable's own" do
-    instrumentation = create(:discipline, project: @project)
+    # @project has every standard discipline by default (see the :project
+    # factory) - "J" (Instrument) is a different one than @discipline's
+    # own code ("E", Electrical).
+    instrumentation = @project.disciplines.find_by!(code: "J")
     instrumentation_checker = create(:user)
     instrumentation_checker.grant(:checker, instrumentation)
-    pinned = create(:workflow_stage, workflow: @workflow, required_role: "checker", discipline: instrumentation)
+    pinned = create(:workflow_stage, workflow: @workflow, required_role: "checker", discipline_code: "J")
     cross_discipline = create(:workflow_transition, from_stage: pinned, to_stage: @approved)
     @issue.update_columns(current_stage_id: pinned.id)
 
@@ -41,6 +44,25 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
     # @checker is accredited checker on @discipline (Electrical, the
     # issue's own) - not on the pinned stage's discipline.
     refute policy(@checker, cross_discipline).perform?
+  end
+
+  test "a stage with a discipline pin whose project has excluded that standard discipline falls back to the issuable's own" do
+    # :project defaults to every standard discipline - build one that
+    # deliberately excludes "PIP" (Piping), so stage.discipline_for(project)
+    # has nothing to resolve to and perform? falls back to the issuable's
+    # own discipline instead.
+    limited_project = create(:project, discipline_codes: Discipline.standard_options.keys.map(&:to_s) - ["PIP"])
+    limited_discipline = limited_project.disciplines.find_by!(code: "E")
+    limited_document = create(:document, discipline: limited_discipline)
+    step = create(:compliance_strategy_step, workflow: @workflow)
+    pinned = create(:workflow_stage, workflow: @workflow, required_role: "checker", discipline_code: "PIP")
+    transition = create(:workflow_transition, from_stage: pinned, to_stage: @approved)
+    limited_issue = create(:issue, document: limited_document, compliance_strategy_step: step, current_stage: pinned)
+
+    limited_checker = create(:user)
+    limited_checker.grant(:checker, limited_discipline)
+    user_context = ApplicationPolicy::UserContext.new(limited_checker, limited_project)
+    assert Workflows::TransitionPolicy.new(user_context, [limited_issue, transition]).perform?
   end
 
   test "an accredited designer can fire a designer-required transition from the issue's current stage" do

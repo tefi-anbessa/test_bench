@@ -52,6 +52,14 @@ class ComplianceStrategy < ApplicationRecord
     Constants.compliance_strategies.to_h
   end
 
+  def self.required_role
+    :data_controller
+  end
+
+  def self.navigator_order_sql
+    "compliance_strategies.name ASC, compliance_strategies.code ASC"
+  end
+
   # === Public methods ===
   def label
     name

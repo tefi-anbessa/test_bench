@@ -3,7 +3,7 @@ require "test_helper"
 class WorkflowTest < ActiveSupport::TestCase
   def setup
     @workflow = create(:workflow)
-    @draft = create(:workflow_stage, workflow: @workflow, initial: true, required_role: "designer")
+    @draft = create(:workflow_stage, workflow: @workflow, initial: true, required_role: "designer", discipline_code: "J")
     @approved = create(:workflow_stage, workflow: @workflow)
     @submit = create(:workflow_transition, from_stage: @draft, to_stage: @approved, name: "Submit")
     @project = create(:project)
@@ -20,6 +20,7 @@ class WorkflowTest < ActiveSupport::TestCase
     cloned_approved = clone.stages.find_by(name: @approved.name)
     assert cloned_draft.initial?
     assert_equal "designer", cloned_draft.required_role
+    assert_equal "J", cloned_draft.discipline_code
     assert_equal 1, cloned_draft.transitions.count
     assert_equal cloned_approved, cloned_draft.transitions.first.to_stage
   end

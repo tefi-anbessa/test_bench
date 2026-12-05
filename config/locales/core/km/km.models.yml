@@ -230,7 +230,7 @@ km:
         position: Position
         initial: Initial Stage
         required_role: Required Role
-        discipline_id: Discipline
+        discipline_code: Discipline
       workflows/transition:
         name: Name
         comment_required: Comment Required

@@ -15,20 +15,59 @@
 # IssuesController#perform_transition for why that matters:
 #
 #   policy_for([@issue, @transition], Workflows::TransitionPolicy).perform?
+#
+# new?/create?/edit?/update?/destroy? below are the unrelated, ordinary
+# half of this same policy - gating admin CRUD on the transition
+# *definition* itself (managed inline on its Workflow's show page), called
+# the normal Pundit way (`authorize @transition`) with a plain instance as
+# `record`, never the [issuable, transition] array perform? expects. The
+# two never collide because nothing calls them through the same path.
 class Workflows::TransitionPolicy < ApplicationPolicy
+  # No real restriction - a transition isn't independently browsable (see
+  # class comment), but policy_scope still needs a Scope defined to
+  # resolve a single record by id in Workflows::TransitionsController#set_transition.
+  class Scope < ApplicationPolicy::Scope
+    def resolve
+      scope.all
+    end
+  end
+
   # Reuses the exact role-scoping idiom
   # DisciplineResourcePolicy#user_is_accredited? already uses
   # (user.has_role?(role, record.discipline)), just resolving the
-  # discipline from the stage when it pins one, rather than always from
-  # the issuable.
+  # discipline from the stage's discipline_code (against the issuable's
+  # own project) when it pins one, rather than always from the issuable.
   def perform?
     return false if user.nil?
     issuable, transition = record
     return false if issuable.nil? || transition.nil? || issuable.current_stage.nil?
     stage = transition.from_stage
     return false unless stage.id == issuable.current_stage_id
-    discipline = stage.discipline || issuable.discipline
+    discipline = stage.discipline_for(issuable.project) || issuable.discipline
     user.has_role?(stage.required_role, discipline) ||
       user.is_admin? || user.is_app_owner?
+  end
+
+  def new?
+    return false if user.nil?
+    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
+      user.roles.exists?(name: Workflow.required_role)
+  end
+
+  def create?
+    new?
+  end
+
+  def edit?
+    return false if user.nil?
+    user.is_admin? || user.is_app_owner?
+  end
+
+  def update?
+    edit?
+  end
+
+  def destroy?
+    edit?
   end
 end

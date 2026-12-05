@@ -40,4 +40,37 @@ class WorkflowStageTest < ActiveSupport::TestCase
     stage = build(:workflow_stage, workflow: @workflow, required_role: nil)
     assert stage.valid?
   end
+
+  test "discipline_code must be a standard discipline code when present" do
+    stage = build(:workflow_stage, workflow: @workflow, discipline_code: "not_a_code")
+    refute stage.valid?
+    assert_includes stage.errors[:discipline_code], I18n.t("errors.messages.inclusion")
+  end
+
+  test "discipline_code accepts any standard discipline code" do
+    stage = build(:workflow_stage, workflow: @workflow, discipline_code: "J")
+    assert stage.valid?
+  end
+
+  test "discipline_code is allowed to be blank - meaning the issuable's own discipline" do
+    stage = build(:workflow_stage, workflow: @workflow, discipline_code: nil)
+    assert stage.valid?
+  end
+
+  test "discipline_for resolves to the given project's own Discipline with a matching code" do
+    project = create(:project)
+    stage = create(:workflow_stage, workflow: @workflow, discipline_code: "J")
+    assert_equal project.disciplines.find_by(code: "J"), stage.discipline_for(project)
+  end
+
+  test "discipline_for returns nil when discipline_code is blank, project is nil, or there's no match" do
+    stage = create(:workflow_stage, workflow: @workflow, discipline_code: nil)
+    assert_nil stage.discipline_for(create(:project))
+
+    pinned = create(:workflow_stage, workflow: @workflow, discipline_code: "J")
+    assert_nil pinned.discipline_for(nil)
+
+    limited_project = create(:project, discipline_codes: Discipline.standard_options.keys.map(&:to_s) - ["J"])
+    assert_nil pinned.discipline_for(limited_project)
+  end
 end

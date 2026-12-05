@@ -11,11 +11,18 @@
 # with no outgoing transitions (e.g. a terminal "Approved" stage) has
 # nobody left to authorize, so required_role is allowed to stay blank.
 #
-# discipline pins required_role to a specific discipline's role-holders,
-# independent of whichever discipline the issuable itself belongs to -
-# needed for a stage that isn't about the issuable's own discipline at
-# all (e.g. a cross-discipline interface sign-off). Blank means "the
-# issuable's own discipline" - see Workflows::TransitionPolicy.
+# discipline_code pins required_role to a specific standard discipline's
+# role-holders, independent of whichever discipline the issuable itself
+# belongs to - needed for a stage that isn't about the issuable's own
+# discipline at all (e.g. a cross-discipline interface sign-off). Blank
+# means "the issuable's own discipline" - see Workflows::TransitionPolicy.
+#
+# A *code* (config/constants/discipline.yml's registry, the same one
+# Discipline.standard_options reads), not a belongs_to a real Discipline
+# row - a Workflow isn't necessarily project-scoped (a standard/global
+# one can apply to many projects), so pinning to one specific project's
+# Discipline instance wouldn't make sense. #discipline_for resolves the
+# code to a real Discipline only once a specific project is known.
 class Workflows::Stage < ApplicationRecord
   # === Mixins ===
 
@@ -27,7 +34,6 @@ class Workflows::Stage < ApplicationRecord
 
   # === Associations ===
   belongs_to :workflow
-  belongs_to :discipline, optional: true
   has_many :transitions, class_name: "Workflows::Transition", foreign_key: :from_stage_id, dependent: :destroy
   has_many :incoming_transitions, class_name: "Workflows::Transition", foreign_key: :to_stage_id, dependent: :restrict_with_error
 
@@ -36,6 +42,7 @@ class Workflows::Stage < ApplicationRecord
   # === Validations ===
   validates :name, presence: true, length: { maximum: 50 }
   validates :required_role, inclusion: { in: ->(_record) { Role.valid_roles_for(Discipline) } }, allow_nil: true
+  validates :discipline_code, inclusion: { in: ->(_record) { Discipline.standard_options.keys.map(&:to_s) } }, allow_nil: true
   validate :only_one_initial_stage_per_workflow
 
   # === Callbacks ===
@@ -45,6 +52,17 @@ class Workflows::Stage < ApplicationRecord
   # === Public methods ===
   def label
     name
+  end
+
+  # Resolves discipline_code to project's own real Discipline, if it has
+  # one with that code (a project may have excluded a standard discipline
+  # at creation - see Discipline.create_selected_for_project). Returns nil
+  # when discipline_code is blank, project is nil, or no match exists -
+  # callers fall back to the issuable's own discipline in that case (see
+  # Workflows::TransitionPolicy#perform?).
+  def discipline_for(project)
+    return nil if discipline_code.blank? || project.nil?
+    project.disciplines.find_by(code: discipline_code)
   end
 
   private
@@ -61,10 +79,10 @@ class Workflows::Stage < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :position, :initial, :required_role]
+      [:name, :position, :initial, :required_role, :discipline_code]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:workflow, :transitions, :discipline]
+      [:workflow, :transitions]
     end
 end

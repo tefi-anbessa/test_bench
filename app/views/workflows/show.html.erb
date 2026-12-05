@@ -1,0 +1,162 @@
+<% provide(:title, t('.title')) %>
+<div class="container mt-3" style="<%= container_styles(@swatch) %>">
+  <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+    <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <% if policy(@workflow).index? %>
+              <%= nav_button(action: :index, path: workflows_path, record: @workflow) %>
+            <% end %>
+            <%= nav_button(action: :previous, record: @neighbours[0]) %>
+          </div>
+        </div>
+
+        <div class="col text-center">
+          <span class="badge fs-6" style="<%= badge_styles(@swatch) %>">
+            <%= t('.header', label: @workflow.label) %>
+          </span>
+        </div>
+
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <%= nav_button(action: :next, record: @neighbours[1]) %>
+            <div class="btn-group btn-group-sm">
+              <% if policy(@workflow).edit? %>
+                <%= nav_button(action: :edit, path: edit_workflow_path(@workflow), record: @workflow) %>
+              <% end %>
+              <% if policy(@workflow).destroy? %>
+                <%= nav_button(action: :delete, path: workflow_path(@workflow), record: @workflow) %>
+              <% end %>
+              <% if policy(@workflow).new? %>
+                <%= nav_button(action: :new, path: new_workflow_path, record: @workflow) %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= t('show.details', model: @workflow.model_name.human) %></h4>
+            </div>
+            <div class="card-body">
+              <%= show_attribute(@workflow, :name) %>
+              <%= show_attribute(@workflow, :code) %>
+              <% if @workflow.project.present? %>
+                <%= show_attribute(@workflow, :project, type: :association) %>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Stages -->
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1 d-flex justify-content-between align-items-center" style="<%= card_header_styles(@swatch) %>">
+              <h5 class="mb-0"><%= t('activerecord.models.workflows/stage.other') %></h5>
+              <% if @can_edit_graph %>
+                <%= nav_button(action: :new, path: new_workflow_stage_path(@workflow), record: Workflows::Stage.new) %>
+              <% end %>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <th><%= t('activerecord.attributes.workflows/stage.name') %></th>
+                  <th><%= t('activerecord.attributes.workflows/stage.position') %></th>
+                  <th><%= t('activerecord.attributes.workflows/stage.initial') %></th>
+                  <th><%= t('activerecord.attributes.workflows/stage.required_role') %></th>
+                  <th><%= t('activerecord.attributes.workflows/stage.discipline_code') %></th>
+                  <th width="100px"><%= t('table.links') %></th>
+                </thead>
+                <tbody>
+                  <% @workflow.stages.order(:position).each do |stage| %>
+                    <tr>
+                      <td><%= stage.name %></td>
+                      <td><%= stage.position %></td>
+                      <td><%= stage.initial? ? t('show.true') : t('show.false') %></td>
+                      <td><%= stage.required_role || '-' %></td>
+                      <td>
+                        <% if stage.discipline_code.present? %>
+                          <%= I18n.t("discipline.name.#{stage.discipline_code}", default: stage.discipline_code) %>
+                        <% else %>
+                          -
+                        <% end %>
+                      </td>
+                      <td>
+                        <% if @can_edit_graph %>
+                          <%= nav_button(action: :edit, record: stage, path: edit_stage_path(stage), icon_only: true) %>
+                          <%= nav_button(action: :delete, record: stage, path: stage_path(stage), icon_only: true) %>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Transitions -->
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1 d-flex justify-content-between align-items-center" style="<%= card_header_styles(@swatch) %>">
+              <h5 class="mb-0"><%= t('activerecord.models.workflows/transition.other') %></h5>
+              <% if @can_edit_graph %>
+                <%= nav_button(action: :new, path: new_workflow_transition_path(@workflow), record: Workflows::Transition.new) %>
+              <% end %>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <th><%= t('activerecord.attributes.workflows/transition.name') %></th>
+                  <th><%= t('activerecord.attributes.workflows/transition.from_stage_id') %></th>
+                  <th><%= t('activerecord.attributes.workflows/transition.to_stage_id') %></th>
+                  <th><%= t('activerecord.attributes.workflows/transition.comment_required') %></th>
+                  <th width="100px"><%= t('table.links') %></th>
+                </thead>
+                <tbody>
+                  <% @workflow.stages.order(:position).each do |stage| %>
+                    <% stage.transitions.each do |transition| %>
+                      <tr>
+                        <td><%= transition.name %></td>
+                        <td><%= transition.from_stage.name %></td>
+                        <td><%= transition.to_stage.name %></td>
+                        <td><%= transition.comment_required? ? t('show.true') : t('show.false') %></td>
+                        <td>
+                          <% if @can_edit_graph %>
+                            <%= nav_button(action: :edit, record: transition, path: edit_transition_path(transition), icon_only: true) %>
+                            <%= nav_button(action: :delete, record: transition, path: transition_path(transition), icon_only: true) %>
+                          <% end %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Clone to project -->
+          <% if @workflow.project.nil? && @projects.present? %>
+            <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+              <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+                <h5 class="mb-0"><%= t('workflows.clone_to_project.header') %></h5>
+              </div>
+              <div class="card-body">
+                <p class="text-muted"><%= t('workflows.clone_to_project.explanation') %></p>
+                <%= form_with url: clone_to_project_workflow_path(@workflow), method: :post, local: true do |f| %>
+                  <div class="d-flex gap-2">
+                    <%= f.select :project_id, @projects.map { |p| [p.long_label, p.id] },
+                          { include_blank: t('form.select_option') }, class: "form-select" %>
+                    <%= f.submit t('workflows.clone_to_project.submit'), class: "btn btn-sm btn-outline-primary text-nowrap" %>
+                  </div>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
