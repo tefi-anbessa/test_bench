@@ -78,7 +78,7 @@
                 <tbody>
                   <% @workflow.stages.order(:position).each do |stage| %>
                     <tr>
-                      <td><%= stage.name %></td>
+                      <td><%= stage.display_name %></td>
                       <td><%= stage.position %></td>
                       <td><%= stage.initial? ? t('show.true') : t('show.false') %></td>
                       <td><%= stage.required_role || '-' %></td>
@@ -123,9 +123,9 @@
                   <% @workflow.stages.order(:position).each do |stage| %>
                     <% stage.transitions.each do |transition| %>
                       <tr>
-                        <td><%= transition.name %></td>
-                        <td><%= transition.from_stage.name %></td>
-                        <td><%= transition.to_stage.name %></td>
+                        <td><%= transition.display_name %></td>
+                        <td><%= transition.from_stage.display_name %></td>
+                        <td><%= transition.to_stage.display_name %></td>
                         <td><%= transition.comment_required? ? t('show.true') : t('show.false') %></td>
                         <td>
                           <% if @can_edit_graph %>

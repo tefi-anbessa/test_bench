@@ -12,7 +12,7 @@ transition requires one. -->
             <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
                   placeholder: t('show.transition_comment_placeholder') %>
           <% end %>
-          <%= f.submit transition.name, class: "btn btn-sm btn-outline-primary text-nowrap" %>
+          <%= f.submit transition.display_name, class: "btn btn-sm btn-outline-primary text-nowrap" %>
         </div>
       <% end %>
     <% end %>

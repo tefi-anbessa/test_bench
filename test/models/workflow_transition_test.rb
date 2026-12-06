@@ -18,4 +18,28 @@ class WorkflowTransitionTest < ActiveSupport::TestCase
     transition = build(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage)
     assert transition.valid?
   end
+
+  test "display_name translates a transition of a global workflow whose code has a translation" do
+    transition = create(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage, code: "approve")
+    assert_equal I18n.t("workflow.transition.name.approve"), transition.display_name
+  end
+
+  test "display_name falls back to the stored name for a global transition with no matching translation" do
+    transition = create(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage)
+    assert_equal transition.name, transition.display_name
+  end
+
+  test "display_name doesn't raise for a brand new transition with no from_stage set" do
+    transition = Workflows::Transition.new
+    assert_nil transition.display_name
+  end
+
+  test "display_name always returns the stored name for a transition of a project-owned workflow" do
+    project = create(:project)
+    project_workflow = create(:workflow, project: project, variant_reason: "Needs a bespoke review path")
+    from_stage = create(:workflow_stage, workflow: project_workflow)
+    to_stage = create(:workflow_stage, workflow: project_workflow)
+    transition = create(:workflow_transition, from_stage: from_stage, to_stage: to_stage, code: "approve")
+    assert_equal transition.name, transition.display_name
+  end
 end

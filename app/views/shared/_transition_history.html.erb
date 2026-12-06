@@ -18,7 +18,7 @@ the change itself. -->
             <%= I18n.l(event.created_at, format: :default) %>
           </div>
           <div class="col-4">
-            <%= event.transition.name %>
+            <%= event.transition.display_name %>
           </div>
           <div class="col-4 text-muted">
             <%= event.user&.label || t('show.unknown_user') %>

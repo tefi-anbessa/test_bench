@@ -100,11 +100,11 @@ class IssuesController < ApplicationController
     # successful event.save would leave a TransitionEvent on record for a
     # move current_stage never actually reflects.
     if ActiveRecord::Base.transaction { event.save && @issue.update!(current_stage: @transition.to_stage) }
-      flash[:success] = t('flash.transition.notice', transition: @transition.name)
+      flash[:success] = t('flash.transition.notice', transition: @transition.display_name)
     elsif event.errors[:comment].any?
-      flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.name)
+      flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.display_name)
     else
-      flash[:alert] = t('flash.transition.alert', transition: @transition.name)
+      flash[:alert] = t('flash.transition.alert', transition: @transition.display_name)
     end
     redirect_to @issue
   end

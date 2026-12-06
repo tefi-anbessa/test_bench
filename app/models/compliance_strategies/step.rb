@@ -31,7 +31,15 @@ class ComplianceStrategies::Step < ApplicationRecord
 
   # === Public methods ===
   def label
-    name
+    display_name
+  end
+
+  # See ComplianceStrategy#display_name - no project-owned tier to gate
+  # on, so this simply translates whenever a key exists for this step's
+  # code, falling back to the stored name otherwise.
+  def display_name
+    return name if code.blank?
+    I18n.t("compliance_strategy.step.name.#{code}", default: name)
   end
 
   private

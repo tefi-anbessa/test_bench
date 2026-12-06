@@ -81,7 +81,7 @@
               <% if @issue.current_stage %>
                 <div class="row mb-1">
                   <div class="col-4 text-muted"><%= t('show.current_stage') %>:</div>
-                  <div class="col-8"><%= @issue.current_stage.name %></div>
+                  <div class="col-8"><%= @issue.current_stage.display_name %></div>
                 </div>
               <% end %>
             </div>  <!-- temporary end inner card body -->

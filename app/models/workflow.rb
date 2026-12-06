@@ -55,11 +55,23 @@ class Workflow < ApplicationRecord
 
   # === Public methods ===
   def label
-    name
+    display_name
   end
 
   def long_label
-    name
+    display_name
+  end
+
+  # The name to display for this workflow, in the viewer's current locale.
+  # Only the shared/global catalog (project_id nil) is translated - a
+  # project's own clone (see #clone_for) is that project's own data from
+  # the moment it exists, so it always shows its literal stored name, even
+  # unedited. Mirrors Discipline#display_name's "custom content is not
+  # translated" rule, using project-ownership instead of a name-vs-registry
+  # comparison since this model actually distinguishes the two tiers.
+  def display_name
+    return name if project_id.present? || code.blank?
+    I18n.t("workflow.name.#{code}", default: name)
   end
 
   def initial_stage

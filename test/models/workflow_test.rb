@@ -67,4 +67,18 @@ class WorkflowTest < ActiveSupport::TestCase
 
     assert_equal "#{@workflow.code}_variant_1", @workflow.suggested_variant_code(other_project)
   end
+
+  test "display_name translates a global workflow whose code has a translation" do
+    @workflow.update!(code: "simple_review")
+    assert_equal I18n.t("workflow.name.simple_review"), @workflow.display_name
+  end
+
+  test "display_name falls back to the stored name for a global workflow with no matching translation" do
+    assert_equal @workflow.name, @workflow.display_name
+  end
+
+  test "display_name always returns the stored name for a project-owned workflow, even if its code has a translation" do
+    clone = @workflow.clone_for(@project, code: "simple_review", variant_reason: "Needs a bespoke review path")
+    assert_equal clone.name, clone.display_name
+  end
 end

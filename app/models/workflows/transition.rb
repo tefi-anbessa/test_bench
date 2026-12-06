@@ -33,7 +33,14 @@ class Workflows::Transition < ApplicationRecord
 
   # === Public methods ===
   def label
-    name
+    display_name
+  end
+
+  # See Workflow#display_name - same project-ownership gate, via the
+  # workflow this transition's stages belong to.
+  def display_name
+    return name if code.blank? || from_stage.nil? || from_stage.workflow.nil? || from_stage.workflow.project_id.present?
+    I18n.t("workflow.transition.name.#{code}", default: name)
   end
 
   private

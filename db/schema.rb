@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_100002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_06_110001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -119,6 +119,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100002) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "code"
     t.index ["compliance_strategy_id", "position"], name: "idx_on_compliance_strategy_id_position_14bf0d14b6", unique: true
     t.index ["compliance_strategy_id"], name: "index_compliance_strategy_steps_on_compliance_strategy_id"
     t.index ["workflow_id"], name: "index_compliance_strategy_steps_on_workflow_id"
@@ -518,6 +519,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100002) do
     t.datetime "updated_at", null: false
     t.string "required_role"
     t.string "discipline_code"
+    t.string "code"
     t.index ["workflow_id"], name: "index_workflow_stages_on_workflow_id"
   end
 
@@ -541,6 +543,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_100002) do
     t.boolean "comment_required", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "code"
     t.index ["from_stage_id"], name: "index_workflow_transitions_on_from_stage_id"
     t.index ["to_stage_id"], name: "index_workflow_transitions_on_to_stage_id"
   end

@@ -80,7 +80,7 @@
                   <% @compliance_strategy.steps.each do |step| %>
                     <tr>
                       <td><%= step.position %></td>
-                      <td><%= step.name %></td>
+                      <td><%= step.display_name %></td>
                       <td><%= step.workflow.label %></td>
                       <td>
                         <% if policy(step).edit? %>

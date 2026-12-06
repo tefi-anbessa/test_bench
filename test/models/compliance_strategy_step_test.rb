@@ -35,4 +35,13 @@ class ComplianceStrategyStepTest < ActiveSupport::TestCase
     other = build(:compliance_strategy_step, position: @step.position)
     assert other.valid?
   end
+
+  test "display_name translates a step whose code has a translation" do
+    @step.update!(code: "issued_for_review")
+    assert_equal I18n.t("compliance_strategy.step.name.issued_for_review"), @step.display_name
+  end
+
+  test "display_name falls back to the stored name when there's no matching translation" do
+    assert_equal @step.name, @step.display_name
+  end
 end

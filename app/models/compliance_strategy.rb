@@ -52,11 +52,22 @@ class ComplianceStrategy < ApplicationRecord
 
   # === Public methods ===
   def label
-    name
+    display_name
   end
 
   def long_label
-    name
+    display_name
+  end
+
+  # The name to display for this strategy, in the viewer's current
+  # locale. Unlike Workflow, there's no project-owned tier to gate on -
+  # ComplianceStrategy is always the shared global catalog (see the class
+  # comment) - so this simply translates whenever a key exists for this
+  # code, falling back to the stored name for a custom, non-catalog entry
+  # (one an admin created with a code outside the seeded set).
+  def display_name
+    return name if code.blank?
+    I18n.t("compliance_strategy.name.#{code}", default: name)
   end
 
   # Once anything has actually used this strategy, it stops being safe to

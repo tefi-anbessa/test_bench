@@ -1,0 +1,30 @@
+# Default display names for the standard (project-less) Workflow catalog
+# seeded by db/seeds/compliance_strategies.rb, keyed by each model's own
+# `code` column - the structural identifier, not the (project-editable)
+# `name`. A project's own clone always shows its literal stored name,
+# translated or not - see Workflow#display_name.
+en:
+  workflow:
+    name:
+      simple_review: "Simple Review"
+      coordination_check: "Coordination Check"
+      formal_approval: "Formal Approval"
+      construction_issue: "Construction Issue"
+      as_built_capture: "As-Built Capture"
+    stage:
+      name:
+        draft: "Draft"
+        checking: "Checking"
+        approved: "Approved"
+        coordinated: "Coordinated"
+        lead_engineer_approval: "Lead Engineer Approval"
+        stage_approved: "Stage Approved"
+        issued_for_construction: "Issued for Construction"
+        verified: "Verified"
+    transition:
+      name:
+        submit_for_checking: "Submit for Checking"
+        approve: "Approve"
+        reject: "Reject"
+        submit_for_coordination: "Submit for Coordination"
+        submit_for_verification: "Submit for Verification"

@@ -73,4 +73,26 @@ class WorkflowStageTest < ActiveSupport::TestCase
     limited_project = create(:project, discipline_codes: Discipline.standard_options.keys.map(&:to_s) - ["J"])
     assert_nil pinned.discipline_for(limited_project)
   end
+
+  test "display_name translates a stage of a global workflow whose code has a translation" do
+    stage = create(:workflow_stage, workflow: @workflow, code: "draft")
+    assert_equal I18n.t("workflow.stage.name.draft"), stage.display_name
+  end
+
+  test "display_name falls back to the stored name for a global stage with no matching translation" do
+    stage = create(:workflow_stage, workflow: @workflow)
+    assert_equal stage.name, stage.display_name
+  end
+
+  test "display_name doesn't raise for a brand new stage with no workflow set" do
+    stage = Workflows::Stage.new
+    assert_nil stage.display_name
+  end
+
+  test "display_name always returns the stored name for a stage of a project-owned workflow" do
+    project = create(:project)
+    project_workflow = create(:workflow, project: project, variant_reason: "Needs a bespoke review path")
+    stage = create(:workflow_stage, workflow: project_workflow, code: "draft")
+    assert_equal stage.name, stage.display_name
+  end
 end

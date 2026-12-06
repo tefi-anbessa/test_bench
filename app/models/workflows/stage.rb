@@ -51,7 +51,15 @@ class Workflows::Stage < ApplicationRecord
 
   # === Public methods ===
   def label
-    name
+    display_name
+  end
+
+  # See Workflow#display_name - same project-ownership gate, since a
+  # stage's own workflow is what actually determines whether it's shared/
+  # global catalog data or a project's own clone.
+  def display_name
+    return name if code.blank? || workflow.nil? || workflow.project_id.present?
+    I18n.t("workflow.stage.name.#{code}", default: name)
   end
 
   # Resolves discipline_code to project's own real Discipline, if it has
