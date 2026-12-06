@@ -15,11 +15,12 @@ class ComplianceStrategies::StepPolicy < ApplicationPolicy
     end
   end
 
+  # Global-admin-only, with no clone exception at all - see
+  # ComplianceStrategyPolicy#new?.
   def new?
     return false if user.nil?
     return false if record.compliance_strategy.locked_for_editing?
-    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
-      user.roles.exists?(name: ComplianceStrategy.required_role)
+    user.is_admin? || user.is_app_owner?
   end
 
   def create?

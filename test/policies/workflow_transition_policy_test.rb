@@ -22,6 +22,13 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
     @document = create(:document, discipline: @discipline)
     step = create(:compliance_strategy_step, workflow: @workflow)
     @issue = create(:issue, document: @document, compliance_strategy_step: step, current_stage: @draft)
+
+    @clone = create(:workflow, project: @project, variant_reason: "Needs a bespoke review path")
+    @clone_stage = create(:workflow_stage, workflow: @clone)
+    @clone_transition = create(:workflow_transition, from_stage: @clone_stage,
+      to_stage: create(:workflow_stage, workflow: @clone))
+    @data_controller = create(:user)
+    @data_controller.grant(:data_controller, @project)
   end
 
   def policy(user, transition)
@@ -92,5 +99,48 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
 
   test "no user (unauthenticated) cannot fire any transition" do
     refute policy(nil, @submit).perform?
+  end
+
+  # === CRUD (new?/create?/edit?/update?/destroy?) ===
+  # Managing the transition *definition* itself, not firing it - see the
+  # class comment. Same matrix as Workflows::StagePolicy.
+
+  def crud_policy(user, record)
+    user_context = ApplicationPolicy::UserContext.new(user, @project)
+    Workflows::TransitionPolicy.new(user_context, record)
+  end
+
+  test "new?/create? on a global workflow's transition are global-admin-only" do
+    new_transition = build(:workflow_transition, from_stage: @draft)
+    assert crud_policy(@admin, new_transition).new?
+    assert crud_policy(@admin, new_transition).create?
+    refute crud_policy(@project_admin, new_transition).new?
+    refute crud_policy(@accredited_user, new_transition).new?
+  end
+
+  test "new?/create? on a project-owned clone's transition also allow that project's own data_controller/project_admin" do
+    new_clone_transition = build(:workflow_transition, from_stage: @clone_stage)
+    assert crud_policy(@admin, new_clone_transition).new?
+    assert crud_policy(@project_admin, new_clone_transition).new?
+    assert crud_policy(@data_controller, new_clone_transition).new?
+  end
+
+  test "edit?/update?/destroy? on a global workflow's transition are global-admin-only" do
+    assert crud_policy(@admin, @submit).edit?
+    refute crud_policy(@project_admin, @submit).edit?
+    refute crud_policy(@accredited_user, @submit).edit?
+  end
+
+  test "edit?/update?/destroy? on a project-owned clone's transition also allow that project's own data_controller/project_admin" do
+    assert crud_policy(@admin, @clone_transition).edit?
+    assert crud_policy(@project_admin, @clone_transition).edit?
+    assert crud_policy(@data_controller, @clone_transition).edit?
+    assert crud_policy(@data_controller, @clone_transition).update?
+    assert crud_policy(@data_controller, @clone_transition).destroy?
+  end
+
+  test "edit? on a project-owned clone's transition denies an unaccredited user" do
+    refute crud_policy(@regular_user, @clone_transition).edit?
+    refute crud_policy(nil, @clone_transition).edit?
   end
 end

@@ -17,16 +17,17 @@ class ComplianceStrategyPolicy < ApplicationPolicy
     true
   end
 
+  # Global-admin-only, with no clone exception at all - unlike Workflow,
+  # ComplianceStrategy is never project-owned (see
+  # docs/ROLES_AND_PERMISSIONS.md's Workflow and ComplianceStrategy
+  # section), so project roles have no path to creating one.
   def new?
     return false if user.nil?
-    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
-      user.roles.exists?(name: ComplianceStrategy.required_role)
+    user.is_admin? || user.is_app_owner?
   end
 
   def create?
-    return false if user.nil?
-    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
-      user.roles.exists?(name: ComplianceStrategy.required_role)
+    new?
   end
 
   # Matrix: Edit ComplianceStrategy is Global-Admin-only (same reasoning

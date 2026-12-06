@@ -2,9 +2,10 @@
 
 # One milestone in a ComplianceStrategy's sequence, naming the Workflow
 # that governs reaching it (e.g. "Issued for Review" -> the "Simple
-# Review" workflow). The workflow itself is shared/global by default -
-# see #workflow_for for how a project resolves its own bespoke version
-# of it, if one exists.
+# Review" workflow). This is always the standard/shared workflow for that
+# milestone - a specific Issue may instead run a different, project-owned
+# Workflow, but that's an override recorded on the Issue itself, not
+# anything resolved from here. See Issue#effective_workflow.
 class ComplianceStrategies::Step < ApplicationRecord
   # === Mixins ===
 
@@ -31,16 +32,6 @@ class ComplianceStrategies::Step < ApplicationRecord
   # === Public methods ===
   def label
     name
-  end
-
-  # Resolves to project's own cloned/bespoke Workflow for this
-  # milestone's code if one exists (see Workflow#clone_for), else falls
-  # back to the shared standard. This is the hook point for project
-  # customization - this strategy and its steps never change; only
-  # which concrete Workflow a given project resolves to, by matching
-  # code.
-  def workflow_for(project)
-    Workflow.find_by(code: workflow.code, project: project) || workflow
   end
 
   private

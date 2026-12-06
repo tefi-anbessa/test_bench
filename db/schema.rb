@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_06_100002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -357,11 +357,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
     t.datetime "updated_at", null: false
     t.bigint "compliance_strategy_step_id"
     t.bigint "current_stage_id"
+    t.bigint "workflow_id"
     t.index ["compliance_strategy_step_id"], name: "index_issues_on_compliance_strategy_step_id"
     t.index ["current_stage_id"], name: "index_issues_on_current_stage_id"
     t.index ["document_id", "code"], name: "index_issues_on_document_id_and_code", unique: true
     t.index ["document_id"], name: "index_issues_on_document_id"
     t.index ["source_format_id"], name: "index_issues_on_source_format_id"
+    t.index ["workflow_id"], name: "index_issues_on_workflow_id"
   end
 
   create_table "locations", force: :cascade do |t|
@@ -549,6 +551,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
     t.string "code", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "cloned_from_id"
+    t.string "variant_reason"
+    t.index ["cloned_from_id"], name: "index_workflows_on_cloned_from_id"
     t.index ["code"], name: "index_workflows_on_code_when_global", unique: true, where: "(project_id IS NULL)"
     t.index ["project_id", "code"], name: "index_workflows_on_project_id_and_code", unique: true
     t.index ["project_id"], name: "index_workflows_on_project_id"
@@ -571,6 +576,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
   add_foreign_key "issues", "compliance_strategy_steps"
   add_foreign_key "issues", "source_formats"
   add_foreign_key "issues", "workflow_stages", column: "current_stage_id"
+  add_foreign_key "issues", "workflows"
   add_foreign_key "locations", "locations", column: "parent_id"
   add_foreign_key "locations", "projects"
   add_foreign_key "projects", "swatches"
@@ -583,4 +589,5 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_05_120008) do
   add_foreign_key "workflow_transitions", "workflow_stages", column: "from_stage_id"
   add_foreign_key "workflow_transitions", "workflow_stages", column: "to_stage_id"
   add_foreign_key "workflows", "projects"
+  add_foreign_key "workflows", "workflows", column: "cloned_from_id"
 end

@@ -15,12 +15,22 @@ class WorkflowsController < ApplicationController
   def show
     authorize @workflow
     @neighbours = Navigator.new(scope: @scope, record: @workflow).neighbours
-    @can_edit_graph = policy(Workflows::Stage.new).new?
-    # Not policy_scope(Project) - clone_to_project? already gates who may
-    # do this at all (the same global trust tier as create?), and isn't
-    # meant to be limited to projects the current viewer personally holds
-    # a role on.
-    @projects = Project.ordered if policy(@workflow).clone_to_project?
+    # Adding, editing, or deleting a stage/transition all follow the same
+    # matrix: global-admin-only while @workflow is global, this project's
+    # own data_controller/project_admin once it's been cloned.
+    # Workflows::StagePolicy/TransitionPolicy's own new?/edit? implement
+    # the identical check scoped off record.workflow - WorkflowPolicy#edit?
+    # is used directly here since it's already scoped to this @workflow,
+    # with nothing further to gain from checking a per-stage/transition
+    # instance as well.
+    @can_edit_graph = policy(@workflow).edit?
+    # Not policy_scope(Project) - restricted directly below to the
+    # projects this specific user may actually clone into (see
+    # WorkflowPolicy#clone_to_project_for?), which is narrower than
+    # policy_scope(Project)'s "every project I hold any role on".
+    if policy(@workflow).clone_to_project?
+      @projects = Project.ordered.select { |project| policy_for([@workflow, project], WorkflowPolicy).clone_to_project_for? }
+    end
   end
 
   # GET /workflows/new
@@ -88,10 +98,28 @@ class WorkflowsController < ApplicationController
     # #show.
     project = Project.find_by(id: params[:project_id])
     raise ApplicationController::ConflictError, :out_of_scope if project.nil?
+    unless policy_for([@workflow, project], WorkflowPolicy).clone_to_project_for?
+      raise Pundit::NotAuthorizedError.new(query: :clone_to_project_for?, record: @workflow, policy: WorkflowPolicy)
+    end
 
-    clone = @workflow.clone_for(project)
-    flash[:success] = t('workflows.clone_to_project.notice', project: project.label)
-    redirect_to clone
+    clone = @workflow.clone_for(project,
+      code: params[:code].presence || @workflow.suggested_variant_code(project),
+      variant_reason: params[:variant_reason])
+
+    if clone.persisted?
+      flash[:success] = t('workflows.clone_to_project.notice', project: project.label)
+      redirect_to clone
+    else
+      flash[:alert] = t('workflows.clone_to_project.alert')
+      @clone_errors = clone.errors
+      set_swatch
+      @neighbours = Navigator.new(scope: @scope, record: @workflow).neighbours
+      @can_edit_graph = policy(@workflow).edit?
+      if policy(@workflow).clone_to_project?
+        @projects = Project.ordered.select { |p| policy_for([@workflow, p], WorkflowPolicy).clone_to_project_for? }
+      end
+      render :show, status: :unprocessable_content
+    end
   end
 
   private
@@ -112,6 +140,6 @@ class WorkflowsController < ApplicationController
 
     def resource_params
       params.require(:workflow)
-      .permit(:name, :code)
+      .permit(:name, :code, :variant_reason)
     end
 end

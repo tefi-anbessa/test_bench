@@ -45,6 +45,21 @@
                   <%= form_field(f, :compliance_strategy_step_id, type: :select, collection: strategy_collection, required: true) %>
                 <% end %>
 
+                <% if @can_override_workflow %>
+                  <% if issue.persisted? && issue.transition_events.exists? %>
+                    <%= show_attribute(issue, :workflow, type: :association) %>
+                  <% else %>
+                    <% workflow_collection = options_for_select(@workflow_options.map { |w| [w.label, w.id] }) %>
+                    <%= form_field(f, :workflow_id, type: :select, collection: workflow_collection, required: false) %>
+                    <% if issue.compliance_strategy_step.present? %>
+                      <div class="mb-1 text-end">
+                        <%= link_to t('issues.form.clone_workflow_link'),
+                              workflow_path(issue.compliance_strategy_step.workflow), class: "small" %>
+                      </div>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
               </div> <!-- end issue card body -->
             </div> <!-- end issue card -->
 

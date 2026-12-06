@@ -13,10 +13,16 @@ class Workflows::StagePolicy < ApplicationPolicy
     end
   end
 
+  # Same matrix as WorkflowPolicy#edit? - adding/editing/deleting a stage
+  # is a catalog change while the stage's workflow is global (admin-only),
+  # but once that workflow has been cloned, it's that project's own data,
+  # so its own data_controller/project_admin may manage its stages freely.
   def new?
     return false if user.nil?
-    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
-      user.roles.exists?(name: Workflow.required_role)
+    return true if user.is_admin? || user.is_app_owner?
+    owner_project = record.workflow.project
+    return false if owner_project.nil?
+    user.is_project_admin_of?(owner_project) || user.is_data_controller_of?(owner_project)
   end
 
   def create?
@@ -24,8 +30,7 @@ class Workflows::StagePolicy < ApplicationPolicy
   end
 
   def edit?
-    return false if user.nil?
-    user.is_admin? || user.is_app_owner?
+    new?
   end
 
   def update?

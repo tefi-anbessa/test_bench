@@ -23,8 +23,18 @@ class ComplianceStrategies::StepsControllerTest < ActionController::TestCase
     assert_forbidden
   end
 
-  test "accredited data_controller can create a step" do
+  test "a data_controller cannot create a step - ComplianceStrategy has no clone exception, it's global-admin-only" do
     sign_in @accredited_user
+    workflow = create(:workflow)
+    assert_no_difference("ComplianceStrategies::Step.count") do
+      post :create, params: { compliance_strategy_id: @compliance_strategy.id,
+        compliance_strategies_step: { name: "Issued for Approval", position: 2, workflow_id: workflow.id } }
+    end
+    assert_forbidden
+  end
+
+  test "admin can create a step" do
+    sign_in @admin
     workflow = create(:workflow)
     assert_difference("ComplianceStrategies::Step.count", 1) do
       post :create, params: { compliance_strategy_id: @compliance_strategy.id,

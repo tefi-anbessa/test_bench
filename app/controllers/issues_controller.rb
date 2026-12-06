@@ -29,7 +29,7 @@ class IssuesController < ApplicationController
 
   # GET /documents/:document_id/issues/new
   def new
-    @issue = @document.issues.build
+    @issue = @document.issues.build(compliance_strategy_step: default_compliance_strategy_step)
     authorize @document
     setup_form
   end
@@ -149,19 +149,59 @@ class IssuesController < ApplicationController
     def setup_form
       @source_formats = policy_scope(SourceFormat).order(:vendor, :title, :revision)
       @compliance_strategy_steps = @document.doc_type.compliance_strategy.steps
+      @can_override_workflow = policy(@issue).override_workflow?
+      @workflow_options = @can_override_workflow ? @issue.workflow_override_candidates : []
       set_swatch
+    end
+
+    # The milestone select defaults to the next step after whichever one
+    # the document's other issues have already gone furthest with - a
+    # convenience, not enforced (see docs/ROLES_AND_PERMISSIONS.md and
+    # .claude/plans/workflow-engine.md - real projects need the exception
+    # of skipping ahead or redoing an earlier milestone sometimes).
+    def default_compliance_strategy_step
+      strategy = @document.doc_type.compliance_strategy
+      steps = strategy.steps
+      # Nothing stops an Issue's milestone from belonging to a different
+      # ComplianceStrategy than its document's own (see the compliance_strategy_step
+      # factory's comment) - only count prior issues actually on this strategy's
+      # sequence toward "furthest completed so far".
+      used_positions = @document.issues
+        .filter_map(&:compliance_strategy_step)
+        .select { |step| step.compliance_strategy_id == strategy.id }
+        .map(&:position)
+      return steps.first if used_positions.empty?
+      steps.where("position > ?", used_positions.max).first || steps.first
     end
 
     def create_params
       params.require(:issue)
       .permit(:code, :reason, :source_format_id, :compliance_strategy_step_id)
+      .merge(workflow_override_params)
     end
 
     # compliance_strategy_step_id is set once at creation and not changed
     # on edit (attr_readonly on Issue - matches Document's
-    # create_params/resource_params split).
+    # create_params/resource_params split). workflow_id can still change on
+    # edit, until the issue starts progressing (see
+    # Issue#workflow_immutable_once_started).
     def resource_params
       params.require(:issue)
       .permit(:code, :reason, :source_format_id)
+      .merge(workflow_override_params)
+    end
+
+    # Only a data_controller/project_admin (or admin) may set or change the
+    # per-issue workflow override - see IssuePolicy#override_workflow?. Not
+    # exposed to an ordinary :designer at all, regardless of what the
+    # submitted params contain. @issue isn't built yet when this runs as
+    # part of #create - Issue.new(document:), never @document.issues.build,
+    # so this probe doesn't leak into an already-loaded @document.issues
+    # collection (see .claude/plans/workflow-engine.md's #build-leak note).
+    def workflow_override_params
+      return {} unless params[:issue]&.key?(:workflow_id)
+      probe = @issue || Issue.new(document: @document)
+      return {} unless policy(probe).override_workflow?
+      { workflow_id: params[:issue][:workflow_id].presence }
     end
 end

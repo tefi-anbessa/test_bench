@@ -11,7 +11,14 @@ class Workflows::TransitionsController < ApplicationController
 
   # GET /workflows/:workflow_id/transitions/new
   def new
-    @transition = Workflows::Transition.new
+    # from_stage has nowhere else to read @workflow from at this point (no
+    # form has been submitted yet) - an unsaved, never-persisted Stage
+    # exists purely so Workflows::TransitionPolicy#new? can resolve
+    # record.from_stage.workflow.project. Workflows::Stage.new(workflow:),
+    # never @workflow.stages.build, so this doesn't leak into @workflow's
+    # own already-loaded stages collection (see
+    # .claude/plans/workflow-engine.md's build-leak note).
+    @transition = Workflows::Transition.new(from_stage: Workflows::Stage.new(workflow: @workflow))
     authorize @transition
     setup_form
   end

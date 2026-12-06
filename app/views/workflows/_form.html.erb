@@ -29,6 +29,9 @@
 
                 <%= form_field(f, :name, type: :string) %>
                 <%= form_field(f, :code, type: :string) %>
+                <% if workflow.project.present? %>
+                  <%= form_field(f, :variant_reason, type: :string) %>
+                <% end %>
               </div>
             </div>
 

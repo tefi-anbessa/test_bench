@@ -99,7 +99,7 @@ Global roles are provided for system administration purposes. Users with global 
    - The role `:custodian` is required for catalog type models, e.g. CableTypes.
    - [TODO] The primary functional role for maintenance is `:technician`.
    - [TODO] An additional role for maintenance is `:verifier`.
-   - These two are seeds for the later maintenance module, not yet implemented - expect them to be built out when that development starts.
+   - These last two are seeds for the later maintenance module, not yet implemented - expect them to be built out when that development starts.
 
 ### Role Assignment
 
@@ -144,7 +144,7 @@ The application RBAC system uses the [pundit gem](https://github.com/varvet/pund
 - Only `app_owner` can destroy projects due to the significant impact of this action.
 - **Exception for Roles**:
   - Although internally treated as a resource, with rolify roles and a pundit policy, the Role model itself is integral to the working of the rolify gem, therefore core to the machinery of the RBAC and is not considered a normal user-accessible resource.
-  - Roles are destroyed when the last user with the role is revoked, there is no history tracking. This is an internal function of the rolify gem.
+  - Roles are destroyed when the last user with the role is revoked, there is no history tracking. This is an internal function of the rolify gem (configurable in the gem's [initializer](../config/initializers/rolify.rb)).
   - Role destruction permissions are resource-specific.
 
 ## Permissions Details
@@ -323,31 +323,63 @@ The Document model provides the document register for the project.
 
 ### Permission for Issue Model
 
-**Placeholder.** The Issue model is currently a stub ahead of an upcoming
-tranche of work to add real issue workflows, which will need a full rethink
-of its permissions - likely its own workflow-specific roles and states, not
-just the generic discipline role below. This section only exists so the
-generic policy mechanism has something to read today; treat it as
-provisional, not a considered design, and revisit it when that work starts.
+The Issue model tracks a document's progress through the review/compliance
+workflow for a particular milestone (see [Permission for Workflow and
+ComplianceStrategy Models](#permission-for-workflow-and-compliancestrategy-models)).
+Creating and editing the issue record itself is one permission; firing a
+workflow transition to progress it is a separate one, resolved per stage
+rather than fixed for the model.
 
 - Issues belong to a document, which provides their discipline (through the
   document's doc_type), and in turn determines their project association.
-- The required role for content modification of issues is `:designer`
-  scoped to the issue's discipline, matching every other non-catalog
-  discipline resource for now.
-- Admins have full access to issue resources.
-- Users with any role on the current project can view issue details.
+- The required role for content modification of the issue record itself
+  (its `reason`, `source_format`, `compliance_strategy_step`, etc.) is
+  `:designer` scoped to the issue's discipline, matching every other
+  non-catalog discipline resource.
+- Which `ComplianceStrategy`/milestone/`Workflow` governs an issue is
+  resolved through its document's `doc_type`, not chosen freely by the
+  creator; the issue's starting `current_stage` is that workflow's initial
+  stage.
+- An issue may instead be pointed at a specific project-owned `Workflow`
+  variant (see [Permission for Workflow and ComplianceStrategy
+  Models](#permission-for-workflow-and-compliancestrategy-models)) rather
+  than the milestone's standard one - a per-issue override, not a catalog
+  change. Only `:data_controller` or `:project_admin` (or a global admin)
+  may set or change this override; an ordinary `:designer` creating or
+  editing a routine issue has no access to it at all and simply gets
+  whatever the chain resolves to. The override is locked as soon as the
+  issue has actually started progressing (its first transition has fired)
+  - `current_stage` may not even exist in a different graph once stages
+  have been visited.
+- Progressing an issue - firing one of the transitions available from its
+  `current_stage` - is authorized independently of the issue's own
+  `:designer` role. Each `Workflow::Stage` names its own `required_role`,
+  optionally pinned to a specific discipline via `discipline_code` (falling
+  back to the issuable's own discipline if unset, or if the pinned
+  discipline doesn't exist in the current project). A user may fire a
+  transition leaving the issue's current stage only if they hold that
+  stage's required role, scoped to the resolved discipline - or if they're
+  a global admin. This is enforced by `Workflows::TransitionPolicy#perform?`
+  against the transition's `from_stage`, not by `IssuePolicy` - a user can
+  hold no content-modification role on the issue at all and still be the
+  one who fires its transitions, if they hold the stage's role.
+- Admins have full access to issue resources, including firing any
+  transition regardless of role.
+- Users with any role on the current project can view issue details,
+  including its transition history.
 - Pundit Scope for the issue model includes all issues belonging to the
   current project.
 
 ### Permission Matrix for Issue Model
 
-| Action                         | Admins | Accredited User | Team Member |
-|--------------------------------|--------|-----------------|-------------|
-| View Issue                     | ✓      | ✓               | ✓           |
-| Create Issue                   | ✓      | ✓               | x           |
-| Edit Issue                     | ✓      | ✓               | x           |
-| Delete Issue                   | ✓      | x               | x           |
+| Action                              | Admins | Accredited User                                      | Team Member |
+|-------------------------------------|--------|------------------------------------------------------|-------------|
+| View Issue                          | ✓      | ✓                                                    | ✓           |
+| Create Issue                        | ✓      | ✓                                                    | x           |
+| Edit Issue                          | ✓      | ✓                                                    | x           |
+| Delete Issue                        | ✓      | x                                                    | x           |
+| Set the per-issue workflow override | ✓      | data_controller / project_admin only (not :designer) | x           |
+| Fire a workflow transition          | ✓      | only if holding that stage's own required role       | x           |
 
 ## Permissions for System Resources
 
@@ -390,6 +422,60 @@ The SourceFormats model provides a list of available software source formats. Th
 | Create SourceFormat            | ✓            | x             | ✓               | x           |
 | Edit SourceFormat              | ✓            | x             | x               | x           |
 | Delete SourceFormat            | ✓            | x             | x               | x           |
+
+### Permission for Workflow and ComplianceStrategy Models
+
+The Workflow and ComplianceStrategy models form the catalog that drives
+issue progression (see [Permission for Issue Model](#permission-for-issue-model)).
+A `Workflow` defines a graph of stages and transitions; a `ComplianceStrategy`
+defines an ordered sequence of milestones, each naming the `Workflow` that
+governs reaching it. This catalog directly controls who
+may sign off on compliance-critical steps, so it is held to a strict
+standard: project-level roles may not contribute new entries to the shared
+catalog at all, only clone and adapt what's already there.
+
+- Both models are system wide resources with no fixed project association:
+  a `ComplianceStrategy` never belongs to a project; a `Workflow` normally
+  doesn't either (`project_id` is nil), representing the shared standard
+  definition.
+- Only global admins (`:admin`, `:app_owner`) may create, edit, or delete a
+  global (project-less) `Workflow`, any `ComplianceStrategy`, or either's
+  nested stages, transitions, or steps.
+- A project may need a workflow that deviates from the standard graph (for
+  example, a cross-discipline interface review needing sign-off from
+  a subset of disciplines). Rather than editing the shared standard,
+  `:project_admin` or `:data_controller` (scoped to that project) may
+  **clone** a global `Workflow` into a project-owned copy (the
+  `clone_to_project` action), then freely edit that copy's own stages and
+  transitions. The clone gets its own, project-unique `code` - it does not
+  automatically replace the standard workflow anywhere. It simply becomes
+  available in the project's catalog, and only ever takes effect where a
+  `:data_controller`/`:project_admin` explicitly picks it as one specific
+  issue's workflow override (see [Permission for Issue
+  Model](#permission-for-issue-model)) - never a blanket substitution for
+  every use of the standard workflow in that project.
+- `ComplianceStrategy` has no cloning mechanism - it is never project-owned,
+  so project roles have view-only access to it and its steps, with no path
+  to content modification at any tier.
+- A `Workflow::Stage` or `Workflow::Transition`'s content-modification
+  permissions follow their parent `Workflow`: global admin only while the
+  workflow is global; `:project_admin`/`:data_controller` scoped to the
+  owning project once it has been cloned.
+- Any signed-in user may view the catalog (index/show) - needed to select a
+  milestone or workflow when configuring other records.
+- Pundit Scope for both models includes all records - there's no project
+  boundary to restrict visibility to.
+
+### Permission Matrix for Workflow and ComplianceStrategy Models
+
+| Action                                         | Global Admin | Project Admin / Data Controller (own project) | Team Member |
+|------------------------------------------------|--------------|-----------------------------------------------|-------------|
+| View Workflow / ComplianceStrategy             | ✓            | ✓                                             | ✓           |
+| Create global Workflow / ComplianceStrategy    | ✓            | x                                             | x           |
+| Clone a global Workflow into own project       | ✓            | ✓                                             | x           |
+| Edit/Delete global Workflow                    | ✓            | x                                             | x           |
+| Edit/Delete project-owned (cloned) Workflow    | ✓            | ✓ (own project only)                          | x           |
+| Edit/Delete ComplianceStrategy (always global) | ✓            | x                                             | x           |
 
 ### Permissions for Change Management Models
 

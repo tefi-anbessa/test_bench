@@ -35,8 +35,16 @@ class ComplianceStrategiesControllerTest < ActionController::TestCase
     assert_forbidden
   end
 
-  test "accredited data_controller can create" do
+  test "a data_controller cannot create - ComplianceStrategy has no clone exception, it's global-admin-only" do
     sign_in @accredited_user
+    assert_no_difference("ComplianceStrategy.count") do
+      post :create, params: { compliance_strategy: { name: "Standard Design Document", code: "standard_design_document" } }
+    end
+    assert_forbidden
+  end
+
+  test "admin can create" do
+    sign_in @admin
     assert_difference("ComplianceStrategy.count", 1) do
       post :create, params: { compliance_strategy: { name: "Standard Design Document", code: "standard_design_document" } }
     end

@@ -13,10 +13,10 @@
 # as one shared thing), so letting every project fork its own copy would
 # undermine the point of calling it a standard. What a strategy applies
 # to is a DocType-level fact (what kind of document this is) - see
-# DocType#compliance_strategy - not a project-level one. A project needing
-# a bespoke *workflow* for one of this strategy's steps clones the step's
-# standard Workflow instead (see Workflow#clone_for/ComplianceStrategies::
-# Step#workflow_for) - the strategy itself and its steps never change.
+# DocType#compliance_strategy - not a project-level one. A specific Issue
+# needing a bespoke *workflow* for one of this strategy's steps overrides
+# it on itself (see Workflow#clone_for/Issue#effective_workflow) - the
+# strategy itself and its steps never change.
 #
 # ComplianceStrategies::Step is namespaced under the bare ComplianceStrategies
 # module, not under this class - see app/models/compliance_strategies.rb.
@@ -42,16 +42,6 @@ class ComplianceStrategy < ApplicationRecord
 
   # === Class methods ===
 
-  # The standard strategy registry (config/constants/compliance_strategy.yml),
-  # keyed by code - mirrors Discipline.standard_options exactly. Used to
-  # seed the one shared row per entry (see
-  # db/migrate/20261205120006_seed_standard_compliance_strategies.rb), not
-  # to install a copy per project.
-  def self.standard_options
-    return {} unless Constants.respond_to?(:compliance_strategies)
-    Constants.compliance_strategies.to_h
-  end
-
   def self.required_role
     :data_controller
   end
@@ -67,13 +57,6 @@ class ComplianceStrategy < ApplicationRecord
 
   def long_label
     name
-  end
-
-  # This strategy's entry in the standard registry, if it has one - a
-  # custom (or already-edited) strategy whose code isn't in
-  # compliance_strategy.yml simply has none. Mirrors Discipline#registry_entry.
-  def registry_entry
-    self.class.standard_options[code&.to_sym]
   end
 
   # Once anything has actually used this strategy, it stops being safe to

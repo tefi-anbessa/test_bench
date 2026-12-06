@@ -212,6 +212,7 @@ km:
       issue:
         source_format_id: Source Format
         compliance_strategy_step_id: Milestone
+        workflow_id: Workflow override
         code: Code
         reason: Reason for Issue
         created_at: Created at
@@ -225,6 +226,8 @@ km:
         name: Name
         code: Code
         project_id: Project
+        cloned_from_id: Cloned from
+        variant_reason: Reason for this variant
       workflows/stage:
         name: Name
         position: Position
@@ -395,6 +398,10 @@ km:
           attributes:
             doc_type:
               discipline_mismatch: does not belong to this discipline
+        issue:
+          attributes:
+            workflow_id:
+              locked_after_start: cannot be changed once the issue has started progressing
       attributes:
         code:
           invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"

@@ -25,6 +25,11 @@ class Issue < ApplicationRecord
   belongs_to :current_stage, class_name: "Workflows::Stage", optional: true
   has_many :transition_events, as: :issuable, class_name: "Workflows::TransitionEvent"
 
+  # Per-issue override of the milestone's standard Workflow - see
+  # #effective_workflow and .claude/plans/workflow-engine.md for why this
+  # lives here rather than anywhere shared in the catalog chain.
+  belongs_to :workflow, optional: true
+
   # === Scopes ===
 
   # === Validations ===
@@ -37,6 +42,8 @@ class Issue < ApplicationRecord
   # only required going forward, not retroactively (see
   # docs/ROLES_AND_PERMISSIONS.md's Issue section on the pending rethink).
   validates :compliance_strategy_step, presence: true, on: :create
+  validate :workflow_belongs_to_own_project
+  validate :workflow_immutable_once_started, on: :update
 
   # === Callbacks ===
   before_validation :set_initial_stage
@@ -76,17 +83,54 @@ class Issue < ApplicationRecord
     [document.doc_number, code].join(" ")
   end
 
+  # The workflow this issue is actually running - its own override if one
+  # is set, else its milestone's standard workflow. Everything that needs
+  # "the workflow for this issue" (the initial stage below,
+  # Workflows::TransitionPolicy) calls this, never
+  # compliance_strategy_step.workflow directly.
+  def effective_workflow
+    workflow || compliance_strategy_step&.workflow
+  end
+
+  # Candidate workflows for the override picker - every workflow the
+  # issue's own project owns (deliberately not filtered out, for
+  # flexibility - see .claude/plans/workflow-engine.md), sorted so clones
+  # of this issue's own standard workflow surface first.
+  def workflow_override_candidates
+    return Workflow.none if project.nil? || compliance_strategy_step.nil?
+    standard = compliance_strategy_step.workflow
+    project.workflows.sort_by { |candidate| candidate.cloned_from_id == standard.id ? 0 : 1 }
+  end
+
   private
 
     # === Private methods ===
 
-    # An issue's starting stage is always its milestone's workflow's own
-    # initial stage - never user-chosen. Resolved through workflow_for so
-    # a project that's cloned its own bespoke workflow for this milestone
-    # gets that one, not the standard.
+    # An issue's starting stage is always its effective workflow's own
+    # initial stage - never user-chosen.
     def set_initial_stage
       return if compliance_strategy_step.blank? || current_stage.present?
-      self.current_stage = compliance_strategy_step.workflow_for(project).initial_stage
+      self.current_stage = effective_workflow&.initial_stage
+    end
+
+    # The override, if set, must belong to this issue's own project - a
+    # data_controller/project_admin can only point an issue at a workflow
+    # their own project owns, never another project's private clone.
+    def workflow_belongs_to_own_project
+      return if workflow.nil?
+      return if workflow.project == project
+      errors.add(:workflow_id, I18n.t("activerecord.errors.custom.cross_scope_reference",
+        scope_name: Project.model_name.human))
+    end
+
+    # Changing which workflow governs an issue after it has actually
+    # started progressing would leave current_stage pointing nowhere in
+    # the new graph - mirrors the app's existing "cannot change X
+    # association once set" pattern (see Tag's change_tagable).
+    def workflow_immutable_once_started
+      return unless workflow_id_changed?
+      return unless transition_events.exists?
+      errors.add(:workflow_id, :locked_after_start)
     end
 
     def self.ransackable_attributes(auth_object = nil)

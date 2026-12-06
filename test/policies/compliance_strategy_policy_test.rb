@@ -22,13 +22,14 @@ class ComplianceStrategyPolicyTest < ActiveSupport::TestCase
     assert policy(@regular_user).show?
   end
 
-  test 'new?/create? allow admins, project_admin, and accredited data_controllers' do
+  test 'new?/create? are global-admin-only - no clone exception exists for ComplianceStrategy' do
     assert policy(@admin, @new_resource).new?
-    assert policy(@project_admin, @new_resource).new?
-    assert policy(@accredited_user, @new_resource).new?
+    assert policy(@app_owner, @new_resource).new?
   end
 
-  test 'new?/create? deny everyone else' do
+  test 'new?/create? deny everyone else, including project_admin and data_controller' do
+    refute policy(@project_admin, @new_resource).new?
+    refute policy(@accredited_user, @new_resource).new?
     refute policy(@team_member, @new_resource).new?
     refute policy(nil, @new_resource).new?
   end

@@ -48,10 +48,20 @@ class Workflows::TransitionPolicy < ApplicationPolicy
       user.is_admin? || user.is_app_owner?
   end
 
+  # Same matrix as Workflows::StagePolicy#new? - admin-only while the
+  # transition's workflow is global, but a project-owned clone's own
+  # data_controller/project_admin may manage its transitions freely once
+  # cloned. record.from_stage must be set for this to resolve - a brand
+  # new, totally blank Workflows::Transition has nowhere to read a
+  # workflow from, so Workflows::TransitionsController#new builds one with
+  # an unsaved (never persisted) from_stage carrying the right workflow,
+  # purely so this has something to check against.
   def new?
     return false if user.nil?
-    user.is_admin? || user.is_app_owner? || user.roles.exists?(name: :project_admin) ||
-      user.roles.exists?(name: Workflow.required_role)
+    return true if user.is_admin? || user.is_app_owner?
+    owner_project = record.from_stage&.workflow&.project
+    return false if owner_project.nil?
+    user.is_project_admin_of?(owner_project) || user.is_data_controller_of?(owner_project)
   end
 
   def create?
@@ -59,8 +69,7 @@ class Workflows::TransitionPolicy < ApplicationPolicy
   end
 
   def edit?
-    return false if user.nil?
-    user.is_admin? || user.is_app_owner?
+    new?
   end
 
   def update?

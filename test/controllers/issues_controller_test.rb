@@ -82,6 +82,42 @@ class IssuesControllerTest < ActionController::TestCase
     assert_equal I18n.t("flash.transition.alert_missing_comment", transition: transition.name), flash[:alert]
   end
 
+  # === Milestone default, workflow override (see .claude/plans/workflow-engine.md) ===
+
+  test "the new form prefills the milestone after the one most recently used on this document" do
+    second_step = create(:compliance_strategy_step, compliance_strategy: @dt.compliance_strategy,
+      position: @milestone.position + 1, workflow: @milestone.workflow)
+    create(:issue, document: @document, compliance_strategy_step: @milestone)
+
+    sign_in_and_set_project(@accredited_user, @project)
+    get :new, params: { document_id: @document.id }
+    assert_equal second_step, assigns(:issue).compliance_strategy_step
+  end
+
+  test "a project_admin can set the per-issue workflow override on create" do
+    override_workflow = create(:workflow, project: @project, variant_reason: "Needs a bespoke review path")
+    sign_in_and_set_project(@project_admin, @project)
+
+    assert_difference("Issue.count", 1) do
+      post :create, params: { document_id: @document.id, issue: {
+        code: "OV-1", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
+      } }
+    end
+    assert_equal override_workflow, Issue.last.workflow
+  end
+
+  test "an ordinary designer's submitted workflow_id override is silently ignored" do
+    override_workflow = create(:workflow, project: @project, variant_reason: "Needs a bespoke review path")
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_difference("Issue.count", 1) do
+      post :create, params: { document_id: @document.id, issue: {
+        code: "OV-2", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
+      } }
+    end
+    assert_nil Issue.last.workflow
+  end
+
   private
 
     # Set the minimum required params for a valid resource

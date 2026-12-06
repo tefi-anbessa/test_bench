@@ -280,8 +280,10 @@ en:
     clone_to_project:
       header:           "Clone to project"
       explanation:      "Create a project-owned copy of this workflow that can be customized independently - the standard definition is unaffected."
+      code_placeholder: "e.g. %{code}_variant_1"
       submit:           "Clone"
       notice:           "Cloned into %{project}."
+      alert:            "Could not clone this workflow - see the errors below."
     stages:
       new:
         title:          "New Stage"
@@ -330,6 +332,8 @@ en:
     show:
       title:            "Issue"
       header:           "Issue: %{label}"
+    form:
+      clone_workflow_link: "None of these fit? Clone the standard workflow for this milestone"
   locations:
     index:
       title:            "Locations"

@@ -169,10 +169,22 @@ Decisions settled across discussion, carried into this plan:
 
 ## 2. ComplianceStrategy models
 
-- `config/constants/compliance_strategy.yml` - unchanged shape, keyed by
-  `code`, each entry a `name` and ordered `steps` (`{ name:, workflow_code:
-  }`). Still a seed-once catalog, but now seeded exactly once, system-wide
-  - not installed per project.
+- `db/seeds/compliance_strategies.rb` - plain Ruby, not
+  `config/constants/*.yml`. The YAML/Constants system is for things
+  consulted repeatedly at runtime (role validation, dropdowns, the
+  Discipline registry); this data is read exactly once, to create
+  ordinary rows, and nothing afterwards ever looks it up again -
+  `ComplianceStrategy.standard_options`/`#registry_entry` had exactly one
+  caller in the whole app (the one-shot seed migration) and have been
+  removed along with the YAML file they read. Migrations aren't the
+  destination either - this developer discards old migrations
+  periodically, so data living only in migration history would vanish on
+  a fresh database built from a post-squash `schema.rb`. `db/seeds.rb`
+  (required from, via `require_relative "seeds/compliance_strategies"`)
+  is migration-independent and idempotent (`rails db:seed` is always
+  safe to re-run), so it's the durable home for this catalog going
+  forward. Still a seed-once catalog conceptually, system-wide, not
+  installed per project.
 - `ComplianceStrategy` (`app/models/compliance_strategy.rb`):
   - **Drop `project_id`/`belongs_to :project` entirely** - no association
     to `Project` at all, matching `SourceFormat` (which has none either -
@@ -237,15 +249,26 @@ Decisions settled across discussion, carried into this plan:
   class_name: "ComplianceStrategies::Step"`; `belongs_to :current_stage,
   class_name: "Workflows::Stage"`; `has_many :transition_events, as:
   :issuable, class_name: "Workflows::TransitionEvent"`.
-- On create, `current_stage` now defaults via
-  `compliance_strategy_step.workflow_for(project).stages.find_by!(initial:
-  true)` - resolving through the project-override hook instead of calling
-  `compliance_strategy_step.workflow` directly, so an issue created under
-  a project that's cloned its own bespoke workflow for this milestone gets
-  that one, not the standard.
-- Everything else (the required select on the issue form, no
-  auto-progression/order-enforcement, existing `NULL` rows left alone) is
-  unchanged from the original plan.
+- New: `belongs_to :workflow, optional: true` - an explicit per-issue
+  override. See the "per-issue workflow override" follow-up fix below for
+  why this landed here rather than anywhere upstream in the catalog chain.
+- `#effective_workflow` - `workflow || compliance_strategy_step.workflow`.
+  Everything that needs "the workflow this issue is actually running" (the
+  `current_stage` default on create, `Workflows::TransitionPolicy`, any
+  future display of the graph) calls this, never `compliance_strategy_step
+  .workflow` directly.
+- On create, `current_stage` defaults via
+  `effective_workflow.stages.find_by!(initial: true)`.
+- The `compliance_strategy_step` select on the issue form now defaults to
+  the next step (by `position`) after the document's furthest-completed
+  milestone (found from its other `Issue`s' steps within the same
+  `ComplianceStrategy`) - a prefilled convenience, not enforced. The field
+  stays fully editable: skipping ahead or redoing an earlier milestone
+  stays possible, because real projects need that exception sometimes (see
+  the follow-up fix below for why this isn't locked, and why that's still
+  auditable).
+- Everything else (no hard auto-progression/order-enforcement, existing
+  `NULL` rows left alone) is unchanged from the original plan.
 
 ## 4. Authorization
 
@@ -372,6 +395,117 @@ default: attrs[:name]), code.to_s] }`), mirroring the exact pattern
 uses. `Workflow#clone_for` copies `discipline_code` as a plain string
 field - no lookup needed, simpler than the FK version it replaced.
 
+**Follow-up fix: cloning was "shading" unrelated steps - and the first
+repair attempt still did.** `#clone_for(project)` originally gave the clone
+the *same* `code` as the original, and
+`ComplianceStrategies::Step#workflow_for(project)` resolved by matching
+that `code` (`Workflow.find_by(code: workflow.code, project:)`). `code`
+identifies a *kind* of
+workflow, not a specific use of one - so any number of unrelated
+`ComplianceStrategies::Step`s, across different `ComplianceStrategy`s and
+`DocType`s, can point at the same standard `Workflow` row. Cloning that
+workflow for one project to satisfy *one* step's bespoke requirement
+silently became the resolved workflow for *every* step sharing that code
+in that project, including ones perfectly well served by the generic
+graph.
+
+The first repair attempt kept the resolution point upstream, in the
+catalog chain, just made it explicit instead of code-matched: a
+many-to-many `Workflows::StepOverride` join between a project-owned
+`Workflow` and the `ComplianceStrategies::Step`(s) it overrides. That
+narrowed the blast radius from "the whole project" to "any step sharing
+this join row" - but `DocType belongs_to :compliance_strategy`, and more
+than one `DocType` in the *same* project can easily share the same
+`ComplianceStrategy`, hence the same `Step`. An override meant for one
+`DocType`'s bespoke need would still silently apply to every other
+`DocType` sharing that step in the same project. Still shading, just one
+level further down.
+
+The actual fault was trying to anchor the override on something *shared*
+at all - the `Step`, the `DocType`, even the `Project` - when the real axis
+of variation is per-document, sometimes per-issue: a cross-discipline
+interface review needing non-standard sign-off is a property of *that
+specific document's situation*, not of its `doc_type` or its project as a
+whole. The fix: the override lives directly on `Issue` - a private,
+per-document, per-milestone instance that nothing else ever resolves
+through. Nothing shared, so nothing to shade.
+
+- `Issue` gains `belongs_to :workflow, optional: true` (section 3). `nil`
+  (the default, true for nearly every issue) means "use
+  `compliance_strategy_step.workflow`, the global standard for this
+  milestone." Set means "use this specific project-owned workflow
+  instead," scoped to exactly this one issue.
+- The `Workflows::StepOverride` join model from the first repair attempt
+  is dropped entirely - no longer needed. `ComplianceStrategies::Step`
+  reverts to a plain `belongs_to :workflow`, with no `#workflow_for`
+  method at all; project-override resolution is entirely `Issue`'s own
+  concern now (`#effective_workflow`, section 3).
+- Only `:data_controller` or `:project_admin` (or a global admin) may set
+  or change this override - it's not exposed to an ordinary `:designer`
+  creating a routine issue, who just gets whatever the chain resolves to.
+  This needs its own policy check, distinct from ordinary issue
+  create/edit permission, and its own line in `docs/ROLES_AND_PERMISSIONS.md`'s
+  Issue section once this is built (not done yet - protected doc, needs
+  the developer's explicit go-ahead per CLAUDE.md).
+- The override is locked once the issue has actually started progressing
+  - i.e. once `transition_events.exists?` - since `current_stage` may not
+    exist at all in a different graph once stages have been visited.
+    Mirrors this app's existing "cannot change X association once set"
+    pattern (see `tagable_type.taken`/`change_tagable` in the locale
+    files for the precedent), enforced the same way: a model validation
+    blocking the change, not just a UI affordance that disappears.
+- The picker lists **every** workflow the project owns - deliberately not
+  filtered out, for flexibility on a big project where you can't predict
+  every real need in advance - but **sorted** so the most relevant
+  candidates surface first: workflows whose `cloned_from` points at this
+  step's own standard workflow float to the top, everything else stays
+  present further down rather than hidden.
+- The primary place to *trigger* a clone moves to the issue form itself,
+  next to this picker (a "none of these fit - clone the standard one now"
+  action) - that's when the need actually becomes visible, not while
+  browsing the abstract workflow catalog. Actually building out the
+  clone's stages/transitions is real graph-editing work that doesn't
+  belong inside an issue form, so the flow is: trigger from the issue
+  screen → hand off to the existing `Workflow`/`Workflows::Stage`/
+  `Workflows::Transition` admin screens to build it out → return to the
+  issue and select it. The existing "Clone to project..." trigger on the
+  global `Workflow`'s own `show` page stays too, as a secondary entry
+  point for a data_controller doing proactive catalog prep ahead of a
+  known need, without having to open a specific issue first.
+- `Workflow#cloned_from` (self-referential lineage) and `variant_reason`
+  (required free-text, "why does this variant exist") from the first
+  repair attempt are both still worth keeping - they're catalog hygiene,
+  independent of where the override itself lives. `#clone_for(project)`
+  still deep-copies stages/transitions and sets `cloned_from: self`;
+  `code` is still the clone's own, project-unique, purely-cosmetic label
+  (default suggested as `"#{code}_variant_#{n}"`, editable). What's
+  dropped is only the StepOverride multi-select that used to accompany
+  cloning - a clone no longer declares upfront which step(s) it's "for";
+  it's just added to the project's catalog, and gets attached to whichever
+  issue(s) actually pick it, whenever that happens.
+- **On the auditor question** (raised when deciding not to lock the
+  milestone-step default, section 3): not locking which milestone comes
+  next doesn't leave a gap, because this app already has three
+  independent layers that make an out-of-sequence or overridden choice
+  legible after the fact without any new field: `Issue#reason` (already
+  required on every issue, and the natural place to record *why* this one
+  departed from the expected next step or used a non-standard workflow),
+  `Workflows::TransitionEvent`'s full history (who, when, optional
+  comment, per transition actually fired), and PaperTrail's version
+  history on every record. Between those three, an auditor can always
+  reconstruct *what* happened and *why* it was recorded, even though the
+  system itself doesn't force sequence - consistent with how this plan
+  treats rigor throughout (stage-level role checks, not a hard state
+  machine).
+- Migration consequences: `issues` gains `workflow_id` (nullable FK);
+  `workflows` gains `cloned_from_id` (nullable, self-referential FK) and
+  `variant_reason` (string, nullable at the DB level, required by the
+  model only when `project_id` is present). No `workflow_step_overrides`
+  table is needed after all. No existing data needs backfilling - no
+  project-owned `Workflow` has been created outside of admin-UI dev
+  testing, which was already cleaned up (see the dev-database cleanup
+  earlier in this project's history).
+
 ## 7. i18n
 
 Same shape as already built, with `required_role`/`discipline` attribute
@@ -448,8 +582,9 @@ key). Per CLAUDE.md, test the translated string, not the key.
   *family* of standard strategies - e.g. "this project follows ISO 19650
   strategies" vs. "this project follows EPC strategies" - rather than
   picking individual strategies one at a time. That implies tagging each
-  `compliance_strategy.yml` entry with a `family`/`standard` category
-  (`iso_19650`, `epc`, ...) and letting a project record a preferred one,
+  seeded strategy with a `family`/`standard` category (`iso_19650`, `epc`,
+  ... - both now real, seeded strategies, see section 2) and letting a
+  project record a preferred one,
   used to default or filter which strategies get suggested for its
   `DocType`s - still just metadata and a filter, not a new ownership
   relationship or a per-project copy. Raised in discussion, explicitly

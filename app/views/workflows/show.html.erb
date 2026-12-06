@@ -49,6 +49,10 @@
               <%= show_attribute(@workflow, :code) %>
               <% if @workflow.project.present? %>
                 <%= show_attribute(@workflow, :project, type: :association) %>
+                <% if @workflow.cloned_from.present? %>
+                  <%= show_attribute(@workflow, :cloned_from, type: :association) %>
+                <% end %>
+                <%= show_attribute(@workflow, :variant_reason) %>
               <% end %>
             </div>
           </div>
@@ -145,12 +149,31 @@
               </div>
               <div class="card-body">
                 <p class="text-muted"><%= t('workflows.clone_to_project.explanation') %></p>
+                <% if @clone_errors.present? %>
+                  <div class="alert alert-danger py-2">
+                    <ul class="mb-0">
+                      <% @clone_errors.full_messages.each do |message| %>
+                        <li><%= message %></li>
+                      <% end %>
+                    </ul>
+                  </div>
+                <% end %>
                 <%= form_with url: clone_to_project_workflow_path(@workflow), method: :post, local: true do |f| %>
-                  <div class="d-flex gap-2">
+                  <div class="mb-2">
+                    <%= f.label :project_id, t('activerecord.attributes.workflow.project_id') %>
                     <%= f.select :project_id, @projects.map { |p| [p.long_label, p.id] },
                           { include_blank: t('form.select_option') }, class: "form-select" %>
-                    <%= f.submit t('workflows.clone_to_project.submit'), class: "btn btn-sm btn-outline-primary text-nowrap" %>
                   </div>
+                  <div class="mb-2">
+                    <%= f.label :code, t('activerecord.attributes.workflow.code') %>
+                    <%= f.text_field :code, class: "form-control",
+                          placeholder: t('workflows.clone_to_project.code_placeholder', code: @workflow.code) %>
+                  </div>
+                  <div class="mb-2">
+                    <%= f.label :variant_reason, t('activerecord.attributes.workflow.variant_reason') %>
+                    <%= f.text_field :variant_reason, class: "form-control", maxlength: 200 %>
+                  </div>
+                  <%= f.submit t('workflows.clone_to_project.submit'), class: "btn btn-sm btn-outline-primary text-nowrap" %>
                 <% end %>
               </div>
             </div>
