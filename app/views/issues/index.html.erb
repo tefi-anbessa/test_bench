@@ -19,9 +19,9 @@
     <div class="card-body">
       <div class="row search-form">
         <%= search_form_for @q, url: document_issues_path(@document) do |f| %>
-          <%= f.search_field :code_cont,
+          <%= f.search_field :revision_code_cont,
                 class: "search_field",
-                placeholder: t("activerecord.attributes.issue.code") %>
+                placeholder: t("activerecord.attributes.issue.revision_code") %>
           <%= f.search_field :reason_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.issue.reason") %>

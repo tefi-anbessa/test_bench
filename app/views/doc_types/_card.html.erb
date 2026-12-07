@@ -10,10 +10,10 @@
   
   <div class="container-fluid">
     <%= nav_link(action: :show, record: doc_type) %>
-    <%= nav_link(action: :show_discipline, record: doc_type.discipline) %>
     
     <%= show_attribute(doc_type, :code) %>
     <%= show_attribute(doc_type, :name) %>
     <%= show_attribute(doc_type, :description, type: :text) %>
+    <%= show_attribute(doc_type, :compliance_strategy, type: :association) %>
   </div> <!-- end container-fluid -->
 <% end %>

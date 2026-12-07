@@ -102,6 +102,7 @@ km:
   admin: អ្នកគ្រប់គ្រង
   menu:
     toggle: បើក/បិទម៉ឺនុយ
+    admin: Admin
     profile: ព័ត៌មានផ្ទាល់ខ្លួន
     edit_profile: កែសម្រួលព័ត៌មានផ្ទាល់ខ្លួន
     edit_account: កែសម្រួល

@@ -17,6 +17,14 @@ class IssuesControllerTest < ActionController::TestCase
     @document = create(:document, doc_type: @dt)
     @milestone = create(:compliance_strategy_step, compliance_strategy: @dt.compliance_strategy)
     @resource = create(:issue, document: @document, source_format: @source_format)
+    # The compliance_strategy_step factory's default workflow is a single
+    # stage with no outgoing transitions - immediately terminal under
+    # Issue#workflow_complete?. Give @resource somewhere to go, so the
+    # generic edit/update tests below exercise an issue still in progress,
+    # not one already read-only (see IssuePolicyTest's dedicated
+    # workflow_complete? test for that case).
+    create(:workflow_transition, from_stage: @resource.current_stage,
+      to_stage: create(:workflow_stage, workflow: @resource.effective_workflow))
     @other_dt = create(:doc_type, discipline: @other_discipline)
     @other_document = create(:document, doc_type: @other_dt)
     @other_resource = create(:issue, document: @other_document, source_format: @source_format)
@@ -100,7 +108,7 @@ class IssuesControllerTest < ActionController::TestCase
 
     assert_difference("Issue.count", 1) do
       post :create, params: { document_id: @document.id, issue: {
-        code: "OV-1", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
+        revision_code: "OV-1", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
       } }
     end
     assert_equal override_workflow, Issue.last.workflow
@@ -112,7 +120,7 @@ class IssuesControllerTest < ActionController::TestCase
 
     assert_difference("Issue.count", 1) do
       post :create, params: { document_id: @document.id, issue: {
-        code: "OV-2", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
+        revision_code: "OV-2", reason: "Test", compliance_strategy_step_id: @milestone.id, workflow_id: override_workflow.id
       } }
     end
     assert_nil Issue.last.workflow
@@ -124,7 +132,7 @@ class IssuesControllerTest < ActionController::TestCase
     def create_params
       { document_id: @document.id,
         issue: {
-          code: 'TEST-001',
+          revision_code: 'TEST-001',
           reason: 'Test issue',
           source_format_id: @source_format.id,
           compliance_strategy_step_id: @milestone.id
@@ -138,7 +146,7 @@ class IssuesControllerTest < ActionController::TestCase
 
     # Set invalid resource params for tests
     def invalid_param
-      { issue: { code: nil } }
+      { issue: { revision_code: nil } }
     end
 
     # Nominate an attribute to get changed during update tests

@@ -95,4 +95,15 @@ class WorkflowStageTest < ActiveSupport::TestCase
     stage = create(:workflow_stage, workflow: project_workflow, code: "draft")
     assert_equal stage.name, stage.display_name
   end
+
+  test "terminal? is true for a stage with no outgoing transitions" do
+    stage = create(:workflow_stage, workflow: @workflow)
+    assert stage.terminal?
+  end
+
+  test "terminal? is false for a stage with at least one outgoing transition" do
+    stage = create(:workflow_stage, workflow: @workflow)
+    create(:workflow_transition, from_stage: stage, to_stage: create(:workflow_stage, workflow: @workflow))
+    refute stage.terminal?
+  end
 end

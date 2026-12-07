@@ -325,10 +325,10 @@ cn:
       header: Revision History for %{document}
     edit:
       title: Edit Issue
-      header: 'Edit Issue: %{label}'
+      header: 'Edit Issue: %{label} (%{document})'
     new:
       title: New Issue
-      header: New Issue
+      header: New Issue for %{document}
     show:
       title: Issue
       header: 'Issue: %{label}'

@@ -6,6 +6,19 @@ class IssuePolicy < DisciplineResourcePolicy
     record
   end
 
+  # Once an issue has reached a terminal stage, its content is final - see
+  # Issue#workflow_complete?. Editing stays available for an issue with no
+  # workflow at all (pre-feature data, or one never given a milestone).
+  def edit?
+    return false if user.nil?
+    return false if record.workflow_complete?
+    super
+  end
+
+  def update?
+    edit?
+  end
+
   # Setting or changing which Workflow this issue runs, overriding its
   # milestone's standard one, is a project-governance decision, not
   # ordinary content modification - gates the `workflow_id` form field and

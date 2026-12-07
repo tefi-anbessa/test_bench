@@ -102,6 +102,7 @@ th:
   admin: Admin
   menu:
     toggle: Toggle navigation
+    admin: ".th Admin"
     profile: ".th Profile"
     edit_profile: ".th Edit Profile"
     edit_account: ".th Edit"

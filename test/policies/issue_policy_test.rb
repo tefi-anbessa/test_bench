@@ -17,6 +17,14 @@ class IssuePolicyTest < ActiveSupport::TestCase
     setup_documents
     setup_accredited_users(:designer)
     @resource = create(:issue, document: @document)
+    # The compliance_strategy_step factory's default workflow is a single
+    # stage with no outgoing transitions - immediately terminal under
+    # Issue#workflow_complete?. Give @resource somewhere to go, so the
+    # baseline edit?/update? tests below exercise an issue still in
+    # progress, not one already read-only - see the dedicated
+    # workflow_complete? test for that case.
+    create(:workflow_transition, from_stage: @resource.current_stage,
+      to_stage: create(:workflow_stage, workflow: @resource.effective_workflow))
     @other_resource = create(:issue, document: @other_document)
     @new_resource = build(:issue, document: @document)
 
@@ -59,6 +67,13 @@ class IssuePolicyTest < ActiveSupport::TestCase
     assert policy(@accredited_user, @project, @resource).edit?
     assert policy(@accredited_user, @project, @resource).update?
     refute policy(@team_member, @project, @resource).edit?
+  end
+
+  test "edit?/update? deny access once the issue's workflow has reached a terminal stage" do
+    terminal_resource = create(:issue, document: @document)
+    assert terminal_resource.current_stage.terminal?
+    refute policy(@accredited_user, @project, terminal_resource).edit?
+    refute policy(@admin, @project, terminal_resource).update?
   end
 
   test "destroy? is admin-only" do

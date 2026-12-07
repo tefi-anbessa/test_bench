@@ -54,13 +54,13 @@ class IssuesController < ApplicationController
 
   # GET /issues/1/edit
   def edit
-    authorize @document
+    authorize @issue
     setup_form
   end
 
   # PATCH/PUT /issues/1
   def update
-    authorize @document
+    authorize @issue
     if @issue.update(resource_params)
       flash[:success] = t('flash.update.notice', 
         resource_name: t('activerecord.models.issue.one'))
@@ -176,7 +176,7 @@ class IssuesController < ApplicationController
 
     def create_params
       params.require(:issue)
-      .permit(:code, :reason, :source_format_id, :compliance_strategy_step_id)
+      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id)
       .merge(workflow_override_params)
     end
 
@@ -187,7 +187,7 @@ class IssuesController < ApplicationController
     # Issue#workflow_immutable_once_started).
     def resource_params
       params.require(:issue)
-      .permit(:code, :reason, :source_format_id)
+      .permit(:revision_code, :reason, :source_format_id)
       .merge(workflow_override_params)
     end
 

@@ -29,6 +29,7 @@ class DocType < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 } 
 
   validates :code, uniqueness: { scope: :discipline_id }
+  validates :compliance_strategy, presence: true
 
   # === Callbacks ===
 

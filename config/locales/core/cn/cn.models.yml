@@ -209,11 +209,13 @@ cn:
         code: Code
         name: Type
         description: Description
+        compliance_strategy_id: Compliance Strategy
+        compliance_strategy: Compliance Strategy
       issue:
         source_format_id: Source Format
         compliance_strategy_step_id: Milestone
         workflow_id: Workflow override
-        code: Code
+        revision_code: Revision Code
         reason: Reason for Issue
         created_at: Created at
       source_format:

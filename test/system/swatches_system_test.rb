@@ -41,6 +41,7 @@ class SwatchesSystemTest < ApplicationSystemTestCase
     # Mock current_project for this test
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
     visit root_path
+    find("#admin-menu-btn").click
     click_link(href: swatches_path)
     assert_current_path swatches_path
     index_assertions
@@ -144,6 +145,7 @@ class SwatchesSystemTest < ApplicationSystemTestCase
     # Mock current_project for this test
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
     visit root_path
+    find("#admin-menu-btn").click
     assert_selector "a[href='#{swatches_path}']"
     click_link(href: swatches_path)
     assert_current_path swatches_path

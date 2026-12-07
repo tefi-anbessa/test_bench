@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_06_110001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_07_090001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -351,7 +351,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_110001) do
 
   create_table "issues", force: :cascade do |t|
     t.bigint "document_id", null: false
-    t.string "code", null: false
+    t.string "revision_code", null: false
     t.string "reason", null: false
     t.bigint "source_format_id"
     t.datetime "created_at", null: false
@@ -361,7 +361,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_06_110001) do
     t.bigint "workflow_id"
     t.index ["compliance_strategy_step_id"], name: "index_issues_on_compliance_strategy_step_id"
     t.index ["current_stage_id"], name: "index_issues_on_current_stage_id"
-    t.index ["document_id", "code"], name: "index_issues_on_document_id_and_code", unique: true
+    t.index ["document_id", "revision_code"], name: "index_issues_on_document_id_and_revision_code", unique: true
     t.index ["document_id"], name: "index_issues_on_document_id"
     t.index ["source_format_id"], name: "index_issues_on_source_format_id"
     t.index ["workflow_id"], name: "index_issues_on_workflow_id"

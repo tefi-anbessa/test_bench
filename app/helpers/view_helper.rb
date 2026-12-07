@@ -166,7 +166,7 @@ module ViewHelper
       #   as most polymorphic association names are internal constructs (e.g. tagable, demandable) not meant for UI. 
       #   For other associations, the call to render the card looks for a translation of the association name as an attribute of the passed object.
       # Note that the header text is forwarded as the context variable to the card partial. 
-      # The method also forwards id text, following the same path as the header text but sending the associtation or element name,
+      # The method also forwards id text, following the same path as the header text but sending the association or element name,
       # without translation. The id text is used by cards to place an id on the block for the collapsible controller.
       # Tests need to be aware of which mode is being used.
     # If no partial is found, a link to the associated record is displayed.
@@ -206,9 +206,10 @@ module ViewHelper
           end
           render partial, object: record, context: associated, id: id_text
         else
-          config = ACTION_CONFIG[:show] || {}
-          # No card available for this type, show a link to the object. 
+          config = NavigationHelper::ACTION_CONFIG[:show] || {}
+          # No card available for this type, show a link to the object.
           label = object.class.human_attribute_name(association)
+          text = record.label
           path = begin
             polymorphic_path([record])
           rescue NoMethodError, ActionController::UrlGenerationError
@@ -219,7 +220,7 @@ module ViewHelper
             "col-8",
             "btn",
             "btn-sm",
-            "btn-outline-#{confic[bs_color]}",
+            "btn-outline-#{config[:bs_color]}",
             ("disabled" if disabled)
           ].compact.join(" ")
           content_tag(:div, class: "row mb-2") do

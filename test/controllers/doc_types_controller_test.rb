@@ -35,11 +35,12 @@ class DocTypesControllerTest < ActionController::TestCase
 
     # Set the expected params for a valid create
     def create_params
-      { doc_type: 
+      { doc_type:
         {
-        code: 'SCH', 
+        code: 'SCH',
         name: 'Schematic',
-        description: "Electrical schematic diagram"
+        description: "Electrical schematic diagram",
+        compliance_strategy_id: create(:compliance_strategy).id
         }
     }
     end

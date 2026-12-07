@@ -35,7 +35,7 @@
                 <!-- Document dropdown -->
                 <%= show_association(issue, :document) %>
 
-                <%= form_field(f, :code) %>
+                <%= form_field(f, :revision_code) %>
                 <%= form_field(f, :reason) %>
                 <% collection = options_for_select(
                       @source_formats.map  { |s| [[s.title, s.revision].join(" "), s.id] }) %>

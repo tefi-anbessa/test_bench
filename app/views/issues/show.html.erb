@@ -66,7 +66,7 @@
             </div>
 
             <div class="card-body">
-              <%= show_attribute(@issue, :code) %>
+              <%= show_attribute(@issue, :revision_code) %>
               <%= show_attribute(@issue, :reason) %>
               <%= show_attribute(@issue, :created_at, type: :date) %>
               <% if @issue.compliance_strategy_step.present? %>

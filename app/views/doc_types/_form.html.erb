@@ -52,7 +52,11 @@
                         label_col: "col-sm-4",
                         control_col: "col-sm-8",
                         rows: 3 %>
-                
+
+                <% strategy_collection = options_for_select(
+                      @compliance_strategies.map { |s| [s.display_name, s.id] }, doc_type.compliance_strategy_id) %>
+                <%= form_field(f, :compliance_strategy_id, type: :select, collection: strategy_collection, required: true) %>
+
               </div> <!-- end doc_type card body -->
             </div> <!-- end doc_type card -->
 

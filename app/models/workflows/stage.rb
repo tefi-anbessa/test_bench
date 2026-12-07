@@ -62,6 +62,13 @@ class Workflows::Stage < ApplicationRecord
     I18n.t("workflow.stage.name.#{code}", default: name)
   end
 
+  # A stage with no outgoing transitions is the end of its workflow's
+  # graph - nobody left to authorize (see required_role above), and
+  # nowhere left for an issuable sitting here to go.
+  def terminal?
+    transitions.none?
+  end
+
   # Resolves discipline_code to project's own real Discipline, if it has
   # one with that code (a project may have excluded a standard discipline
   # at creation - see Discipline.create_selected_for_project). Returns nil

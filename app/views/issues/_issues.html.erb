@@ -6,21 +6,15 @@
   header_class: 'py-1' do %>
   
     <div class="container-fluid">
-      <% if policy(document).new? %>
-        <%= link_to new_document_issue_path(document),
-              class: "btn btn-primary actions",
-              data: { turbo: false },
-              aria: { label: t('actions.new') },
-              title: t('actions.new') do %>
-          <%== bs_icon('plus-square-fill') %>
-          <%= [t('actions.new'), t("activerecord.models.issue.one")].join(' ') %>
-        <% end %>
-      <% end %>
+      <!-- Creating a new issue is a header-level action on Document's own
+           show page (see documents/show.html.erb), not buried inside this
+           collapsible - this card is read-only history. -->
       <div class="table-responsive">
         <table class="table table-sm table-striped">
           <thead>
-            <th scope="col"><%= t("activerecord.attributes.issue.code") %></th>
+            <th scope="col"><%= t("activerecord.attributes.issue.revision_code") %></th>
             <th scope="col"><%= t("activerecord.attributes.issue.reason") %></th>
+            <th scope="col"><%= t("activerecord.attributes.issue.compliance_strategy_step_id") %></th>
             <th scope="col"><%= t("activerecord.models.source_format.one") %></th>
             <th scope="col" width="150px"><%= t('table.links')%></th>
           </thead>

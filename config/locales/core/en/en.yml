@@ -112,6 +112,7 @@ en:
 
   menu:
     toggle:       "Toggle navigation"
+    admin:        "Admin"
     profile:      "Profile"
     edit_profile: "Edit Profile"
     edit_account: "Account Settings"

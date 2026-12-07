@@ -1,6 +1,7 @@
 <tr scope="row">
-  <td><%= row.code || '-' %></td>
+  <td><%= row.revision_code || '-' %></td>
   <td><%= row.reason || '-' %></td>
+  <td><%= row.compliance_strategy_step&.label || '-' %></td>
   <td><%= row.source_format.present? ?
     link_to(row.source_format.label, row.source_format) : 
     '-' %></td>

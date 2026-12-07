@@ -33,7 +33,7 @@ class Issue < ApplicationRecord
   # === Scopes ===
 
   # === Validations ===
-  validates :code, presence: true,
+  validates :revision_code, presence: true,
     length: { maximum: 10 },
     uniqueness: { scope: :document_id }
   validates :reason, presence: true,
@@ -63,24 +63,24 @@ class Issue < ApplicationRecord
   def self.navigator_order_sql
     <<~SQL.squish
       documents.doc_number ASC,
-      issues.code ASC
+      issues.revision_code ASC
     SQL
   end
 
   def self.navigator_order
     [
       { table: "documents", column: "doc_number", direction: :asc, nulls: :first },
-      { table: :base, column: "code", direction: :asc }
+      { table: :base, column: "revision_code", direction: :asc }
     ]
   end
 
   # === Public methods ===
   def label
-    code
+    revision_code
   end
 
   def long_label
-    [document.doc_number, code].join(" ")
+    [document.doc_number, revision_code].join(" ")
   end
 
   # The workflow this issue is actually running - its own override if one
@@ -90,6 +90,16 @@ class Issue < ApplicationRecord
   # compliance_strategy_step.workflow directly.
   def effective_workflow
     workflow || compliance_strategy_step&.workflow
+  end
+
+  # True once this issue has reached a terminal stage - nobody can
+  # transition it any further, so its content is final and it becomes
+  # read-only (see IssuePolicy#edit?). An issue with no current_stage at
+  # all (no milestone, or predating this feature - see the
+  # compliance_strategy_step validation above) is never considered
+  # complete; it simply has no workflow to complete.
+  def workflow_complete?
+    current_stage.present? && current_stage.terminal?
   end
 
   # Candidate workflows for the override picker - every workflow the
@@ -134,7 +144,7 @@ class Issue < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:code, :reason, :created_at, :updated_at]
+      [:revision_code, :reason, :created_at, :updated_at]
     end
 
     def self.ransackable_associations(auth_object = nil)
