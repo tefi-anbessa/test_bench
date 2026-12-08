@@ -1,146 +1,166 @@
 cn:
-  app_name: "Test Bench"
-
+  app_name: Test Bench
   rails:
-    walking:      "Walking on"
-
+    walking: Walking on
   actions:
-    save:         "Save"
-    update:       "Update"
-    set:          "Set"
-    select:       "Select"
-    save_change:  "Save Changes"
-    delete:       "Delete"
-    delete_sure:  "Are you sure? Delete cannot be undone."
-    restore:      "Restore"
-    restore_sure: "Are you sure? This will overwrite the current data."
-    discard:      "Discard changes"
-    discard_new:  "Discard new"
-    sure:         "Are you sure?"
-    show:         "Show"
-    new:          "New"
-    edit:         "Edit"
-    index:        "Index"
-    next:         "Next"
-    previous:     "Prev"
-    grant:        "Grant"
-    revoke:       "Revoke"
-    link:         "Link to new %{resource}"
-    jump_to:      "Jump to %{model}"
-
+    actions: Actions
+    save: Save
+    create: Create
+    update: Update
+    set: Set
+    select: Select
+    save_change: Save Changes
+    delete: Delete
+    delete_sure: Are you sure? Delete cannot be undone.
+    restore: Restore
+    restore_sure: Are you sure? This will overwrite the current data.
+    discard: Discard changes
+    discard_new: Discard new
+    cancel: Cancel
+    sure: Are you sure?
+    link: Link to new %{resource}
+    jump_to: Jump to %{model}
+    show: Show
+    show_project: Show
+    show_discipline: Show
+    show_tag: Show
+    show_document: Show
+    new: New
+    edit: Edit
+    index: Index
+    index_project: Index
+    index_discipline: Index
+    next: Next
+    previous: Prev
+    up: Show
+    down: Show
+    children: Children
+    import: Import
+    grant: Grant
+    revoke: Revoke
   index:
-    admin:            "Admin"
-    orphans:          "The following %{models} do not have an associated tag:"
-    link_incomplete:  "The following tags are listed as %{models} but are not yet assigned:"
-    link_broken:      "The following tags are listed as %{models} but the %{models} do not exist:"
-    all:              "All Accessible %{models}"
-    link_unassigned:  "%{model} not assigned"
-    invalid_type:     "%{type} is not valid type"
-
+    admin: Admin
+    orphans:
+      one: 'The following %{models} does not have an associated tag:'
+      other: 'The following %{models} do not have an associated tag:'
+    link_incomplete:
+      one: 'The following tag is listed as %{models} type but is not yet assigned:'
+      other: 'The following tags are listed as %{models} type but are not yet assigned:'
+    link_broken:
+      one: 'The following tag is listed as %{models} type but the %{models} does not exist:'
+      other: 'The following tags are listed as %{models} type but the %{models} do not exist:'
+    all: All Accessible %{models}
+    empty: There are no %{models} to be shown
+    link_unassigned: "%{model} not assigned"
+    invalid_type: "%{type} is not valid type"
+    invalid: Invalid
+    unassigned: Unassigned
   show:
-    orphan:       "No associated parent %{model}"
-    unassigned:   "%{model} not assigned"
-    linked:       "Show %{model}"
-    model:        "model"
-    label:        "Label"
-    details:      "%{model} Details"
-    version_history:    "Version history"
-    no_versions:        "No recorded history"
-    current_version:    "Current"
-    unknown_user:       "system"
-    historical_banner:  "You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data."
-
+    orphan: No associated parent %{model}
+    unassigned: "%{model} not assigned"
+    invalid: "%{model} is invalid or missing"
+    linked: Show %{model}
+    model: model
+    label: Label
+    details: "%{model} Details"
+    associations: Associations
+    resource: Resource
+    true: 'Yes'
+    false: 'No'
+    not_numeric: Not a numeric value
+    version_history: Version history
+    no_versions: No recorded history
+    current_version: Current
+    unknown_user: system
+    historical_banner: You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data.
+    current_stage: Current stage
+    transition_history: Transition history
+    no_transition_history: No transitions recorded yet
+    transition_comment_placeholder: Comment
+  field:
+    type:
+      integer: integer
+      float: float
+      string: string
+      text: text
+      boolean: boolean
+      datetime: datetime
+      date: date
+      time: time
   form:
-    other:        "Other"
-    new_select:   "Leave blank when adding new selection"
-    required:     "Selection required:"
-    optional:     "Leave blank for no selection:"
-    undefined:    "Undefined"
-    none:         "None"
-    unknown:      "Unknown"
-    true:         "☑"
-    false:        "☒"
-    error_message: 
-      one:        "The form contains %{count} error"
-      other:      "The form contains %{count} errors"
-
-  admin:         "Admin"
-
+    other: Other
+    new_select: Leave blank when adding new selection
+    required: 'Selection required:'
+    optional: 'Leave blank for no selection:'
+    select_option: Select an option
+    undefined: Undefined
+    none: None
+    unknown: Unknown
+    error_message:
+      one: The form contains %{count} error
+      other: The form contains %{count} errors
+  admin: Admin
   menu:
-    toggle:       "Toggle navigation"
-    profile:      "Profile"
-    edit_profile: "Edit Profile"
-    edit_account: "Account Settings"
-    log_out:      "Sign out"
-    log_in:       "Sign in"
-    home:         "Home"
-    about:        "About"
-    help:         "Help"
-    contact:      "Contact"
-    electrical_resoureces: "Electrical Resources"
-
+    toggle: Toggle navigation
+    admin: Admin
+    profile: Profile
+    edit_profile: Edit Profile
+    edit_account: Account Settings
+    log_out: Sign out
+    log_in: Sign in
+    home: Home
+    about: About
+    help: Help
+    contact: Contact
+    electrical_resources: Electrical Resources
   table:
-    links:        "Links"
-    missing:      "%{model} missing"
-
-  # Generic flash messages
+    links: Links
+    missing: "%{model} missing"
   flash:
-    actions: # Deprecation: these translations are nested too deep. Use without actions scope.
-      create:
-        notice: "%{resource_name} was successfully created."
-        alert: "Could not create %{resource_name}."
-      update:
-        notice: "%{resource_name} was successfully updated."
-        alert: "Could not update %{resource_name}."
-      destroy:
-        notice: "%{resource_name} was successfully deleted."
-        alert: "Could not delete %{resource_name}."
-    # Prefer these translations without actions scope.
     create:
       notice: "%{resource_name} was successfully created."
-      alert: "Could not create %{resource_name}."
+      alert: Could not create %{resource_name}.
     update:
       notice: "%{resource_name} was successfully updated."
-      alert: "Could not update %{resource_name}."
+      alert: Could not update %{resource_name}.
     destroy:
       notice: "%{resource_name} was successfully deleted."
-      alert: "Could not delete %{resource_name}."
+      alert: Could not delete %{resource_name}.
     restore:
       notice: "%{resource_name} was successfully restored."
-      alert: "Could not restore %{resource_name}."
+      alert: Could not restore %{resource_name}.
     history:
-      unavailable: "This version can't be displayed - it predates a database schema change."
+      unavailable: This version can't be displayed - it predates a database schema change.
+    transition:
+      notice: "%{transition} completed successfully."
+      alert: Could not complete %{transition}.
+      alert_missing_comment: "%{transition} requires a comment."
     assigned:
       one: "%{count} %{resource_name} was successfully assigned."
       other: "%{count} %{resource_name} were successfully assigned."
-    destroyed: 
+    destroyed:
       one: "%{count} %{resource_name} was successfully deleted."
       other: "%{count} %{resource_name} were successfully deleted."
-
     already_assigned: "%{resource_name} is already assigned. Edit %{resource_name} to change assignment."
     not_found: "%{resource_name} not found."
     required: "%{resource_name} is required."
-    
-  # Resource specific flash messages
     tags:
-      tagable_already_assigned: "Tag %{tag} already has a %{resource_name} assigned"
-      tagable_wrong_type: "Tag %{tag} is not a %{resource_name}"
-      tag_discipline: "Tag discipline code %{discipline} is not valid for %{resource}"
+      tagable_already_assigned: Tag %{tag} already has a %{resource_name} assigned
+      tagable_wrong_type: Tag %{tag} is not a %{resource_name}
+      tag_discipline: Tag discipline code %{discipline} is not valid for %{resource}
     tagables:
-      assigned_to: "Tag %{tag} has been assigned to %{resource_name} %{id}"
+      assigned_to: Tag %{tag} has been assigned to %{resource_name} %{id}
       created_and_assigned: "%{resource_name} %{id} has been created and assigned to tag %{tag}"
-
-  # Resource specific messages
   projects:
-    selected: "Project '%{code}' is now selected"
-    invalid_selection: "Please select a valid project to continue"
-    required: "A current project is required for this action. Please select a project to continue."
-    all_projects:     "All Projects" # for nil current project selection
-
-  # Pundit authorization messages
+    selected: Project '%{code}' is now selected
+    invalid_selection: Please select a valid project to continue
+    required: A current project is required for this action. Please select a project to continue.
+    all_projects: All Projects
   pundit:
-    unauthorized: "You are not authorized to %{action} %{objects}"
-
+    unauthorized: You are not authorized to %{action} %{objects}
+    discipline: You do not have the required role for %{discipline}
+  import:
+    unsupported_file_type: Unsupported file type %{extension} for %{filename} - expected one of %{formats}.
+    unreadable_file: 'Could not read %{filename}: %{error}'
   footer:
-    credit:           "Website by frankie fusion. "
-
+    credit: 'Website by frankie fusion. '

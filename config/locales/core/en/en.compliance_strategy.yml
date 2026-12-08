@@ -1,0 +1,21 @@
+# Default display names for the standard ComplianceStrategy catalog
+# seeded by db/seeds/compliance_strategies.rb, keyed by each model's own
+# `code` column - see ComplianceStrategy#display_name/
+# ComplianceStrategies::Step#display_name. Unlike Workflow, there's no
+# project-owned tier - these always translate when a key exists.
+en:
+  compliance_strategy:
+    name:
+      simple_review: "Simple Review"
+      iso_19650: "ISO 19650"
+      epc: "EPC Project"
+    step:
+      name:
+        issued_for_review: "Issued for Review"
+        suitable_for_coordination: "Suitable for Coordination"
+        suitable_for_review_and_comment: "Suitable for Review and Comment"
+        suitable_for_stage_approval: "Suitable for Stage Approval"
+        authorized_and_accepted: "Authorized and Accepted"
+        issued_for_approval: "Issued for Approval"
+        issued_for_construction: "Issued for Construction"
+        as_built_record: "As-Built Record"

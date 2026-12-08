@@ -1,4 +1,6 @@
 
+require_relative "seeds/compliance_strategies"
+
 # Create the "super_admin" user.
 unless User.find_by(name: "app_owner").present?
   @app_owner = User.create(name:  "app_owner",

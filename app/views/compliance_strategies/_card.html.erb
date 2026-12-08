@@ -1,0 +1,22 @@
+<!-- Doc type collapsible card -->
+<!-- Expecting 'object', 'context' and 'id' variables, passed from the shared/_association partial. -->
+<!-- The card uses the context name in the header and the id for the block (for testing). -->
+<% compliance_strategy = object %>
+<%= render 'components/collapsible',
+  id: "#{id}_#{compliance_strategy.id}_details",
+  title: t("compliance_strategies.show.header", label: compliance_strategy.code),
+  expanded: false,
+  header_class: 'py-1' do %>
+  
+  <div class="container-fluid">
+    <%= nav_link(action: :show, record: compliance_strategy) %>
+    
+    <%= show_attribute(compliance_strategy, :code) %>
+    <%= show_attribute(compliance_strategy, :name) %>
+    <%= show_attribute(compliance_strategy, :description, type: :text) %>    
+    <div class="row mb-1">
+      <div class="col-4 text-muted"><%= t('activerecord.models.compliance_strategies/step.other') %></div>
+      <div class="col-8"><%= compliance_strategy.steps.count %></div>
+    </div>
+  </div> <!-- end container-fluid -->
+<% end %>

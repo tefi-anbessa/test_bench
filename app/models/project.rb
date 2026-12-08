@@ -25,11 +25,12 @@ class Project < ApplicationRecord
   has_many :documents, through: :disciplines
   has_many :doc_types, through: :disciplines
   has_many :cable_types, through: :disciplines
-  has_many :change_management_requests, 
-              class_name: "ChangeManagement::Request", 
+  has_many :change_management_requests,
+              class_name: "ChangeManagement::Request",
               dependent: :destroy
   has_many :locations, dependent: :destroy
-  
+  has_many :workflows, dependent: :destroy
+
   # === Scopes ===
   scope :ordered, -> { order(:code) }
 

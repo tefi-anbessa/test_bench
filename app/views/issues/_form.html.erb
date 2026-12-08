@@ -35,12 +35,31 @@
                 <!-- Document dropdown -->
                 <%= show_association(issue, :document) %>
 
-                <%= form_field(f, :code) %>
+                <%= form_field(f, :revision_code) %>
                 <%= form_field(f, :reason) %>
                 <% collection = options_for_select(
                       @source_formats.map  { |s| [[s.title, s.revision].join(" "), s.id] }) %>
                 <%= form_field(f, :source_format_id, type: :select, collection: collection, required: false) %>
-                
+                <% unless issue.persisted? %>
+                  <% strategy_collection = options_for_select(@compliance_strategy_steps.map { |s| [s.label, s.id] }) %>
+                  <%= form_field(f, :compliance_strategy_step_id, type: :select, collection: strategy_collection, required: true) %>
+                <% end %>
+
+                <% if @can_override_workflow %>
+                  <% if issue.persisted? && issue.transition_events.exists? %>
+                    <%= show_attribute(issue, :workflow, type: :association) %>
+                  <% else %>
+                    <% workflow_collection = options_for_select(@workflow_options.map { |w| [w.label, w.id] }) %>
+                    <%= form_field(f, :workflow_id, type: :select, collection: workflow_collection, required: false) %>
+                    <% if issue.compliance_strategy_step.present? %>
+                      <div class="mb-1 text-end">
+                        <%= link_to t('issues.form.clone_workflow_link'),
+                              workflow_path(issue.compliance_strategy_step.workflow), class: "small" %>
+                      </div>
+                    <% end %>
+                  <% end %>
+                <% end %>
+
               </div> <!-- end issue card body -->
             </div> <!-- end issue card -->
 

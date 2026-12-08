@@ -66,9 +66,24 @@
             </div>
 
             <div class="card-body">
-              <%= show_attribute(@issue, :code) %>
+              <%= show_attribute(@issue, :revision_code) %>
               <%= show_attribute(@issue, :reason) %>
               <%= show_attribute(@issue, :created_at, type: :date) %>
+              <% if @issue.compliance_strategy_step.present? %>
+                <div class="row mb-1">
+                  <div class="col-4 text-muted"><%= t('activerecord.attributes.issue.compliance_strategy_step_id') %>:</div>
+                  <div class="col-8"><%= @issue.compliance_strategy_step.label %></div>
+                </div>
+              <% end %>
+              <% if @issue.workflow.present? %>
+                <%= show_attribute(@issue, :workflow, type: :association) %>
+              <% end %>
+              <% if @issue.current_stage %>
+                <div class="row mb-1">
+                  <div class="col-4 text-muted"><%= t('show.current_stage') %>:</div>
+                  <div class="col-8"><%= @issue.current_stage.display_name %></div>
+                </div>
+              <% end %>
             </div>  <!-- temporary end inner card body -->
 
             <!-- Associations -->
@@ -80,6 +95,13 @@
               <%= show_association(@issue, :document) %>
               <%= show_association(@issue, :source_format) %>
             </div>  <!-- end inner card body -->
+
+            <% if @issue.current_stage %>
+              <div class="card-body p-3">
+                <%= render 'shared/transitions', issuable: @issue, transitions: @available_transitions %>
+                <%= render 'shared/transition_history', issuable: @issue, events: @issue.transition_events.order(:created_at) %>
+              </div>
+            <% end %>
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->
       </div> <!-- end justify-content-center -->

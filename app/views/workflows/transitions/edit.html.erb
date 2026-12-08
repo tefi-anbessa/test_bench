@@ -1,0 +1,4 @@
+<% provide(:title, t('.title')) %>
+<% provide(:header, t('.header', label: @transition.label)) %>
+<% provide(:button_text, t('actions.update')) %>
+<%= render "form", transition: @transition %>

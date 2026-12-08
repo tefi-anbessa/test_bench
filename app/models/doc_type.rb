@@ -20,6 +20,7 @@ class DocType < ApplicationRecord
   belongs_to :discipline
   has_one :project, through: :discipline
   has_many :documents, dependent: :destroy
+  belongs_to :compliance_strategy
 
   # === Scopes ===
 
@@ -28,6 +29,7 @@ class DocType < ApplicationRecord
   validates :name, presence: true, length: { maximum: 50 } 
 
   validates :code, uniqueness: { scope: :discipline_id }
+  validates :compliance_strategy, presence: true
 
   # === Callbacks ===
 

@@ -1,0 +1,29 @@
+# Default display names for the standard (project-less) Workflow catalog -
+# see en/en.workflow.yml for the full explanation. English placeholder
+# text below (per the project's i18n-parity rule: every locale needs
+# every key) - needs a real Chinese translation.
+cn:
+  workflow:
+    name:
+      simple_review: "Simple Review"
+      coordination_check: "Coordination Check"
+      formal_approval: "Formal Approval"
+      construction_issue: "Construction Issue"
+      as_built_capture: "As-Built Capture"
+    stage:
+      name:
+        draft: "Draft"
+        checking: "Checking"
+        approved: "Approved"
+        coordinated: "Coordinated"
+        lead_engineer_approval: "Lead Engineer Approval"
+        stage_approved: "Stage Approved"
+        issued_for_construction: "Issued for Construction"
+        verified: "Verified"
+    transition:
+      name:
+        submit_for_checking: "Submit for Checking"
+        approve: "Approve"
+        reject: "Reject"
+        submit_for_coordination: "Submit for Coordination"
+        submit_for_verification: "Submit for Verification"

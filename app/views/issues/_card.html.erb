@@ -11,9 +11,13 @@
   <div class="container-fluid">
     <%= nav_link(action: :show, record: issue) %>
 
-    <%= show_attribute(issue, :code) %>
+    <%= show_attribute(issue, :revision_code) %>
     <%= show_attribute(issue, :reason) %>
     <%= show_attribute(issue, :created_at, type: :date) %>
+    <div class="row mb-1">
+      <div class="col-4 text-muted"><%= t('activerecord.attributes.issue.compliance_strategy_step_id') %></div>
+      <div class="col-8"><%= issue.compliance_strategy_step&.label || '-' %></div>
+    </div>
     <div class="row mb-1">
       <div class="col-4 text-muted"><%= t('activerecord.models.source_format.one') %></div>
       <div class="col-8"><%= issue.source_format&.label || '-' %></div>

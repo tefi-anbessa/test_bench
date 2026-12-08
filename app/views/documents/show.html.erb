@@ -49,6 +49,15 @@
                 <% if @discipline && policy(Document.new(creation_discipline: @discipline)).new? %>
                   <%= nav_button(action: :new, record: @document, path: new_discipline_document_path(@discipline)) %>
                 <% end %>
+
+                <!-- Issue.new(document:), never @document.issues.build - the
+                     latter would leak an unsaved Issue into the
+                     already-loaded @document.issues collection the
+                     revision-history table below iterates over. -->
+                <% new_issue_probe = Issue.new(document: @document) %>
+                <% if policy(new_issue_probe).new? %>
+                  <%= nav_button(action: :new, record: new_issue_probe, path: new_document_issue_path(@document)) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@document).restore? %>

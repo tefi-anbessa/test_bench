@@ -35,9 +35,27 @@ en:
       issue:
         one: "Issue"
         other: "Issues"
-      source_format: 
+      source_format:
         one: "Source Format"
         other: "Source Formats"
+      workflow:
+        one: "Workflow"
+        other: "Workflows"
+      workflows/stage:
+        one: "Stage"
+        other: "Stages"
+      workflows/transition:
+        one: "Transition"
+        other: "Transitions"
+      workflows/transition_event:
+        one: "Transition Event"
+        other: "Transition Events"
+      compliance_strategy:
+        one: "Compliance Strategy"
+        other: "Compliance Strategies"
+      compliance_strategies/step:
+        one: "Milestone"
+        other: "Milestones"
       role:               "Role"
     attributes:
       enums:
@@ -206,9 +224,13 @@ en:
         code: "Code"
         name: "Type"
         description: "Description"
+        compliance_strategy_id: "Compliance Strategy"
+        compliance_strategy: "Compliance Strategy"
       issue:
         source_format_id: "Source Format"
-        code: "Code"
+        compliance_strategy_step_id: "Milestone"
+        workflow_id: "Workflow override"
+        revision_code: "Revision Code"
         reason: "Reason for Issue"
         created_at: "Created at"
       source_format:
@@ -217,6 +239,30 @@ en:
         file_extension: "File extension"
         revision: "Revision"
         notes: "Notes"
+      workflow:
+        name: "Name"
+        code: "Code"
+        project_id: "Project"
+        cloned_from_id: "Cloned from"
+        variant_reason: "Reason for this variant"
+      workflows/stage:
+        name: "Name"
+        position: "Position"
+        initial: "Initial Stage"
+        required_role: "Required Role"
+        discipline_code: "Discipline"
+      workflows/transition:
+        name: "Name"
+        comment_required: "Comment Required"
+        from_stage_id: "From Stage"
+        to_stage_id: "To Stage"
+      compliance_strategy:
+        name: "Name"
+        code: "Code"
+      compliance_strategies/step:
+        name: "Name"
+        position: "Position"
+        workflow_id: "Workflow"
       tag:
         discipline_id:    "Discipline"
         prefix:           "Prefix"
@@ -369,6 +415,10 @@ en:
           attributes:
             doc_type:
               discipline_mismatch: "does not belong to this discipline"
+        issue:
+          attributes:
+            workflow_id:
+              locked_after_start: "cannot be changed once the issue has started progressing"
       attributes:
         code:
           invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"

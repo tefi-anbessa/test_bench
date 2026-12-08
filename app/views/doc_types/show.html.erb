@@ -91,6 +91,9 @@
               <!-- Discipline card -->
               <%= show_association(@doc_type, :discipline) %>
 
+              <!-- Compliance strategy card -->
+              <%= show_association(@doc_type, :compliance_strategy) %>
+
               <!-- Children card -->
               <div class="row mb-1">
                 <%= render 'shared/children', parent: @doc_type, association: :documents, text_method: :title %>

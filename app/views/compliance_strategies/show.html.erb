@@ -1,0 +1,103 @@
+<% provide(:title, t('.title')) %>
+<div class="container mt-3" style="<%= container_styles(@swatch) %>">
+  <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+    <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+      <div class="row align-items-center">
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <% if policy(@compliance_strategy).index? %>
+              <%= nav_button(action: :index, path: compliance_strategies_path, record: @compliance_strategy) %>
+            <% end %>
+            <%= nav_button(action: :previous, record: @neighbours[0]) %>
+          </div>
+        </div>
+
+        <div class="col text-center">
+          <span class="badge fs-6" style="<%= badge_styles(@swatch) %>">
+            <%= t('.header', label: @compliance_strategy.label) %>
+          </span>
+        </div>
+
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <%= nav_button(action: :next, record: @neighbours[1]) %>
+            <div class="btn-group btn-group-sm">
+              <% if policy(@compliance_strategy).edit? %>
+                <%= nav_button(action: :edit, path: edit_compliance_strategy_path(@compliance_strategy), record: @compliance_strategy) %>
+              <% end %>
+              <% if policy(@compliance_strategy).destroy? %>
+                <%= nav_button(action: :delete, path: compliance_strategy_path(@compliance_strategy), record: @compliance_strategy) %>
+              <% end %>
+              <% if policy(@compliance_strategy).new? %>
+                <%= nav_button(action: :new, path: new_compliance_strategy_path, record: @compliance_strategy) %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body">
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+          <% if @compliance_strategy.locked_for_editing? %>
+            <div class="alert alert-info">
+              <%= t('compliance_strategies.locked_notice') %>
+            </div>
+          <% end %>
+
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= t('show.details', model: @compliance_strategy.model_name.human) %></h4>
+            </div>
+            <div class="card-body">
+              <%= show_attribute(@compliance_strategy, :name) %>
+              <%= show_attribute(@compliance_strategy, :code) %>
+            </div>
+          </div>
+
+          <!-- Steps -->
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1 d-flex justify-content-between align-items-center" style="<%= card_header_styles(@swatch) %>">
+              <h5 class="mb-0"><%= t('activerecord.models.compliance_strategies/step.other') %></h5>
+              <!-- ComplianceStrategies::Step.new(compliance_strategy: ...), not
+              @compliance_strategy.steps.build - build both creates and
+              appends to the already-loaded steps collection, which would
+              leak this throwaway unsaved record into the real list below. -->
+              <% if policy(ComplianceStrategies::Step.new(compliance_strategy: @compliance_strategy)).new? %>
+                <%= nav_button(action: :new, path: new_compliance_strategy_step_path(@compliance_strategy), record: ComplianceStrategies::Step.new) %>
+              <% end %>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <th><%= t('activerecord.attributes.compliance_strategies/step.position') %></th>
+                  <th><%= t('activerecord.attributes.compliance_strategies/step.name') %></th>
+                  <th><%= t('activerecord.attributes.compliance_strategies/step.workflow_id') %></th>
+                  <th width="100px"><%= t('table.links') %></th>
+                </thead>
+                <tbody>
+                  <% @compliance_strategy.steps.each do |step| %>
+                    <tr>
+                      <td><%= step.position %></td>
+                      <td><%= step.display_name %></td>
+                      <td><%= link_to step.workflow.label, step.workflow %></td>
+                      <td>
+                        <% if policy(step).edit? %>
+                          <%= nav_button(action: :edit, record: step, path: edit_step_path(step), icon_only: true) %>
+                        <% end %>
+                        <% if policy(step).destroy? %>
+                          <%= nav_button(action: :delete, record: step, path: step_path(step), icon_only: true) %>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

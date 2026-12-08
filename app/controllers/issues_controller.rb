@@ -3,7 +3,7 @@ class IssuesController < ApplicationController
   before_action :authenticate_user!
   before_action :require_project!, only: [ :new, :create, :edit, :update ]
   before_action :set_document, only: [ :index, :new, :create ]
-  before_action :set_issue, only: [ :show, :edit, :update, :destroy ]
+  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition ]
   before_action :set_swatch, only: [ :index, :show ]
 
   # GET /documents/:document_id/issues
@@ -22,18 +22,21 @@ class IssuesController < ApplicationController
   def show
     authorize @document
     @neighbours = Navigator.new(scope: @scope, record: @issue).neighbours
+    @available_transitions = Array(@issue.current_stage&.transitions).select do |transition|
+      policy_for([@issue, transition], Workflows::TransitionPolicy).perform?
+    end
   end
 
   # GET /documents/:document_id/issues/new
   def new
-    @issue = @document.issues.build
+    @issue = @document.issues.build(compliance_strategy_step: default_compliance_strategy_step)
     authorize @document
     setup_form
   end
 
   # POST /documents/:document_id/issues
   def create
-    @issue = @document.issues.build(issue_params)
+    @issue = @document.issues.build(create_params)
     authorize @document
 
     if @issue.save
@@ -51,14 +54,14 @@ class IssuesController < ApplicationController
 
   # GET /issues/1/edit
   def edit
-    authorize @document
+    authorize @issue
     setup_form
   end
 
   # PATCH/PUT /issues/1
   def update
-    authorize @document
-    if @issue.update(issue_params)
+    authorize @issue
+    if @issue.update(resource_params)
       flash[:success] = t('flash.update.notice', 
         resource_name: t('activerecord.models.issue.one'))
       set_swatch
@@ -69,6 +72,41 @@ class IssuesController < ApplicationController
       setup_form
       render :edit, status: :unprocessable_content 
     end
+  end
+
+  # POST /issues/1/transitions/1
+  def perform_transition
+    @transition = @issue.current_stage&.transitions&.find_by(id: params[:transition_id])
+    raise ApplicationController::ConflictError, :not_found if @transition.nil?
+    # Not a plain `authorize [@issue, @transition], ...` call - Pundit's
+    # NotAuthorizedError carries whatever record it's given straight into
+    # ApplicationController's shared rescue_from handler, which calls
+    # record.model_name on it (see app/controllers/application_controller.rb);
+    # an array record would raise NoMethodError there instead of a clean
+    # 403. policy_for (same "explicit policy class" helper used elsewhere
+    # in this controller base) does the check without raising, so the
+    # record handed to Pundit on failure can stay the plain @issue.
+    unless policy_for([@issue, @transition], Workflows::TransitionPolicy).perform?
+      raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: Workflows::TransitionPolicy)
+    end
+
+    event = @issue.transition_events.build(
+      transition: @transition,
+      user: current_user,
+      comment: params[:comment]
+    )
+    # event.save and the current_stage update must succeed or fail
+    # together - without the transaction, a raised update! after a
+    # successful event.save would leave a TransitionEvent on record for a
+    # move current_stage never actually reflects.
+    if ActiveRecord::Base.transaction { event.save && @issue.update!(current_stage: @transition.to_stage) }
+      flash[:success] = t('flash.transition.notice', transition: @transition.display_name)
+    elsif event.errors[:comment].any?
+      flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.display_name)
+    else
+      flash[:alert] = t('flash.transition.alert', transition: @transition.display_name)
+    end
+    redirect_to @issue
   end
 
   # DELETE /issues/1
@@ -110,11 +148,60 @@ class IssuesController < ApplicationController
 
     def setup_form
       @source_formats = policy_scope(SourceFormat).order(:vendor, :title, :revision)
+      @compliance_strategy_steps = @document.doc_type.compliance_strategy.steps
+      @can_override_workflow = policy(@issue).override_workflow?
+      @workflow_options = @can_override_workflow ? @issue.workflow_override_candidates : []
       set_swatch
     end
 
-    def issue_params
+    # The milestone select defaults to the next step after whichever one
+    # the document's other issues have already gone furthest with - a
+    # convenience, not enforced (see docs/ROLES_AND_PERMISSIONS.md and
+    # .claude/plans/workflow-engine.md - real projects need the exception
+    # of skipping ahead or redoing an earlier milestone sometimes).
+    def default_compliance_strategy_step
+      strategy = @document.doc_type.compliance_strategy
+      steps = strategy.steps
+      # Nothing stops an Issue's milestone from belonging to a different
+      # ComplianceStrategy than its document's own (see the compliance_strategy_step
+      # factory's comment) - only count prior issues actually on this strategy's
+      # sequence toward "furthest completed so far".
+      used_positions = @document.issues
+        .filter_map(&:compliance_strategy_step)
+        .select { |step| step.compliance_strategy_id == strategy.id }
+        .map(&:position)
+      return steps.first if used_positions.empty?
+      steps.where("position > ?", used_positions.max).first || steps.first
+    end
+
+    def create_params
       params.require(:issue)
-      .permit(:code, :reason, :source_format_id)
+      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id)
+      .merge(workflow_override_params)
+    end
+
+    # compliance_strategy_step_id is set once at creation and not changed
+    # on edit (attr_readonly on Issue - matches Document's
+    # create_params/resource_params split). workflow_id can still change on
+    # edit, until the issue starts progressing (see
+    # Issue#workflow_immutable_once_started).
+    def resource_params
+      params.require(:issue)
+      .permit(:revision_code, :reason, :source_format_id)
+      .merge(workflow_override_params)
+    end
+
+    # Only a data_controller/project_admin (or admin) may set or change the
+    # per-issue workflow override - see IssuePolicy#override_workflow?. Not
+    # exposed to an ordinary :designer at all, regardless of what the
+    # submitted params contain. @issue isn't built yet when this runs as
+    # part of #create - Issue.new(document:), never @document.issues.build,
+    # so this probe doesn't leak into an already-loaded @document.issues
+    # collection (see .claude/plans/workflow-engine.md's #build-leak note).
+    def workflow_override_params
+      return {} unless params[:issue]&.key?(:workflow_id)
+      probe = @issue || Issue.new(document: @document)
+      return {} unless policy(probe).override_workflow?
+      { workflow_id: params[:issue][:workflow_id].presence }
     end
 end

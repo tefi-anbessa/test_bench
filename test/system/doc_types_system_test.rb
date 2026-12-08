@@ -51,7 +51,7 @@ class DocTypesSystemTest < ApplicationSystemTestCase
   end
   
   def fill_in_model_specific_fields
-    # No special fields in doc types
+    find("select[name='doc_type[compliance_strategy_id]'] option[value='#{@resource.compliance_strategy_id}']").select_option
   end
 
   test "model specific test setup is valid" do

@@ -22,23 +22,46 @@
     <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
       <ul class="navbar-nav">
         <% if user_signed_in? %>
-            <% if policy(Role).index? %>
-              <li class="nav-item">
-                <%= link_to t('role', scope: 'activerecord.models').pluralize,
-                  roles_path,
-                  class: 'nav-link',
-                  aria: { label: t('role', scope: 'activerecord.models').pluralize } %>
-              </li>
-            <% end %>
+            <!-- Admin section: each item is included only if the current user's
+                 policy allows it, and the whole dropdown is hidden if none do. -->
+            <% admin_items = [] %>
+            <% admin_items << { label: t('role', scope: 'activerecord.models').pluralize, path: roles_path } if policy(Role).index? %>
+            <% admin_items << { label: t('activerecord.models.swatch.other'), path: swatches_path } if policy(Swatch).create? %>
+            <% show_workflow_group = policy(Workflow).index? || policy(ComplianceStrategy).index? %>
+            <% if admin_items.any? || show_workflow_group %>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle"
+                    href="#"
+                    data-bs-toggle="dropdown"
+                    id="admin-menu-btn"
+                    role="button"
+                    aria-expanded="false">
+                    <%= t('menu.admin') %>
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="admin-menu-btn">
+                  <% admin_items.each do |item| %>
+                    <li><%= link_to item[:label], item[:path], class: "dropdown-item" %></li>
+                  <% end %>
 
-            <% if policy(Swatch).create? %>
-              <li class="nav-item">
-                <%= link_to t('activerecord.models.swatch.other'),
-                  swatches_path,
-                  class: 'nav-link',
-                  aria: { label: t('activerecord.models.swatch.other') } %>
+                  <% if show_workflow_group %>
+                    <% if admin_items.any? %>
+                      <li><hr class="dropdown-divider"></li>
+                    <% end %>
+                    <li><h6 class="dropdown-header"><%= t('activerecord.models.workflow.one') %></h6></li>
+                    <% if policy(Workflow).index? %>
+                      <li><%= link_to t('activerecord.models.workflow.other'),
+                            workflows_path,
+                            class: "dropdown-item" %></li>
+                    <% end %>
+                    <% if policy(ComplianceStrategy).index? %>
+                      <li><%= link_to t('activerecord.models.compliance_strategy.other'),
+                            compliance_strategies_path,
+                            class: "dropdown-item" %></li>
+                    <% end %>
+                  <% end %>
+                </ul>
               </li>
-            <% end %>
+            <% end %> <!-- Admin section -->
 
             <!-- Project section -->
             <% if policy(Project).index? %> 

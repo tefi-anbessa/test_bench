@@ -1,0 +1,20 @@
+<!-- Expecting issuable, transitions to be passed in (transitions: the
+subset of issuable.current_stage.transitions the current user is
+authorized to fire - see IssuesController#show/Workflows::TransitionPolicy).
+One button per transition; a comment field appears inline when the
+transition requires one. -->
+<% if transitions.any? %>
+  <div class="d-flex flex-column gap-2 mb-2">
+    <% transitions.each do |transition| %>
+      <%= form_with url: perform_transition_issue_path(issuable, transition_id: transition.id), method: :post, local: true do |f| %>
+        <div class="d-flex align-items-start gap-2">
+          <% if transition.comment_required? %>
+            <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
+                  placeholder: t('show.transition_comment_placeholder') %>
+          <% end %>
+          <%= f.submit transition.display_name, class: "btn btn-sm btn-outline-primary text-nowrap" %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
