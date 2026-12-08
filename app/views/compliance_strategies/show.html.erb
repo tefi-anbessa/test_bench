@@ -81,7 +81,7 @@
                     <tr>
                       <td><%= step.position %></td>
                       <td><%= step.display_name %></td>
-                      <td><%= step.workflow.label %></td>
+                      <td><%= link_to step.workflow.label, step.workflow %></td>
                       <td>
                         <% if policy(step).edit? %>
                           <%= nav_button(action: :edit, record: step, path: edit_step_path(step), icon_only: true) %>

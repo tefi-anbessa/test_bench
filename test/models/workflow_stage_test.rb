@@ -41,6 +41,11 @@ class WorkflowStageTest < ActiveSupport::TestCase
     assert stage.valid?
   end
 
+  test "required_role also accepts an empty string, not just nil - the form's blank option submits one" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role: "")
+    assert stage.valid?
+  end
+
   test "discipline_code must be a standard discipline code when present" do
     stage = build(:workflow_stage, workflow: @workflow, discipline_code: "not_a_code")
     refute stage.valid?
@@ -54,6 +59,11 @@ class WorkflowStageTest < ActiveSupport::TestCase
 
   test "discipline_code is allowed to be blank - meaning the issuable's own discipline" do
     stage = build(:workflow_stage, workflow: @workflow, discipline_code: nil)
+    assert stage.valid?
+  end
+
+  test "discipline_code also accepts an empty string, not just nil - the form's blank option submits one" do
+    stage = build(:workflow_stage, workflow: @workflow, discipline_code: "")
     assert stage.valid?
   end
 

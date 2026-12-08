@@ -41,8 +41,12 @@ class Workflows::Stage < ApplicationRecord
 
   # === Validations ===
   validates :name, presence: true, length: { maximum: 50 }
-  validates :required_role, inclusion: { in: ->(_record) { Role.valid_roles_for(Discipline) } }, allow_nil: true
-  validates :discipline_code, inclusion: { in: ->(_record) { Discipline.standard_options.keys.map(&:to_s) } }, allow_nil: true
+  # allow_blank, not allow_nil - the form's optional selects submit "" for
+  # their blank option, not nil, so allow_nil alone rejected leaving either
+  # field unset from the UI (caught by a system test, not the model tests,
+  # which only ever exercised an explicit nil via Ruby).
+  validates :required_role, inclusion: { in: ->(_record) { Role.valid_roles_for(Discipline) } }, allow_blank: true
+  validates :discipline_code, inclusion: { in: ->(_record) { Discipline.standard_options.keys.map(&:to_s) } }, allow_blank: true
   validate :only_one_initial_stage_per_workflow
 
   # === Callbacks ===
