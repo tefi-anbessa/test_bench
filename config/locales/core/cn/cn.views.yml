@@ -332,6 +332,9 @@ cn:
     show:
       title: Issue
       header: 'Issue: %{label} (%{document})'
+    show_snapshot:
+      title: Snapshot
+      header: '%{transition} - %{date}'
     form:
       clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
   locations:

@@ -33,6 +33,18 @@
                 <%= form_field(f, :doc_type_id, type: :select, collection: collection, required: true, disabled: disable) %>
                 <%= form_field(f, :title) %>
                 <%= form_field(f, :notes, type: :text) %>
+
+                <!-- content_model only means anything for a
+                     data_snapshot-storage doc type (see
+                     DataSnapshotSource) - doc_type is itself a select in
+                     this same form, so which one applies isn't known
+                     until the form is submitted; shown unconditionally
+                     and left to validation (error_messages above) to
+                     catch a mismatched pick, rather than JS-driven
+                     show/hide. -->
+                <%= f.fields_for :data_snapshot_source do |ds| %>
+                  <%= form_field(ds, :content_model, type: :enum_translated, required: false, disabled: disable) %>
+                <% end %>
               </div> <!-- end document card body -->
             </div> <!-- end document card -->
 

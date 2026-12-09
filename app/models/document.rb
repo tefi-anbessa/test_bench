@@ -31,6 +31,13 @@ class Document < ApplicationRecord
   has_one :discipline, through: :doc_type
   has_one :project, through: :discipline
   has_many :issues, dependent: :destroy
+  # Only a :data_snapshot-storage document has one of these at all - see
+  # DataSnapshotSource and the presence/absence validations below.
+  # reject_if: :all_blank - the form's content_model select always submits
+  # something (even "no selection"), and the nested object must not get
+  # built from that alone for a :file doc type (which requires none).
+  has_one :data_snapshot_source, dependent: :destroy
+  accepts_nested_attributes_for :data_snapshot_source, reject_if: :all_blank
 
   # === Scopes ===
   # default_scope { order(:doc_number) }
@@ -38,6 +45,8 @@ class Document < ApplicationRecord
   # === Validations ===
   validates :title, presence: true, length: { maximum: 50 }
   validate :doc_type_matches_discipline
+  validates :data_snapshot_source, presence: true, if: -> { doc_type&.storage_type_data_snapshot? }
+  validates :data_snapshot_source, absence: true, if: -> { doc_type&.storage_type_file? }
 
   # === Callbacks ===
   around_create :set_document_number
@@ -79,6 +88,11 @@ class Document < ApplicationRecord
   def label
     doc_number
   end
+
+  # Which Exportable model (and class) this document's own data
+  # snapshots are drawn from - nil for a :file-storage document, which
+  # has no data_snapshot_source at all (see DataSnapshot.export_content).
+  delegate :content_model, :content_model_class, to: :data_snapshot_source, allow_nil: true
 
   # The most recent transition fired on any of this document's issues -
   # used to show the document's current snapshot content (see

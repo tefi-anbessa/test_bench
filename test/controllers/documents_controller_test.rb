@@ -45,13 +45,14 @@ class DocumentsControllerTest < ActionController::TestCase
 
     # Set the expected params for a valid create
     def create_params
-        { document: 
-          { 
-          title: 'Test Document', 
-          discipline_id: @discipline.id, 
+        { document:
+          {
+          title: 'Test Document',
+          discipline_id: @discipline.id,
           doc_type_id: @dt.id,
-          notes: 'Test document notes'
-          } 
+          notes: 'Test document notes',
+          data_snapshot_source_attributes: { content_model: "electrical_demand" }
+          }
         }
     end
 

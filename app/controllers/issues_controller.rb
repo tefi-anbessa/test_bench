@@ -3,8 +3,8 @@ class IssuesController < ApplicationController
   before_action :authenticate_user!
   before_action :require_project!, only: [ :new, :create, :edit, :update ]
   before_action :set_document, only: [ :index, :new, :create ]
-  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition ]
-  before_action :set_swatch, only: [ :index, :show ]
+  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition, :show_snapshot ]
+  before_action :set_swatch, only: [ :index, :show, :show_snapshot ]
 
   # GET /documents/:document_id/issues
   def index
@@ -132,6 +132,17 @@ class IssuesController < ApplicationController
       flash[:alert] = t('flash.transition.alert', transition: @transition.display_name)
     end
     redirect_to @issue
+  end
+
+  # GET /issues/1/transition_events/1/snapshot
+  # Read-only view of this one transition event's reconstructed content
+  # (see DataSnapshot.content_as_of) - only reachable for a :data_snapshot
+  # doc type; a :file doc type's history links straight to its attached
+  # file instead (see shared/_transition_history).
+  def show_snapshot
+    authorize @document, :show?
+    @transition_event = @issue.transition_events.find(params[:event_id])
+    @snapshot_content = DataSnapshot.content_as_of(@transition_event)
   end
 
   # DELETE /issues/1

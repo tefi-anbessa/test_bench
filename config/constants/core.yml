@@ -212,3 +212,6 @@ doc_type:
   storage_type:
     data_snapshot: 0
     file: 1
+data_snapshot_source:
+  content_model:
+    electrical_demand: 0

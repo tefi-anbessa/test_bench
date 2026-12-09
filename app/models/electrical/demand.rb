@@ -3,6 +3,7 @@ module Electrical
   class Demand < Base
     # === Mixins ===
     include PaperTrailHistory
+    include Exportable
 
     # === Constants ===
     # Enums
@@ -67,7 +68,35 @@ module Electrical
       SQL
     end
 
+    # Overrides Exportable's default (which assumes a direct or
+    # through: :tag discipline association) - a Demand only reaches its
+    # tag/discipline through its demandable, so it needs the same join
+    # #with_tags already uses elsewhere.
+    def self.export_scope(discipline)
+      with_tags.where(tags: { discipline_id: discipline.id }).order("electrical_demands.id")
+    end
+
     # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # .claude/plans/export-engine.md) - this load list's one real
+    # consumer so far is DataSnapshot.export_content.
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "service" => service,
+        "basis" => basis,
+        "config" => config,
+        "supply" => supply&.to_f,
+        "current" => current&.to_f,
+        "power" => power&.to_f,
+        "power_factor" => power_factor&.to_f,
+        "vector" => vector&.to_f,
+        "duty" => duty&.to_f,
+      }
+    end
+
     def tag
       # Deliberately always a fresh query, not demandable&.tag - a cached
       # association can go stale relative to the DB (e.g. after some other

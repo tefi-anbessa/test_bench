@@ -215,6 +215,10 @@ cn:
         storage_types:
           data_snapshot: "Data snapshot"
           file: "File"
+      data_snapshot_source:
+        content_model: "Content"
+        content_models:
+          electrical_demand: "Load list"
       issue:
         source_format_id: Source Format
         compliance_strategy_step_id: Milestone
@@ -409,6 +413,10 @@ cn:
           attributes:
             storage_type:
               locked_after_start: cannot be changed once any issue of this doc type has started progressing
+        data_snapshot_source:
+          attributes:
+            content_model:
+              locked_after_start: cannot be changed once any issue of this document has started progressing
         issue:
           attributes:
             workflow_id:

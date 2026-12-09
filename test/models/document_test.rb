@@ -46,6 +46,33 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal serial, doc.serial
   end
 
+  test "data_snapshot_source must be present for a data_snapshot doc type" do
+    @resource.data_snapshot_source = nil
+    refute @resource.valid?
+    assert_includes @resource.errors[:data_snapshot_source], I18n.t("errors.messages.blank")
+  end
+
+  test "data_snapshot_source must be absent for a file doc type" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    document = build(:document, doc_type: file_dt,
+      data_snapshot_source: build(:data_snapshot_source))
+
+    refute document.valid?
+    assert_includes document.errors[:data_snapshot_source], I18n.t("errors.messages.present")
+  end
+
+  test "content_model and content_model_class delegate to data_snapshot_source" do
+    assert_equal "electrical_demand", @resource.content_model
+    assert_equal Electrical::Demand, @resource.content_model_class
+  end
+
+  test "content_model is nil for a file doc type with no data_snapshot_source" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    document = create(:document, doc_type: file_dt)
+
+    assert_nil document.content_model
+  end
+
   test "issue_in_progress? is false when the document has no issues" do
     refute @resource.issue_in_progress?
   end

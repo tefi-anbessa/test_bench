@@ -79,6 +79,23 @@ class DataSnapshotTest < ActiveSupport::TestCase
     assert_equal terminal_content, DataSnapshot.content_as_of(event3)
   end
 
+  test "export_content returns the document's content_model class's exported rows for its discipline" do
+    # Electrical::LightCct's tag must belong to a discipline actually named
+    # "Electrical" (see Discipline#accepts_tagable_type?) - @issue's own
+    # document discipline is a plain, unnamed factory discipline, so this
+    # needs its own. A new project auto-creates every standard discipline
+    # (see the :project factory), "Electrical" among them.
+    electrical_discipline = create(:project).disciplines.find_by!(name: "Electrical")
+    document = create(:document, discipline: electrical_discipline)
+    demand = create(:electrical_demand,
+      demandable: create(:electrical_light_cct, discipline: electrical_discipline))
+    create(:electrical_demand, demandable: create(:electrical_light_cct)) # other discipline
+
+    content = DataSnapshot.export_content(document)
+
+    assert_equal [demand.export_row], content
+  end
+
   test "capture_for! stores a full snapshot only at the terminal transition" do
     event1 = fire(@transition1)
     refute DataSnapshot.capture_for!(event1).full_snapshot?

@@ -1,29 +1,20 @@
 <% document = object %>
-<%= render 'components/collapsible',
-  id: "issues",
-  title: t('issues.index.header', document: document.doc_number),
-  expanded: params[:issues_expanded] == '1',
-  header_class: 'py-1' do %>
-  
-    <div class="container-fluid">
-      <!-- Creating a new issue is a header-level action on Document's own
-           show page (see documents/show.html.erb), not buried inside this
-           collapsible - this card is read-only history. -->
-      <div class="table-responsive">
-        <table class="table table-sm table-striped">
-          <thead>
-            <th scope="col"><%= t("activerecord.attributes.issue.revision_code") %></th>
-            <th scope="col"><%= t("activerecord.attributes.issue.reason") %></th>
-            <th scope="col"><%= t("activerecord.attributes.issue.compliance_strategy_step_id") %></th>
-            <th scope="col"><%= t("activerecord.models.source_format.one") %></th>
-            <th scope="col" width="150px"><%= t('table.links')%></th>
-          </thead>
-          <tbody>
-            <% document.issues.each do |row| %>
-              <%= render 'issues/row', row: row %>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  <% end %>
+<!-- Creating a new issue is a header-level action on Document's own
+     show page (see documents/show.html.erb), not buried inside this
+     table - it's read-only history. -->
+<div class="table-responsive">
+  <table class="table table-sm table-striped">
+    <thead>
+      <th scope="col"><%= t("activerecord.attributes.issue.revision_code") %></th>
+      <th scope="col"><%= t("activerecord.attributes.issue.reason") %></th>
+      <th scope="col"><%= t("activerecord.attributes.issue.compliance_strategy_step_id") %></th>
+      <th scope="col"><%= t("activerecord.models.source_format.one") %></th>
+      <th scope="col" width="150px"><%= t('table.links')%></th>
+    </thead>
+    <tbody>
+      <% document.issues.each do |row| %>
+        <%= render 'issues/row', row: row %>
+      <% end %>
+    </tbody>
+  </table>
+</div>

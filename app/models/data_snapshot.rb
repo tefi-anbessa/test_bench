@@ -57,10 +57,17 @@ class DataSnapshot < ApplicationRecord
     end
   end
 
+  # The current content for a :data_snapshot document - whichever
+  # Exportable model its own DataSnapshotSource names (see
+  # Document#content_model_class), scoped to the document's discipline.
+  def self.export_content(document)
+    document.content_model_class.export_scope(document.discipline).map(&:export_row)
+  end
+
   private_class_method def self.capture_data_snapshot!(transition_event)
-    doc_type = transition_event.issuable.document.doc_type
+    document = transition_event.issuable.document
     full = transition_event.transition.to_stage.terminal?
-    content = doc_type.generate_snapshot_content(transition_event.issuable.document)
+    content = export_content(document)
     data = full ? content : diff(content_as_of(previous_event_for(transition_event)), content)
     create!(transition_event: transition_event, full_snapshot: full, data: data, schema_version: "1")
   end

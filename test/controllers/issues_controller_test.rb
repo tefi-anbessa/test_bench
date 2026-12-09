@@ -130,6 +130,18 @@ class IssuesControllerTest < ActionController::TestCase
     assert event2.data_snapshot.full_snapshot?
   end
 
+  test "show_snapshot renders a transition event's reconstructed content" do
+    transition = create(:workflow_transition, from_stage: @resource.current_stage,
+      to_stage: create(:workflow_stage, workflow: @resource.current_stage.workflow))
+    sign_in_and_set_project(@accredited_user, @project)
+    post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition.id }
+    event = @resource.reload.transition_events.order(:created_at).last
+
+    get :show_snapshot, params: { id: @resource.id, event_id: event.id }
+
+    assert_response :success
+  end
+
   test "firing a transition for a file-storage doc type with a new upload attaches it and the issue's own current file" do
     file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
     file_document = create(:document, doc_type: file_dt)

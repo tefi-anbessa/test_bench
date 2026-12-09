@@ -146,8 +146,29 @@ class DemandTest < ActiveSupport::TestCase
     assert_difference 'Electrical::Demand.count', -1 do
       @light_cct.destroy
     end
-    
+
     # Verify the specific demand was destroyed
     refute Electrical::Demand.exists?(@demand.id), "Demand with id #{@demand.id} should no longer exist"
+  end
+
+  # Exportable (see .claude/plans/export-engine.md and app/models/concerns/exportable.rb)
+  test "export_scope returns only demands whose tag belongs to the given discipline" do
+    other_demand = create(:electrical_demand, demandable: create(:electrical_light_cct))
+
+    scope = Electrical::Demand.export_scope(@discipline)
+
+    assert_includes scope, @demand
+    refute_includes scope, other_demand
+  end
+
+  test "export_row returns a stable id and the demand's exportable fields" do
+    row = @demand.export_row
+
+    assert_equal @demand.id, row["id"]
+    assert_equal @demand.full_tag, row["tag"]
+    assert_equal @demand.service, row["service"]
+    assert_equal @demand.basis, row["basis"]
+    assert_equal @demand.config, row["config"]
+    assert_equal @demand.power&.to_f, row["power"]
   end
 end

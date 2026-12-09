@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_08_072400) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_09_033055) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -123,6 +123,14 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_08_072400) do
     t.index ["compliance_strategy_id", "position"], name: "idx_on_compliance_strategy_id_position_14bf0d14b6", unique: true
     t.index ["compliance_strategy_id"], name: "index_compliance_strategy_steps_on_compliance_strategy_id"
     t.index ["workflow_id"], name: "index_compliance_strategy_steps_on_workflow_id"
+  end
+
+  create_table "data_snapshot_sources", force: :cascade do |t|
+    t.bigint "document_id", null: false
+    t.integer "content_model", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_data_snapshot_sources_on_document_id", unique: true
   end
 
   create_table "data_snapshots", force: :cascade do |t|
@@ -580,6 +588,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_08_072400) do
   add_foreign_key "cables", "cable_types"
   add_foreign_key "compliance_strategy_steps", "compliance_strategies"
   add_foreign_key "compliance_strategy_steps", "workflows"
+  add_foreign_key "data_snapshot_sources", "documents"
   add_foreign_key "data_snapshots", "workflow_transition_events", column: "transition_event_id"
   add_foreign_key "disciplines", "projects"
   add_foreign_key "disciplines", "swatches"

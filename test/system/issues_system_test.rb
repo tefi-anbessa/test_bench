@@ -22,9 +22,7 @@ class IssuesSystemTest < ApplicationSystemTestCase
     visit document_path(@document)
 
     # The New Issue action lives in the header action bar, not inside the
-    # collapsible revision-history card - it must be visible without
-    # expanding that card first.
-    assert_no_selector "#issues.show"
+    # always-present revision-history card below it.
     assert_link I18n.t("actions.new"), href: new_document_issue_path(@document)
 
     click_link I18n.t("actions.new"), href: new_document_issue_path(@document)
@@ -81,7 +79,6 @@ class IssuesSystemTest < ApplicationSystemTestCase
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
     visit document_path(@document)
 
-    find("#issues_header").click
     assert_text issue.revision_code
     assert_text issue.reason
     assert_text @milestone.label
@@ -129,7 +126,7 @@ class IssuesSystemTest < ApplicationSystemTestCase
       Rails.root.join("app/assets/images/HAL9000.jpg")
     click_button transition1.display_name
     assert_text stage2.display_name
-    find("#issue_transition_history_header").click
+    find(".transition-event-row", text: transition1.display_name).click
     assert_text I18n.t("show.download_file")
 
     check "file_unchanged"
@@ -147,7 +144,6 @@ class IssuesSystemTest < ApplicationSystemTestCase
     assert_no_link href: edit_issue_path(issue)
 
     visit document_path(@document)
-    find("#issues_header").click
     assert_no_link href: edit_issue_path(issue)
   end
 end
