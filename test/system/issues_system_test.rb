@@ -42,6 +42,38 @@ class IssuesSystemTest < ApplicationSystemTestCase
     assert_current_path issue_path(issue)
   end
 
+  test "creating an issue for a file-storage doc type requires an uploaded file" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+
+    sign_in @accredited_user
+    ApplicationController.any_instance.stubs(:current_project).returns(@project)
+    visit new_document_issue_path(file_document)
+
+    fill_in I18n.t("activerecord.attributes.issue.revision_code"), with: "A"
+    fill_in I18n.t("activerecord.attributes.issue.reason"), with: "Issued for Design"
+    select file_milestone.label, from: I18n.t("activerecord.attributes.issue.compliance_strategy_step_id")
+
+    assert_no_difference("Issue.count") do
+      click_button I18n.t("actions.create")
+      sleep 1.0 # Give database time to commit
+    end
+
+    # Re-fill the whole form rather than rely on the failed submission's
+    # re-render having retained these fields' prior values.
+    fill_in I18n.t("activerecord.attributes.issue.revision_code"), with: "A"
+    fill_in I18n.t("activerecord.attributes.issue.reason"), with: "Issued for Design"
+    select file_milestone.label, from: I18n.t("activerecord.attributes.issue.compliance_strategy_step_id")
+    attach_file I18n.t("activerecord.attributes.issue.file"),
+      Rails.root.join("app/assets/images/HAL9000.jpg")
+    assert_difference("Issue.count", 1) do
+      click_button I18n.t("actions.create")
+      sleep 1.0 # Give database time to commit
+    end
+    assert Issue.order(:created_at).last.file.attached?
+  end
+
   test "the revision-history table on the Document show page lists revision code, reason, and milestone" do
     issue = create(:issue, document: @document, compliance_strategy_step: @milestone,
       revision_code: "A", reason: "Issued for Design")
@@ -69,6 +101,40 @@ class IssuesSystemTest < ApplicationSystemTestCase
     click_button transition.display_name
     assert_text next_stage.display_name
     assert_text transition.display_name
+  end
+
+  test "firing a transition for a file-storage issue requires either a new upload or confirming the file is unchanged" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+    file_issue = create(:issue, document: file_document, compliance_strategy_step: file_milestone,
+      file: { io: File.open(Rails.root.join("app/assets/images/HAL9000.jpg")),
+              filename: "HAL9000.jpg", content_type: "image/jpeg" })
+    stage2 = create(:workflow_stage, workflow: file_issue.current_stage.workflow)
+    stage3 = create(:workflow_stage, workflow: file_issue.current_stage.workflow)
+    transition1 = create(:workflow_transition, name: "Submit for Checking",
+      from_stage: file_issue.current_stage, to_stage: stage2)
+    transition2 = create(:workflow_transition, name: "Approve", from_stage: stage2, to_stage: stage3)
+
+    sign_in @accredited_user
+    ApplicationController.any_instance.stubs(:current_project).returns(@project)
+    visit issue_path(file_issue)
+
+    # Firing with neither a new upload nor "unchanged" confirmed is rejected.
+    click_button transition1.display_name
+    assert_text I18n.t("flash.transition.alert_missing_file_decision", transition: transition1.name)
+    assert_text file_issue.current_stage.display_name
+
+    attach_file I18n.t("activerecord.attributes.issue.file"),
+      Rails.root.join("app/assets/images/HAL9000.jpg")
+    click_button transition1.display_name
+    assert_text stage2.display_name
+    find("#issue_transition_history_header").click
+    assert_text I18n.t("show.download_file")
+
+    check "file_unchanged"
+    click_button transition2.display_name
+    assert_text stage3.display_name
   end
 
   test "an issue becomes read-only once its workflow reaches a terminal stage" do

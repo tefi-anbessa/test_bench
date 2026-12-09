@@ -211,12 +211,17 @@ th:
         description: Description
         compliance_strategy_id: Compliance Strategy
         compliance_strategy: Compliance Strategy
+        storage_type: "Storage type"
+        storage_types:
+          data_snapshot: "Data snapshot"
+          file: "File"
       issue:
         source_format_id: Source Format
         compliance_strategy_step_id: Milestone
         workflow_id: Workflow override
         revision_code: Revision Code
         reason: Reason for Issue
+        file: File
         created_at: Created at
       source_format:
         vendor: Vendor
@@ -400,6 +405,10 @@ th:
           attributes:
             doc_type:
               discipline_mismatch: does not belong to this discipline
+        doc_type:
+          attributes:
+            storage_type:
+              locked_after_start: cannot be changed once any issue of this doc type has started progressing
         issue:
           attributes:
             workflow_id:

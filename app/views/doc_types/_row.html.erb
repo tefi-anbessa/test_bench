@@ -9,6 +9,7 @@
   <td><%= row.name || '-' %></td>
   <td><%= row.description || '-' %></td>
   <td><%= @document_counts ? @document_counts.fetch(row.id, 0) : row.documents.count %></td>
+  <td><%= index_attribute(row, :storage_type, type: :enum_translated) %></td>
   <td>
     <% perms = @permissions&.[](row.discipline_id) || permissions_for(row) %>
     <% if perms[:show] %>

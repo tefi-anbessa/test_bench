@@ -208,3 +208,7 @@ location:
     c4: 4
     c5: 5
     cx: 6
+doc_type:
+  storage_type:
+    data_snapshot: 0
+    file: 1

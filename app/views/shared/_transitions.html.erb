@@ -1,20 +1,53 @@
 <!-- Expecting issuable, transitions to be passed in (transitions: the
 subset of issuable.current_stage.transitions the current user is
 authorized to fire - see IssuesController#show/Workflows::TransitionPolicy).
-One button per transition; a comment field appears inline when the
-transition requires one. -->
+
+One shared form for every available transition, not one form per
+transition - the file/"unchanged" section below depends only on the
+document's own doc_type (storage_type_file?), which is identical for
+every transition on this issue, never on which one gets picked, so it's
+shown once rather than duplicated behind every button. Each transition
+still gets its own submit button; HTML5 formaction posts that specific
+button's click to its own transition URL from the one shared form,
+overriding the form's own default action.
+
+The comment field is shown once here too, whenever any available
+transition requires one - comment_required? genuinely can vary per
+transition (unlike storage_type_file?), so this is a minor, accepted
+simplification: an unused comment value submitted alongside a
+transition that doesn't require one is simply ignored, never enforced
+server-side for that transition. -->
 <% if transitions.any? %>
-  <div class="d-flex flex-column gap-2 mb-2">
-    <% transitions.each do |transition| %>
-      <%= form_with url: perform_transition_issue_path(issuable, transition_id: transition.id), method: :post, local: true do |f| %>
-        <div class="d-flex align-items-start gap-2">
-          <% if transition.comment_required? %>
-            <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
-                  placeholder: t('show.transition_comment_placeholder') %>
-          <% end %>
-          <%= f.submit transition.display_name, class: "btn btn-sm btn-outline-primary text-nowrap" %>
+  <% file_storage = issuable.document.doc_type.storage_type_file? %>
+  <%= form_with url: perform_transition_issue_path(issuable, transition_id: transitions.first.id), method: :post,
+        local: true, multipart: file_storage do |f| %>
+    <!-- A file field's native "Choose File"/filename control can't
+         shrink to fit alongside other controls in a narrow row the way
+         a button or checkbox can, so the file-storage case stacks
+         everything vertically instead of the plain comment-only case's
+         single horizontal row. -->
+    <div class="d-flex <%= file_storage ? 'flex-column' : 'align-items-start' %> gap-2 mb-2">
+      <% if transitions.any?(&:comment_required?) %>
+        <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
+              placeholder: t('show.transition_comment_placeholder') %>
+      <% end %>
+      <% if file_storage %>
+        <div>
+          <%= label_tag "snapshot_file", t('activerecord.attributes.issue.file'), class: "form-label mb-0 small" %>
+          <%= f.file_field :snapshot_file, class: "form-control form-control-sm" %>
+        </div>
+        <div class="form-check">
+          <%= check_box_tag "file_unchanged", "1", false, class: "form-check-input" %>
+          <%= label_tag "file_unchanged", t('show.transition_file_unchanged'), class: "form-check-label" %>
         </div>
       <% end %>
-    <% end %>
-  </div>
+      <div class="d-flex flex-wrap gap-2">
+        <% transitions.each do |transition| %>
+          <%= f.submit transition.display_name,
+                formaction: perform_transition_issue_path(issuable, transition_id: transition.id),
+                class: "btn btn-sm btn-outline-primary text-nowrap #{'align-self-start' if file_storage}" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
 <% end %>

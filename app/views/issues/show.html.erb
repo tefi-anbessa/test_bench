@@ -22,7 +22,7 @@
           <div class="d-flex flex-column align-items-center">
             <div class="mt-1">
               <span class="badge fs-6" style="<%= badge_styles(@swatch) %>">
-                <%= t('.header', label: @issue.label)%>
+                <%= t('.header', label: @issue.label, document: @issue.document.long_label)%>
               </span>
               <!-- Add descriptor here if available -->
             </div>

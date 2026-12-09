@@ -90,16 +90,39 @@ class IssuesController < ApplicationController
       raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: Workflows::TransitionPolicy)
     end
 
+    # Every transition on a :file-storage_type doc type needs an explicit
+    # answer about the file - a genuinely new upload, or a deliberate
+    # confirmation that it's unchanged - never a silent default either
+    # way (see .claude/plans/export-engine.md). Checked before building
+    # anything, unlike the comment_required? case below, since this
+    # applies to every transition on such a doc type, not a flag on the
+    # transition itself.
+    if file_decision_missing?
+      flash[:alert] = t('flash.transition.alert_missing_file_decision', transition: @transition.display_name)
+      return redirect_to @issue
+    end
+
     event = @issue.transition_events.build(
       transition: @transition,
       user: current_user,
       comment: params[:comment]
     )
-    # event.save and the current_stage update must succeed or fail
-    # together - without the transaction, a raised update! after a
-    # successful event.save would leave a TransitionEvent on record for a
-    # move current_stage never actually reflects.
-    if ActiveRecord::Base.transaction { event.save && @issue.update!(current_stage: @transition.to_stage) }
+    # event.save, the current_stage update, and the data/file snapshot
+    # capture must all succeed or fail together - without the
+    # transaction, a later step raising would leave an earlier one on
+    # record for a move that never actually completed.
+    success =
+      begin
+        ActiveRecord::Base.transaction do
+          event.save && @issue.update!(current_stage: @transition.to_stage) &&
+            DataSnapshot.capture_for!(event, file: params[:snapshot_file],
+              file_unchanged: params[:file_unchanged].present?)
+        end
+      rescue ActiveRecord::RecordInvalid
+        false
+      end
+
+    if success
       flash[:success] = t('flash.transition.notice', transition: @transition.display_name)
     elsif event.errors[:comment].any?
       flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.display_name)
@@ -124,6 +147,11 @@ class IssuesController < ApplicationController
   end
 
   private
+
+    def file_decision_missing?
+      @issue.document.doc_type.storage_type_file? &&
+        params[:snapshot_file].blank? && params[:file_unchanged].blank?
+    end
 
     def set_document
       @document = policy_scope(Document).find_by(id: params[:document_id])
@@ -176,7 +204,7 @@ class IssuesController < ApplicationController
 
     def create_params
       params.require(:issue)
-      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id)
+      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id, :file)
       .merge(workflow_override_params)
     end
 

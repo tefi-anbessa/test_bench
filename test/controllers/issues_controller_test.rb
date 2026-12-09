@@ -90,6 +90,84 @@ class IssuesControllerTest < ActionController::TestCase
     assert_equal I18n.t("flash.transition.alert_missing_comment", transition: transition.name), flash[:alert]
   end
 
+  test "firing a transition for a data_snapshot doc type captures a snapshot, full only at the terminal transition" do
+    stage2 = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    stage3 = create(:workflow_stage, workflow: @resource.current_stage.workflow)
+    transition1 = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: stage2)
+    transition2 = create(:workflow_transition, from_stage: stage2, to_stage: stage3)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_difference("DataSnapshot.count", 1) do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition1.id }
+    end
+    event1 = @resource.reload.transition_events.order(:created_at).last
+    refute event1.data_snapshot.full_snapshot?
+
+    assert_difference("DataSnapshot.count", 1) do
+      post :perform_transition, params: { document_id: @document.id, id: @resource.id, transition_id: transition2.id }
+    end
+    event2 = @resource.reload.transition_events.order(:created_at).last
+    assert event2.data_snapshot.full_snapshot?
+  end
+
+  test "firing a transition for a file-storage doc type with a new upload attaches it and the issue's own current file" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+    file_issue = create(:issue, document: file_document, compliance_strategy_step: file_milestone,
+      file: fixture_file_upload(Rails.root.join("app/assets/images/HAL9000.jpg"), "image/jpeg"))
+    next_stage = create(:workflow_stage, workflow: file_issue.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: file_issue.current_stage, to_stage: next_stage)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_difference("DataSnapshot.count", 1) do
+      post :perform_transition, params: { document_id: file_document.id, id: file_issue.id, transition_id: transition.id,
+        snapshot_file: fixture_file_upload(Rails.root.join("app/assets/images/HAL9000.jpg"), "image/jpeg") }
+    end
+    event = file_issue.reload.transition_events.order(:created_at).last
+    assert event.data_snapshot.file.attached?
+    refute event.data_snapshot.file_unchanged?
+    assert_equal event.data_snapshot.file.blob, file_issue.file.blob
+  end
+
+  test "firing a transition for a file-storage doc type with 'unchanged' confirmed references the existing file" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+    file_issue = create(:issue, document: file_document, compliance_strategy_step: file_milestone,
+      file: fixture_file_upload(Rails.root.join("app/assets/images/HAL9000.jpg"), "image/jpeg"))
+    original_blob = file_issue.file.blob
+    next_stage = create(:workflow_stage, workflow: file_issue.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: file_issue.current_stage, to_stage: next_stage)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_difference("DataSnapshot.count", 1) do
+      post :perform_transition, params: { document_id: file_document.id, id: file_issue.id, transition_id: transition.id,
+        file_unchanged: "1" }
+    end
+    event = file_issue.reload.transition_events.order(:created_at).last
+    assert event.data_snapshot.file_unchanged?
+    assert_equal original_blob, event.data_snapshot.file.blob
+    assert_equal original_blob, file_issue.file.blob
+  end
+
+  test "firing a transition for a file-storage doc type with neither an upload nor a confirmation is rejected" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+    file_issue = create(:issue, document: file_document, compliance_strategy_step: file_milestone,
+      file: fixture_file_upload(Rails.root.join("app/assets/images/HAL9000.jpg"), "image/jpeg"))
+    next_stage = create(:workflow_stage, workflow: file_issue.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: file_issue.current_stage, to_stage: next_stage)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_no_difference(["Workflows::TransitionEvent.count", "DataSnapshot.count"]) do
+      post :perform_transition, params: { document_id: file_document.id, id: file_issue.id, transition_id: transition.id }
+    end
+    assert_equal I18n.t("flash.transition.alert_missing_file_decision", transition: transition.name), flash[:alert]
+    assert_not_equal next_stage, file_issue.reload.current_stage
+  end
+
   # === Milestone default, workflow override (see .claude/plans/workflow-engine.md) ===
 
   test "the new form prefills the milestone after the one most recently used on this document" do
@@ -124,6 +202,27 @@ class IssuesControllerTest < ActionController::TestCase
       } }
     end
     assert_nil Issue.last.workflow
+  end
+
+  test "creating an issue for a file-storage doc type requires an uploaded file" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    file_milestone = create(:compliance_strategy_step, compliance_strategy: file_dt.compliance_strategy)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    assert_no_difference("Issue.count") do
+      post :create, params: { document_id: file_document.id, issue: {
+        revision_code: "F-1", reason: "Test", compliance_strategy_step_id: file_milestone.id
+      } }
+    end
+
+    assert_difference("Issue.count", 1) do
+      post :create, params: { document_id: file_document.id, issue: {
+        revision_code: "F-1", reason: "Test", compliance_strategy_step_id: file_milestone.id,
+        file: fixture_file_upload(Rails.root.join("app/assets/images/HAL9000.jpg"), "image/jpeg")
+      } }
+    end
+    assert Issue.last.file.attached?
   end
 
   private

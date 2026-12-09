@@ -77,6 +77,9 @@ km:
     transition_history: ប្រវត្តិការផ្លាស់ប្តូរដំណាក់កាល
     no_transition_history: មិនទាន់មានការផ្លាស់ប្តូរដំណាក់កាលត្រូវបានកត់ត្រានៅឡើយទេ
     transition_comment_placeholder: មតិយោបល់
+    transition_file_unchanged: No changes - file remains as issued
+    download_file: Download file
+    data_snapshot_captured: Data captured
   field:
     type:
       integer: integer
@@ -135,6 +138,7 @@ km:
       notice: "%{transition}បានបញ្ចប់ដោយជោគជ័យ។"
       alert: មិនអាចបញ្ចប់ %{transition} បានទេ។
       alert_missing_comment: "%{transition} ទាមទារឱ្យមានមតិយោបល់។"
+      alert_missing_file_decision: "%{transition} requires either a new file upload or confirmation that the file is unchanged."
     assigned:
       one: "%{count} %{resource_name} was successfully assigned."
       other: "%{count} %{resource_name} were successfully assigned."

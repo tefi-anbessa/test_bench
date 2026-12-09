@@ -48,6 +48,9 @@
           <%= f.search_field :description_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.doc_type.description") %>
+          <%= f.search_field :storage_type_cont,
+                class: "search_field",
+                placeholder: t("activerecord.attributes.doc_type.storage_type") %>
           <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
             <%== bs_icon('search') %>
           <% end %>

@@ -29,6 +29,17 @@ the change itself. -->
             <div class="col-12 text-muted ps-4"><%= event.comment %></div>
           </div>
         <% end %>
+        <% if event.data_snapshot&.file&.attached? %>
+          <div class="row mb-2">
+            <div class="col-12 ps-4">
+              <%= link_to t('show.download_file'), rails_blob_path(event.data_snapshot.file, disposition: "attachment") %>
+            </div>
+          </div>
+        <% elsif event.data_snapshot.present? %>
+          <div class="row mb-2">
+            <div class="col-12 text-muted ps-4"><%= t('show.data_snapshot_captured') %></div>
+          </div>
+        <% end %>
       <% end %>
     <% else %>
       <div class="text-muted"><%= t('show.no_transition_history') %></div>

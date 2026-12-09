@@ -30,6 +30,12 @@ class Issue < ApplicationRecord
   # lives here rather than anywhere shared in the catalog chain.
   belongs_to :workflow, optional: true
 
+  # The current, live file for a :file-storage_type DocType (see
+  # .claude/plans/export-engine.md) - set at creation, only ever replaced
+  # or reconfirmed afterward by firing a transition, never edited
+  # directly on this record outside those two paths.
+  has_one_attached :file
+
   # === Scopes ===
 
   # === Validations ===
@@ -42,6 +48,9 @@ class Issue < ApplicationRecord
   # only required going forward, not retroactively (see
   # docs/ROLES_AND_PERMISSIONS.md's Issue section on the pending rethink).
   validates :compliance_strategy_step, presence: true, on: :create
+  # Only a :file-storage_type DocType needs a file at all - a
+  # :data_snapshot one has no file to upload, ever (see DocType#storage_type).
+  validates :file, presence: true, on: :create, if: -> { document&.doc_type&.storage_type_file? }
   validate :workflow_belongs_to_own_project
   validate :workflow_immutable_once_started, on: :update
 

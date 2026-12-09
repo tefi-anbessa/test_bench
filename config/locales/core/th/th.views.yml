@@ -331,7 +331,7 @@ th:
       header: New Issue for %{document}
     show:
       title: Issue
-      header: 'Issue: %{label}'
+      header: 'Issue: %{label} (%{document})'
     form:
       clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
   locations:

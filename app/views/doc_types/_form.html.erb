@@ -28,14 +28,16 @@
               <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
                 <%= render 'shared/error_messages', object: f.object %>
 
-                <%= f.select :copy_from,
-                    options_for_select(
-                        @copy_from_selector.map { |doc_type|
-                          ["#{doc_type.code}: #{doc_type.name}", doc_type.id]
-                        }
-                    ),
-                    { include_blank: t('form.optional') },
-                    class: 'form-control form-control-sm' %>
+                <% unless doc_type.persisted? %>
+                  <%= f.select :copy_from,
+                      options_for_select(
+                          @copy_from_selector.map { |doc_type|
+                            ["#{doc_type.code}: #{doc_type.name}", doc_type.id]
+                          }
+                      ),
+                      { include_blank: t('form.optional') },
+                      class: 'form-control form-control-sm' %>
+                <% end %>
 
                 <%= f.text_field :code,
                         class: 'form-control form-control-sm',
@@ -57,6 +59,7 @@
                       @compliance_strategies.map { |s| [s.display_name, s.id] }, doc_type.compliance_strategy_id) %>
                 <%= form_field(f, :compliance_strategy_id, type: :select, collection: strategy_collection, required: true) %>
 
+                <%= form_field(f, :storage_type, type: :enum_translated, required: true) %>
               </div> <!-- end doc_type card body -->
             </div> <!-- end doc_type card -->
 

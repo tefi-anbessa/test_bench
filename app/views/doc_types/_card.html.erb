@@ -15,5 +15,6 @@
     <%= show_attribute(doc_type, :name) %>
     <%= show_attribute(doc_type, :description, type: :text) %>
     <%= show_attribute(doc_type, :compliance_strategy, type: :association) %>
+    <%= show_attribute(doc_type, :storage_type, type: :enum_translated) %>
   </div> <!-- end container-fluid -->
 <% end %>
