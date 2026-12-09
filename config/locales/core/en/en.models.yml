@@ -232,8 +232,6 @@ en:
           file: "File"
       data_snapshot_source:
         content_model: "Content"
-        content_models:
-          electrical_demand: "Load list"
       issue:
         source_format_id: "Source Format"
         compliance_strategy_step_id: "Milestone"

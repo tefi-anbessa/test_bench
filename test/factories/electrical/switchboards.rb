@@ -12,6 +12,7 @@ FactoryBot.define do
     # Default required attributes
     voltage_rating { '600/1000V' }  # Required field - use common voltage rating
     busbar_rating { 400 }           # Required field - common busbar rating in Amps
+    busbar_fault_rating { 10 }
     busbar_fault_duration { 0.5 }
     cable_entry { "Bottom" }
     incomer_protection { "Isolator 4P"}

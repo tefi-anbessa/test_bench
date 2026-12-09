@@ -21,6 +21,12 @@ class DataSnapshotSourceTest < ActiveSupport::TestCase
     assert_equal Electrical::Demand, @resource.content_model_class
   end
 
+  test "human_enum_name for content_model reuses the named Exportable class's own index page title" do
+    assert_equal "Load List", DataSnapshotSource.human_enum_name(:content_model, "electrical_demand")
+    assert_equal "Switchboards", DataSnapshotSource.human_enum_name(:content_model, "electrical_switchboard")
+    assert_equal "", DataSnapshotSource.human_enum_name(:content_model, nil)
+  end
+
   test "content_model can be changed before any issue of this document exists" do
     @resource.content_model = "electrical_demand"
     assert @resource.valid?
@@ -28,10 +34,10 @@ class DataSnapshotSourceTest < ActiveSupport::TestCase
 
   test "content_model cannot be changed once any issue of this document has started progressing" do
     create(:issue, document: @document)
-    # Only one valid content_model exists so far (see
-    # DataSnapshotSource::CONTENT_MODEL_CLASSES) - force the dirty flag
-    # directly via Rails' own public dirty-tracking API rather than
-    # reassigning to a second value that doesn't exist yet.
+    # Force the dirty flag directly via Rails' own public dirty-tracking
+    # API, rather than actually reassigning to the other valid
+    # content_model - the point here is the immutability guard firing on
+    # any change, not what it's changed to.
     @resource.content_model_will_change!
     refute @resource.valid?
     assert_includes @resource.errors[:content_model],

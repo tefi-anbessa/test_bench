@@ -18,11 +18,35 @@ class DataSnapshotSource < ApplicationRecord
   # own keys never need to collide with Ruby constant syntax (e.g. "::").
   CONTENT_MODEL_CLASSES = {
     "electrical_demand" => "Electrical::Demand",
+    "electrical_switchboard" => "Electrical::Switchboard",
   }.freeze
 
   # === Validations ===
   validates :content_model, presence: true
   validate :content_model_immutable_once_in_use
+
+  # === Class methods ===
+
+  # Overrides ApplicationRecord's default (activerecord.attributes.*.
+  # content_models.*) - a content_model value names exactly one Exportable
+  # class (see CONTENT_MODEL_CLASSES), and that class's own index page
+  # title already names "every record of this type" - exactly what's
+  # being exported - so there's nothing for a second, parallel per-value
+  # translation to add. Reuses that title rather than the plainer
+  # model_name.human(count: 2) because it's the one place the app already
+  # names this collection the way a user would recognize it (e.g. "Load
+  # List", not just "Loads") - at the cost of assuming every Exportable
+  # model has a real index view to borrow a title from. If a future
+  # model doesn't, this raises (missing translation) rather than silently
+  # falling back - a reasonable prompt to give it one.
+  def self.human_enum_name(enum_name, enum_value)
+    return super unless enum_name.to_s == "content_model"
+    return "" if enum_value.nil?
+    klass = CONTENT_MODEL_CLASSES.fetch(enum_value).constantize
+    parts = klass.model_name.i18n_key.to_s.split("/")
+    parts[-1] = parts[-1].pluralize
+    I18n.t("#{parts.join('.')}.index.title")
+  end
 
   # === Public methods ===
   def content_model_class

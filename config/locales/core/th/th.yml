@@ -74,7 +74,6 @@ th:
     unknown_user: system
     historical_banner: You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data.
     current_stage: Current stage
-    revision_history: Revision history
     transition_history: Transition history
     no_transition_history: No transitions recorded yet
     transition_comment_placeholder: Comment

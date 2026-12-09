@@ -52,7 +52,7 @@ class DocumentsSystemTest < ApplicationSystemTestCase
     # plain Document attribute) - the generic @new_fields-driven filler
     # can't name it, so it's filled in here instead (see
     # Document#data_snapshot_source and documents/_form.html.erb).
-    select I18n.t("activerecord.attributes.data_snapshot_source.content_models.electrical_demand"),
+    select I18n.t("electrical.demands.index.title"),
       from: "document[data_snapshot_source_attributes][content_model]"
   end
 

@@ -215,3 +215,4 @@ doc_type:
 data_snapshot_source:
   content_model:
     electrical_demand: 0
+    electrical_switchboard: 1

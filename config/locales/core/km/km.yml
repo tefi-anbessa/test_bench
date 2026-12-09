@@ -74,7 +74,6 @@ km:
     unknown_user: ប្រព័ន្ធ
     historical_banner: អ្នកកំពុងមើលទិន្នន័យអតីតកាលចាប់ពី %{date} ដែលបានកត់ត្រាដោយ %{user}។ នេះមិនមែនជាទិន្នន័យផ្ទាល់ទេ។
     current_stage: ដំណាក់កាលបច្ចុប្បន្ន
-    revision_history: Revision history
     transition_history: ប្រវត្តិការផ្លាស់ប្តូរដំណាក់កាល
     no_transition_history: មិនទាន់មានការផ្លាស់ប្តូរដំណាក់កាលត្រូវបានកត់ត្រានៅឡើយទេ
     transition_comment_placeholder: មតិយោបល់

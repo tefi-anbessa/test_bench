@@ -322,7 +322,7 @@ en:
   issues:
     index:
       title:            "Revision History"
-      header:           "Revision History for %{document}"
+      header:           "Revision History%{scope_text}"
     edit:
       title:            "Edit Issue"
       header:           "Edit Issue: %{label} (%{document})"

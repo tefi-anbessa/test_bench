@@ -10,12 +10,13 @@ module Exportable
   extend ActiveSupport::Concern
 
   class_methods do
-    # Every record of this model belonging to the given discipline.
-    # Default assumes a direct or through: :tag discipline association -
-    # true of every Tagable model. Override where that doesn't hold (e.g.
-    # Electrical::Demand, which only reaches discipline through its tag).
+    # Every record of this model belonging to the given discipline. Default
+    # assumes a #discipline association reachable by a plain #joins - true
+    # of every Tagable model (has_one :discipline, through: :tag). Override
+    # where that doesn't hold (e.g. Electrical::Demand, which only reaches
+    # discipline through its demandable's tag, not its own).
     def export_scope(discipline)
-      where(discipline: discipline)
+      joins(:discipline).where(disciplines: { id: discipline.id })
     end
   end
 
