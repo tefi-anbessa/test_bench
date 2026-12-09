@@ -46,6 +46,25 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal serial, doc.serial
   end
 
+  test "issue_in_progress? is false when the document has no issues" do
+    refute @resource.issue_in_progress?
+  end
+
+  test "issue_in_progress? is false once an issue has reached a terminal stage" do
+    # The compliance_strategy_step factory's default workflow is a single
+    # stage with no outgoing transitions - immediately terminal.
+    create(:issue, document: @resource)
+    refute @resource.issue_in_progress?
+  end
+
+  test "issue_in_progress? is true while an issue still has somewhere left to go" do
+    issue = create(:issue, document: @resource)
+    create(:workflow_transition, from_stage: issue.current_stage,
+      to_stage: create(:workflow_stage, workflow: issue.effective_workflow))
+
+    assert @resource.issue_in_progress?
+  end
+
   test "readonly attributes cannot be changed" do
     # discipline is derived through doc_type (see Document#discipline) - it
     # was never a directly settable attribute, so there's nothing readonly

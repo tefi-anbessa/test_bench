@@ -234,7 +234,7 @@ km:
       header: 'Edit Document: %{label}'
     new:
       title: New Document
-      header: New Document
+      header: New Document for %{scope_text}
     show:
       title: Document
       header: 'Document: %{label}'

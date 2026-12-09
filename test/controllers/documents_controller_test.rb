@@ -24,6 +24,23 @@ class DocumentsControllerTest < ActionController::TestCase
     @other_resource = create(:document, doc_type: @other_dt)
   end
 
+  test "show renders the current load list content for a data_snapshot doc type" do
+    demand = create(:electrical_demand, demandable: create(:electrical_light_cct, discipline: @discipline))
+    milestone = create(:compliance_strategy_step, compliance_strategy: @dt.compliance_strategy)
+    issue = create(:issue, document: @resource, compliance_strategy_step: milestone)
+    next_stage = create(:workflow_stage, workflow: issue.current_stage.workflow)
+    transition = create(:workflow_transition, from_stage: issue.current_stage, to_stage: next_stage)
+    event = issue.transition_events.create!(transition: transition, user: @accredited_user)
+    issue.update!(current_stage: next_stage)
+    DataSnapshot.capture_for!(event)
+    sign_in_and_set_project(@accredited_user, @project)
+
+    get :show, params: { id: @resource.id }
+
+    assert_response :success
+    assert_includes @response.body, demand.full_tag
+  end
+
   private
 
     # Set the expected params for a valid create

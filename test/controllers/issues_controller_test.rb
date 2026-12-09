@@ -90,6 +90,26 @@ class IssuesControllerTest < ActionController::TestCase
     assert_equal I18n.t("flash.transition.alert_missing_comment", transition: transition.name), flash[:alert]
   end
 
+  test "new defaults source_format to the Internal placeholder for a data_snapshot doc type" do
+    internal = create(:source_format, title: "Internal")
+    sign_in_and_set_project(@accredited_user, @project)
+
+    get :new, params: { document_id: @document.id }
+
+    assert_equal internal, assigns(:issue).source_format
+  end
+
+  test "new leaves source_format unset for a file doc type" do
+    file_dt = create(:doc_type, discipline: @discipline, storage_type: :file)
+    file_document = create(:document, doc_type: file_dt)
+    create(:source_format, title: "Internal")
+    sign_in_and_set_project(@accredited_user, @project)
+
+    get :new, params: { document_id: file_document.id }
+
+    assert_nil assigns(:issue).source_format
+  end
+
   test "firing a transition for a data_snapshot doc type captures a snapshot, full only at the terminal transition" do
     stage2 = create(:workflow_stage, workflow: @resource.current_stage.workflow)
     stage3 = create(:workflow_stage, workflow: @resource.current_stage.workflow)

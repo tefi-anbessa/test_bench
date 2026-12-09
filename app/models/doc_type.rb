@@ -64,12 +64,30 @@ class DocType < ApplicationRecord
     "#{discipline.code}: #{code}"
   end
 
-  # Placeholder - a real per-DocType generator (e.g. a live load list) is
-  # future work (see .claude/plans/export-engine.md). This exists so the
-  # snapshot/diff/replay mechanism it drives can be built and tested
-  # end-to-end now.
+  # First real content generator (see .claude/plans/export-engine.md) -
+  # the discipline's current load list: every Electrical::Demand whose
+  # tag belongs to this document's discipline. Every other DocType still
+  # has no generator of its own; wiring one up for a different kind of
+  # document is separate future work.
   def generate_snapshot_content(document)
-    []
+    Electrical::Demand.with_tags
+      .where(tags: { discipline_id: document.discipline.id })
+      .order("electrical_demands.id")
+      .map do |demand|
+        {
+          "id" => demand.id,
+          "tag" => demand.full_tag,
+          "service" => demand.service,
+          "basis" => demand.basis,
+          "config" => demand.config,
+          "supply" => demand.supply&.to_f,
+          "current" => demand.current&.to_f,
+          "power" => demand.power&.to_f,
+          "power_factor" => demand.power_factor&.to_f,
+          "vector" => demand.vector&.to_f,
+          "duty" => demand.duty&.to_f,
+        }
+      end
   end
 
   private

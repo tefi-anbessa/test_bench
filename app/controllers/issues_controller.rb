@@ -29,7 +29,9 @@ class IssuesController < ApplicationController
 
   # GET /documents/:document_id/issues/new
   def new
-    @issue = @document.issues.build(compliance_strategy_step: default_compliance_strategy_step)
+    @issue = @document.issues.build(
+      compliance_strategy_step: default_compliance_strategy_step,
+      source_format: default_source_format)
     authorize @document
     setup_form
   end
@@ -200,6 +202,16 @@ class IssuesController < ApplicationController
         .map(&:position)
       return steps.first if used_positions.empty?
       steps.where("position > ?", used_positions.max).first || steps.first
+    end
+
+    # For a data_snapshot DocType, source_format is irrelevant (it
+    # describes an uploaded file's authoring application - see
+    # SourceFormat - and a data_snapshot Issue has no file). Defaults the
+    # new form's select to the "Internal" placeholder row instead of
+    # leaving the user to pick a meaningless one.
+    def default_source_format
+      return nil unless @document.doc_type.storage_type_data_snapshot?
+      SourceFormat.find_by(title: "Internal")
     end
 
     def create_params

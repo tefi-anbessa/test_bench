@@ -80,6 +80,24 @@ class Document < ApplicationRecord
     doc_number
   end
 
+  # The most recent transition fired on any of this document's issues -
+  # used to show the document's current snapshot content (see
+  # DataSnapshot.content_as_of and .claude/plans/export-engine.md).
+  def latest_transition_event
+    Workflows::TransitionEvent.where(issuable_type: "Issue", issuable_id: issues.select(:id))
+      .order(created_at: :desc).first
+  end
+
+  # Whether any of this document's issues still has somewhere left to go
+  # in its workflow (see Workflows::Stage#terminal?) - a new revision
+  # shouldn't be started while an existing one is still in progress. An
+  # issue with no current_stage at all (no workflow - pre-feature data,
+  # or one never given a milestone) doesn't count as in progress; a join
+  # on current_stage already excludes it.
+  def issue_in_progress?
+    issues.joins(current_stage: :transitions).exists?
+  end
+
   def long_label
     # Document number already includes discipline.code
     doc_number

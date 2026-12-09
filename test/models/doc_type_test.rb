@@ -34,8 +34,23 @@ class DocTypeTest < ActiveSupport::TestCase
       I18n.t("activerecord.errors.models.doc_type.attributes.storage_type.locked_after_start")
   end
 
-  test "generate_snapshot_content is a placeholder that returns no content" do
+  test "generate_snapshot_content returns the discipline's load list" do
     document = create(:document, doc_type: @resource)
+    demand = create(:electrical_demand,
+      demandable: create(:electrical_light_cct, discipline: @discipline))
+
+    content = @resource.generate_snapshot_content(document)
+
+    assert_equal 1, content.size
+    row = content.first
+    assert_equal demand.id, row["id"]
+    assert_equal demand.full_tag, row["tag"]
+  end
+
+  test "generate_snapshot_content excludes load list entries from other disciplines" do
+    document = create(:document, doc_type: @resource)
+    create(:electrical_demand, demandable: create(:electrical_light_cct))
+
     assert_equal [], @resource.generate_snapshot_content(document)
   end
 

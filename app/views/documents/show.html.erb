@@ -51,7 +51,7 @@
                      already-loaded @document.issues collection the
                      revision-history table below iterates over. -->
                 <% new_issue_probe = Issue.new(document: @document) %>
-                <% if policy(new_issue_probe).new? %>
+                <% if !@document.issue_in_progress? && policy(new_issue_probe).new? %>
                   <%= nav_button(action: :new, record: new_issue_probe, path: new_document_issue_path(@document)) %>
                 <% end %>
 
@@ -105,6 +105,22 @@
                 <%= render 'shared/versions', record: @document, versions: @versions %>
               </div>
             </div>  <!-- end inner card body -->
+
+            <!-- Snapshot content - placeholder presentation (see
+                 .claude/plans/export-engine.md, driver 1 is the real,
+                 deferred presentation layer) of the reconstructed content
+                 as of the most recent transition on any of this
+                 document's issues. Only :data_snapshot DocTypes have
+                 content here - a :file DocType's history is a file, not
+                 data. -->
+            <% if @document.doc_type.storage_type_data_snapshot? %>
+              <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+                <h4 class="mb-0"><%= t('show.snapshot_content') %></h4>
+              </div>
+              <div class="card-body p-3">
+                <pre><%= JSON.pretty_generate(DataSnapshot.content_as_of(@document.latest_transition_event)) %></pre>
+              </div>
+            <% end %>
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->
       </div> <!-- end justify-content-center -->

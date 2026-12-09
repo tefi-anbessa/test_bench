@@ -80,6 +80,7 @@ th:
     transition_file_unchanged: No changes - file remains as issued
     download_file: Download file
     data_snapshot_captured: Data captured
+    snapshot_content: Snapshot content
   field:
     type:
       integer: integer
