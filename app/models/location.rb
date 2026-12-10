@@ -3,6 +3,7 @@ class Location < ApplicationRecord
   # === Mixins ===
     include Hierarchical
     include PaperTrailHistory
+    include Exportable
 
   # === Constants ===
     # Fixed single nesting - see NestedResourcesController#nesting.
@@ -42,6 +43,14 @@ class Location < ApplicationRecord
     "locations.name ASC"
   end
 
+  # Overrides Exportable's default (which assumes a #discipline
+  # association) - a Location belongs directly to a project, not any one
+  # discipline, so every discipline in that project shares the same set
+  # of locations. Only #discipline.project is actually used.
+  def self.export_scope(discipline)
+    where(project: discipline.project)
+  end
+
   # === Public methods ===
   def label
     name
@@ -49,6 +58,23 @@ class Location < ApplicationRecord
 
   def long_label
     "#{project.code} - #{name}"
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb). Location has no tag of its own,
+  # so there's no "tag" key here - #parent carries the hierarchy context
+  # a flat location export still needs.
+  def export_row
+    {
+      "id" => id,
+      "name" => name,
+      "parent" => parent&.label,
+      "exposure" => exposure,
+      "exposure_notes" => exposure_notes,
+      "corrosivity" => corrosivity,
+      "corrosivity_notes" => corrosivity_notes,
+      "description" => description,
+    }
   end
 
   protected

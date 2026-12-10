@@ -6,10 +6,10 @@ FactoryBot.define do
 
     # Attributes
     sequence(:name) { |n| "Location Name#{n}" }
-    description { nil }
+    description { Faker::Lorem.paragraph(sentence_count: 2) }
     exposure { "other" }
-    exposure_notes { nil }
+    exposure_notes { Faker::Lorem.sentence }
     corrosivity { "other" }
-    corrosivity_notes { nil }
+    corrosivity_notes { Faker::Lorem.sentence }
   end
 end

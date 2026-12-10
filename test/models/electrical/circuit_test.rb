@@ -1,6 +1,20 @@
 require "test_helper"
+require 'helpers/model_test_macros'
 
 class CircuitTest < ActiveSupport::TestCase
+  include ModelTestMacros
+
+  # Overrides for the test_export_scope/test_export_row macros (see
+  # test/helpers/model_test_macros.rb) - Circuit isn't a Tagable model,
+  # so it has no @resource/@resource_discipline from setup_common_test_data.
+  def export_resource
+    @circuit
+  end
+
+  def export_discipline
+    @discipline
+  end
+
   def setup
     @project = create(:project)
     @discipline = @project.disciplines.find_by(name: "Electrical")
@@ -128,4 +142,10 @@ class CircuitTest < ActiveSupport::TestCase
     assert_equal "#01", circuit.label
     assert_equal "EX0005Y #01", circuit.long_label
   end
+
+  # Exportable (see app/models/concerns/exportable.rb). "tag" is the
+  # switchboard's own full_tag, shared by every circuit on it - see
+  # Circuit#full_tag's delegation.
+  test_export_scope
+  test_export_row(:serial, :phase, :device, :poles, :curve, :rating, :elcb, :contactor, :notes)
 end

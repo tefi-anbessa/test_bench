@@ -5,6 +5,7 @@
 exportable:
   # Core (shared by more than one discipline's module)
   - Cable
+  - Location
   # Instrument
   - Instrument::PressureTransmitter
   - Instrument::PressureGauge
@@ -15,3 +16,4 @@ exportable:
   - Electrical::Motor
   - Electrical::SocketCct
   - Electrical::LightCct
+  - Electrical::Circuit
