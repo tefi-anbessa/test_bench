@@ -27,5 +27,9 @@ module Electrical
       assert_respond_to @resource, :light_fitting_type
       assert_respond_to @resource, :general?
     end
+
+    # Exportable (see app/models/concerns/exportable.rb)
+    test_export_scope
+    test_export_row(:light_fitting_type, :quantity, :notes)
   end
 end

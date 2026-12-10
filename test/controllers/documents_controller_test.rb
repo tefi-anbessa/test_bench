@@ -51,7 +51,7 @@ class DocumentsControllerTest < ActionController::TestCase
           discipline_id: @discipline.id,
           doc_type_id: @dt.id,
           notes: 'Test document notes',
-          data_snapshot_source_attributes: { content_model: "electrical_demand" }
+          data_snapshot_source_attributes: { content_model: "Electrical::Demand" }
           }
         }
     end

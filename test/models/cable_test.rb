@@ -167,6 +167,30 @@ class CableTest < ActiveSupport::TestCase
     assert_equal cable, cable.prev  # Returns self when there's no tag
   end
 
+  # Exportable (see app/models/concerns/exportable.rb)
+  test_export_scope
+
+  test "export_row returns a stable id and the cable's exportable fields" do
+    swbd = create(:electrical_switchboard, discipline: @resource_discipline)
+    circuit = swbd.circuits.create(serial: 1)
+    @cable.from = circuit
+    @cable.save!
+
+    row = @cable.export_row
+
+    assert_equal @cable.id, row["id"]
+    assert_equal @cable.full_tag, row["tag"]
+    assert_equal @cable.cable_type.label, row["cable_type"]
+    assert_equal @cable.route_length&.to_f, row["route_length"]
+    assert_equal @cable.vertical_allowance&.to_f, row["vertical_allowance"]
+    assert_equal @cable.termination_allowance&.to_f, row["termination_allowance"]
+    assert_equal @cable.start_mark, row["start_mark"]
+    assert_equal @cable.end_mark, row["end_mark"]
+    assert_equal circuit.label, row["from"]
+    assert_nil row["to"]
+    assert_equal @cable.notes, row["notes"]
+  end
+
   private
 
     # Mirrors TagablesController#set_tagable's @scope, the actual scope the

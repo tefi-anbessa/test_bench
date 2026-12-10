@@ -17,18 +17,29 @@ class DataSnapshotSourceTest < ActiveSupport::TestCase
     assert_includes @resource.errors[:content_model], I18n.t("errors.messages.blank")
   end
 
-  test "content_model_class resolves the enum value to its real class" do
+  test "content_model must be one of the registered Exportable classes" do
+    @resource.content_model = "Electrical::Circuit"
+    refute @resource.valid?
+    assert_includes @resource.errors[:content_model], I18n.t("errors.messages.inclusion")
+  end
+
+  test "content_model_class resolves the stored class name to its real class" do
     assert_equal Electrical::Demand, @resource.content_model_class
   end
 
-  test "human_enum_name for content_model reuses the named Exportable class's own index page title" do
-    assert_equal "Load List", DataSnapshotSource.human_enum_name(:content_model, "electrical_demand")
-    assert_equal "Switchboards", DataSnapshotSource.human_enum_name(:content_model, "electrical_switchboard")
-    assert_equal "", DataSnapshotSource.human_enum_name(:content_model, nil)
+  test "content_model_label reuses the named Exportable class's own index page title" do
+    assert_equal "Load List", DataSnapshotSource.content_model_label("Electrical::Demand")
+    assert_equal "Switchboards", DataSnapshotSource.content_model_label("Electrical::Switchboard")
+    assert_equal "", DataSnapshotSource.content_model_label(nil)
+  end
+
+  test "content_model_options pairs every registered class with its label" do
+    assert_includes DataSnapshotSource.content_model_options, ["Load List", "Electrical::Demand"]
+    assert_includes DataSnapshotSource.content_model_options, ["Switchboards", "Electrical::Switchboard"]
   end
 
   test "content_model can be changed before any issue of this document exists" do
-    @resource.content_model = "electrical_demand"
+    @resource.content_model = "Electrical::Switchboard"
     assert @resource.valid?
   end
 

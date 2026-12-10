@@ -119,35 +119,13 @@ module Electrical
       assert_nil cable.reload.from_id
     end
 
-    # Exportable (see .claude/plans/export-engine.md and app/models/concerns/exportable.rb)
-    test "export_scope returns only switchboards belonging to the given discipline" do
-      other_switchboard = create(:electrical_switchboard)
-
-      scope = Electrical::Switchboard.export_scope(@resource_discipline)
-
-      assert_includes scope, @resource
-      assert_includes scope, @resource2
-      refute_includes scope, other_switchboard
-    end
-
-    test "export_row returns a stable id and the switchboard's exportable fields" do
-      row = @resource.export_row
-
-      assert_equal @resource.id, row["id"]
-      assert_equal @resource.full_tag, row["tag"]
-      assert_equal @resource.voltage_rating, row["voltage_rating"]
-      assert_equal @resource.busbar_rating, row["busbar_rating"]
-      assert_equal @resource.busbar_fault_rating, row["busbar_fault_rating"]
-      assert_equal @resource.busbar_fault_duration, row["busbar_fault_duration"]
-      assert_equal @resource.ingress_protection, row["ingress_protection"]
-      assert_equal @resource.circuits.count, row["circuit_count"]
-      assert_equal @resource.cable_entry, row["cable_entry"]
-      assert_equal @resource.incomer_protection, row["incomer_protection"]
-      assert_equal @resource.metering, row["metering"]
-      assert_equal @resource.neutral_bar_connections, row["neutral_bar_connections"]
-      assert_equal @resource.earth_bar_connections, row["earth_bar_connections"]
-      assert_equal @resource.notes, row["notes"]
-    end
+    # Exportable (see app/models/concerns/exportable.rb). circuit_count has
+    # no matching attribute (it's derived from #circuits.count), so it's
+    # covered separately below instead of via test_export_row.
+    test_export_scope
+    test_export_row(:voltage_rating, :busbar_rating, :busbar_fault_rating, :busbar_fault_duration,
+      :ingress_protection, :cable_entry, :incomer_protection, :metering,
+      :neutral_bar_connections, :earth_bar_connections, :notes)
 
     test "export_row's circuit_count reflects the switchboard's actual number of circuits" do
       assert_equal 1, @resource.export_row["circuit_count"]

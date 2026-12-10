@@ -21,5 +21,9 @@ module Electrical
       refute @resource.valid?
       assert_includes @resource.errors[:quantity], I18n.t("errors.messages.greater_than", count: 0)
     end
+
+    # Exportable (see app/models/concerns/exportable.rb)
+    test_export_scope
+    test_export_row(:socket_type, :quantity, :notes)
   end
 end

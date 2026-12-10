@@ -62,7 +62,7 @@ class DocumentTest < ActiveSupport::TestCase
   end
 
   test "content_model and content_model_class delegate to data_snapshot_source" do
-    assert_equal "electrical_demand", @resource.content_model
+    assert_equal "Electrical::Demand", @resource.content_model
     assert_equal Electrical::Demand, @resource.content_model_class
   end
 

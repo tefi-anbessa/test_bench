@@ -42,8 +42,11 @@
                      and left to validation (error_messages above) to
                      catch a mismatched pick, rather than JS-driven
                      show/hide. -->
+                <% content_model_collection = options_for_select(DataSnapshotSource.content_model_options,
+                    selected: document&.data_snapshot_source&.content_model) %>
                 <%= f.fields_for :data_snapshot_source do |ds| %>
-                  <%= form_field(ds, :content_model, type: :enum_translated, required: false, disabled: disable) %>
+                  <%= form_field(ds, :content_model, type: :select, collection: content_model_collection,
+                        required: false, disabled: disable) %>
                 <% end %>
               </div> <!-- end document card body -->
             </div> <!-- end document card -->

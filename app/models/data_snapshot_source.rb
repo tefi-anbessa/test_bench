@@ -6,51 +6,42 @@
 # - out of Document's own table. Exists only for a :data_snapshot-storage
 # Document; a :file one has nothing extra to carry here at all (see
 # Document#data_snapshot_source and #data_snapshot_source_matches_storage_type).
+#
+# content_model stores the Exportable class's own name directly (e.g.
+# "Electrical::Demand"), validated against the growing config/constants/
+# exportable.yml registry - the same shape Tag#tagable_type already uses
+# for the same kind of problem (see Constants.tagable) - rather than an
+# integer enum plus a hand-maintained key => class name hash. A class name
+# is itself a stable identifier here; it would only break if a model were
+# ever renamed, same risk any polymorphic_type column already carries.
 class DataSnapshotSource < ApplicationRecord
   # === Associations ===
   belongs_to :document
 
-  # === Constants ===
-  enum :content_model, Constants.data_snapshot_source.content_model.to_h, prefix: true
-
-  # The actual Exportable class a given content_model enum value names -
-  # kept here (not inferred from the enum value itself) so the enum's
-  # own keys never need to collide with Ruby constant syntax (e.g. "::").
-  CONTENT_MODEL_CLASSES = {
-    "electrical_demand" => "Electrical::Demand",
-    "electrical_switchboard" => "Electrical::Switchboard",
-  }.freeze
-
   # === Validations ===
-  validates :content_model, presence: true
+  validates :content_model, presence: true, inclusion: { in: Constants.exportable }
   validate :content_model_immutable_once_in_use
 
   # === Class methods ===
 
-  # Overrides ApplicationRecord's default (activerecord.attributes.*.
-  # content_models.*) - a content_model value names exactly one Exportable
-  # class (see CONTENT_MODEL_CLASSES), and that class's own index page
-  # title already names "every record of this type" - exactly what's
-  # being exported - so there's nothing for a second, parallel per-value
-  # translation to add. Reuses that title rather than the plainer
-  # model_name.human(count: 2) because it's the one place the app already
-  # names this collection the way a user would recognize it (e.g. "Load
-  # List", not just "Loads") - at the cost of assuming every Exportable
-  # model has a real index view to borrow a title from. If a future
-  # model doesn't, this raises (missing translation) rather than silently
-  # falling back - a reasonable prompt to give it one.
-  def self.human_enum_name(enum_name, enum_value)
-    return super unless enum_name.to_s == "content_model"
-    return "" if enum_value.nil?
-    klass = CONTENT_MODEL_CLASSES.fetch(enum_value).constantize
-    parts = klass.model_name.i18n_key.to_s.split("/")
+  # [label, value] pairs for the content_model select - label is each
+  # class's own index page title (e.g. "Load List"), the one place the
+  # app already names "every record of this type" the way a user would
+  # recognize it, rather than a second, parallel translation to maintain.
+  def self.content_model_options
+    Constants.exportable.map { |class_name| [content_model_label(class_name), class_name] }
+  end
+
+  def self.content_model_label(class_name)
+    return "" if class_name.blank?
+    parts = class_name.constantize.model_name.i18n_key.to_s.split("/")
     parts[-1] = parts[-1].pluralize
     I18n.t("#{parts.join('.')}.index.title")
   end
 
   # === Public methods ===
   def content_model_class
-    CONTENT_MODEL_CLASSES.fetch(content_model).constantize
+    content_model.constantize
   end
 
   private

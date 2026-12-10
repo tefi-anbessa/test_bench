@@ -15,5 +15,9 @@ module Electrical
     test_enum_field(:motor_type)
     test_enum_field(:frame_size)
     test_demandable_association
+
+    # Exportable (see app/models/concerns/exportable.rb)
+    test_export_scope
+    test_export_row(:motor_type, :frame_size, :poles, :ingress_protection, :speed_rated, :notes)
   end
 end

@@ -99,7 +99,7 @@ class DataSnapshotTest < ActiveSupport::TestCase
   test "export_content works for any Exportable model a document's content_model names, not just Electrical::Demand" do
     electrical_discipline = create(:project).disciplines.find_by!(name: "Electrical")
     document = create(:document, discipline: electrical_discipline,
-      data_snapshot_source: build(:data_snapshot_source, content_model: "electrical_switchboard"))
+      data_snapshot_source: build(:data_snapshot_source, content_model: "Electrical::Switchboard"))
     switchboard = create(:electrical_switchboard, discipline: electrical_discipline)
     create(:electrical_switchboard) # other discipline
 

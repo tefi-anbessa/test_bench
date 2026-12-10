@@ -1131,6 +1131,7 @@ module ProjectAssistant
           # Check for mixins
           if nesting == :tagable
             assert_includes content, "include Tagable"
+            assert_includes content, "include Exportable"
           end
 
           # Check for constants
@@ -1192,6 +1193,17 @@ module ProjectAssistant
                 "Expected #{field} to be in ransackable_associations"
             end
           end
+
+          # Check export_row (Exportable - see app/models/concerns/exportable.rb)
+          if nesting == :tagable
+            assert_includes content, "def export_row"
+            @attribute_fields.each do |field|
+              assert_includes content, "\"#{field[:name]}\" => #{field[:name]},"
+            end
+            @association_fields.each do |field|
+              assert_includes content, "\"#{field[:name]}_id\" => #{field[:name]}_id,"
+            end
+          end
         end
 
         def test_assertions_factory(content, nesting)
@@ -1233,6 +1245,12 @@ module ProjectAssistant
           translated_fields = @enum_fields.select { |f| f[:type] == :enum_translated }
           if translated_fields.any?
             assert_includes content, "test_enum_translations(#{translated_fields.map { |f| ":#{f[:name]}" }.join(", ")})"
+          end
+
+          # Exportable (see app/models/concerns/exportable.rb)
+          if nesting == :tagable
+            assert_includes content, "export_scope returns only #{singular_name.pluralize} belonging to the given discipline"
+            assert_includes content, "export_row returns a stable id and the #{singular_name}'s exportable fields"
           end
         end
 

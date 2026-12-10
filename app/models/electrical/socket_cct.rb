@@ -4,6 +4,7 @@ module Electrical
     # === Mixins ===
     include Tagable
     include Electrical::Demandable
+    include Exportable
 
     # === Constants ===
     enum :socket_type, Constants.electrical.socket_cct.socket_type.to_h
@@ -25,6 +26,18 @@ module Electrical
     # === Class methods ===
 
     # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb).
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "socket_type" => socket_type,
+        "quantity" => quantity,
+        "notes" => notes,
+      }
+    end
 
     # === Private methods ===
     private

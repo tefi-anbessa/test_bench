@@ -34,6 +34,30 @@ module <%= module_name %>
     test_enum_translations(<%= translated_fields.map { |f| ":#{f[:name]}" }.join(", ") %>)
 <%- end -%>
 
+    # Exportable (see app/models/concerns/exportable.rb)
+    test "export_scope returns only <%= plural_name %> belonging to the given discipline" do
+      other_resource = create(:<%= singular_table_name %>)
+
+      scope = <%= class_name %>.export_scope(@resource_discipline)
+
+      assert_includes scope, @resource
+      assert_includes scope, @resource2
+      refute_includes scope, other_resource
+    end
+
+    test "export_row returns a stable id and the <%= singular_name %>'s exportable fields" do
+      row = @resource.export_row
+
+      assert_equal @resource.id, row["id"]
+      assert_equal @resource.full_tag, row["tag"]
+<%- @attribute_fields.each do |field| -%>
+      assert_equal @resource.<%= field[:name] %>, row["<%= field[:name] %>"]
+<%- end -%>
+<%- @association_fields.each do |field| -%>
+      assert_equal @resource.<%= field[:name] %>_id, row["<%= field[:name] %>_id"]
+<%- end -%>
+    end
+
     # Insert model specific tests here.
     # E.g. test electrical_demand for electrical models.
 

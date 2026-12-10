@@ -4,6 +4,7 @@ module Electrical
     # === Mixins ===
     include Tagable
     include Electrical::Demandable
+    include Exportable
 
     # === Constants ===
     # enum declarations
@@ -30,6 +31,24 @@ module Electrical
     # === Class methods ===
 
     # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb).
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "heater_type" => heater_type,
+        "application" => application,
+        "ingress_protection" => ingress_protection,
+        "sheath_temperature_max" => sheath_temperature_max,
+        "power_density_min" => power_density_min,
+        "power_density_max" => power_density_max,
+        "sheath_material" => sheath_material,
+        "insulation_material" => insulation_material,
+        "notes" => notes,
+      }
+    end
 
     # === Private methods ===
     private

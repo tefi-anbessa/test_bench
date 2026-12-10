@@ -34,5 +34,11 @@ module Instrument
     # Insert model specific tests here.
     # E.g. test electrical_demand for electrical models.
 
+    # Exportable (see app/models/concerns/exportable.rb)
+    test_export_scope
+    test_export_row(:measurement_type, :pressure_unit, :range_min, :range_max, :fluid_phase,
+      :process_fluid, :accuracy_class, :dial_size, :connection_type, :connection_size,
+      :case_material, :wetted_material, :movement_type, :liquid_filled, :fill_fluid,
+      :ingress_protection, :safety_pattern, :accessories, :notes)
   end
 end

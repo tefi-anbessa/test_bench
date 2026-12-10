@@ -5,7 +5,62 @@
 module ModelTestMacros
   extend ActiveSupport::Concern
 
+  # Overridable hooks for the test_export_scope/test_export_row macros
+  # below - default to the tagable convention (TagableModelTests'
+  # setup_common_test_data sets exactly these ivars), so a tagable model
+  # test needs no override at all. A model with its own setup (e.g.
+  # DemandTest's @demand/@discipline) overrides #export_resource and
+  # #export_discipline only; #export_second_resource stays nil when
+  # there's no equivalent of @resource2 to assert inclusion of too.
+  def export_resource
+    @resource
+  end
+
+  def export_second_resource
+    @resource2
+  end
+
+  def export_discipline
+    @resource_discipline
+  end
+
   class_methods do
+    # Exportable (see app/models/concerns/exportable.rb). Generic across
+    # every Exportable model, tagable or not - #export_resource/
+    # #export_discipline (and optionally #export_second_resource) are the
+    # only per-model hooks it needs.
+    def test_export_scope
+      define_method("test_export_scope_filters_by_discipline") do
+        model = export_resource.class
+        other = create(model.model_name.singular)
+
+        scope = model.export_scope(export_discipline)
+
+        assert_includes scope, export_resource
+        assert_includes scope, export_second_resource if export_second_resource
+        refute_includes scope, other
+      end
+    end
+
+    # Exportable's row shape (see app/models/concerns/exportable.rb) -
+    # covers the plain column/attribute pass-throughs every export_row
+    # starts with ("id"/"tag" plus the given fields, each read straight
+    # off the record via public_send). A field computed from an
+    # association or something other than a bare attribute (e.g.
+    # Cable#export_row's "cable_type"/"from"/"to", Switchboard's
+    # "circuit_count") doesn't fit this and needs its own hand-written
+    # assertion alongside this macro instead.
+    def test_export_row(*fields)
+      define_method("test_export_row_returns_exportable_fields") do
+        row = export_resource.export_row
+
+        assert_equal export_resource.id, row["id"]
+        assert_equal export_resource.full_tag, row["tag"]
+        fields.each do |field|
+          assert_equal export_resource.public_send(field), row[field.to_s]
+        end
+      end
+    end
     # constants_path overrides the default per-model path for enums shared
     # between models (e.g. cable.voltage_rating, enums.pressure_unit).
     def test_enum_field(field, prefix: false, constants_path: nil)
