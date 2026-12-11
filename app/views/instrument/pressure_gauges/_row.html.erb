@@ -10,7 +10,7 @@
     <td><%= index_link(action: :show_tag, record: row.tag) %></td>
   <% end %>
   <td><%= index_attribute(row, :measurement_type, type: :enum_translated) %></td>
-  <td><%= index_attribute(row, :movement_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :pressure_unit, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :range_min, type: :float, precision: 6) %></td>
   <td><%= index_attribute(row, :range_max, type: :float, precision: 6) %></td>
   <td><%= index_attribute(row, :fluid_phase, type: :enum_translated) %></td>
@@ -19,8 +19,6 @@
   <td><%= index_attribute(row, :dial_size, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :connection_type, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :connection_size, type: :enum_translated) %></td>
-  <td><%= index_attribute(row, :case_material, type: :enum_translated) %></td>
-  <td><%= index_attribute(row, :wetted_material, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :case_material, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :wetted_material, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :movement_type, type: :enum_translated) %></td>
@@ -42,4 +40,3 @@
     <% end %>
   </td>
 </tr>
-       

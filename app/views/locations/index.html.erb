@@ -52,7 +52,8 @@
       </div>
 
       <!--  -->
-      <table id='locations' class='table table-responsive table-condensed table-striped table-hoverable table-bordered' >
+      <%= table_responsive do %>
+      <table id='locations' class='table table-condensed table-striped table-hoverable table-bordered' >
         <%= render 'locations/header' %>
         <tbody>
           <% @locations.each do |row| %>
@@ -62,6 +63,7 @@
           <% end %>
         </tbody>
       </table>
+      <% end %>
     <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
       <%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
       <%== pagy_info(@pagy) %>

@@ -88,7 +88,8 @@
       <% can_show = policy(@discipline.tags.build()).show? %>
       <% can_edit = policy(@discipline.tags.build()).edit? %>
       <% can_delete = policy(@discipline.tags.build()).destroy? %>
-      <table id='instrument_pressure_gauges' class='table table-responsive table-condensed table-striped table-hoverable table-bordered' >
+      <%= table_responsive do %>
+      <table id='instrument_pressure_gauges' class='table table-condensed table-striped table-hoverable table-bordered' >
         <%= render 'instrument/pressure_gauges/header' %>
         <tbody>
           <% @pressure_gauges.each do |row| %>
@@ -96,6 +97,7 @@
           <% end %>
         </tbody>
       </table>
+      <% end %>
     <div class="card-footer">
       <%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
       <%== pagy_info(@pagy) %>

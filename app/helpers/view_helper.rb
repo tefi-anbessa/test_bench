@@ -266,6 +266,14 @@ module ViewHelper
       content_tag(:span, title: value) do
         truncate(strip_tags(value.to_s), length: 20)
       end
+    when :jsonb
+      # A full vanilla-jsoneditor instance per row isn't practical in an
+      # index table (see ViewHelper#show_attribute's :jsonb case for that
+      # treatment) - a truncated text preview, same shape as :text above.
+      text = value.present? ? value.to_json : ""
+      content_tag(:span, title: text) do
+        truncate(text, length: 20)
+      end
     when :enum_translated
       record.class.human_enum_name(attr, value)
     when :decimal
@@ -473,6 +481,17 @@ module ViewHelper
       content_tag(:div, label, class: "col-#{label_cols} col-form-label text-muted") +
       content_tag(:div, field, class: "col-#{value_cols}")
     end
+  end
+
+  # Wraps an index table so a wide one scrolls horizontally within its own
+  # card instead of the whole page - Bootstrap's table-responsive only
+  # works as a wrapping element around the table, not as a class on the
+  # table itself (see issue #28). One shared helper, rather than a
+  # hand-written div in every index view, so any later change to the
+  # wrapping behavior (e.g. a max-height for vertical scroll too) is made
+  # once for every caller.
+  def table_responsive(&block)
+    content_tag(:div, class: "table-responsive", &block)
   end
 
 end

@@ -477,7 +477,11 @@ module SystemTestHelpers
       assert_field "#{resource_class.model_name.param_key}[tag][serial]", with: tag.present? ? tag.serial.to_s.rjust(4, '0') : "0000"
       assert_field "#{resource_class.model_name.param_key}[tag][suffix]", with: tag.present? ? tag.suffix : ""
       assert_field "#{resource_class.model_name.param_key}[tag][service]", with: tag.present? ? tag.service : ""
-      assert_field "#{resource_class.model_name.param_key}[tag][location]", with: tag.present? ? tag.location : ""
+      assert_selector "select[name='#{resource_class.model_name.param_key}[tag][location_id]']"
+      if tag.present? && tag.location.present?
+        assert_selector "select[name='#{resource_class.model_name.param_key}[tag][location_id]'] " \
+          "option[value='#{tag.location_id}'][selected]"
+      end
       assert_field "#{resource_class.model_name.param_key}[tag][notes]", with: tag.present? ? tag.notes : ""
       assert_text resource_class.model_name.human
       
@@ -509,7 +513,9 @@ module SystemTestHelpers
       fill_in "#{resource_class.model_name.param_key}[tag][serial]", with: @saved_serial
       fill_in "#{resource_class.model_name.param_key}[tag][suffix]", with: @tag.suffix
       fill_in "#{resource_class.model_name.param_key}[tag][service]", with: @tag.service
-      fill_in "#{resource_class.model_name.param_key}[tag][location]", with: @tag.location
+      if @tag.location.present?
+        find("select[name='#{resource_class.model_name.param_key}[tag][location_id]'] option[value='#{@tag.location_id}']").select_option
+      end
       fill_in "#{resource_class.model_name.param_key}[tag][notes]", with: @tag.notes
     end
 

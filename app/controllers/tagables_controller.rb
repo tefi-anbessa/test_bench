@@ -285,6 +285,7 @@ class TagablesController < ApplicationController
       # prefix parts is a hash from parsing the tag prefix against the schema type for the tag's discipline.
       # Used in the prefix build sub form. Nil means prefix is not conforming (may be new tag...)
       @parts = @tag.prefix_parts
+      @locations = policy_scope(Location)
       # Hook for model-specific form setup
       setup_additional_form_data
     end

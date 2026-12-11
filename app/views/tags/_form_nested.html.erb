@@ -67,11 +67,12 @@
                 required: true %>
       </div>
 
+      <!-- @locations is read directly, not passed in as a local like the
+           fields above - same deliberate exception as tags/_form.html.erb. -->
+      <% location_collection = options_from_collection_for_select(@locations, :id, :label, tag.location_id) %>
       <div class="row">
-        <%= tag_f.text_field :location,
-                label_col: "col-sm-3",
-                control_col: "col-sm-9",
-                title: t('activerecord.help.tag.location') %>
+        <%= form_field(tag_f, :location_id, type: :select, collection: location_collection,
+              label_cols: 3, control_cols: 9) %>
       </div>
 
       <!-- Notes -->
