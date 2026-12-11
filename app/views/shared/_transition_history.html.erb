@@ -28,7 +28,14 @@ a per-row dropdown instead of spreading the whole history out by default. -->
           <% if event.data_snapshot&.file&.attached? %>
             <%= link_to t('show.download_file'), rails_blob_path(event.data_snapshot.file, disposition: "attachment") %>
           <% elsif event.data_snapshot.present? %>
-            <pre class="small mb-1"><%= JSON.pretty_generate(event.data_snapshot.data) %></pre>
+            <%# Read-only vanilla-jsoneditor tree view (see
+                app/javascript/controllers/json_editor_controller.js) -
+                same pattern as ViewHelper#show_attribute's :jsonb case. %>
+            <div class="mb-1" data-controller="json-editor"
+                 data-json-editor-content-value="<%= event.data_snapshot.data.to_json %>"
+                 data-json-editor-read-only-value="true">
+              <div class="border rounded" style="min-height: 150px;" data-json-editor-target="container"></div>
+            </div>
             <%= link_to t('show.view_snapshot'), snapshot_issue_path(issuable, event_id: event.id) %>
           <% end %>
         </div>
