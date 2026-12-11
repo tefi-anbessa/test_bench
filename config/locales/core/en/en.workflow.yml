@@ -11,6 +11,8 @@ en:
       formal_approval: "Formal Approval"
       construction_issue: "Construction Issue"
       as_built_capture: "As-Built Capture"
+      change_proposal_review: "Change Proposal Review"
+      change_order_implementation: "Change Order Implementation"
     stage:
       name:
         draft: "Draft"
@@ -21,6 +23,13 @@ en:
         stage_approved: "Stage Approved"
         issued_for_construction: "Issued for Construction"
         verified: "Verified"
+        submitted: "Submitted"
+        needs_revision: "Needs Revision"
+        rejected: "Rejected"
+        raised: "Raised"
+        in_progress: "In Progress"
+        completed: "Completed"
+        cancelled: "Cancelled"
     transition:
       name:
         submit_for_checking: "Submit for Checking"
@@ -28,3 +37,8 @@ en:
         reject: "Reject"
         submit_for_coordination: "Submit for Coordination"
         submit_for_verification: "Submit for Verification"
+        request_revision: "Request Revision"
+        resubmit: "Resubmit"
+        begin_implementation: "Begin Implementation"
+        complete: "Complete"
+        cancel: "Cancel"

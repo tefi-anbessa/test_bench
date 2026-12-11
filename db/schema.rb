@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_11_083300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,6 +88,59 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
     t.index ["cable_type_id"], name: "index_cables_on_cable_type_id"
     t.index ["from_type", "from_id"], name: "index_cables_on_from"
     t.index ["to_type", "to_id"], name: "index_cables_on_to"
+  end
+
+  create_table "change_management_order_documents", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.bigint "document_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_change_management_order_documents_on_document_id"
+    t.index ["order_id", "document_id"], name: "index_cm_order_documents_on_order_and_document", unique: true
+    t.index ["order_id"], name: "index_change_management_order_documents_on_order_id"
+  end
+
+  create_table "change_management_orders", force: :cascade do |t|
+    t.text "description"
+    t.bigint "proposal_id", null: false
+    t.bigint "workflow_id", null: false
+    t.bigint "current_stage_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "project_id", null: false
+    t.index ["current_stage_id"], name: "index_change_management_orders_on_current_stage_id"
+    t.index ["project_id"], name: "index_change_management_orders_on_project_id"
+    t.index ["proposal_id"], name: "index_change_management_orders_on_proposal_id", unique: true
+    t.index ["workflow_id"], name: "index_change_management_orders_on_workflow_id"
+  end
+
+  create_table "change_management_proposal_documents", force: :cascade do |t|
+    t.bigint "proposal_id", null: false
+    t.bigint "document_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_change_management_proposal_documents_on_document_id"
+    t.index ["proposal_id", "document_id"], name: "index_cm_proposal_documents_on_proposal_and_document", unique: true
+    t.index ["proposal_id"], name: "index_change_management_proposal_documents_on_proposal_id"
+  end
+
+  create_table "change_management_proposals", force: :cascade do |t|
+    t.text "description"
+    t.text "cost_benefit_analysis"
+    t.text "risk_assessment"
+    t.text "engineering_design"
+    t.bigint "request_id", null: false
+    t.bigint "discipline_id", null: false
+    t.bigint "workflow_id", null: false
+    t.bigint "current_stage_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "project_id", null: false
+    t.index ["current_stage_id"], name: "index_change_management_proposals_on_current_stage_id"
+    t.index ["discipline_id"], name: "index_change_management_proposals_on_discipline_id"
+    t.index ["project_id"], name: "index_change_management_proposals_on_project_id"
+    t.index ["request_id"], name: "index_change_management_proposals_on_request_id", unique: true
+    t.index ["workflow_id"], name: "index_change_management_proposals_on_workflow_id"
   end
 
   create_table "change_management_requests", force: :cascade do |t|
@@ -379,6 +432,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
     t.bigint "compliance_strategy_step_id"
     t.bigint "current_stage_id"
     t.bigint "workflow_id"
+    t.bigint "change_order_id"
+    t.index ["change_order_id"], name: "index_issues_on_change_order_id"
     t.index ["compliance_strategy_step_id"], name: "index_issues_on_compliance_strategy_step_id"
     t.index ["current_stage_id"], name: "index_issues_on_current_stage_id"
     t.index ["document_id", "revision_code"], name: "index_issues_on_document_id_and_revision_code", unique: true
@@ -586,6 +641,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "cable_types", "disciplines"
   add_foreign_key "cables", "cable_types"
+  add_foreign_key "change_management_order_documents", "change_management_orders", column: "order_id"
+  add_foreign_key "change_management_order_documents", "documents"
+  add_foreign_key "change_management_orders", "change_management_proposals", column: "proposal_id"
+  add_foreign_key "change_management_orders", "projects"
+  add_foreign_key "change_management_orders", "workflow_stages", column: "current_stage_id"
+  add_foreign_key "change_management_orders", "workflows"
+  add_foreign_key "change_management_proposal_documents", "change_management_proposals", column: "proposal_id"
+  add_foreign_key "change_management_proposal_documents", "documents"
+  add_foreign_key "change_management_proposals", "change_management_requests", column: "request_id"
+  add_foreign_key "change_management_proposals", "disciplines"
+  add_foreign_key "change_management_proposals", "projects"
+  add_foreign_key "change_management_proposals", "workflow_stages", column: "current_stage_id"
+  add_foreign_key "change_management_proposals", "workflows"
   add_foreign_key "compliance_strategy_steps", "compliance_strategies"
   add_foreign_key "compliance_strategy_steps", "workflows"
   add_foreign_key "data_snapshot_sources", "documents"
@@ -598,6 +666,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
   add_foreign_key "electrical_circuits", "electrical_switchboards"
   add_foreign_key "import_batches", "disciplines"
   add_foreign_key "import_batches", "projects"
+  add_foreign_key "issues", "change_management_orders", column: "change_order_id"
   add_foreign_key "issues", "compliance_strategy_steps"
   add_foreign_key "issues", "source_formats"
   add_foreign_key "issues", "workflow_stages", column: "current_stage_id"

@@ -1,0 +1,6 @@
+proposal:
+  type: belongs_to
+  required: true
+  unique: true
+description:
+  type: text

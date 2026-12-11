@@ -227,7 +227,7 @@ class IssuesController < ApplicationController
 
     def create_params
       params.require(:issue)
-      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id, :file)
+      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id, :file, :change_order_id)
       .merge(workflow_override_params)
     end
 
@@ -235,10 +235,12 @@ class IssuesController < ApplicationController
     # on edit (attr_readonly on Issue - matches Document's
     # create_params/resource_params split). workflow_id can still change on
     # edit, until the issue starts progressing (see
-    # Issue#workflow_immutable_once_started).
+    # Issue#workflow_immutable_once_started). change_order_id has no such
+    # restriction - which Change Order authorized a revision can be
+    # recorded after the fact just as easily as at creation.
     def resource_params
       params.require(:issue)
-      .permit(:revision_code, :reason, :source_format_id)
+      .permit(:revision_code, :reason, :source_format_id, :change_order_id)
       .merge(workflow_override_params)
     end
 

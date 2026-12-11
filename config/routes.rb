@@ -64,6 +64,16 @@ Rails.application.routes.draw do
             post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
           end
         end
+        resources :proposals, shallow: true do
+          member do
+            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
+          end
+        end
+        resources :orders, shallow: true do
+          member do
+            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
+          end
+        end
       end
       resources :locations, shallow: true do
         member do

@@ -1,0 +1,42 @@
+# change views translations for cn
+cn:
+  change_management:
+    orders:
+      index:
+        title:            "Orders"
+        header:           "Orders Schedule for %{scope_text}"
+      edit:
+        title:            "Edit Order"
+        header:           "Edit Order: %{label}"
+      new:
+        title:            "New Order"
+        header:           "New Order in %{scope_text}"
+      show:
+        title:            "Order"
+        header:           "Order: %{label}"
+    proposals:
+      index:
+        title:            "Proposals"
+        header:           "Proposals Schedule for %{scope_text}"
+      edit:
+        title:            "Edit Proposal"
+        header:           "Edit Proposal: %{label}"
+      new:
+        title:            "New Proposal"
+        header:           "New Proposal in %{scope_text}"
+      show:
+        title:            "Proposal"
+        header:           "Proposal: %{label}"
+    requests:
+      index:
+        title:            "Change Requests"
+        header:           "Change Requests for %{project}"
+      edit:
+        title:            "Edit Change Request"
+        header:           "Edit Change Request: %{label}"
+      new:
+        title:            "New Change Request"
+        header:           "New Change Request"
+      show:
+        title:            "Change Request"
+        header:           "Change Request: %{label}"

@@ -1,0 +1,65 @@
+<% provide(:title, t('.title')) %>
+<div class="container mt-3 mx-auto"style="<%= container_styles(@swatch)%>"
+  <!-- Header Card -->
+  <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+    <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+      <div class="row align-items-center p-2">
+
+        <!-- Back link -->
+        <div class="col-2">
+          <%= nav_button(action: :show_project, record: @project) %>
+        </div>
+
+        <!-- Header Text (Left - 8 columns) -->
+        <div class="col-8">
+          <h5 class="mb-0"><%= t('.header', scope_text: [t('activerecord.models.project.one'), @project.label].join(': ')) %></h5>
+        </div>
+
+        <!-- New Button (Right) -->
+        <div class="col-2 align-content-end">
+          <% if policy(@project.change_management_proposals.build).new? %>
+            <%= nav_button(action: :new, path: new_project_change_management_proposal_path(@project), record: @project.change_management_proposals.build) %>
+          <% end %>
+        </div>
+      </div> <!-- end of row -->
+    </div> <!-- end of card header -->
+
+    <div class="card-body">
+      <div class="row search-form">
+        <%= search_form_for [@project, @q] do |f| %>
+          <%= f.search_field :description_cont,
+                class: "search_field",
+                placeholder: t("activerecord.attributes.change_management/proposal.description") %>
+          <%= f.search_field :cost_benefit_analysis_cont,
+                class: "search_field",
+                placeholder: t("activerecord.attributes.change_management/proposal.cost_benefit_analysis") %>
+          <%= f.search_field :risk_assessment_cont,
+                class: "search_field",
+                placeholder: t("activerecord.attributes.change_management/proposal.risk_assessment") %>
+          <%= f.search_field :engineering_design_cont,
+                class: "search_field",
+                placeholder: t("activerecord.attributes.change_management/proposal.engineering_design") %>
+          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
+            <%== bs_icon('search') %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!--  -->
+      <%= table_responsive do %>
+      <table id='change_management_proposals' class='table table-condensed table-striped table-hoverable table-bordered' >
+        <%= render 'change_management/proposals/header' %>
+        <tbody>
+          <% @proposals.each do |row| %>
+            <%= render 'change_management/proposals/row', row: row %>
+          <% end %>
+        </tbody>
+      </table>
+      <% end %>
+    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
+      <%== pagy_info(@pagy) %>
+      <%== pagy_limit_selector_js(@pagy) %>
+    </div>
+  </div> <!-- end of card -->
+</div> <!-- end of container -->

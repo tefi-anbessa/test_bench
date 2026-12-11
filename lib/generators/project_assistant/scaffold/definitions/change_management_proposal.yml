@@ -1,0 +1,12 @@
+request:
+  type: belongs_to
+  required: true
+  unique: true
+description:
+  type: text
+cost_benefit_analysis:
+  type: text
+risk_assessment:
+  type: text
+engineering_design:
+  type: text

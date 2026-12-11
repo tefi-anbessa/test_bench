@@ -484,7 +484,11 @@ The ChangeManagement module tracks and manages changes on a project.
 - Proposals and orders have a one to one association with the initiating request, which determines their project association.
 - Any team member may initiate a change request on a project, there is no required role.
 - Only project managers and admins can initiate CPs and COs.
-- Users with the `:designer` role scoped to the lead discipline can edit CPs and COs.
+- A Proposal has its own `belongs_to :discipline` - the lead discipline
+  assigned to develop it. An Order inherits its discipline from its
+  originating Proposal rather than carrying its own independent field.
+- Users with the `:designer` role scoped to the lead discipline can edit
+  (but not initiate) CPs and COs.
 - Admins have full access to all change control resources.
 - Pundit Scope for all change_management models is the current project.
 
@@ -497,11 +501,11 @@ The ChangeManagement module tracks and manages changes on a project.
 | Edit Request                   | ✓      | ✓               | ✓               | ✓           |
 | Delete Request                 | ✓      | x               | x               | x           |
 | View Proposal                  | ✓            | ✓               | ✓               | ✓           |
-| Create Proposal                | ✓            | ✓               | ✓               | x           |
-| Edit Proposal                  | ✓            | ✓               | ✓               | ✓           |
+| Create Proposal                | ✓            | ✓               | x               | x           |
+| Edit Proposal                  | ✓            | ✓               | ✓               | x           |
 | Delete Proposal                | ✓            | x               | x               | x           |
 | View Order                     | ✓            | ✓               | ✓               | ✓           |
-| Create Order                   | ✓            | ✓               | ✓               | x           |
+| Create Order                   | ✓            | ✓               | x               | x           |
 | Edit Order                     | ✓            | ✓               | ✓               | x           |
 | Delete Order                   | ✓            | x               | x               | x           |
 

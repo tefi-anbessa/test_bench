@@ -1,5 +1,6 @@
 
 require_relative "seeds/compliance_strategies"
+require_relative "seeds/change_management"
 
 # Create the "super_admin" user.
 unless User.find_by(name: "app_owner").present?

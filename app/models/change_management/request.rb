@@ -17,6 +17,7 @@ module ChangeManagement
 
     # === Associations ===
     belongs_to :project
+    has_one :proposal, class_name: "ChangeManagement::Proposal", dependent: :destroy
 
     # === Scopes ===
 
