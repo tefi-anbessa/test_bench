@@ -11,7 +11,11 @@ FactoryBot.define do
     notes { Faker::Lorem.paragraph(sentence_count: 2) }
 
     # Associations
-    association :location
+    # Scoped to this tag's own discipline's project, not an unrelated one -
+    # LocationPolicy::Scope filters by current_project, so a location from
+    # some other factory-built project would never show up as a selectable
+    # option on the tag form.
+    location { build(:location, project: discipline.project) }
     association :discipline
 
     # Allow passing project through to discipline

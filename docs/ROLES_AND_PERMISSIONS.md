@@ -348,9 +348,8 @@ rather than fixed for the model.
   may set or change this override; an ordinary `:designer` creating or
   editing a routine issue has no access to it at all and simply gets
   whatever the chain resolves to. The override is locked as soon as the
-  issue has actually started progressing (its first transition has fired)
-  - `current_stage` may not even exist in a different graph once stages
-  have been visited.
+  issue has actually started progressing (its first transition has fired).
+  This is required because `current_stage` may not even exist in a different graph once stages have been visited.
 - Progressing an issue - firing one of the transitions available from its
   `current_stage` - is authorized independently of the issue's own
   `:designer` role. Each `Workflow::Stage` names its own `required_role`,

@@ -16,7 +16,7 @@ module Instrument
       # List fields that should appear in index.
       # The generator will include test for sort link header for each included field,
       # and test for an appropriate value field for the type.
-      @index_fields = %i[measurement_type range_min range_max signal communication notes]
+      @index_fields = %i[measurement_type pressure_unit range_min range_max signal communication fluid_phase process_fluid accuracy_class connection_type connection_size case_material wetted_material movement_type ingress_protection accessories notes]
 
       # List index fields that should have ransack search capability.
       # The generator will only build and test for "contains" predicates (_cont).

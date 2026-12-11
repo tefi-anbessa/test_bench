@@ -15,6 +15,16 @@
   <td><%= index_attribute(row, :range_max, type: :float, precision: 6) %></td>
   <td><%= index_attribute(row, :signal, type: :enum_translated) %></td>
   <td><%= index_attribute(row, :communication, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :fluid_phase, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :process_fluid, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :accuracy_class, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :connection_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :connection_size, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :case_material, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :wetted_material, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :movement_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :ingress_protection) %></td>
+  <td><%= index_attribute(row, :accessories, type: :jsonb) %></td>
   <td><%= index_attribute(row, :notes, type: :text) %></td>
   <td>
     <% if can_show %>

@@ -54,7 +54,8 @@
 
       <!-- Broken and incomplete links -->
       <% unless @link_broken.empty? %>
-        <table id='link_broken' class='table table-responsive table-condensed table-hoverable table-bordered' >
+        <%= table_responsive do %>
+        <table id='link_broken' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-danger">
               <th colspan="9">
@@ -71,9 +72,11 @@
             <% end %>
           </tbody>
         </table>
+        <% end %>
       <% end %>
       <% unless @link_incomplete.empty? %>
-        <table id='link_incomplete' class='table table-responsive table-condensed table-hoverable table-bordered' >
+        <%= table_responsive do %>
+        <table id='link_incomplete' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-warning">
               <th colspan="9">
@@ -90,6 +93,7 @@
             <% end %>
           </tbody>
         </table>
+        <% end %>
       <% end %>
 
       <!-- Switchboards -->
@@ -97,7 +101,8 @@
       <% can_show = policy(@discipline.tags.build()).show? %>
       <% can_edit = policy(@discipline.tags.build()).edit? %>
       <% can_delete = policy(@discipline.tags.build()).destroy? %>
-      <table id='switchboards' class='table table-responsive table-condensed table-striped table-hoverable table-bordered' >
+      <%= table_responsive do %>
+      <table id='switchboards' class='table table-condensed table-striped table-hoverable table-bordered' >
         <%= render "electrical/switchboards/header" %>
         <tbody>
           <% unless @orphans.empty? %>
@@ -120,6 +125,7 @@
           <% end %>
         </tbody>
       </table>
+      <% end %>
     </div> <!-- end of card body -->
     <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
       <%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
