@@ -3,8 +3,8 @@ class IssuesController < ApplicationController
   before_action :authenticate_user!
   before_action :require_project!, only: [ :new, :create, :edit, :update ]
   before_action :set_document, only: [ :index, :new, :create ]
-  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition ]
-  before_action :set_swatch, only: [ :index, :show ]
+  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition, :show_snapshot ]
+  before_action :set_swatch, only: [ :index, :show, :show_snapshot ]
 
   # GET /documents/:document_id/issues
   def index
@@ -29,7 +29,9 @@ class IssuesController < ApplicationController
 
   # GET /documents/:document_id/issues/new
   def new
-    @issue = @document.issues.build(compliance_strategy_step: default_compliance_strategy_step)
+    @issue = @document.issues.build(
+      compliance_strategy_step: default_compliance_strategy_step,
+      source_format: default_source_format)
     authorize @document
     setup_form
   end
@@ -90,16 +92,39 @@ class IssuesController < ApplicationController
       raise Pundit::NotAuthorizedError.new(query: :perform?, record: @issue, policy: Workflows::TransitionPolicy)
     end
 
+    # Every transition on a :file-storage_type doc type needs an explicit
+    # answer about the file - a genuinely new upload, or a deliberate
+    # confirmation that it's unchanged - never a silent default either
+    # way (see .claude/plans/export-engine.md). Checked before building
+    # anything, unlike the comment_required? case below, since this
+    # applies to every transition on such a doc type, not a flag on the
+    # transition itself.
+    if file_decision_missing?
+      flash[:alert] = t('flash.transition.alert_missing_file_decision', transition: @transition.display_name)
+      return redirect_to @issue
+    end
+
     event = @issue.transition_events.build(
       transition: @transition,
       user: current_user,
       comment: params[:comment]
     )
-    # event.save and the current_stage update must succeed or fail
-    # together - without the transaction, a raised update! after a
-    # successful event.save would leave a TransitionEvent on record for a
-    # move current_stage never actually reflects.
-    if ActiveRecord::Base.transaction { event.save && @issue.update!(current_stage: @transition.to_stage) }
+    # event.save, the current_stage update, and the data/file snapshot
+    # capture must all succeed or fail together - without the
+    # transaction, a later step raising would leave an earlier one on
+    # record for a move that never actually completed.
+    success =
+      begin
+        ActiveRecord::Base.transaction do
+          event.save && @issue.update!(current_stage: @transition.to_stage) &&
+            DataSnapshot.capture_for!(event, file: params[:snapshot_file],
+              file_unchanged: params[:file_unchanged].present?)
+        end
+      rescue ActiveRecord::RecordInvalid
+        false
+      end
+
+    if success
       flash[:success] = t('flash.transition.notice', transition: @transition.display_name)
     elsif event.errors[:comment].any?
       flash[:alert] = t('flash.transition.alert_missing_comment', transition: @transition.display_name)
@@ -107,6 +132,17 @@ class IssuesController < ApplicationController
       flash[:alert] = t('flash.transition.alert', transition: @transition.display_name)
     end
     redirect_to @issue
+  end
+
+  # GET /issues/1/transition_events/1/snapshot
+  # Read-only view of this one transition event's reconstructed content
+  # (see DataSnapshot.content_as_of) - only reachable for a :data_snapshot
+  # doc type; a :file doc type's history links straight to its attached
+  # file instead (see shared/_transition_history).
+  def show_snapshot
+    authorize @document, :show?
+    @transition_event = @issue.transition_events.find(params[:event_id])
+    @snapshot_content = DataSnapshot.content_as_of(@transition_event)
   end
 
   # DELETE /issues/1
@@ -124,6 +160,11 @@ class IssuesController < ApplicationController
   end
 
   private
+
+    def file_decision_missing?
+      @issue.document.doc_type.storage_type_file? &&
+        params[:snapshot_file].blank? && params[:file_unchanged].blank?
+    end
 
     def set_document
       @document = policy_scope(Document).find_by(id: params[:document_id])
@@ -174,9 +215,19 @@ class IssuesController < ApplicationController
       steps.where("position > ?", used_positions.max).first || steps.first
     end
 
+    # For a data_snapshot DocType, source_format is irrelevant (it
+    # describes an uploaded file's authoring application - see
+    # SourceFormat - and a data_snapshot Issue has no file). Defaults the
+    # new form's select to the "Internal" placeholder row instead of
+    # leaving the user to pick a meaningless one.
+    def default_source_format
+      return nil unless @document.doc_type.storage_type_data_snapshot?
+      SourceFormat.find_by(title: "Internal")
+    end
+
     def create_params
       params.require(:issue)
-      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id)
+      .permit(:revision_code, :reason, :source_format_id, :compliance_strategy_step_id, :file)
       .merge(workflow_override_params)
     end
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_07_090001) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_09_081043) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -125,6 +125,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_090001) do
     t.index ["workflow_id"], name: "index_compliance_strategy_steps_on_workflow_id"
   end
 
+  create_table "data_snapshot_sources", force: :cascade do |t|
+    t.bigint "document_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "content_model", null: false
+    t.index ["document_id"], name: "index_data_snapshot_sources_on_document_id", unique: true
+  end
+
+  create_table "data_snapshots", force: :cascade do |t|
+    t.bigint "transition_event_id", null: false
+    t.boolean "full_snapshot", default: false, null: false
+    t.jsonb "data"
+    t.string "schema_version"
+    t.boolean "file_unchanged", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["transition_event_id"], name: "index_data_snapshots_on_transition_event_id"
+  end
+
   create_table "disciplines", force: :cascade do |t|
     t.string "name"
     t.bigint "project_id", null: false
@@ -148,6 +167,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_090001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "compliance_strategy_id", null: false
+    t.integer "storage_type", null: false
     t.index ["compliance_strategy_id"], name: "index_doc_types_on_compliance_strategy_id"
     t.index ["discipline_id", "code"], name: "index_doc_types_on_discipline_id_and_code", unique: true
     t.index ["discipline_id"], name: "index_doc_types_on_discipline_id"
@@ -568,6 +588,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_07_090001) do
   add_foreign_key "cables", "cable_types"
   add_foreign_key "compliance_strategy_steps", "compliance_strategies"
   add_foreign_key "compliance_strategy_steps", "workflows"
+  add_foreign_key "data_snapshot_sources", "documents"
+  add_foreign_key "data_snapshots", "workflow_transition_events", column: "transition_event_id"
   add_foreign_key "disciplines", "projects"
   add_foreign_key "disciplines", "swatches"
   add_foreign_key "doc_types", "compliance_strategies"

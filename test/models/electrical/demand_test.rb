@@ -1,6 +1,20 @@
 require "test_helper"
+require 'helpers/model_test_macros'
 
 class DemandTest < ActiveSupport::TestCase
+  include ModelTestMacros
+
+  # Overrides for the test_export_scope/test_export_row macros (see
+  # test/helpers/model_test_macros.rb) - Demand isn't a Tagable model, so
+  # it has no @resource/@resource_discipline from setup_common_test_data.
+  def export_resource
+    @demand
+  end
+
+  def export_discipline
+    @discipline
+  end
+
   setup do
     @project = create(:project)
     @discipline = @project.disciplines.find_by(code: 'E')
@@ -146,8 +160,12 @@ class DemandTest < ActiveSupport::TestCase
     assert_difference 'Electrical::Demand.count', -1 do
       @light_cct.destroy
     end
-    
+
     # Verify the specific demand was destroyed
     refute Electrical::Demand.exists?(@demand.id), "Demand with id #{@demand.id} should no longer exist"
   end
+
+  # Exportable (see app/models/concerns/exportable.rb)
+  test_export_scope
+  test_export_row(:service, :basis, :config, :power)
 end

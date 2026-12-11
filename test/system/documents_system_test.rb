@@ -48,7 +48,12 @@ class DocumentsSystemTest < ApplicationSystemTestCase
   end
 
   def fill_in_model_specific_fields
-    # No special fields in documents
+    # data_snapshot_source's content_model is nested (fields_for, not a
+    # plain Document attribute) - the generic @new_fields-driven filler
+    # can't name it, so it's filled in here instead (see
+    # Document#data_snapshot_source and documents/_form.html.erb).
+    select I18n.t("electrical.demands.index.title"),
+      from: "document[data_snapshot_source_attributes][content_model]"
   end
 
   test "model specific test setup is valid" do

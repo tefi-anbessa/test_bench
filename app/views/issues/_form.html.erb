@@ -13,7 +13,7 @@
     </div>
 
     <%= bootstrap_form_with(model: issue,
-      html: { novalidate: true },
+      html: { novalidate: true, multipart: true },
       url: issue.persisted? ? issue : document_issues_path(document),
       layout: :horizontal,
       label_col: "col-sm-4",
@@ -43,6 +43,9 @@
                 <% unless issue.persisted? %>
                   <% strategy_collection = options_for_select(@compliance_strategy_steps.map { |s| [s.label, s.id] }) %>
                   <%= form_field(f, :compliance_strategy_step_id, type: :select, collection: strategy_collection, required: true) %>
+                  <% if document.doc_type.storage_type_file? %>
+                    <%= f.file_field :file, required: true %>
+                  <% end %>
                 <% end %>
 
                 <% if @can_override_workflow %>

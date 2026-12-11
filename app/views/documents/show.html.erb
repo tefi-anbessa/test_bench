@@ -46,17 +46,17 @@
                   <%= nav_button(action: :delete, record: @document, path: document_path(@document)) %>
                 <% end %>
 
-                <% if @discipline && policy(Document.new(creation_discipline: @discipline)).new? %>
-                  <%= nav_button(action: :new, record: @document, path: new_discipline_document_path(@discipline)) %>
-                <% end %>
-
                 <!-- Issue.new(document:), never @document.issues.build - the
                      latter would leak an unsaved Issue into the
                      already-loaded @document.issues collection the
                      revision-history table below iterates over. -->
                 <% new_issue_probe = Issue.new(document: @document) %>
-                <% if policy(new_issue_probe).new? %>
+                <% if !@document.issue_in_progress? && policy(new_issue_probe).new? %>
                   <%= nav_button(action: :new, record: new_issue_probe, path: new_document_issue_path(@document)) %>
+                <% end %>
+
+                <% if @discipline && policy(Document.new(creation_discipline: @discipline)).new? %>
+                  <%= nav_button(action: :new, record: @document, path: new_discipline_document_path(@discipline)) %>
                 <% end %>
               <% end %>
 
@@ -88,6 +88,21 @@
               <%= show_attribute(@document, :notes, type: :text) %>
             </div>  <!-- temporary end inner card body -->
 
+            <!-- Revision history - always present, not a collapsible
+                 dropdown, directly before Associations (it's as central
+                 to this document as its own attributes). Reuses
+                 issues.index.header itself (same key the standalone
+                 issues#index page uses) rather than a second translated
+                 string - scope_text: '' drops the "for %{document}"
+                 context that page needs and this one, already on the
+                 document's own show page, doesn't. -->
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= t('issues.index.header', scope_text: '') %></h4>
+            </div>
+            <div class="card-body p-3">
+              <%= render "issues/issues", object: @document %>
+            </div>
+
             <!-- Document Associations -->
             <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
               <h4 class="mb-0"><%= t('show.associations', model: t("activerecord.models.document.one")) %></h4>
@@ -96,15 +111,36 @@
             <div class="card-body p-3">
               <%= show_association(@document, :discipline) %>
               <%= show_association(@document, :doc_type) %>
-              <div class="row mb-1">
-                <%= render "issues/issues", object: @document %>
-              </div> <!-- end row -->
 
               <!-- Version history card -->
               <div class="row mb-1">
                 <%= render 'shared/versions', record: @document, versions: @versions %>
               </div>
             </div>  <!-- end inner card body -->
+
+            <!-- Snapshot content - placeholder presentation (see
+                 .claude/plans/export-engine.md, driver 1 is the real,
+                 deferred presentation layer) of the reconstructed content
+                 as of the most recent transition on any of this
+                 document's issues. Only :data_snapshot DocTypes have
+                 content here - a :file DocType's history is a file, not
+                 data. Collapsed by default - unlike revision history,
+                 this is the full live payload, not a short summary. -->
+            <% if @document.doc_type.storage_type_data_snapshot? %>
+              <div class="card-body p-3">
+                <%= render 'components/collapsible', id: "snapshot_content",
+                      title: t('show.snapshot_content'), expanded: false, header_class: 'py-1' do %>
+                  <%# Read-only vanilla-jsoneditor tree view (see
+                      app/javascript/controllers/json_editor_controller.js) -
+                      same pattern as ViewHelper#show_attribute's :jsonb case. %>
+                  <div data-controller="json-editor"
+                       data-json-editor-content-value="<%= DataSnapshot.content_as_of(@document.latest_transition_event).to_json %>"
+                       data-json-editor-read-only-value="true">
+                    <div class="border rounded" style="min-height: 200px;" data-json-editor-target="container"></div>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->
       </div> <!-- end justify-content-center -->

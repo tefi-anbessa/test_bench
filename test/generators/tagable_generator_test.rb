@@ -36,6 +36,11 @@ module ProjectAssistant
           # Document
       YAML
 
+      File.write(File.join(destination_root, 'config', 'constants', 'exportable.yml'), <<~YAML)
+        exportable:
+          # Document
+      YAML
+
       File.write(File.join(destination_root, 'config/application.rb'), <<~RUBY
         module TestApp
           class Application < Rails::Application
@@ -255,6 +260,37 @@ module ProjectAssistant
       registry_file = File.join(destination_root, 'config', 'constants', 'tagable.yml')
       File.write(registry_file, <<~YAML)
         tagable:
+          # ExistingModule
+          - ExistingModule::Other
+          # Piping
+          - Piping::Pipe
+      YAML
+      run_generator [@class_name, *@args]
+      assert_file registry_file do |content|
+        assert_includes content, "  # ExistingModule\n  - #{@class_name}\n  - ExistingModule::Other\n"
+      end
+    end
+
+    test "registers the new type in the exportable registry" do
+      run_generator [@class_name, *@args]
+      registry_file = File.join(destination_root, 'config', 'constants', 'exportable.yml')
+      assert_file registry_file do |content|
+        assert_match(/^\s*-\s*#{Regexp.escape(@class_name)}\s*$/, content)
+      end
+    end
+
+    test "does not register the same exportable type twice on a second run" do
+      run_generator [@class_name, *@args]
+      run_generator [@class_name, *@args]
+      registry_file = File.join(destination_root, 'config', 'constants', 'exportable.yml')
+      content = File.read(registry_file)
+      assert_equal 1, content.scan(/^\s*-\s*#{Regexp.escape(@class_name)}\s*$/).count
+    end
+
+    test "registers the new exportable type directly under its module comment" do
+      registry_file = File.join(destination_root, 'config', 'constants', 'exportable.yml')
+      File.write(registry_file, <<~YAML)
+        exportable:
           # ExistingModule
           - ExistingModule::Other
           # Piping

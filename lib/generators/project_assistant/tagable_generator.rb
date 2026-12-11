@@ -145,6 +145,37 @@ module ProjectAssistant
       end
     end
 
+    # Register the new type in config/constants/exportable.yml - the
+    # registry DataSnapshotSource#content_model's inclusion validation
+    # reads via Constants.exportable (see app/models/data_snapshot_source.rb)
+    # to know every model a Document's snapshots can be drawn from. Every
+    # tagable model reaches its discipline through its own #tag, so it's
+    # always Exportable-eligible (see model.rb.erb's #export_row) - no
+    # per-model opt-out, mirrors #update_tagable_registry exactly.
+    def register_as_exportable
+      registry_file = Pathname.new(File.join(destination_root, "config", "constants", "exportable.yml"))
+      if File.exist?(registry_file)
+        content = File.read(registry_file)
+        entry_pattern = /^[ \t]*-[ \t]*#{Regexp.escape(class_name)}[ \t]*$/
+        if content.match?(entry_pattern)
+          say_status :info, "#{registry_file.relative_path_from(Rails.root)}: #{class_name} already registered", :yellow
+        else
+          lines = content.sub(/\n*\z/, "\n").lines
+          group_index = lines.index { |line| line.strip == "# #{module_name}" }
+          entry = "  - #{class_name}\n"
+          if group_index
+            lines.insert(group_index + 1, entry)
+          else
+            lines << "  # #{module_name}\n" << entry
+          end
+          File.write(registry_file, lines.join) unless options[:pretend]
+          say_status :update, "#{registry_file.relative_path_from(Rails.root)}: Registered #{class_name} as exportable", :green
+        end
+      else
+        say_status :error, "#{registry_file.relative_path_from(Rails.root)}: Not found", :red
+      end
+    end
+
     def update_constants
       insert_enum_constants
     end

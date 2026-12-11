@@ -70,7 +70,7 @@ class DocTypesController < ApplicationController
     # explicitly submitted values take priority. Does not cater for enum
     # checking.
     def resource_params
-      permitted = params.require(:doc_type).permit(:code, :name, :description, :compliance_strategy_id).to_h
+      permitted = params.require(:doc_type).permit(:code, :name, :description, :compliance_strategy_id, :storage_type).to_h
       if params[:copy_from].present? && (template = DocType.find_by(id: params[:copy_from]))
         template.attributes.slice(*permitted.keys).merge(permitted)
       else

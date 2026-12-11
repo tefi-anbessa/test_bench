@@ -77,6 +77,10 @@ cn:
     transition_history: Transition history
     no_transition_history: No transitions recorded yet
     transition_comment_placeholder: Comment
+    transition_file_unchanged: No changes - file remains as issued
+    download_file: Download file
+    snapshot_content: Snapshot content
+    view_snapshot: Show data as of this transition
   field:
     type:
       integer: integer
@@ -135,6 +139,7 @@ cn:
       notice: "%{transition} completed successfully."
       alert: Could not complete %{transition}.
       alert_missing_comment: "%{transition} requires a comment."
+      alert_missing_file_decision: "%{transition} requires either a new file upload or confirmation that the file is unchanged."
     assigned:
       one: "%{count} %{resource_name} was successfully assigned."
       other: "%{count} %{resource_name} were successfully assigned."

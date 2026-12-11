@@ -57,11 +57,23 @@ export default class extends Controller {
           : undefined
       }
     })
+
+    // May mount inside a closed Bootstrap collapse (display:none) - e.g.
+    // shared/_transition_history.html.erb's per-row dropdown - and
+    // vanilla-jsoneditor mis-measures its layout in that state (same issue
+    // prefix_schema_controller.js works around manually for its own two
+    // cases). Refresh once the collapse, if any, is actually shown.
+    this.collapseAncestor = this.element.closest(".collapse")
+    if (this.collapseAncestor) {
+      this.boundRefresh = () => this.refresh()
+      this.collapseAncestor.addEventListener("shown.bs.collapse", this.boundRefresh)
+    }
   }
 
   disconnect() {
     this.editor?.destroy()
     this.editor = null
+    this.collapseAncestor?.removeEventListener("shown.bs.collapse", this.boundRefresh)
   }
 
   // Public API for other controllers (e.g. via a Stimulus outlet) that need

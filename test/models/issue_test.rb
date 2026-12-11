@@ -35,6 +35,20 @@ class IssueTest < ActiveSupport::TestCase
     assert_includes @resource.errors[:reason], I18n.t("errors.messages.blank")
   end
 
+  test "file must be present on create when the document's doc type uses file storage" do
+    file_doc_type = create(:doc_type, discipline: @discipline, storage_type: :file)
+    document = create(:document, doc_type: file_doc_type)
+    issue = build(:issue, document: document)
+
+    refute issue.valid?
+    assert_includes issue.errors[:file], I18n.t("errors.messages.blank")
+  end
+
+  test "file is not required when the document's doc type uses data_snapshot storage" do
+    issue = build(:issue, document: @document)
+    assert issue.valid?
+  end
+
   test "revision_code must not be too long" do
     @resource.revision_code = "a" * 11
     refute @resource.valid?

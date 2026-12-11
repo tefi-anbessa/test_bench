@@ -4,6 +4,7 @@ module Electrical
     # === Mixins ===
     include Tagable
     include Electrical::Demandable
+    include Exportable
 
     # === Constants ===
     enum :light_fitting_type, Constants.electrical.light_cct.light_fitting_type.to_h
@@ -25,6 +26,18 @@ module Electrical
     # === Class methods ===
 
     # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb).
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "light_fitting_type" => light_fitting_type,
+        "quantity" => quantity,
+        "notes" => notes,
+      }
+    end
 
     # === Private methods ===
       

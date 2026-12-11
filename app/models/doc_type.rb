@@ -5,6 +5,7 @@ class DocType < ApplicationRecord
   include PaperTrailHistory
 
   # === Constants ===
+  enum :storage_type, Constants.doc_type.storage_type.to_h, prefix: true
   # Index can be reached scoped to either parent - discipline is this
   # record's own true, direct parent; project is a broader, index-only
   # convenience. Order matters - see CableType::NESTED_SCOPES.
@@ -25,11 +26,13 @@ class DocType < ApplicationRecord
   # === Scopes ===
 
   # === Validations ===
+  validates :storage_type, presence: true
   validates :code, presence: true, length: { maximum: 6 }
   validates :name, presence: true, length: { maximum: 50 } 
 
   validates :code, uniqueness: { scope: :discipline_id }
   validates :compliance_strategy, presence: true
+  validate :storage_type_immutable_once_in_use
 
   # === Callbacks ===
 
@@ -64,8 +67,30 @@ class DocType < ApplicationRecord
   private
 
     # === Private methods ===
+
+    # storage_type decides how every Issue under this DocType freezes its
+    # content at each workflow transition (see
+    # .claude/plans/export-engine.md) - changing it after real data or
+    # files already exist under the old mechanism would orphan or
+    # misinterpret them, the same reasoning as
+    # Issue#workflow_immutable_once_started.
+    #
+    # documents.joins(:issues).exists?, not documents.any? { |d|
+    # d.issues.exists? } - this same validation runs on every save
+    # including this record's own initial create (when documents is
+    # correctly empty), which loads and caches the plain #documents
+    # association on this instance; a later #any? call on the same
+    # instance would silently reuse that stale cached empty array rather
+    # than re-querying. #joins returns a fresh relation each time, so
+    # #exists? always hits the database.
+    def storage_type_immutable_once_in_use
+      return unless storage_type_changed?
+      return unless documents.joins(:issues).exists?
+      errors.add(:storage_type, :locked_after_start)
+    end
+
     def self.ransackable_attributes(auth_object = nil)
-      [:code, :name, :description, :created_at, :updated_at]
+      [:code, :name, :description, :created_at, :updated_at, :storage_type]
     end
 
     def self.ransackable_associations(auth_object = nil)

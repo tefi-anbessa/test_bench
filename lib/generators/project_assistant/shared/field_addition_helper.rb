@@ -205,43 +205,54 @@ module ProjectAssistant
           path = model_path
           points = []
 
+          # Anchored on the fixed "# === <Section> ===" banners only - a
+          # sub-comment like "# enum declarations" isn't part of the
+          # guaranteed pattern (ScaffoldGenerator writes it, but nothing
+          # stops a model predating it, or one whose validations were
+          # never templated that way at all - see DocType). Every branch
+          # below uses its own uniquely-named locals (enum_anchor/
+          # enum_line, not a shared anchor/line) - see the NOTE a few
+          # lines down: an if-statement isn't a closure boundary in
+          # Ruby, so a shared variable name reassigned by a later branch
+          # would silently corrupt an earlier branch's already-built
+          # lambda once it's actually invoked.
           if @classification_type == :enum
-            anchor = /^[ \t]*# enum declarations\n/
-            line = "    enum :#{field_name}, Constants.#{enum_constant_path(@field, i18n_scope)}.to_h, prefix: true\n"
+            enum_anchor = /^[ \t]*# === Constants ===\n/
+            enum_line = "    enum :#{field_name}, Constants.#{enum_constant_path(@field, i18n_scope)}.to_h, prefix: true\n"
             points << tp(
               key: :model_enum, path: path,
-              locate: ->(c) { c.match?(anchor) },
-              insert: ->(c) { insert_line_after(c, anchor, line) }
+              locate: ->(c) { c.match?(enum_anchor) },
+              insert: ->(c) { insert_line_after(c, enum_anchor, enum_line) }
             )
           end
 
           if @kind == :association
-            anchor = /^[ \t]*# === Associations ===\n/
-            line = "    belongs_to :#{field_name}#{", optional: true" unless @required}\n"
+            belongs_to_anchor = /^[ \t]*# === Associations ===\n/
+            belongs_to_line = "    belongs_to :#{field_name}#{", optional: true" unless @required}\n"
             points << tp(
               key: :model_belongs_to, path: path,
-              locate: ->(c) { c.match?(anchor) },
-              insert: ->(c) { insert_line_after(c, anchor, line) }
+              locate: ->(c) { c.match?(belongs_to_anchor) },
+              insert: ->(c) { insert_line_after(c, belongs_to_anchor, belongs_to_line) }
             )
           end
 
           if @kind == :attribute && @required
-            anchor = /^[ \t]*# Presence validation for required fields\.\n/
-            line = "    validates :#{field_name}, presence: true\n"
+            presence_anchor = /^[ \t]*# === Validations ===\n/
+            presence_line = "    validates :#{field_name}, presence: true\n"
             points << tp(
               key: :model_validates_presence, path: path,
-              locate: ->(c) { c.match?(anchor) },
-              insert: ->(c) { insert_line_after(c, anchor, line) }
+              locate: ->(c) { c.match?(presence_anchor) },
+              insert: ->(c) { insert_line_after(c, presence_anchor, presence_line) }
             )
           end
 
           if @kind == :attribute && @unique
-            anchor = /^[ \t]*# Uniqueness validation for unique fields\.\n/
-            line = "    validates :#{field_name}, #{uniqueness_clause(@unique_scope_fields)}\n"
+            uniqueness_anchor = /^[ \t]*# === Validations ===\n/
+            uniqueness_line = "    validates :#{field_name}, #{uniqueness_clause(@unique_scope_fields)}\n"
             points << tp(
               key: :model_validates_uniqueness, path: path,
-              locate: ->(c) { c.match?(anchor) },
-              insert: ->(c) { insert_line_after(c, anchor, line) }
+              locate: ->(c) { c.match?(uniqueness_anchor) },
+              insert: ->(c) { insert_line_after(c, uniqueness_anchor, uniqueness_line) }
             )
           end
 
@@ -446,7 +457,12 @@ module ProjectAssistant
             opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys)
             opts_text = opts.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")
             type_kwarg =
-              case @classification_type
+              # @field[:type], not @classification_type - see
+              # row_view_touchpoint's comment. Matters here in particular:
+              # @classification_type collapses :enum_translated to :enum,
+              # which would otherwise make the :enum_translated branch
+              # below unreachable dead code.
+              case @field[:type]
               when :text then "type: :text"
               when :jsonb then "type: :jsonb"
               when :integer, :bigint, :float, :decimal then "type: :number"
@@ -489,7 +505,12 @@ module ProjectAssistant
             elsif @classification_type == :string
               "index_attribute(row, :#{field_name})"
             else
-              "index_attribute(row, :#{field_name}, type: :#{@classification_type}#{display_opts_suffix})"
+              # @field[:type], not @classification_type - the latter
+              # collapses :enum_translated down to :enum (right for the
+              # column/validation/factory touchpoints, wrong here: the
+              # view helper itself branches on :enum vs :enum_translated
+              # to decide whether to translate the displayed value).
+              "index_attribute(row, :#{field_name}, type: :#{@field[:type]}#{display_opts_suffix})"
             end
           line = "  <td><%= #{content} %></td>\n"
           tp(
@@ -501,13 +522,18 @@ module ProjectAssistant
 
         def show_view_touchpoint
           path = view_path("show.html.erb")
+          # The space count between </div> and the comment drifts between
+          # files (seen as 1, 2, or 3 depending on the file) - never
+          # significant to HTML/ERB, so matched with [ \t]+ rather than a
+          # fixed count.
           if @kind == :association
-            anchor = /^[ \t]*<\/div>  <!-- end inner card body -->\n/
+            anchor = /^[ \t]*<\/div>[ \t]+<!-- end inner card body -->\n/
             line = "              <%= show_association(@#{singular_name}, :#{field_name}) %>\n"
           else
             return nil if @classification_type == :binary
-            anchor = /^[ \t]*<\/div>   <!-- temporary end inner card body -->\n/
-            type_kwarg = @classification_type == :string ? "" : ", type: :#{@classification_type}#{display_opts_suffix}"
+            anchor = /^[ \t]*<\/div>[ \t]+<!-- temporary end inner card body -->\n/
+            # @field[:type], not @classification_type - see row_view_touchpoint's comment.
+            type_kwarg = @classification_type == :string ? "" : ", type: :#{@field[:type]}#{display_opts_suffix}"
             line = "              <%= show_attribute(@#{singular_name}, :#{field_name}#{type_kwarg}) %>\n"
           end
           tp(
@@ -524,7 +550,8 @@ module ProjectAssistant
             line = "      <%= show_attribute(#{singular_name}, :#{field_name}, type: :association) %>\n"
           else
             return nil if @classification_type == :binary
-            type_kwarg = @classification_type == :string ? "" : ", type: :#{@classification_type}#{display_opts_suffix}"
+            # @field[:type], not @classification_type - see row_view_touchpoint's comment.
+            type_kwarg = @classification_type == :string ? "" : ", type: :#{@field[:type]}#{display_opts_suffix}"
             line = "      <%= show_attribute(#{singular_name}, :#{field_name}#{type_kwarg}) %>\n"
           end
           tp(

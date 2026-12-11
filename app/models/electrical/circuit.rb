@@ -2,6 +2,7 @@ module Electrical
   class Circuit < Base
     # === Mixins ===
     include PaperTrailHistory
+    include Exportable
 
     # === Constants ===
     enum :phase, Constants.electrical.phase_designation.to_h
@@ -20,6 +21,14 @@ module Electrical
     has_one :tag, through: :switchboard
     has_one :discipline, through: :switchboard
     has_one :project, through: :switchboard
+
+    # A circuit has no tag of its own (it's numbered within its
+    # switchboard, not individually tagged) - delegating full_tag to the
+    # switchboard gives #export_row a stable grouping key (see
+    # .claude/plans/export-engine.md): every circuit on the same
+    # switchboard shares the same "tag", so a discipline-wide circuit
+    # export can still be grouped per switchboard downstream.
+    delegate :full_tag, to: :switchboard
 
     has_one :feeder, as: :from, class_name: 'Cable', dependent: :nullify
     has_one :demand, through: :feeder, source: :to, source_type: "Electrical::Demand"
@@ -61,6 +70,26 @@ module Electrical
       Electrical::Circuit.where(electrical_switchboard_id: electrical_switchboard_id)
         .maximum(:serial)
         .to_i + 1
+    end
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb). "tag" is the switchboard's own
+    # full_tag, not a per-circuit identifier - see the #full_tag
+    # delegation above.
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "serial" => serial,
+        "phase" => phase,
+        "device" => device,
+        "poles" => poles,
+        "curve" => curve,
+        "rating" => rating&.to_f,
+        "elcb" => elcb,
+        "contactor" => contactor,
+        "notes" => notes,
+      }
     end
 
     # === Private methods ===

@@ -18,5 +18,10 @@ module Electrical
     test_enum_field(:sheath_material, prefix: true)
     test_enum_field(:insulation_material, prefix: true)
     test_enum_translations(:heater_type, :application, :sheath_material, :insulation_material)
+
+    # Exportable (see app/models/concerns/exportable.rb)
+    test_export_scope
+    test_export_row(:heater_type, :application, :ingress_protection, :sheath_temperature_max,
+      :power_density_min, :power_density_max, :sheath_material, :insulation_material, :notes)
   end
 end

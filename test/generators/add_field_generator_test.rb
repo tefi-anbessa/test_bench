@@ -129,6 +129,22 @@ module ProjectAssistant
       assert_match(/new_status_ts:\n(\s+(red|blue): "(Red|Blue)"\n)+/i, locale)
     end
 
+    test "an enum_translated field's views are told to translate it, not just that it's an enum" do
+      # @classification_type collapses :enum_translated down to :enum for
+      # the column/validation/factory touchpoints (correctly - the DB and
+      # validations don't care), but the view helpers themselves branch on
+      # :enum vs :enum_translated to decide whether to render a
+      # translated label or the raw key. Reusing that same collapsed
+      # value for the views' own `type:` kwarg silently dropped the
+      # translation for every enum_translated field added this way.
+      run_add_field("new_status_t:enum_translated:keys=red,blue")
+      %w[_form.html.erb show.html.erb _card.html.erb _row.html.erb].each do |view|
+        content = File.read(File.join(destination_root, "app", "views", TABLE_NAME, view))
+        assert_match(/:new_status_t.*?type: :enum_translated/, content,
+          "expected #{view} to render new_status_t with type: :enum_translated, not :enum")
+      end
+    end
+
     test "adds an enum field reusing an existing shared enum - issue #21" do
       run_add_field("new_level:enum:shared=existing_shared")
       assert_added_to_model(/enum :new_level, Constants\.enums\.existing_shared\.to_h, prefix: true\n/)

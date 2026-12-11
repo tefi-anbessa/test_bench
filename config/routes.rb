@@ -95,6 +95,7 @@ Rails.application.routes.draw do
         resources :issues do
           member do
             post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
+            get  'transition_events/:event_id/snapshot', action: :show_snapshot, as: :snapshot
           end
         end
           # Issue nested resources

@@ -4,6 +4,7 @@ class Cable < ApplicationRecord
 
   # === Mixins ===
   include Tagable
+  include Exportable
 
   # === Constants ===
 
@@ -57,6 +58,26 @@ class Cable < ApplicationRecord
   end
 
   # === Public methods ===
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb). #from/#to are polymorphic - every
+  # type they can point to (Electrical::Demand, Electrical::Circuit, any
+  # other Tagable) responds to #label, so this stays agnostic to which.
+  def export_row
+    {
+      "id" => id,
+      "tag" => full_tag,
+      "cable_type" => cable_type.label,
+      "route_length" => route_length&.to_f,
+      "vertical_allowance" => vertical_allowance&.to_f,
+      "termination_allowance" => termination_allowance&.to_f,
+      "start_mark" => start_mark,
+      "end_mark" => end_mark,
+      "from" => from&.label,
+      "to" => to&.label,
+      "notes" => notes,
+    }
+  end
 
   # === Private methods ===
   private

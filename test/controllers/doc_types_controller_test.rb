@@ -40,7 +40,8 @@ class DocTypesControllerTest < ActionController::TestCase
         code: 'SCH',
         name: 'Schematic',
         description: "Electrical schematic diagram",
-        compliance_strategy_id: create(:compliance_strategy).id
+        compliance_strategy_id: create(:compliance_strategy).id,
+        storage_type: "file"
         }
     }
     end

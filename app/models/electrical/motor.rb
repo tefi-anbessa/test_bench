@@ -4,6 +4,7 @@ module Electrical
     # === Mixins ===
     include Tagable
     include Electrical::Demandable
+    include Exportable
 
     # === Constants ===
     enum :motor_type, Constants.electrical.motor.motor_type.to_h
@@ -28,6 +29,21 @@ module Electrical
     # === Class methods ===
 
     # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb).
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "motor_type" => motor_type,
+        "frame_size" => frame_size,
+        "poles" => poles,
+        "ingress_protection" => ingress_protection,
+        "speed_rated" => speed_rated,
+        "notes" => notes,
+      }
+    end
 
     # === Private methods ===
     private

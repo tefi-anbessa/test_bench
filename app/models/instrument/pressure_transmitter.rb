@@ -3,6 +3,7 @@ module Instrument
   class PressureTransmitter < Base
   # === Mixins ===
     include Tagable
+    include Exportable
 
   # === Constants ===
     # enum declarations
@@ -42,6 +43,32 @@ module Instrument
   # === Class methods - Queries ===
 
   # === Public methods ===
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb).
+  def export_row
+    {
+      "id" => id,
+      "tag" => full_tag,
+      "measurement_type" => measurement_type,
+      "pressure_unit" => pressure_unit,
+      "range_min" => range_min,
+      "range_max" => range_max,
+      "signal" => signal,
+      "communication" => communication,
+      "fluid_phase" => fluid_phase,
+      "process_fluid" => process_fluid,
+      "accuracy_class" => accuracy_class,
+      "connection_type" => connection_type,
+      "connection_size" => connection_size,
+      "case_material" => case_material,
+      "wetted_material" => wetted_material,
+      "movement_type" => movement_type,
+      "ingress_protection" => ingress_protection,
+      "accessories" => accessories,
+      "notes" => notes,
+    }
+  end
 
   # === Private methods ===
     private

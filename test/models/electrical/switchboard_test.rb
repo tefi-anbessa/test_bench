@@ -119,6 +119,22 @@ module Electrical
       assert_nil cable.reload.from_id
     end
 
+    # Exportable (see app/models/concerns/exportable.rb). circuit_count has
+    # no matching attribute (it's derived from #circuits.count), so it's
+    # covered separately below instead of via test_export_row.
+    test_export_scope
+    test_export_row(:voltage_rating, :busbar_rating, :busbar_fault_rating, :busbar_fault_duration,
+      :ingress_protection, :cable_entry, :incomer_protection, :metering,
+      :neutral_bar_connections, :earth_bar_connections, :notes)
+
+    test "export_row's circuit_count reflects the switchboard's actual number of circuits" do
+      assert_equal 1, @resource.export_row["circuit_count"]
+
+      create(:electrical_circuit, switchboard: @resource, serial: (@circuit.serial % 36) + 1)
+
+      assert_equal 2, @resource.export_row["circuit_count"]
+    end
+
     test "factory should create multiple circuits with unique serial numbers" do
       # Create 3 circuits on the same switchboard
       circuits = create_list(:electrical_circuit, 3, switchboard: @resource)

@@ -3,6 +3,7 @@ module <%= module_name %>
   class <%= model_class_name %> < Base
   # === Mixins ===
     include Tagable
+    include Exportable
 
   # === Constants ===
     # enum declarations
@@ -39,6 +40,23 @@ module <%= module_name %>
   # === Class methods - Queries ===
 
   # === Public methods ===
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb). No #export_scope override - every
+    # tagable model reaches its discipline through its own #tag, which is
+    # what Exportable's default already assumes.
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+<%- @attribute_fields.each do |field| -%>
+        "<%= field[:name] %>" => <%= field[:name] %>,
+<%- end -%>
+<%- @association_fields.each do |field| -%>
+        "<%= field[:name] %>_id" => <%= field[:name] %>_id,
+<%- end -%>
+      }
+    end
 
   # === Private methods ===
     private

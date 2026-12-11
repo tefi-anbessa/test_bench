@@ -19,6 +19,11 @@ class Workflows::TransitionEvent < ApplicationRecord
   belongs_to :transition, class_name: "Workflows::Transition"
   belongs_to :issuable, polymorphic: true
   belongs_to :user
+  # restrict_with_error, not destroy - TransitionEvent itself is never
+  # destroyed (see before_destroy below), but a data_snapshot is this
+  # same kind of permanent compliance record and shouldn't disappear via
+  # its parent either, even if that guard were ever relaxed.
+  has_one :data_snapshot, dependent: :restrict_with_error
 
   # === Scopes ===
 

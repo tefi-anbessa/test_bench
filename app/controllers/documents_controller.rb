@@ -26,6 +26,11 @@ class DocumentsController < ApplicationController
     # otherwise stomp @document back to nil (@resource is never set by
     # anything else on this path, since new_resource isn't used here).
     @document = @resource = Document.new(creation_discipline: @discipline)
+    # Built unconditionally so the form's content_model select always has
+    # something to render fields_for against - which doc_type's storage
+    # type applies isn't known until the form is submitted (see
+    # documents/_form.html.erb).
+    @document.build_data_snapshot_source
     authorize @document, :new?
     setup_form
   end
@@ -89,7 +94,8 @@ class DocumentsController < ApplicationController
     end
 
     def create_params
-      params.require(:document).permit(:doc_type_id, :title, :notes)
+      params.require(:document).permit(:doc_type_id, :title, :notes,
+        data_snapshot_source_attributes: [:content_model])
     end
 
     # Used by the generic update_resource - title/notes only, doc_type_id

@@ -1,0 +1,19 @@
+# One designation for each Exportable model (see
+# app/models/concerns/exportable.rb) that a Document's DataSnapshotSource
+# can name as its content_model. Name must be the Module::Model full class
+# name - mirrors tagable.yml's own shape exactly.
+exportable:
+  # Core (shared by more than one discipline's module)
+  - Cable
+  - Location
+  # Instrument
+  - Instrument::PressureTransmitter
+  - Instrument::PressureGauge
+  # Electrical
+  - Electrical::Demand
+  - Electrical::Heater
+  - Electrical::Switchboard
+  - Electrical::Motor
+  - Electrical::SocketCct
+  - Electrical::LightCct
+  - Electrical::Circuit

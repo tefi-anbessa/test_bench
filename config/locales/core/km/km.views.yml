@@ -234,7 +234,7 @@ km:
       header: 'Edit Document: %{label}'
     new:
       title: New Document
-      header: New Document
+      header: New Document for %{scope_text}
     show:
       title: Document
       header: 'Document: %{label}'
@@ -322,7 +322,7 @@ km:
   issues:
     index:
       title: Revision History
-      header: Revision History for %{document}
+      header: Revision History%{scope_text}
     edit:
       title: Edit Issue
       header: 'Edit Issue: %{label} (%{document})'
@@ -331,7 +331,10 @@ km:
       header: New Issue for %{document}
     show:
       title: Issue
-      header: 'Issue: %{label}'
+      header: 'Issue: %{label} (%{document})'
+    show_snapshot:
+      title: Snapshot
+      header: '%{transition} - %{date}'
     form:
       clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
   locations:

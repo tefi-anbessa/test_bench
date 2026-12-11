@@ -1,30 +1,43 @@
 require "test_helper"
 require "helpers/nested_resource_model_tests"
+require "helpers/model_test_macros"
 
 class DocTypeTest < ActiveSupport::TestCase
   include NestedResourceModelTests
+  include ModelTestMacros
 
   def setup
     setup_common_test_data # in nested_resource_model_tests.rb
     @resource = create(:doc_type, discipline: @discipline, code: "DOC")
   end
 
-  test "code must be present" do
-    @resource.code = nil
+  test_required_fields(:code, :name, :storage_type)
+  test_required_associations(:compliance_strategy)
+  test_unique_fields(code: [:discipline])
+  test_enum_field(:storage_type, prefix: true)
+  test_enum_translations(:storage_type)
+
+  # Insert model specific tests here.
+
+  test "storage_type can be changed before any issue of this doc type exists" do
+    @resource.storage_type = :file
+    assert @resource.valid?
+  end
+
+  test "storage_type cannot be changed once any issue of this doc type has started progressing" do
+    document = create(:document, doc_type: @resource)
+    create(:issue, document: document)
+
+    @resource.storage_type = :file
     refute @resource.valid?
-    assert_includes @resource.errors[:code], I18n.t("errors.messages.blank")
+    assert_includes @resource.errors[:storage_type],
+      I18n.t("activerecord.errors.models.doc_type.attributes.storage_type.locked_after_start")
   end
 
   test "code must not be too long" do
     @resource.code = "a" * 7
     refute @resource.valid?
     assert_includes @resource.errors[:code], I18n.t("errors.messages.too_long", count: 6)
-  end
-
-  test "name must be present" do
-    @resource.name = nil
-    refute @resource.valid?
-    assert_includes @resource.errors[:name], I18n.t("errors.messages.blank")
   end
 
   test "name must not be too long" do
@@ -40,11 +53,5 @@ class DocTypeTest < ActiveSupport::TestCase
   test "long_label returns discipline.code and code" do
     expected = "#{@discipline.code}: DOC"
     assert_equal expected, @resource.long_label
-  end
-
-  test "code must be unique within discipline" do
-    duplicate = build(:doc_type, discipline: @discipline, code: "DOC")
-    refute duplicate.valid?
-    assert_includes duplicate.errors[:code], I18n.t("errors.messages.taken")
   end
 end

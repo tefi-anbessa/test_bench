@@ -56,6 +56,17 @@ class SourceFormatTest < ActiveSupport::TestCase
       assert_includes @resource.errors[:file_extension], I18n.t("errors.messages.too_long", count: 10)
     end
 
+    test "file extension must start with a dot when present" do
+      @resource.file_extension = "pdf"
+      refute @resource.valid?
+      assert_includes @resource.errors[:file_extension], I18n.t("errors.messages.invalid")
+    end
+
+    test "file extension may be left blank" do
+      @resource.file_extension = nil
+      assert @resource.valid?
+    end
+
     test "label must be implemented" do
       assert_equal "#{@resource.title} #{@resource.revision}", @resource.label
     end

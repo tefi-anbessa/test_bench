@@ -6,7 +6,7 @@
       <div class="d-flex justify-content-between align-items-center">
         <!-- Header Text (Left) -->
         <div class="ms-2">
-          <h5 class="mb-0"><%= t('.header', document: @document.label) %></h5>
+          <h5 class="mb-0"><%= t('.header', scope_text: " for #{@document.label}") %></h5>
         </div>
 
         <!-- New Button (Right) -->

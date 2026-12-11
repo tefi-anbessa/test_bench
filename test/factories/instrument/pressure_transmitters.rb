@@ -26,7 +26,7 @@ FactoryBot.define do
     movement_type { "bourdon_tube" }
     ingress_protection { "65" }
     accessories { "Diaphram seal: Required" }
-    notes { nil }
+    notes { Faker::Lorem.paragraph(sentence_count: 2) }
 
     # Create tag association in a single transaction
     after(:build) do |pressure_transmitter, evaluator|

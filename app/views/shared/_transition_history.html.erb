@@ -1,37 +1,47 @@
 <!-- Expecting issuable, events to be passed in (events:
-issuable.transition_events.order(:created_at)). Presents a collapsible
-card listing every workflow transition fired against this issuable - who,
-when, which transition, and any comment. This is the compliance history
-paper_trail doesn't provide: reasoning behind a change of stage, not just
-the change itself. -->
-<%= render 'components/collapsible',
-    id: "#{issuable.model_name.element}_transition_history",
-    title: [t('show.transition_history'), events.count].join(': '),
-    expanded: false,
-    header_class: 'py-1' do %>
-
-  <div class="container-fluid">
+issuable.transition_events.order(:created_at)). Always-present card listing
+every workflow transition fired against this issuable - who, when, which
+transition. This is the compliance history paper_trail doesn't provide:
+reasoning behind a change of stage, not just the change itself. Each row
+is a single compact line; its own comment/delta/snapshot content lives in
+a per-row dropdown instead of spreading the whole history out by default. -->
+<div class="card mb-3">
+  <div class="card-header py-1">
+    <h6 class="mb-0"><%= [t('show.transition_history'), events.count].join(': ') %></h6>
+  </div>
+  <div class="card-body p-2">
     <% if events.any? %>
       <% events.reverse_each do |event| %>
-        <div class="row mb-1">
-          <div class="col-4">
-            <%= I18n.l(event.created_at, format: :default) %>
-          </div>
-          <div class="col-4">
-            <%= event.transition.display_name %>
-          </div>
-          <div class="col-4 text-muted">
-            <%= event.user&.label || t('show.unknown_user') %>
-          </div>
+        <% delta_id = dom_id(event, "delta") %>
+        <div class="row align-items-center transition-event-row py-1" role="button"
+             data-bs-toggle="collapse" data-bs-target="#<%= delta_id %>"
+             aria-expanded="false" aria-controls="<%= delta_id %>">
+          <div class="col-3"><%= I18n.l(event.created_at, format: :short) %></div>
+          <div class="col-5"><%= event.transition.display_name %></div>
+          <div class="col-3 text-muted"><%= event.user&.label || t('show.unknown_user') %></div>
+          <div class="col-1 text-end"><%= bs_icon("chevron-down", class: "text-muted") %></div>
         </div>
-        <% if event.comment.present? %>
-          <div class="row mb-2">
-            <div class="col-12 text-muted ps-4"><%= event.comment %></div>
-          </div>
-        <% end %>
+        <div id="<%= delta_id %>" class="collapse ps-4 pb-2">
+          <% if event.comment.present? %>
+            <div class="text-muted mb-1"><%= event.comment %></div>
+          <% end %>
+          <% if event.data_snapshot&.file&.attached? %>
+            <%= link_to t('show.download_file'), rails_blob_path(event.data_snapshot.file, disposition: "attachment") %>
+          <% elsif event.data_snapshot.present? %>
+            <%# Read-only vanilla-jsoneditor tree view (see
+                app/javascript/controllers/json_editor_controller.js) -
+                same pattern as ViewHelper#show_attribute's :jsonb case. %>
+            <div class="mb-1" data-controller="json-editor"
+                 data-json-editor-content-value="<%= event.data_snapshot.data.to_json %>"
+                 data-json-editor-read-only-value="true">
+              <div class="border rounded" style="min-height: 150px;" data-json-editor-target="container"></div>
+            </div>
+            <%= link_to t('show.view_snapshot'), snapshot_issue_path(issuable, event_id: event.id) %>
+          <% end %>
+        </div>
       <% end %>
     <% else %>
       <div class="text-muted"><%= t('show.no_transition_history') %></div>
     <% end %>
   </div>
-<% end %>
+</div>

@@ -18,6 +18,15 @@ FactoryBot.define do
 
     after(:build) do |document, evaluator|
       document.creation_discipline = evaluator.discipline if evaluator.discipline
+      # A data_snapshot-storage document requires a data_snapshot_source
+      # (see Document's presence/absence validations on it) - default one
+      # here so plain create(:document) keeps working now that doc_types
+      # defaults to :data_snapshot storage_type. Callers that need a
+      # specific content_model, or a :file doc type, pass their own
+      # doc_type and leave this alone.
+      if document.doc_type&.storage_type_data_snapshot? && document.data_snapshot_source.nil?
+        document.data_snapshot_source = build(:data_snapshot_source)
+      end
     end
   end
 end

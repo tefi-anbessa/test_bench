@@ -26,7 +26,7 @@ class SourceFormat < ApplicationRecord
 
   # Uniqueness validation for unique fields.
   validates :revision, uniqueness: { scope: :title }, length: { maximum: 20 }
-  validates :file_extension, length: { maximum: 10 }, format: { with: /\A\./ }
+  validates :file_extension, length: { maximum: 10 }, format: { with: /\A\./, allow_blank: true }
 
   # === Callbacks ===
 

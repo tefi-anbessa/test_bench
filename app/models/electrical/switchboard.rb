@@ -5,6 +5,7 @@ module Electrical
     include Tagable
     include Electrical::Demandable
     include Electrical::Distributable
+    include Exportable
 
     # === Constants ===
     enum :voltage_rating, Constants.cable.voltage_rating.to_h
@@ -30,6 +31,30 @@ module Electrical
     # === Public methods ===
     def downstream_connections
       circuits
+    end
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb) - Switchboard is a plain Tagable
+    # model, so unlike Electrical::Demand it needs no #export_scope
+    # override at all. #circuit_count is the one field here with no
+    # matching column - a plain column dump wouldn't have surfaced it.
+    def export_row
+      {
+        "id" => id,
+        "tag" => full_tag,
+        "voltage_rating" => voltage_rating,
+        "busbar_rating" => busbar_rating,
+        "busbar_fault_rating" => busbar_fault_rating,
+        "busbar_fault_duration" => busbar_fault_duration,
+        "ingress_protection" => ingress_protection,
+        "circuit_count" => circuits.count,
+        "cable_entry" => cable_entry,
+        "incomer_protection" => incomer_protection,
+        "metering" => metering,
+        "neutral_bar_connections" => neutral_bar_connections,
+        "earth_bar_connections" => earth_bar_connections,
+        "notes" => notes,
+      }
     end
 
     # === Private methods ===
