@@ -366,10 +366,23 @@ module NavigationHelper
   # A tagable record can exist with no tag (e.g. seeded/imported data, or a tag
   # deleted independently of its tagable) - there is no route to it in that
   # case, so nil is returned and callers must handle that as "no link".
+  #
+  # For a non-tagable record, the path is built explicitly from
+  # record.model_name.singular_route_key + record.id, rather than handing
+  # the bare record to link_to and letting Rails' own polymorphic
+  # resolution infer the route from it (same reasoning as
+  # member_action_path_for below) - that inference branches on
+  # #persisted?, which is false for a PaperTrailHistory#snapshot_as_of
+  # snapshot (reify(dup: true)) even though it carries the original row's
+  # real id, so it was resolving to the collection/index path - which
+  # doesn't even exist unnested for a :project-nested-only resource like
+  # ChangeManagement::Request - instead of the show path.
   def tagable_or_record_path(record)
-    return record unless record.present? && record.class.respond_to?(:name) &&
-      Tag.safe_tagable_types.include?(record.class.name)
-    record.tag.present? ? tag_tagable_path(record.tag) : nil
+    return nil if record.blank?
+    if record.class.respond_to?(:name) && Tag.safe_tagable_types.include?(record.class.name)
+      return record.tag.present? ? tag_tagable_path(record.tag) : nil
+    end
+    public_send("#{record.model_name.singular_route_key}_path", record.id)
   end
 
   # record may be a live record or a historical snapshot (from
@@ -379,7 +392,7 @@ module NavigationHelper
     if tagable_record?(record)
       record.tag.present? ? version_tag_tagable_path(record.tag, version_id: version.id) : nil
     else
-      polymorphic_path(record, action: "version", version_id: version.id)
+      member_action_path_for("version", record, version)
     end
   end
 
@@ -387,7 +400,7 @@ module NavigationHelper
     if tagable_record?(record)
       record.tag.present? ? restore_version_tag_tagable_path(record.tag, version_id: version.id) : nil
     else
-      polymorphic_path(record, action: "restore_version", version_id: version.id)
+      member_action_path_for("restore_version", record, version)
     end
   end
 
@@ -396,5 +409,24 @@ module NavigationHelper
     def tagable_record?(record)
       record.present? && record.class.respond_to?(:name) &&
         Tag.safe_tagable_types.include?(record.class.name)
+    end
+
+    # polymorphic_path(record, action: ...) can't be used for
+    # show_version/restore_version - ActionDispatch::Routing::PolymorphicRoutes
+    # always builds the *plural* route-key-based helper name for any
+    # action other than "new" (see HelperMethodBuilder.build in Rails'
+    # own polymorphic_routes.rb: singular only when action.to_s == "new"),
+    # but every show_version/restore_version route in this app (added via
+    # a `member do ... end` block, e.g. config/routes.rb's `resources
+    # :tags do member do ... as: :restore_version end end`) is named
+    # using the model's *singular* route key instead - restore_version_tag,
+    # never restore_version_tags. That mismatch silently never raised
+    # until a genuinely historical version was viewed (the only case
+    # that renders this link at all) for any PaperTrail-enabled model,
+    # since ActionController::TestCase doesn't render views by default.
+    # Build and call the correctly (singular-)named helper directly
+    # instead of going through polymorphic_path at all.
+    def member_action_path_for(action, record, version)
+      public_send("#{action}_#{record.model_name.singular_route_key}_path", record, version_id: version.id)
     end
 end
