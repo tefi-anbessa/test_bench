@@ -60,13 +60,6 @@ end
 =end
 
 
-# Create standard disciplines if they don't exist
-Discipline::DISCIPLINES.each do |disc|
-  Discipline.find_or_create_by!(code: disc[:code]) do |d|
-    d.name = disc[:name]
-  end
-end
-
 # Projects
 # Create a known project
 @project = Project.find_or_create_by!(code: "AB") do |p|

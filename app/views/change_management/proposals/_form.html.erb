@@ -34,14 +34,27 @@
               <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
                 <%= render 'shared/error_messages', object: f.object %>
 
-                <!-- @requests/@disciplines/@workflows/@documents are read
-                     directly, not passed in as locals like the fields
-                     above - deliberate exception for select-dropdown
-                     collections, same convention as tags/_form.html.erb's
-                     own @locations. -->
-                <% request_collection = options_from_collection_for_select(@requests, :id, :label, proposal.request_id) %>
-                <%= form_field(f, :request_id, type: :select, collection: request_collection, required: true) %>
-                <% discipline_collection = options_from_collection_for_select(@disciplines, :id, :label, proposal.discipline_id) %>
+                <!-- @disciplines/@workflows/@documents are read directly,
+                     not passed in as locals like the fields above -
+                     deliberate exception for select-dropdown collections,
+                     same convention as tags/_form.html.erb's own
+                     @locations. -->
+                <!-- The originating Request is never chosen here - a
+                     Proposal is only ever created via the "Approved to
+                     raise a Proposal" transition link on that Request's
+                     own show page (see ChangeManagement::Request#workflow_action),
+                     which always prefills request_id (see
+                     ProposalsController#after_build_hook), and it's
+                     attr_readonly thereafter - so this is always display-
+                     only, never a choice. Shown as the same collapsible
+                     card used on the show view (see
+                     ChangeManagement::Request's own _card partial), rather
+                     than a bare label, so the CR's title/reason/summary
+                     are available for reference while drafting the CP. -->
+                <%= show_association(proposal, :request) %>
+                <%= f.hidden_field(:request_id) %>
+                <% discipline_collection = options_for_select(@disciplines.map { |d|
+                      ["#{d.code}: #{d.display_name}", d.id] }, selected: proposal.discipline_id) %>
                 <%= form_field(f, :discipline_id, type: :select, collection: discipline_collection, required: true) %>
                 <% workflow_collection = options_from_collection_for_select(@workflows, :id, :label, proposal.workflow_id) %>
                 <%= form_field(f, :workflow_id, type: :select, collection: workflow_collection, required: true) %>
@@ -49,8 +62,15 @@
                 <%= form_field(f, :cost_benefit_analysis, type: :text) %>
                 <%= form_field(f, :risk_assessment, type: :text) %>
                 <%= form_field(f, :engineering_design, type: :text) %>
-                <% document_collection = options_from_collection_for_select(@documents, :id, :label, proposal.document_ids) %>
-                <%= form_field(f, :document_ids, type: :select, collection: document_collection, multiple: true) %>
+                <!-- Tom Select-enhanced multi-select (see
+                     app/javascript/controllers/tom_select_controller.js) -
+                     local mode, since @documents is already scoped to the
+                     current project. Each option's own label combines the
+                     document number and title, so the search/dropdown
+                     shows both, not just the id-friendly doc_number
+                     #label alone. -->
+                <% document_collection = @documents.map { |d| [[d.doc_number, d.title].join(" — "), d.id] } %>
+                <%= form_field(f, :document_ids, type: :tom_select, collection: document_collection, multiple: true) %>
 
               </div> <!-- end proposal card body -->
             </div> <!-- end proposal card -->

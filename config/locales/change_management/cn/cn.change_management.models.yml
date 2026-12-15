@@ -24,6 +24,7 @@ cn:
         cost_benefit_analysis: "Cost benefit analysis"
         risk_assessment: "Risk assessment"
         engineering_design: "Engineering design"
+        documents: "Affected Documents"
       change_management/request:
         project_id: "Project"
         serial: "Number"

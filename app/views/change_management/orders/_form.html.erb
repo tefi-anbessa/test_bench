@@ -34,11 +34,21 @@
               <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
                 <%= render 'shared/error_messages', object: f.object %>
 
-                <!-- @proposals/@workflows/@documents are read directly,
-                     not passed in as locals like the fields above -
-                     deliberate exception for select-dropdown collections. -->
-                <% proposal_collection = options_from_collection_for_select(@proposals, :id, :label, order.proposal_id) %>
-                <%= form_field(f, :proposal_id, type: :select, collection: proposal_collection, required: true) %>
+                <!-- @workflows/@documents are read directly, not passed
+                     in as locals like the fields above - deliberate
+                     exception for select-dropdown collections. -->
+                <!-- The originating Proposal is never chosen here - an
+                     Order is only ever created via the "Approved to
+                     raise an Order" transition link on that Proposal's
+                     own show page, which always prefills proposal_id
+                     (see OrdersController#after_build_hook), and it's
+                     attr_readonly thereafter. Shown as the same
+                     collapsible card used on the show view, so the CP's
+                     own details are available for reference while
+                     drafting the CO (same idiom as the Proposal form's
+                     own request_id field). -->
+                <%= show_association(order, :proposal) %>
+                <%= f.hidden_field(:proposal_id) %>
                 <% workflow_collection = options_from_collection_for_select(@workflows, :id, :label, order.workflow_id) %>
                 <%= form_field(f, :workflow_id, type: :select, collection: workflow_collection, required: true) %>
                 <%= form_field(f, :description, type: :text) %>

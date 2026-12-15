@@ -72,10 +72,15 @@ module ChangeManagement
       # Set a differrent valid value for the field if it is required to be unique, otherwise set nil for factory default.
       # workflow is a hand-added field the generator never knew about
       # (see .claude/plans/change-management-engine.md) - required on
-      # the form. proposal must be a fresh, not-yet-used one - proposal
-      # is unique, and @resource's own (the factory default a nil value
-      # would otherwise reuse) is already taken.
-      @new_fields = { proposal: create(:change_management_proposal, project: @project), workflow: nil, description: nil }
+      # the form. No proposal here - unlike every other :reference field,
+      # it's never a <select> at all (see the form partial's own
+      # comment) - it's always prefilled read-only via the proposal_id
+      # query param a real "Approved to raise an Order" link carries, so
+      # field_form_new/edit_assertions' own :reference case (which
+      # expects a select) doesn't apply to it. See the overridden
+      # test_accredited_user_create_resource below for the one case (a
+      # real submission) that can't just skip it.
+      @new_fields = { workflow: nil, description: nil }
       @edit_fields = @new_fields
 
       # Set an attribute/s to be modified in edit test.
@@ -86,5 +91,88 @@ module ChangeManagement
       # Code for filling in any fields that don't follow the assumed pattern of the field type.
       # E.g. numeric fields with a drop down selector.
     end
+
+    # Overrides NestedResourceSystemTests' own generic
+    # test_accredited_user_create_resource (a plain def, not the `test`
+    # macro - see proposals_system_test.rb's own override for why a
+    # plain def is needed here). The generic version visits a bare
+    # new_resource_path and expects to fill in every :reference field
+    # via a <select>, proposal included. proposal_id is never choosable
+    # that way here (see the form partial's own comment) - a real Order
+    # can only be created by visiting with a proposal_id query param,
+    # exactly as the "Approved to raise an Order" link on a Proposal's
+    # own show page provides (see proposals_system_test.rb's own
+    # "converting a proposal to an order" for that link's full,
+    # policy-gated coverage). This proves an accredited user can still
+    # complete the rest of the form once they arrive via it.
+    def test_accredited_user_create_resource
+      request = create(:change_management_request, project: @project)
+      proposal = create(:change_management_proposal, request: request, project: @project)
+      sign_in @accredited_user
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit new_project_change_management_order_path(@project, proposal_id: proposal.id)
+      assert_current_path new_project_change_management_order_path(@project, proposal_id: proposal.id)
+
+      new_resource_form_assertions
+      fill_in_resource_fields
+      assert_difference -> { resource_class.count }, 1 do
+        click_button create_button_label
+        sleep 1.0
+      end
+      new_resource = resource_class.last
+      assert_current_path resource_path(new_resource)
+      assert_equal proposal, new_resource.proposal
+    end
+
+    # Coverage for .claude/plans/change-management-engine.md Section 4 -
+    # @available_transitions was computed by OrdersController#show but
+    # never rendered anywhere, so there was no UI at all to fire a
+    # workflow transition (begin implementation/cancel/etc.) on an Order.
+    # Mirrors proposals_system_test.rb's own pair of transition tests -
+    # see their comments for the full rationale.
+    test "firing a workflow transition from an order's show page" do
+      in_progress_stage = create(:workflow_stage, workflow: @resource.workflow, name: "In Progress", position: 1)
+      transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: in_progress_stage,
+        name: "Begin Implementation", comment_required: false)
+      admin = create(:user, :admin)
+
+      sign_in admin
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit change_management_order_path(@resource)
+
+      click_button transition.display_name
+
+      # Wait for the post-transition redirect to actually land before
+      # touching the DB directly below - the success flash text is
+      # unique to this one outcome, unlike transition.display_name alone
+      # (also the pre-click button's own label).
+      assert_text I18n.t("flash.transition.notice", transition: transition.display_name)
+
+      assert_equal in_progress_stage, @resource.reload.current_stage
+    end
+
+    test "firing a workflow transition that requires a comment, without one" do
+      cancelled_stage = create(:workflow_stage, workflow: @resource.workflow, name: "Cancelled", position: 2)
+      transition = create(:workflow_transition, from_stage: @resource.current_stage, to_stage: cancelled_stage,
+        name: "Cancel", comment_required: true)
+      admin = create(:user, :admin)
+
+      sign_in admin
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit change_management_order_path(@resource)
+
+      click_button transition.display_name
+
+      assert_text I18n.t("flash.transition.alert_missing_comment", transition: transition.display_name)
+      assert_not_equal cancelled_stage, @resource.reload.current_stage
+    end
+
+    private
+
+      # change_management's new forms all read "Submit", not "Create"
+      # (see app/views/change_management/orders/new.html.erb).
+      def create_button_label
+        I18n.t('actions.submit')
+      end
   end
 end

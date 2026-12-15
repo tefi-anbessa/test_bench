@@ -56,9 +56,24 @@ module ChangeManagement
 
       def setup_additional_form_data
         # Include setup for form variables such as select fields.
-        @proposals = policy_scope(Proposal)
+        # No @proposals - proposal_id is never a choice on this form
+        # (see the form partial's own comment), always prefilled and
+        # readonly.
         @workflows = Order.workflow_candidates(current_project)
         @documents = policy_scope(Document)
+      end
+
+      # Honors the proposal_id query param a "Convert to Order" link
+      # (ChangeManagement::Proposal#show) passes - see
+      # ProposalsController#after_build_hook's own comment.
+      def after_build_hook(resource)
+        resource.proposal_id = params[:proposal_id] if params[:proposal_id].present?
+        # Resolve the default workflow now, not just at save time (the
+        # model's own before_validation callback - see
+        # Order#set_default_workflow) - this form shows workflow_id as a
+        # real select, so the right option needs to already be selected
+        # when the page first renders, not only once the form posts.
+        resource.send(:set_default_workflow)
       end
 
       def after_create_hook(resource)

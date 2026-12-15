@@ -249,12 +249,185 @@ New shared controller concern, used only by the two new controllers (not
 (transaction-wrapped: build `Workflows::TransitionEvent`, update
 `current_stage`, authorize via `Workflows::TransitionPolicy`) but without
 any of Issue's file/data-snapshot branching - there is none here.
+**(Done)** - both controllers include `WorkflowTransitionActions`,
+compute `@available_transitions` in `#show`, and the routes already
+exist: `perform_transition_change_management_proposal_path(@proposal,
+transition_id: ...)` / `perform_transition_change_management_order_path(@order,
+transition_id: ...)` (confirmed via `bin/rails routes`).
 
-New partial `change_management/shared/_transitions.html.erb` (comment
-field + submit buttons only, no file-upload branch) for firing a
-transition - `shared/_transitions.html.erb` is not reusable as-is (see
-Context). `shared/_transition_history.html.erb` **is** reused as-is on
-both `Proposal#show` and `Order#show`.
+**(Not done)** - `@available_transitions` is computed by both
+controllers but never rendered: neither show view has a firing partial,
+so there is currently no UI anywhere to fire a transition
+(approve/reject a Proposal, advance/cancel an Order).
+
+To close this, add `app/views/change_management/shared/_transitions.html.erb`,
+a stripped copy of `app/views/shared/_transitions.html.erb` (the Issue
+one) with the entire `file_storage`/multipart branch removed - Proposal/
+Order have no file/data-snapshot concept, so that whole code path (the
+`multipart:` form option, the file field, the `file_unchanged` checkbox)
+simply doesn't apply here:
+
+```erb
+<%# Expecting issuable, transitions to be passed in (transitions: the
+    subset of issuable.current_stage.transitions the current user is
+    authorized to fire - see ProposalsController/OrdersController#show,
+    WorkflowTransitionActions). One shared form for every available
+    transition; each gets its own submit button via formaction, same
+    idiom as shared/_transitions.html.erb (the Issue version), minus
+    its file-upload branch - there is none here. %>
+<% if transitions.any? %>
+  <% perform_transition_path = ->(transition) {
+       issuable.is_a?(ChangeManagement::Proposal) ?
+         perform_transition_change_management_proposal_path(issuable, transition_id: transition.id) :
+         perform_transition_change_management_order_path(issuable, transition_id: transition.id) } %>
+  <%= form_with url: perform_transition_path.call(transitions.first), method: :post, local: true do |f| %>
+    <div class="d-flex align-items-start gap-2 mb-2">
+      <% if transitions.any?(&:comment_required?) %>
+        <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
+              placeholder: t('show.transition_comment_placeholder') %>
+      <% end %>
+      <div class="d-flex flex-wrap gap-2">
+        <% transitions.each do |transition| %>
+          <%= f.submit transition.display_name,
+                formaction: perform_transition_path.call(transition),
+                class: "btn btn-sm btn-outline-primary text-nowrap" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+```
+
+(`t('show.transition_comment_placeholder')` already exists - it's the
+same key `shared/_transitions.html.erb` uses, under the app-wide
+`show` scope, not a per-model one - no new i18n key needed.)
+
+Render it, plus the already-generic `shared/_transition_history`, on
+both show pages. In `app/views/change_management/proposals/show.html.erb`
+and `.../orders/show.html.erb`, inside the "Associations" `card-body`,
+add:
+
+```erb
+<%= render 'change_management/shared/transitions', issuable: @proposal, transitions: @available_transitions %>
+<%= render 'shared/transition_history', issuable: @proposal, events: @proposal.transition_events.order(:created_at) %>
+```
+
+(substituting `@order` in `orders/show.html.erb`).
+
+## 4a. Forward-progression links: CR -> CP -> CO (not covered - gap)
+
+Not addressed anywhere in the original plan. The data model already
+supports the chain (`Request has_one :proposal`, `Proposal has_one
+:order`, Section 3), but no view surfaces it, and the controllers don't
+pre-fill the parent reference even when linked to with a query param:
+
+- `Request#show` has no link to its `Proposal` - neither a "Convert to
+  Change Proposal" call-to-action when `@request.proposal.blank?`, nor
+  a plain link to the existing one when it's present.
+- `Proposal#show` has no equivalent link to its `Order`.
+- `NestedResourcesController#new_resource` builds the new record with a
+  plain `.build()` (confirmed in `app/controllers/concerns/nested_resources_controller.rb:59`)
+  - no attributes, so a `request_id`/`proposal_id` passed as a query
+    param on the `new` link is otherwise silently ignored.
+
+**Policy check needed for the "create" case** - confirmed against
+`ChangeManagement::ProposalPolicy#new?`
+(`app/policies/change_management/proposal_policy.rb:16`), which reads
+`record.project`: the check must be run against a *built* instance with
+`project`/`request` already set, not the bare class (unlike the
+`index?` check below, which doesn't inspect `record` at all and so
+works fine against the bare class):
+
+```ruby
+policy(ChangeManagement::Proposal.new(project: @project, request: @request)).new?
+```
+
+(`ChangeManagement::Order.new(project: @project, proposal: @proposal)` for
+the Order case.)
+
+**Confirmed route helpers** (via `bin/rails routes`): `change_management_proposal_path(@request.proposal)`
+/ `change_management_order_path(@proposal.order)` (shallow show route,
+no project prefix) for the "already exists" case;
+`new_project_change_management_proposal_path(@project, request_id: @request.id)`
+/ `new_project_change_management_order_path(@project, proposal_id: @proposal.id)`
+for the "create" case.
+
+**Concrete changes:**
+
+1. `ProposalsController` - override `after_build_hook` (the existing,
+   currently-unused extension point called from both `new_resource` and
+   `create_resource` - `nested_resources_controller.rb:60,69`) to honor
+   the query param:
+   ```ruby
+   def after_build_hook(resource)
+     resource.request_id = params[:request_id] if params[:request_id].present?
+   end
+   ```
+   `OrdersController` gets the equivalent for `params[:proposal_id]`.
+2. In `app/views/change_management/requests/show.html.erb`, inside the
+   existing `<% unless @historical_version %>` action-buttons block
+   (a Proposal doesn't meaningfully exist "as of" a historical
+   snapshot, so this link is live-record-only, same scoping as the
+   Edit/Delete/New buttons right next to it):
+   ```erb
+   <% if @request.proposal.present? %>
+     <%= nav_link(action: :show, record: @request.proposal) %>
+   <% elsif policy(ChangeManagement::Proposal.new(project: @project, request: @request)).new? %>
+     <%= nav_button(action: :new, path: new_project_change_management_proposal_path(@project, request_id: @request.id), record: ChangeManagement::Proposal.new) %>
+   <% end %>
+   ```
+   `nav_link`/`nav_button` are the two existing generic helpers in
+   `app/helpers/navigation_helper.rb` already used everywhere else for
+   exactly this "jump to related record" / "create related record"
+   shape - no new helper, no new `ACTION_CONFIG` entry, no new i18n key
+   (`:show`'s label is built from `record.label`; `:new`'s from
+   `record.model_name` - both already generic).
+3. Same shape in `app/views/change_management/proposals/show.html.erb`,
+   substituting `@proposal.order`/`ChangeManagement::Order` throughout -
+   not scoped to a historical-version check, since Proposal#show has no
+   version history at all (Section 3).
+
+## 4b. Layout/nav entry points (not covered - gap)
+
+Also not addressed in the original plan, and still open from the
+pre-plan review (see the review's item 4): no entry in the layout
+header for Proposals or Orders at all, unlike every other top-level
+resource.
+
+**Confirmed exact location:** `app/views/layouts/_header.html.erb:104-121`
+- the "Change" dropdown. Its outer visibility gate is
+`policy(current_project.change_management_requests.build()).new?`, and
+it currently lists only one `<li>`, gated by
+`policy(ChangeManagement::Request).index?`
+(`_header.html.erb:115-119`).
+
+**Resolved design question** (flagged provisionally in the previous
+revision of this plan, now checked against the actual policy code):
+does gating the whole dropdown on Request-creation rights hide
+Proposal/Order from someone who can see those but not create a
+Request? No - checked `RequestPolicy#user_is_accredited?`
+(`app/policies/change_management/request_policy.rb`), which reduces to
+`user_has_project_role?(record.project)` - the exact same condition
+`ProjectResourcePolicy#index?` uses. So anyone who can see a
+Proposal/Order index can already see the outer dropdown too; no
+broadening needed, and the existing outer gate is left as-is.
+
+**Concrete change** - add two more `<li>`s alongside the existing one,
+same pattern, reusing i18n keys that already exist in all four locales
+(confirmed in `config/locales/change_management/{en,km,cn,th}/*.change_management.views.yml`
+- no new translation work needed):
+```erb
+<% if policy(ChangeManagement::Proposal).index? %>
+  <li><%= link_to t('change_management.proposals.index.title'),
+        project_change_management_proposals_path(current_project),
+        class: "dropdown-item" %></li>
+<% end %>
+<% if policy(ChangeManagement::Order).index? %>
+  <li><%= link_to t('change_management.orders.index.title'),
+        project_change_management_orders_path(current_project),
+        class: "dropdown-item" %></li>
+<% end %>
+```
 
 ## 5. Affected-documents join (hand-built, no generator)
 
@@ -370,6 +543,31 @@ Order, extended by hand for:
   `ransackable_associations` updated.
 - The 1:1 uniqueness (`Request` can't get a second `Proposal`, `Proposal`
   can't get a second `Order`).
+- **(New, Section 4/4a/4b)** System test coverage for the UI gaps
+  closed above, added to the existing
+  `test/system/change_management/requests_system_test.rb`/
+  `proposals_system_test.rb`/`orders_system_test.rb` rather than new
+  files:
+  - Firing a transition from `Proposal#show`/`Order#show` (e.g. a PM
+    approving a submitted Proposal) advances `current_stage` and adds a
+    row to the transition history.
+  - A transition requiring a comment is rejected without one - confirmed
+    against `db/seeds/change_management.rb`: `reject`/`request_revision`
+    on `change_proposal_review` and `cancel` on
+    `change_order_implementation` all set `comment_required: true`, so
+    e.g. rejecting a submitted Proposal with no comment is the concrete
+    case to test.
+  - `Request#show` offers "New Proposal" (pre-filled `request_id`) when
+    `@request.proposal.blank?`, and a jump-link to the existing one
+    once it's created - confirm the created Proposal's `request_id`
+    actually matches (proves `after_build_hook`'s query-param handling
+    works, not just that the link renders).
+  - Same pair of assertions for `Proposal#show` -> `Order`.
+  - The "New Proposal"/"New Order" links are absent for a user who
+    fails `user_can_initiate?` (e.g. a lead-discipline designer with no
+    PM/admin role) even when the parent record qualifies.
+  - The Proposals/Orders entries appear in the header's "Change"
+    dropdown for a user with any project role.
 
 ## Verification
 
@@ -383,6 +581,7 @@ Order, extended by hand for:
 1. `bin/rails test test/models/issue_test.rb`
 1. `bin/rails test test/controllers/change_management/proposals_controller_test.rb`
 1. `bin/rails test test/controllers/change_management/orders_controller_test.rb`
+1. `bin/rails test test/system/change_management/requests_system_test.rb`
 1. `bin/rails test test/system/change_management/proposals_system_test.rb`
 1. `bin/rails test test/system/change_management/orders_system_test.rb`
 (each its own invocation, per CLAUDE.md - never combined)

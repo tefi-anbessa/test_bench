@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_11_083300) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_13_090100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -152,9 +152,13 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_11_083300) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "title", null: false
+    t.bigint "workflow_id"
+    t.bigint "current_stage_id"
+    t.index ["current_stage_id"], name: "index_change_management_requests_on_current_stage_id"
     t.index ["project_id", "serial"], name: "index_change_management_requests_on_project_id_and_serial", unique: true
     t.index ["project_id"], name: "index_change_management_requests_on_project_id"
     t.index ["title", "project_id"], name: "index_change_management_requests_on_title_and_project_id", unique: true
+    t.index ["workflow_id"], name: "index_change_management_requests_on_workflow_id"
   end
 
   create_table "compliance_strategies", force: :cascade do |t|
@@ -595,6 +599,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_11_083300) do
     t.string "required_role"
     t.string "discipline_code"
     t.string "code"
+    t.string "required_role_scope", default: "discipline", null: false
     t.index ["workflow_id"], name: "index_workflow_stages_on_workflow_id"
   end
 
@@ -654,6 +659,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_11_083300) do
   add_foreign_key "change_management_proposals", "projects"
   add_foreign_key "change_management_proposals", "workflow_stages", column: "current_stage_id"
   add_foreign_key "change_management_proposals", "workflows"
+  add_foreign_key "change_management_requests", "workflow_stages", column: "current_stage_id"
+  add_foreign_key "change_management_requests", "workflows"
   add_foreign_key "compliance_strategy_steps", "compliance_strategies"
   add_foreign_key "compliance_strategy_steps", "workflows"
   add_foreign_key "data_snapshot_sources", "documents"

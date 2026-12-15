@@ -11,6 +11,10 @@
 # with no outgoing transitions (e.g. a terminal "Approved" stage) has
 # nobody left to authorize, so required_role is allowed to stay blank.
 #
+# required_role_scope says whether required_role names a discipline-
+# scoped role or a project-scoped one (see Workflows::TransitionPolicy)
+# - discipline_code (below) only ever applies when it's the former.
+#
 # discipline_code pins required_role to a specific standard discipline's
 # role-holders, independent of whichever discipline the issuable itself
 # belongs to - needed for a stage that isn't about the issuable's own
@@ -31,6 +35,15 @@ class Workflows::Stage < ApplicationRecord
   # === Gem macros ===
 
   # === Attributes ===
+  # Which kind of role required_role names - a discipline-scoped one
+  # (designer/approver/etc., resolved against the issuable's own
+  # discipline - the original, still-default behavior) or a
+  # project-scoped one (project_manager/project_admin/etc., resolved
+  # against the issuable's project instead - see
+  # Workflows::TransitionPolicy#perform?). Needed because the two scopes'
+  # valid role lists overlap (data_controller is valid in both) and
+  # aren't otherwise distinguishable from the role name alone.
+  enum :required_role_scope, { discipline: "discipline", project: "project" }, default: "discipline", validate: true
 
   # === Associations ===
   belongs_to :workflow
@@ -45,8 +58,9 @@ class Workflows::Stage < ApplicationRecord
   # their blank option, not nil, so allow_nil alone rejected leaving either
   # field unset from the UI (caught by a system test, not the model tests,
   # which only ever exercised an explicit nil via Ruby).
-  validates :required_role, inclusion: { in: ->(_record) { Role.valid_roles_for(Discipline) } },
-             allow_blank: true
+  validates :required_role, inclusion: {
+    in: ->(record) { Role.valid_roles_for(record.project? ? Project : Discipline) }
+  }, allow_blank: true
   validates :discipline_code, inclusion: { in: ->(_record) { Discipline.standard_options.keys.map(&:to_s) } },
      allow_blank: true
   validate :only_one_initial_stage_per_workflow

@@ -3,6 +3,7 @@ module ChangeManagement
   class RequestsController < ApplicationController
     include NestedResourcesController
     include Versionable
+    include WorkflowTransitionActions
 
     # GET change_management/requests
     def index
@@ -12,6 +13,9 @@ module ChangeManagement
     # GET change_management/requests/1
     def show
       show_resource
+      @available_transitions = Array(@resource.current_stage&.transitions).select do |transition|
+        policy_for([@resource, transition], Workflows::TransitionPolicy).perform?
+      end
     end
 
     # GET change_management/requests/new

@@ -80,6 +80,9 @@
               <%= show_association(@order, :proposal) %>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
+
+          <%= render 'change_management/shared/transitions', issuable: @order, transitions: @available_transitions %>
+          <%= render 'shared/transition_history', issuable: @order, events: @order.transition_events.order(:created_at) %>
         </div> <!-- end responsive columns -->
       </div> <!-- justify-content-center -->
     </div> <!-- end outer card body -->

@@ -13,8 +13,10 @@ en:
       as_built_capture: "As-Built Capture"
       change_proposal_review: "Change Proposal Review"
       change_order_implementation: "Change Order Implementation"
+      change_request_intake: "Change Request Intake"
     stage:
       name:
+        pending: "Pending"
         draft: "Draft"
         checking: "Checking"
         approved: "Approved"
@@ -30,6 +32,7 @@ en:
         in_progress: "In Progress"
         completed: "Completed"
         cancelled: "Cancelled"
+        order_raised: "Order Raised"
     transition:
       name:
         submit_for_checking: "Submit for Checking"

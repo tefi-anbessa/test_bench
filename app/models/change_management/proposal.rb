@@ -3,6 +3,7 @@ module ChangeManagement
   class Proposal < Base
   # === Mixins ===
     include WorkflowProgressable
+    include CompletesParentTransition
 
   # === Constants ===
     # Fixed single nesting - see NestedResourcesController#nesting.
@@ -57,6 +58,26 @@ module ChangeManagement
     # below), exactly as already supported for Document workflows.
     STANDARD_WORKFLOW_CODE = "change_proposal_review"
 
+    # CompletesParentTransition's own macro (see its comment) - creating
+    # a Proposal completes the originating Request's "approve_to_proposal"
+    # transition (ChangeManagement::Request's own workflow_action
+    # declaration is the other half - where firing that transition
+    # navigates to, before this Proposal exists at all).
+    completes_parent_transition :request, code: "approve_to_proposal"
+
+    # WorkflowProgressable's own macro (see Request's own declaration for
+    # the full comment) - firing this transition opens the new Order
+    # form instead of posting to WorkflowTransitionActions#perform_transition.
+    # ChangeManagement::Order#completes_parent_transition is the other
+    # half - it advances this transition's stage once that Order is
+    # actually saved.
+    #
+    # locale: explicit - see Request's own workflow_action for why.
+    workflow_action "approve_to_order" do |proposal|
+      Rails.application.routes.url_helpers.new_project_change_management_order_path(
+        proposal.project, proposal_id: proposal.id, locale: I18n.locale)
+    end
+
     # Selectable workflows for a new/edit form in the given project - the
     # standard global one, plus any clone that project has made of it.
     # Mirrors Issue#workflow_override_candidates' shape; simpler here
@@ -75,12 +96,15 @@ module ChangeManagement
     end
 
   # === Public methods ===
+    # request&. - index pages build a blank probe record (no request set)
+    # purely to compute the "New Proposal" button's permissions/label; see
+    # NestedResourcesController#index_resource.
     def label
-      "CP #{id}"
+      "CP #{request&.serial}"
     end
 
     def long_label
-      "CP #{project.label}-#{id}"
+      "#{project.label}: CP-#{request&.serial}"
     end
 
   # === Private methods ===

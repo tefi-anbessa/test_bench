@@ -19,6 +19,7 @@ The application caters for various user scenarios, including:
 - design and execute team such as a constructor, using a shared website app.
 - engineering design service for multiple clients, using a shared website app.
 - application installed in house for a single client.
+- owner/operator of a facility, using either a shared website app or in house.
 
 ## AI Integration
 
@@ -48,7 +49,7 @@ Let the AI tool consult whatever persistent memory it maintains rather than re-d
 
 ### Application Structure
 
-The application has a core structure encompassing Users and the associated access control system, Projects, Disciplines, Tags and Documents. Further functionality is encapsulated in modules, which correspond to engineering disciplines. Only one level of module nesting is envisaged, however some features have provisioned for future sub-modules.
+The application has a core structure encompassing Users and the associated access control system, Projects, Disciplines, Tags and Documents. Engineering details are encapsulated in modules which correspond to engineering disciplines. Shared functionality requiring persisted data, such as data import and change management, are namespaced in functional modules. (Only one level of module nesting is envisaged, however some features have provisioned for future sub-modules.)
 
 #### Projects
 
@@ -56,33 +57,47 @@ Projects are the top level resource of this application. They contain all the in
 
 #### Disciplines and Modules
 
-Disciplines are used to group engineering objects, and associate them to functional requirements. Each project has disciplines which can be selected from a core set including instrument, electrical, mechanical, etc. Core disciplines have associated modules, which provide the code for discipline specific elements. Projects may add bespoke disciplines for grouping, but these will have no linked module for functionality.
+Disciplines are used to group engineering objects, and associate them to functional requirements. Each project has disciplines which can be selected from a core set including instrument, electrical, mechanical, etc. Core disciplines have associated modules, which provide the persisted data and code for discipline specific elements. Projects may add bespoke disciplines for grouping, but these will have no linked module for functionality.
 
 Modules keep the app's file structure manageable.
 
 #### Tags
 
-Engineering design elements require a tag to be assigned. Tags are used to label design elements, and link them to their own data, as well as to other elements, to documents, assets and other functionality. Tags belong to a discipline, which determines their available prefixes, via the prefix_schema attribute. Tags have a location reference, which records the physical location of the element, and includes information on the environment in which the element is located.
+Engineering design elements require a tag to be assigned. Tags are used to label design elements, and link them to their own data, as well as to other elements, to documents, assets and other functionality. Tags belong to a discipline, which determines their available prefixes, via the prefix_schema attribute. Tags have a location reference, which records the physical location of the element, and includes information on the environment in which the element is located. Tags have an optional parent/child hierarchy.
 
 #### Tagables
 
 Tags can have a "tagable" model attached, which extends the information linked to the tag to include the specific information relevant to the type of element. For example, a motor and a cable have different information requirements, so the database needs to have a different table for each, but they share the structure of the tags table. Each of these models is known as a tagable model. All tagables are grouped into disciplines which associate them to the correct modules.
 
-#### Documents
+#### Documents and Issues
 
 Documents are used to manage and control the issue of information on a project. The document model is located in the core application.
 
-Each discipline has its own set of document types. A document must have a document type, which determines the discipline to which it belongs, as well as the associated workflow when issuing the document.
+Each discipline has its own set of document types. A document must have a document type, which determines the discipline to which it belongs.
 
 Documents can be generated from the application database, or stored in a content delivery network from files uploaded by users.
 
-[HOLD At present, no repository is included, only a document register].
+Documents are provided with revision control for compliance with quality control standards. The issues model interfaces between the document model, the document type, and the workflow system. A document can have many issues. The document type assigns it to a compliance strategy, which is based on criticality. Each compliance strategy has a series of "milestones" or stages through which the document is expected to pass, until it is released for its ultimate purpose. Each milestone is assigned a workflow for checking and approval appropriate at that stage. Documents can be reissued, which starts the strategy over again. Refer to the workflow documentation for more details.
 
 #### Change Management
 
 The ChangeManagement module tracks and manages changes on a project.
 
-The Request model records the instigation of change management processes. If a change request (CR) is considered beneficial, it is assigned to a lead discipline to develop a change proposal (CP). The CP fully evaluates the options, assess cost vs benefit, risk, and completes detailed engineering design of the proposed change. After submission, the CP is reviewed and either approved, sent for revision, or rejected. If approved, a Change Order (CO) is raised and assigned to an implementation team.
+The Request model records the instigation of change management processes. If a change request (CR) is considered beneficial, it is assigned to a lead discipline to develop a change proposal (CP). The CP fully evaluates the options, assess cost vs benefit, risk, and completes preliminary engineering design of the proposed change. After submission, the CP is reviewed and either approved, sent for revision, or rejected. If approved, a Change Order (CO) is raised and assigned to an implementation team.
+
+A Change Order (CO) is like a document aggregating all the information related to the change. The CO carries its own narrative fields to describe the change and its implementation, but it can also reference any number of other documents, either modified or created to support the CO. A CO differs from an individual document, in that a CO is only provided with a single workflow through to release. After approval, it is locked from further modification. Any further change requires the change management system to be started from the CR again. "A change to a change is a new change."
+
+#### Workflows
+
+The workflows module provides a state machine for progressing document issues and the change management system.
+
+A workflow is a graph of stages connected by transitions, not a simple linear sequence — a stage can offer more than one way forward (e.g. approve, reject, or send back for revision), and a transition can lead to any other stage, including back to an earlier one. Firing a transition moves the record to the transition's target stage and records the event in its transition history.
+
+Workflows are shared catalog data, not owned by any one project, so the same standard workflow can govern the same kind of milestone across every project. A project may instead clone a standard workflow into its own private copy and customize that copy's stages and transitions freely, without affecting the shared original or any other project's clone.
+
+Authorization to fire a transition is independent of the pundit policy create/edit permissions for the record it belongs to. Each stage names its own required role (and whether that role is scoped to the record's discipline or to its project), checked at the moment a transition is fired — a user may be unable to edit a record yet still be the one authorized to approve or reject it, or vice versa. See ROLES_AND_PERMISSIONS.md for the full permission rules.
+
+Workflows are used two ways in the application: a Document's Issues each progress through one milestone's workflow, in sequence across the document's compliance strategy (see Documents and Issues above); a Change Request, Proposal, or Order instead progresses directly through a single workflow of its own, with no milestone sequence.
 
 #### Import
 
@@ -102,7 +117,6 @@ Bulk import of spreadsheet data (CSV, Excel `.xlsx`/`.xlsm`, OpenDocument `.ods`
 The application has been designed for international use from the outset.
 
 - All user facing text is provided with translations for all implemented languages.
-- To date, the only need for translation of database content identified is for discipline names.
 - The application uses the rails-i18n gem to assist with internationalization. This gem provides translations into many languages for the core rails features, including model validation, database errors, time and date functions, currency, etc.
 - For reference, a copy of the en version of those translations is saved in [config/locales/rails-i18n gem en for reference/en.yml.ref](../config/locales/rails-i18n%20gem%20en%20for%20reference/en.yml.ref). This file is not used in the application, it is simply a copy of the en.yml file that is provided by the rails-i18n gem. Check in this file if you are not sure whether a translation is already provided, and *avoid duplicating core translations* if possible. Also note that not all language files include all translations! It is a community work in progress...
 - The locale setting follows the basic guidelines in [Rails Internationalization (I18n) API section 2.2](https://guides.rubyonrails.org/i18n.html#setting-the-locale-from-url-params).

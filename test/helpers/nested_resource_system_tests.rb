@@ -184,7 +184,7 @@ module NestedResourceSystemTests
     fill_in_resource_fields
     assert_difference -> { resource_class.count }, 1 do
       # Submit the form data
-      click_button I18n.t('actions.create')
+      click_button create_button_label
       sleep 1.0  # Give database time to commit
     end
     # [TODO: find a way to make this safe by getting the correct record just saved]
@@ -269,6 +269,13 @@ module NestedResourceSystemTests
   end
 
   private # Helper methods
+
+    # The new form's submit button text - "Create" for most resources,
+    # but overridden by including classes whose new form reads
+    # differently (e.g. change_management's "Submit").
+    def create_button_label
+      I18n.t('actions.create')
+    end
 
     # Generalised for any single-parent nesting type - the including class
     # provides resource_index_path/new_resource_path (the only routes that

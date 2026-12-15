@@ -62,12 +62,28 @@ module ChangeManagement
 
       def setup_additional_form_data
         # Include setup for form variables such as select fields.
-        @requests = policy_scope(Request)
+        # No @requests - request_id is never a choice on this form (see
+        # the form partial's own comment), always prefilled and readonly.
         @disciplines = policy_scope(Discipline)
         @workflows = Proposal.workflow_candidates(current_project)
         @documents = policy_scope(Document)
       end
 
+      # Honors the request_id query param a "Convert to Proposal" link
+      # (ChangeManagement::Request#show) passes - NestedResourcesController's
+      # own #new_resource/#create_resource build @resource with a plain
+      # .build(), with no attributes, so without this the link's
+      # request_id would otherwise be silently dropped.
+      def after_build_hook(resource)
+        resource.request_id = params[:request_id] if params[:request_id].present?
+      end
+
+      # Completing the originating Request's "Approved to raise a
+      # Proposal" transition is Proposal's own responsibility now (see
+      # CompletesParentTransition) - it happens via a real after_create
+      # callback on the model, not this hook, so it fires for every
+      # path that creates a Proposal, not just this one controller
+      # action.
       def after_create_hook(resource)
         # Include any additional requirements for creating related entities here.
       end

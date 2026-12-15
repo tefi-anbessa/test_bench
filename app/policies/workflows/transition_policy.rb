@@ -37,15 +37,21 @@ class Workflows::TransitionPolicy < ApplicationPolicy
   # (user.has_role?(role, record.discipline)), just resolving the
   # discipline from the stage's discipline_code (against the issuable's
   # own project) when it pins one, rather than always from the issuable.
+  #
+  # A project-scoped stage (required_role_scope: "project" -
+  # ChangeManagement::Request's own intake workflow, whose "Reject" needs
+  # project_manager/admin, not any discipline role) resolves against the
+  # issuable's project instead - every issuable this runs against
+  # (Issue/Proposal/Order/Request) responds to #project.
   def perform?
     return false if user.nil?
     issuable, transition = record
     return false if issuable.nil? || transition.nil? || issuable.current_stage.nil?
     stage = transition.from_stage
     return false unless stage.id == issuable.current_stage_id
-    discipline = stage.discipline_for(issuable.project) || issuable.discipline
-    user.has_role?(stage.required_role, discipline) ||
-      user.is_admin? || user.is_app_owner?
+    resource = stage.project? ? issuable.project : (stage.discipline_for(issuable.project) || issuable.discipline)
+    user.has_role?(stage.required_role, resource) ||
+      user.is_admin? || user.is_app_owner? || user.is_project_admin_of?(issuable.project)
   end
 
   # Same matrix as Workflows::StagePolicy#new? - admin-only while the

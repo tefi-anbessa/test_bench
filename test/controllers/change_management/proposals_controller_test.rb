@@ -31,6 +31,39 @@ module ChangeManagement
       end
     end
 
+    # End-to-end coverage for CompletesParentTransition, through the
+    # real HTTP path - see ChangeManagement::ProposalTest for the more
+    # direct, controller-independent coverage of the concern itself.
+    test "creating a proposal completes its originating request's approve-to-proposal transition" do
+      intake = create(:workflow)
+      pending = create(:workflow_stage, workflow: intake, initial: true)
+      approved = create(:workflow_stage, workflow: intake, code: "approved")
+      transition = create(:workflow_transition, from_stage: pending, to_stage: approved,
+        name: "Approved to raise a Proposal", code: "approve_to_proposal")
+      request = create(:change_management_request, project: @project, workflow: intake)
+
+      sign_in_and_set_project @accredited_user, @project
+      post :create, params: { project_id: @project.id,
+        change_management_proposal: create_params[:change_management_proposal].merge(request_id: request.id) }
+
+      assert_equal approved, request.reload.current_stage
+      event = request.transition_events.last
+      assert_equal transition, event.transition
+      assert_equal @accredited_user, event.user
+    end
+
+    # A Request whose current stage has no matching transition at all
+    # (e.g. the plain factory default used throughout this suite, with
+    # no transitions whatsoever) shouldn't raise - the callback no-ops
+    # instead of blowing up the create.
+    test "creating a proposal doesn't raise when its request's current stage has no matching transition" do
+      sign_in_and_set_project @accredited_user, @project
+      assert_nothing_raised do
+        post :create, params: { project_id: @project.id,
+          change_management_proposal: create_params[:change_management_proposal].merge(request_id: @new_request.id) }
+      end
+    end
+
     private
 
       # Set the expected params for a valid resource

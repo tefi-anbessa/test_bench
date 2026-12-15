@@ -1,0 +1,74 @@
+<%# Expecting issuable, transitions to be passed in (transitions: the
+    subset of issuable.current_stage.transitions the current user is
+    authorized to fire - see RequestsController/ProposalsController/
+    OrdersController#show, WorkflowTransitionActions). One shared form
+    for every available transition; each gets its own submit button via
+    formaction, same idiom as shared/_transitions.html.erb (the Issue
+    version), minus its file-upload branch - none of Request/Proposal/
+    Order have a file/data-snapshot concept at all. %>
+<%# transitions may be nil, not just empty - a historical-snapshot
+    render (Request is the one issuable here that also includes
+    Versionable/PaperTrailHistory) goes through Versionable#show_version,
+    which never computes @available_transitions at all, unlike the real
+    #show action. %>
+<% if Array(transitions).any? %>
+  <%# A transition the issuable recognizes via #creates_resource_path
+      (see WorkflowProgressable#workflow_action) doesn't fire via POST
+      at all - it's a plain link to the new-child-resource form. Split
+      it out before the shared multi-transition form below, which only
+      makes sense for the ordinary stage-change kind. %>
+  <% link_transitions, post_transitions = transitions.partition { |t| issuable.creates_resource_path(t).present? } %>
+
+  <% link_transitions.each do |transition| %>
+    <%= nav_button(action: :link,
+          path: issuable.creates_resource_path(transition),
+          label: transition.display_name) %>
+  <% end %>
+
+  <% if post_transitions.any? %>
+    <% perform_transition_path = ->(transition) {
+         # Built directly from the singular route key, not via
+         # polymorphic_path/a per-model if/elsif chain - every
+         # perform_transition route is named with its model's *singular*
+         # route key (a `member do ... end` block), the same mismatch
+         # NavigationHelper#member_action_path_for works around for
+         # version/restore_version.
+         public_send("perform_transition_#{issuable.model_name.singular_route_key}_path",
+           issuable, transition_id: transition.id) } %>
+    <%# Not local: true - a reject/cancel button's turbo_confirm (below)
+        is only honored by Turbo on a Turbo-driven form submission; the
+        resulting redirect-with-flash renders identically either way. %>
+    <%= form_with url: perform_transition_path.call(post_transitions.first), method: :post do |f| %>
+      <div class="mb-2">
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          <% post_transitions.each do |transition| %>
+            <%# A reject/cancel transition (both comment_required, both
+                "abandon this" in effect) reuses NavigationHelper's own
+                :reject styling/confirm - same color and guard as
+                nav_button(action: :reject), just applied per-button in
+                this multi-transition form rather than via nav_button
+                itself (which assumes one button, one path). Any other
+                transition (approve/begin_implementation/etc.) keeps the
+                plain look - there's no single "advance" among them when a
+                stage offers more than one forward option. %>
+            <% reject_like = %w[reject cancel].include?(transition.code) %>
+            <% bs_color = reject_like ? NavigationHelper::ACTION_CONFIG[:reject][:bs_color] : "primary" %>
+            <%= f.submit transition.display_name,
+                  formaction: perform_transition_path.call(transition),
+                  class: "btn btn-sm btn-outline-#{bs_color} text-nowrap",
+                  data: (reject_like ? { turbo_confirm: [transition.display_name, t('actions.reject_sure')].join(". ") } : {}) %>
+          <% end %>
+        </div>
+
+        <%# Below the buttons, not beside one of them - this one comment
+            field is shared by whichever button actually submits, so
+            sitting next to a single button (e.g. Approve) would wrongly
+            suggest it only applies to that one. %>
+        <% if post_transitions.any?(&:comment_required?) %>
+          <%= f.text_area :comment, class: "form-control form-control-sm", rows: 1,
+                placeholder: t('show.transition_comment_placeholder') %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

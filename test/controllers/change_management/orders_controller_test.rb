@@ -31,6 +31,40 @@ module ChangeManagement
       end
     end
 
+    # End-to-end coverage for CompletesParentTransition, through the
+    # real HTTP path - see ChangeManagement::OrderTest for the more
+    # direct, controller-independent coverage of the concern itself.
+    # Mirrors ProposalsControllerTest's own analogous pair of tests.
+    test "creating an order completes its originating proposal's approve-to-order transition" do
+      review = create(:workflow)
+      submitted = create(:workflow_stage, workflow: review, initial: true)
+      approved = create(:workflow_stage, workflow: review, code: "approved")
+      transition = create(:workflow_transition, from_stage: submitted, to_stage: approved,
+        name: "Approved to raise an Order", code: "approve_to_order")
+      proposal = create(:change_management_proposal, project: @project, workflow: review)
+
+      sign_in_and_set_project @accredited_user, @project
+      post :create, params: { project_id: @project.id,
+        change_management_order: create_params[:change_management_order].merge(proposal_id: proposal.id) }
+
+      assert_equal approved, proposal.reload.current_stage
+      event = proposal.transition_events.last
+      assert_equal transition, event.transition
+      assert_equal @accredited_user, event.user
+    end
+
+    # A Proposal whose current stage has no matching transition at all
+    # (e.g. the plain factory default used throughout this suite, with
+    # no transitions whatsoever) shouldn't raise - the callback no-ops
+    # instead of blowing up the create.
+    test "creating an order doesn't raise when its proposal's current stage has no matching transition" do
+      sign_in_and_set_project @accredited_user, @project
+      assert_nothing_raised do
+        post :create, params: { project_id: @project.id,
+          change_management_order: create_params[:change_management_order].merge(proposal_id: @new_proposal.id) }
+      end
+    end
+
     private
 
       # Set the expected params for a valid resource

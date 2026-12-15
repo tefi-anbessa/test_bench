@@ -42,6 +42,11 @@ module ChangeManagement
       assert_equal @resource.proposal.request, @resource.request
     end
 
+    test "label and long_label refer back to the originating request's serial, not the order's own id" do
+      assert_equal "CO #{@resource.request.serial}", @resource.label
+      assert_equal "#{@resource.project.label}: CO-#{@resource.request.serial}", @resource.long_label
+    end
+
     test "copies the proposal's affected documents at creation, independently editable afterward" do
       request = create(:change_management_request, project: @project)
       proposal = create(:change_management_proposal, request: request)
@@ -54,6 +59,46 @@ module ChangeManagement
       order.documents.delete(document)
       assert_not_includes order.reload.documents, document
       assert_includes proposal.reload.documents, document
+    end
+
+    # Coverage for CompletesParentTransition - mirrors
+    # proposal_test.rb's own pair of tests for the Request->Proposal
+    # transition. Exercised directly at the model level, not through
+    # OrdersController, to prove it fires for any path that creates an
+    # Order, not just that one controller action.
+    test "creating an order completes its originating proposal's approve-to-order transition" do
+      review = create(:workflow)
+      submitted = create(:workflow_stage, workflow: review, initial: true)
+      approved = create(:workflow_stage, workflow: review, code: "approved")
+      transition = create(:workflow_transition, from_stage: submitted, to_stage: approved,
+        name: "Approved to raise an Order", code: "approve_to_order")
+      request = create(:change_management_request, project: @project)
+      proposal = create(:change_management_proposal, request: request, project: @project, workflow: review)
+      actor = create(:user)
+
+      Current.user = actor
+      create(:change_management_order, proposal: proposal, project: @project)
+      Current.user = nil
+
+      assert_equal approved, proposal.reload.current_stage
+      event = proposal.transition_events.last
+      assert_equal transition, event.transition
+      assert_equal actor, event.user
+    end
+
+    # A Proposal whose current stage has no matching transition at all
+    # (e.g. the plain factory default used throughout this suite, with
+    # no transitions whatsoever) shouldn't raise, and shouldn't touch
+    # the proposal either.
+    test "creating an order doesn't raise or touch the proposal when its current stage has no matching transition" do
+      request = create(:change_management_request, project: @project)
+      proposal = create(:change_management_proposal, request: request, project: @project)
+      original_stage = proposal.current_stage
+
+      assert_nothing_raised do
+        create(:change_management_order, proposal: proposal, project: @project)
+      end
+      assert_equal original_stage, proposal.reload.current_stage
     end
   end
 end

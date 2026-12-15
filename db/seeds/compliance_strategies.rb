@@ -33,7 +33,8 @@ def seed_workflow(code:, name:, stages:)
       code: stage[:code],
       position: stage[:position],
       initial: stage.fetch(:initial, false),
-      required_role: stage[:required_role]
+      required_role: stage[:required_role],
+      required_role_scope: stage.fetch(:required_role_scope, "discipline")
     )
   end
   stages.each do |stage|
