@@ -76,6 +76,13 @@ module ChangeManagement
       # request_id would otherwise be silently dropped.
       def after_build_hook(resource)
         resource.request_id = params[:request_id] if params[:request_id].present?
+        # Resolve the default workflow now, not just at save time (the
+        # model's own before_validation callback - see
+        # Proposal#set_default_workflow) - this form shows workflow_id
+        # as a real select, so the right option needs to already be
+        # selected when the page first renders, not only once the form
+        # posts. Same as OrdersController's own after_build_hook.
+        resource.send(:set_default_workflow)
       end
 
       # Completing the originating Request's "Approved to raise a

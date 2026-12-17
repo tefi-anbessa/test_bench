@@ -11,6 +11,8 @@
   <td><%= index_attribute(row, :risk_assessment, type: :text) %></td>
 
   <td><%= index_attribute(row, :engineering_design, type: :text) %></td>
+
+  <td><%= index_attribute(row, :current_stage, type: :association_label) %></td>
   <td>
     <% if policy(row).show? %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>

@@ -16,11 +16,10 @@
         </div>
 
         <!-- New Button (Right) -->
-        <div class="col-2 align-content-end">
-          <% if policy(@project.change_management_orders.build).new? %>
-            <%= nav_button(action: :new, path: new_project_change_management_order_path(@project), record: @project.change_management_orders.build) %>
-          <% end %>
-        </div>
+        <!-- No new button from index - an Order can only be raised by
+             approving a Proposal (see Proposal#show's "Approve to raise
+             an Order" link), not created directly. -->
+        <div class="col-2"></div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->
 

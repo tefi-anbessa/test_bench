@@ -45,9 +45,8 @@
                 <%= nav_button(action: :delete, record: @order) %>
               <% end %>
 
-              <% if policy(@order).new? %>
-                <%= nav_button(action: :new, path: new_project_change_management_order_path(@project), record: @order) %>
-              <% end %>
+              <!-- No new button here - an Order can only be raised by
+                   approving a Proposal, not created directly. -->
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
         </div> <!-- right navigation and actions -->

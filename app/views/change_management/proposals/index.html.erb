@@ -16,11 +16,10 @@
         </div>
 
         <!-- New Button (Right) -->
-        <div class="col-2 align-content-end">
-          <% if policy(@project.change_management_proposals.build).new? %>
-            <%= nav_button(action: :new, path: new_project_change_management_proposal_path(@project), record: @project.change_management_proposals.build) %>
-          <% end %>
-        </div>
+        <!-- No new button from index - a Proposal can only be raised by
+             converting an approved Request (see Request#show's "Convert
+             to Proposal" link), not created directly. -->
+        <div class="col-2"></div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->
 

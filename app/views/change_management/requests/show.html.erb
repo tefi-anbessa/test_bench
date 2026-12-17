@@ -85,18 +85,12 @@
               </div>
             </div>  <!-- end inner card body -->
 
-            <!-- Progression to Proposal - attached to this specific
-                 request (not the generic header action bar - see the
-                 UI design discussion on branch 8-change-management).
-                 "Approved to raise a Proposal" is itself a real
-                 transition (see WorkflowProgressable#workflow_action),
-                 rendered generically by the shared partial below
-                 alongside Reject - not a bespoke button/policy check
-                 of its own. -->
             <% unless @historical_version %>
               <div class="card-footer p-2" style="<%= card_styles(@swatch) %>">
                 <% if @request.proposal.present? %>
-                  <%= nav_link(action: :show, record: @request.proposal) %>
+                  <div class="container-fluid">
+                    <%= nav_link(action: :show, record: @request.proposal) %>
+                  </div>
                 <% elsif @request.current_stage&.code == "rejected" %>
                   <span class="text-<%= NavigationHelper::ACTION_CONFIG[:reject][:bs_color] %>"><%= t('workflow.stage.name.rejected') %></span>
                 <% end %>

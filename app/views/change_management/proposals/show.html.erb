@@ -45,9 +45,8 @@
                 <%= nav_button(action: :delete, record: @proposal) %>
               <% end %>
 
-              <% if policy(@proposal).new? %>
-                <%= nav_button(action: :new, path: new_project_change_management_proposal_path(@project), record: @proposal) %>
-              <% end %>
+              <!-- No new button here - a Proposal can only be raised by
+                   converting an approved Request, not created directly. -->
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
         </div> <!-- right navigation and actions -->

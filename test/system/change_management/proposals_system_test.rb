@@ -7,6 +7,15 @@ module ChangeManagement
     include ActionView::Helpers::NumberHelper
     include NestedResourceSystemTests
 
+    # These two generic tests assume every nested resource has a "New"
+    # link reachable directly from its own index/show page - not true
+    # here (see proposals/index.html.erb's own comment: a Proposal can
+    # only be raised by converting an approved Request). Undefined
+    # rather than overridden as a no-op, same idiom as
+    # proposal_policy_test.rb's own undef_method calls.
+    undef_method :test_accredited_user_navigating_to_resource_new_view_from_show
+    undef_method :test_admin_navigating_to_resource_new_view_from_index
+
     # The only two routes that actually vary by nesting type - everything
     # else (content check, show, new, edit, update, delete) is handled
     # generically by NestedResourceSystemTests.
@@ -125,6 +134,60 @@ module ChangeManagement
       new_resource = resource_class.last
       assert_current_path resource_path(new_resource)
       assert_equal request, new_resource.request
+    end
+
+    # Overrides NestedResourceSystemTests' own generic
+    # test_accredited_user_view_index/test_admin_view_index/
+    # test_accredited_user_resource_show_view/test_admin_resource_show_view
+    # - identical except for dropping each one's own
+    # assert_nav_button(:new, ...) line, since there is no such button
+    # here (see the undef_method comment above).
+    def test_accredited_user_view_index
+      sign_in @accredited_user
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit resource_index_path
+      assert_current_path resource_index_path
+
+      resource_index_assertions
+      refute_selector "a[href='#{new_resource_path}']"
+      assert_nav_button(:edit, @resource, path: edit_resource_path(@resource))
+      refute_delete(resource_path(@resource))
+    end
+
+    def test_admin_view_index
+      sign_in @admin
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit resource_index_path
+      assert_current_path resource_index_path
+
+      resource_index_assertions
+      refute_selector "a[href='#{new_resource_path}']"
+      assert_nav_button(:edit, @resource, path: edit_resource_path(@resource))
+      assert_nav_button(:delete, @resource, icon_only: true)
+    end
+
+    def test_accredited_user_resource_show_view
+      sign_in @accredited_user
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit resource_path(@resource)
+      assert_current_path resource_path(@resource)
+
+      show_assertions
+      assert_nav_button(:edit, @resource, path: edit_resource_path(@resource))
+      refute_delete(resource_path(@resource))
+      refute_selector "a[href='#{new_resource_path}']"
+    end
+
+    def test_admin_resource_show_view
+      sign_in @admin
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+      visit resource_path(@resource)
+      assert_current_path resource_path(@resource)
+
+      show_assertions
+      assert_nav_button(:edit, @resource, path: edit_resource_path(@resource))
+      assert_nav_button(:delete, @resource)
+      refute_selector "a[href='#{new_resource_path}']"
     end
 
     # Coverage for .claude/plans/change-management-engine.md Section 4a -

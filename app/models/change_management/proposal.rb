@@ -50,6 +50,12 @@ module ChangeManagement
     validate :request_belongs_to_own_project
 
   # === Callbacks ===
+    # prepend: true - must run before WorkflowProgressable's own
+    # before_validation :set_initial_stage (registered when the concern
+    # was included, above), which needs #workflow already set to pick
+    # an initial stage. Same idiom as ChangeManagement::Request's own
+    # #set_default_workflow.
+    before_validation :set_default_workflow, prepend: true
 
   # === Class methods ===
     # The code of the global Workflow this model's new/edit form offers
@@ -109,6 +115,16 @@ module ChangeManagement
 
   # === Private methods ===
     private
+
+    # Prefers the project's own clone of the standard workflow if one
+    # exists, falling back to the global standard - same idiom as
+    # ChangeManagement::Request's own #set_default_workflow (Order's own
+    # version of this, which this now matches).
+    def set_default_workflow
+      return if workflow.present? || project.blank?
+      self.workflow = self.class.workflow_candidates(project).where.not(project: nil).first ||
+        self.class.workflow_candidates(project).where(project: nil).first
+    end
 
     def request_belongs_to_own_project
       return if request.blank? || project.blank?

@@ -499,11 +499,8 @@ The ChangeManagement module tracks and manages changes on a project.
 
 ### Permissions for Workflow Transitions
 
-Progressing an issuable through its assigned `Workflow` - firing one of
-the transitions available from its `current_stage` - is authorized
-independently of the issuable's own content-modification permissions
-(i.e. independently of `IssuePolicy`, `RequestPolicy`, `ProposalPolicy`,
-or `OrderPolicy`). This is the third level of access control named in
+Progressing an issuable through its assigned `Workflow` is authorized
+independently of the issuable's own policy controlled content-modification permissions. This is the third level of access control named in
 the [Overview](#overview).
 
 - Each `Workflow::Stage` names its own `required_role`, optionally
@@ -521,16 +518,69 @@ the [Overview](#overview).
   to fire a transition whose stage names a role they don't hold.
 - Admins have full access, including firing any transition regardless of
   role.
-- For an Issue, the stage's required role is typically `:designer`,
-  `:checker`, or `:approver` scoped to the issue's discipline, as the
+- For an Issue, the sequence of stages will typically require `:designer`,
+  `:checker`, and `:approver` scoped to the issue's discipline, as the
   milestone's workflow dictates (see [Permission for Issue
   Model](#permission-for-issue-model)).
-- For a Request, Proposal, or Order, the stage's required role is
+- For a Change Management Request, Proposal, or Order, the stage's required role is
   typically `:project_manager` or a discipline-scoped approval role, as
   the change workflow dictates (see [Permissions for Change Management
   Models](#permissions-for-change-management-models)).
 
-### Permission Matrix for Workflow Transitions
+### Graphs of Workflow Transition Permissions
+
+Each graph below is one of the workflows currently seeded (see
+`db/seeds/compliance_strategies.rb` and `db/seeds/change_management.rb`).
+A node's bracketed role is that stage's `required_role` - the role
+needed to fire any of its outgoing transitions (see [Permissions for
+Workflow Transitions](#permissions-for-workflow-transitions)). A
+terminal stage (no outgoing transitions) has no role shown, since
+nothing can be fired from it. Admins and project admins can always fire
+any transition regardless of role - omitted from every graph for
+clarity, not a gap in these diagrams.
+
+#### Issue: Simple Review
+
+The simplest of several seeded Issue workflows - ISO 19650/EPC
+compliance strategies chain multiple workflows like this one together,
+with more stages in between (see [Permission for Issue
+Model](#permission-for-issue-model)).
+
+```mermaid
+graph LR
+    Draft["Draft (designer)"] -->|Submit for Checking| Checking["Checking (checker)"]
+    Checking -->|Approve| Approved["Approved"]
+    Checking -->|Reject| Draft
+```
+
+#### Change Request Intake
+
+```mermaid
+graph LR
+    Pending["Pending (project_manager)"] -->|Approved to raise a Proposal| Approved["Approved"]
+    Pending -->|Reject and close| Rejected["Rejected"]
+```
+
+#### Change Proposal Review
+
+```mermaid
+graph LR
+    Submitted["Submitted (approver)"] -->|Approve| Approved["Approved (project_manager)"]
+    Submitted -->|Request Revision| NeedsRevision["Needs Revision (designer)"]
+    Submitted -->|Reject and close| Rejected["Rejected"]
+    NeedsRevision -->|Resubmit| Submitted
+    Approved -->|Approved to raise an Order| OrderRaised["Order Raised"]
+```
+
+#### Change Order Implementation
+
+```mermaid
+graph LR
+    Raised["Raised (designer)"] -->|Begin Implementation| InProgress["In Progress (designer)"]
+    Raised -->|Cancel and close| Cancelled["Cancelled"]
+    InProgress -->|Complete| Completed["Completed"]
+    InProgress -->|Cancel and close| Cancelled
+```
 
 | Action                                                       | Admins | Accredited User                                | Team Member |
 | ------------------------------------------------------------ | ------ | ---------------------------------------------- | ----------- |

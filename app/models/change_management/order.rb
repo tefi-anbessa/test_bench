@@ -102,8 +102,7 @@ module ChangeManagement
 
     # Prefers the project's own clone of the standard workflow if one
     # exists, falling back to the global standard - same idiom as
-    # ChangeManagement::Request's own #set_default_workflow (Proposal's
-    # own workflow_id select has this same gap, left alone for now).
+    # ChangeManagement::Request's own #set_default_workflow.
     def set_default_workflow
       return if workflow.present? || project.blank?
       self.workflow = self.class.workflow_candidates(project).where.not(project: nil).first ||
