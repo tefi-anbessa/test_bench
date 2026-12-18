@@ -323,12 +323,10 @@ The Document model provides the document register for the project.
 
 ### Permission for Issue Model
 
-The Issue model tracks a document's progress through the review/compliance
+The Issue model records a document's progress through the review/compliance
 workflow for a particular milestone (see [Permission for Workflow and
 ComplianceStrategy Models](#permission-for-workflow-and-compliancestrategy-models)).
-Creating and editing the issue record itself is one permission; firing a
-workflow transition to progress it is a separate one, resolved per stage
-rather than fixed for the model.
+Creating and editing the issue record itself is determined by the pundit policy; permissions for workflow transitions are determined not by policy but by workflow methods (still using rolify roles), resolved per stage rather than fixed for the model.
 
 - Issues belong to a document, which provides their discipline (through the
   document's doc_type), and in turn determines their project association.
@@ -352,18 +350,10 @@ rather than fixed for the model.
   This is required because `current_stage` may not even exist in a different graph once stages have been visited.
 - Progressing an issue - firing one of the transitions available from its
   `current_stage` - is authorized independently of the issue's own
-  `:designer` role. Each `Workflow::Stage` names its own `required_role`,
-  optionally pinned to a specific discipline via `discipline_code` (falling
-  back to the issuable's own discipline if unset, or if the pinned
-  discipline doesn't exist in the current project). A user may fire a
-  transition leaving the issue's current stage only if they hold that
-  stage's required role, scoped to the resolved discipline - or if they're
-  a global admin. This is enforced by `Workflows::TransitionPolicy#perform?`
-  against the transition's `from_stage`, not by `IssuePolicy` - a user can
-  hold no content-modification role on the issue at all and still be the
-  one who fires its transitions, if they hold the stage's role.
-- Admins have full access to issue resources, including firing any
-  transition regardless of role.
+  `:designer` role; see [Permissions for Workflow
+  Transitions](#permissions-for-workflow-transitions) for how this is
+  resolved.
+- Admins have full access to issue resources.
 - Users with any role on the current project can view issue details,
   including its transition history.
 - Pundit Scope for the issue model includes all issues belonging to the
@@ -378,7 +368,7 @@ rather than fixed for the model.
 | Edit Issue                          | ✓      | ✓                                                    | x           |
 | Delete Issue                        | ✓      | x                                                    | x           |
 | Set the per-issue workflow override | ✓      | data_controller / project_admin only (not :designer) | x           |
-| Fire a workflow transition          | ✓      | only if holding that stage's own required role       | x           |
+| Fire a workflow transition          | ✓      | only if holding that stage's own required role (see [Permissions for Workflow Transitions](#permissions-for-workflow-transitions)) | x           |
 
 ## Permissions for System Resources
 
@@ -424,14 +414,11 @@ The SourceFormats model provides a list of available software source formats. Th
 
 ### Permission for Workflow and ComplianceStrategy Models
 
-The Workflow and ComplianceStrategy models form the catalog that drives
-issue progression (see [Permission for Issue Model](#permission-for-issue-model)).
-A `Workflow` defines a graph of stages and transitions; a `ComplianceStrategy`
-defines an ordered sequence of milestones, each naming the `Workflow` that
-governs reaching it. This catalog directly controls who
-may sign off on compliance-critical steps, so it is held to a strict
-standard: project-level roles may not contribute new entries to the shared
-catalog at all, only clone and adapt what's already there.
+The Workflow and ComplianceStrategy models form the catalog that drive
+issue progression (see [Permission for Issue Model](#permission-for-issue-model)) and change management progression.
+A `Workflow` defines a graph of stages and transitions that must be passed to complete an issue or change. A `ComplianceStrategy` defines an ordered sequence of milestones, each naming the `Workflow` that governs reaching it. Milestones generally invoke workflows with increasing oversight as the issue or change progresses to implementation. This system directly controls which role is required to complete each step. Being shared by all projects, it can only be modified by global admins. To provide projects with flexibility, they can clone and adapt workflows, which become project owned workflows, tables separately below.
+
+The permissions described here are implemented by the pundit policy, and only relate to building the system itself, not its operation. Workflow transition permissions are set by the workflow itself, and implemented by the workflow module, not by any pundit policy - see [Permissions for Workflow Transitions](#permissions-for-workflow-transitions).
 
 - Both models are system wide resources with no fixed project association:
   a `ComplianceStrategy` never belongs to a project; a `Workflow` normally
@@ -451,15 +438,14 @@ catalog at all, only clone and adapt what's already there.
   available in the project's catalog, and only ever takes effect where a
   `:data_controller`/`:project_admin` explicitly picks it as one specific
   issue's workflow override (see [Permission for Issue
-  Model](#permission-for-issue-model)) - never a blanket substitution for
-  every use of the standard workflow in that project.
-- `ComplianceStrategy` has no cloning mechanism - it is never project-owned,
+  Model](#permission-for-issue-model)).
+- `ComplianceStrategy` has no cloning mechanism like - it is never project-owned,
   so project roles have view-only access to it and its steps, with no path
   to content modification at any tier.
-- A `Workflow::Stage` or `Workflow::Transition`'s content-modification
+- A `Workflow::Stage` and `Workflow::Transition`'s content-modification
   permissions follow their parent `Workflow`: global admin only while the
   workflow is global; `:project_admin`/`:data_controller` scoped to the
-  owning project once it has been cloned.
+  owning project once the workflow has been cloned.
 - Any signed-in user may view the catalog (index/show) - needed to select a
   milestone or workflow when configuring other records.
 - Pundit Scope for both models includes all records - there's no project
@@ -484,26 +470,175 @@ The ChangeManagement module tracks and manages changes on a project.
 - Proposals and orders have a one to one association with the initiating request, which determines their project association.
 - Any team member may initiate a change request on a project, there is no required role.
 - Only project managers and admins can initiate CPs and COs.
-- Users with the `:designer` role scoped to the lead discipline can edit CPs and COs.
+- A Proposal has its own `belongs_to :discipline` - the lead discipline
+  assigned to develop it. An Order inherits its discipline from its
+  originating Proposal rather than carrying its own independent field.
+- Users with the `:designer` role scoped to the lead discipline can edit
+  (but not initiate) CPs and COs.
 - Admins have full access to all change control resources.
 - Pundit Scope for all change_management models is the current project.
+- The matrix describes permissions for CRUD actions on the resources; progressing a Request, Proposal, or Order through its workflow is authorized separately - see [Permissions for Workflow Transitions](#permissions-for-workflow-transitions).
 
 ### Permission Matrix for ChangeManagement Models
 
-| Action                         | Admins | Project Manager | Accredited User | Team Member |
-|--------------------------------|--------|-----------------|-----------------|-------------|
-| View Request                   | ✓      | ✓               | ✓               | ✓           |
-| Create Request                 | ✓      | ✓               | ✓               | ✓           |
-| Edit Request                   | ✓      | ✓               | ✓               | ✓           |
-| Delete Request                 | ✓      | x               | x               | x           |
-| View Proposal                  | ✓            | ✓               | ✓               | ✓           |
-| Create Proposal                | ✓            | ✓               | ✓               | x           |
-| Edit Proposal                  | ✓            | ✓               | ✓               | ✓           |
-| Delete Proposal                | ✓            | x               | x               | x           |
-| View Order                     | ✓            | ✓               | ✓               | ✓           |
-| Create Order                   | ✓            | ✓               | ✓               | x           |
-| Edit Order                     | ✓            | ✓               | ✓               | x           |
-| Delete Order                   | ✓            | x               | x               | x           |
+| Action                                                | Admins | Project Manager                                | Accredited User                                | Team Member |
+| ----------------------------------------------------- | ------ | ---------------------------------------------- | ---------------------------------------------- | ----------- |
+| View Request                                          | ✓      | ✓                                              | ✓                                              | ✓           |
+| Create Request                                        | ✓      | ✓                                              | ✓                                              | ✓           |
+| Edit Request                                          | ✓      | ✓                                              | ✓                                              | ✓           |
+| Delete Request                                        | ✓      | x                                              | x                                              | x           |
+| View Proposal                                         | ✓      | ✓                                              | ✓                                              | ✓           |
+| Create Proposal                                       | ✓      | ✓                                              | x                                              | x           |
+| Edit Proposal                                         | ✓      | ✓                                              | ✓                                              | x           |
+| Delete Proposal                                       | ✓      | x                                              | x                                              | x           |
+| View Order                                            | ✓      | ✓                                              | ✓                                              | ✓           |
+| Create Order                                          | ✓      | ✓                                              | x                                              | x           |
+| Edit Order                                            | ✓      | ✓                                              | ✓                                              | x           |
+| Delete Order                                          | ✓      | x                                              | x                                              | x           |
+| Fire a workflow transition (Request, Proposal, Order) | ✓      | only if holding that stage's own required role | only if holding that stage's own required role | x           |
+
+### Permissions for Workflow Transitions
+
+Progressing an issuable through its assigned `Workflow` is authorized
+independently of the issuable's own policy controlled content-modification permissions. This is the third level of access control named in
+the [Overview](#overview).
+
+- Each `Workflow::Stage` names its own `required_role`, optionally
+  pinned to a specific discipline via `discipline_code` (falling back to
+  the issuable's own discipline if unset, or if the pinned discipline
+  doesn't exist in the current project).
+- A user may fire a transition leaving an issuable's current stage only
+  if they hold that stage's required role, scoped to the resolved
+  discipline - or if they're an admin. This is enforced by
+  `Workflows::TransitionPolicy#perform?` against the transition's
+  `from_stage`, not by any resource's own policy - a user can hold no
+  content-modification role on the record at all and still be the one
+  who fires its transitions, if they hold the stage's role, or
+  conversely be fully accredited to edit the record and still be unable
+  to fire a transition whose stage names a role they don't hold.
+- Admins have full access, including firing any transition regardless of
+  role.
+- For an Issue, the sequence of stages will typically require `:designer`,
+  `:checker`, and `:approver` scoped to the issue's discipline, as the
+  milestone's workflow dictates (see [Permission for Issue
+  Model](#permission-for-issue-model)).
+- For a Change Management Request, Proposal, or Order, the stage's required role is
+  typically `:project_manager` or a discipline-scoped approval role, as
+  the change workflow dictates (see [Permissions for Change Management
+  Models](#permissions-for-change-management-models)).
+
+### Graphs of Workflow Transition Permissions
+
+Each graph below is one of the workflows currently seeded (see
+`db/seeds/compliance_strategies.rb` and `db/seeds/change_management.rb`).
+A node's bracketed role is that stage's `required_role` - the role
+needed to fire any of its outgoing transitions (see [Permissions for
+Workflow Transitions](#permissions-for-workflow-transitions)). A
+terminal stage (no outgoing transitions) has no role shown, since
+nothing can be fired from it. Admins and project admins can always fire
+any transition regardless of role - omitted from every graph for
+clarity, not a gap in these diagrams.
+
+#### Issue
+
+Every standard seeded Issue workflow is presented here in graphical form.
+
+##### Issue: Simple Review
+
+The simplest of several seeded Issue workflows - ISO 19650/EPC
+compliance strategies chain multiple workflows like this one together,
+with more stages in between.
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Check| Issued["Issued"]
+    Checking -->|Return| Draft
+```
+
+##### Issue: Formal Approval
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Lead Engineer Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| Issued["Stage Approved"]
+```
+
+##### Issue: Client Review
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| ClientReview["Client Review (:client)"]
+    ClientReview -->|Return| Draft
+    ClientReview -->|Approve| Issued["Issued"]
+```
+
+##### Issue: Coordination Check
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Coordinated["Coordinated"]
+```
+
+##### Issue: Construction Issue
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| Issued["Issued for Construction"]
+```
+
+##### Issue: As-Built Capture
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Verified["Verified (:checker)"]
+```
+
+#### Change Management
+
+The change management workflows are fixed and cannot be modified by projects.
+
+##### Change Request
+
+```mermaid
+graph LR
+    Create["Create (any project role)"] --> Pending
+    Pending["Pending (:project_manager)"] -->|Approve| RaiseProposal["Raise Proposal"]
+    Pending -->|Reject and close| Rejected["Rejected"]
+```
+
+##### Change Proposal
+
+```mermaid
+graph LR
+    Develop["Develop (:designer)"] -->|Submit| Submitted["Submitted (:project_manager)"]
+    Submitted -->|Approve| RaiseOrder["Raise Order"]
+    Submitted -->|Request Revision| Develop
+    Submitted -->|Reject and close| Rejected["Rejected"]
+```
+
+##### Change Order
+
+```mermaid
+graph LR
+    Design["Design (:designer)"] -->|Submit| Submitted["Submitted (:checker)"]
+    Submitted --> |Request Revision| Design
+    Submitted --> |Check| Approval["Approval (:approver)"]
+    Approval --> |Request Revision| Design
+    Approval --> |Approve| Issued["Issued"]
+    Approval -->|Cancel and close| Cancelled["Cancelled"]
+```
 
 ## Implementation Guidance
 

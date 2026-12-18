@@ -41,6 +41,31 @@ class DocumentsControllerTest < ActionController::TestCase
     assert_includes @response.body, demand.full_tag
   end
 
+  # A blank content_model gets discarded entirely by reject_if: :all_blank
+  # (see Document's accepts_nested_attributes_for), so the save fails
+  # presence validation with no data_snapshot_source built at all -
+  # DocumentsController#create must build one anyway before redisplaying
+  # :new, or the content_model select has nothing to render fields_for
+  # against and the user is stuck with no way to fix it.
+  test "create with a blank content_model still shows the content_model selector on redisplay" do
+    sign_in_and_set_project @accredited_user, @project
+    params = new_params.merge(document: {
+      title: "Test Document",
+      doc_type_id: @dt.id,
+      notes: "Test document notes",
+      data_snapshot_source_attributes: { content_model: "" }
+    })
+
+    assert_no_difference("Document.count") do
+      post :create, params: params
+    end
+
+    assert_response :unprocessable_content
+    assert_template :new
+    assert_not_nil assigns(:document).data_snapshot_source
+    assert_select "select[name=?]", "document[data_snapshot_source_attributes][content_model]"
+  end
+
   private
 
     # Set the expected params for a valid create

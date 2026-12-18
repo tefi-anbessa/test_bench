@@ -40,6 +40,12 @@
                 <% collection = options_for_select(
                       @source_formats.map  { |s| [[s.title, s.revision].join(" "), s.id] }) %>
                 <%= form_field(f, :source_format_id, type: :select, collection: collection, required: false) %>
+                <!-- Optional on both create and edit - which Change Order
+                     authorized this revision can be recorded after the
+                     fact just as easily as at creation (see
+                     IssuesController#resource_params). -->
+                <% order_collection = options_for_select(@orders.map { |o| [o.long_label, o.id] }, selected: issue.change_order_id) %>
+                <%= form_field(f, :change_order_id, type: :select, collection: order_collection, required: false) %>
                 <% unless issue.persisted? %>
                   <% strategy_collection = options_for_select(@compliance_strategy_steps.map { |s| [s.label, s.id] }) %>
                   <%= form_field(f, :compliance_strategy_step_id, type: :select, collection: strategy_collection, required: true) %>

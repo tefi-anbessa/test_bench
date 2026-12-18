@@ -37,15 +37,27 @@ class Workflows::TransitionPolicy < ApplicationPolicy
   # (user.has_role?(role, record.discipline)), just resolving the
   # discipline from the stage's discipline_code (against the issuable's
   # own project) when it pins one, rather than always from the issuable.
+  #
+  # A project-scoped role always covers every discipline, so it's tried
+  # first regardless of the stage's own required_role_scope - harmless
+  # for a discipline-only role name (e.g. "designer"), since no Role row
+  # naming it against a Project can ever exist. Only once that fails do
+  # we fall back to the discipline-scoped check - and only when the stage
+  # itself is discipline-scoped: a project-scoped stage
+  # (required_role_scope: "project" - ChangeManagement::Request's own
+  # intake workflow, whose "Reject" needs project_manager/admin, not any
+  # discipline role) has no discipline check to fall back to at all, and
+  # Request doesn't even implement #discipline to resolve one against.
   def perform?
     return false if user.nil?
     issuable, transition = record
     return false if issuable.nil? || transition.nil? || issuable.current_stage.nil?
     stage = transition.from_stage
     return false unless stage.id == issuable.current_stage_id
-    discipline = stage.discipline_for(issuable.project) || issuable.discipline
-    user.has_role?(stage.required_role, discipline) ||
-      user.is_admin? || user.is_app_owner?
+    role = stage.required_role
+    has_required_role = user.has_role?(role, issuable.project)
+    has_required_role ||= user.has_role?(role, stage.discipline_for(issuable.project) || issuable.discipline) unless stage.project?
+    has_required_role || user.is_admin? || user.is_app_owner? || user.is_project_admin_of?(issuable.project)
   end
 
   # Same matrix as Workflows::StagePolicy#new? - admin-only while the

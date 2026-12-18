@@ -77,7 +77,8 @@ module NestedResourcesController
 
       authorize @resource, :create?
       if @resource.save
-        flash[:success] = t('flash.create.notice', 
+        after_create_hook(@resource)
+        flash[:success] = t('flash.create.notice',
           resource_name: t("activerecord.models.#{resource_class.model_name.i18n_key}.one"))
         redirect_to @resource, status: :see_other
       else

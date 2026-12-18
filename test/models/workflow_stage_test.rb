@@ -46,6 +46,28 @@ class WorkflowStageTest < ActiveSupport::TestCase
     assert stage.valid?
   end
 
+  test "required_role_scope defaults to discipline" do
+    stage = create(:workflow_stage, workflow: @workflow)
+    assert stage.discipline?
+  end
+
+  test "required_role accepts a project-scoped role when required_role_scope is project" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role_scope: "project", required_role: "project_manager")
+    assert stage.valid?
+  end
+
+  test "required_role rejects a project-scoped role when required_role_scope is still discipline" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role_scope: "discipline", required_role: "project_manager")
+    refute stage.valid?
+    assert_includes stage.errors[:required_role], I18n.t("errors.messages.inclusion")
+  end
+
+  test "required_role rejects a discipline-only role when required_role_scope is project" do
+    stage = build(:workflow_stage, workflow: @workflow, required_role_scope: "project", required_role: "checker")
+    refute stage.valid?
+    assert_includes stage.errors[:required_role], I18n.t("errors.messages.inclusion")
+  end
+
   test "discipline_code must be a standard discipline code when present" do
     stage = build(:workflow_stage, workflow: @workflow, discipline_code: "not_a_code")
     refute stage.valid?

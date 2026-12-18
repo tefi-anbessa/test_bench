@@ -1,0 +1,9 @@
+<thead>
+  <% unless current_project %>
+    <th><%= sort_link(@q, :project_code, t('activerecord.models.project.one')) %></th>
+  <% end %>
+  <th><%= sort_link(@q, :proposal) %></th>
+  <th><%= sort_link(@q, :description) %></th>
+  <th><%= sort_link(@q, :current_stage, t('show.current_stage')) %></th>
+  <th width="150px"><%= t('table.links')%></th>
+</thead>

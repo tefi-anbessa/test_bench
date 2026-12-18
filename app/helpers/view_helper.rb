@@ -260,6 +260,14 @@ module ViewHelper
     case type
     when :association
       index_link(action: :show, record: value)
+    when :association_label
+      # Plain label, no link - for an association whose own #show page
+      # isn't something the viewer should (or even can) navigate to from
+      # here, e.g. current_stage (Workflows::Stage's show page belongs to
+      # the workflow-catalog admin UI, gated separately - see
+      # docs/ROLES_AND_PERMISSIONS.md's Workflow/ComplianceStrategy
+      # section).
+      value&.label || I18n.t("index.unassigned")
     when :string, :enum, :integer
       value
     when :text

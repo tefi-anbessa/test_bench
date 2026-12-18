@@ -45,6 +45,11 @@ class DocumentsController < ApplicationController
         resource_name: t('activerecord.models.document.one'))
       redirect_to @document
     else
+      # Same reasoning as #new's own build_data_snapshot_source - a blank
+      # content_model submission gets discarded entirely by reject_if:
+      # :all_blank, so without this the content_model select would have
+      # nothing to render fields_for against on redisplay.
+      @document.build_data_snapshot_source if @document.data_snapshot_source.nil?
       flash[:alert] = t('flash.create.alert',
         resource_name: t('activerecord.models.document.one').downcase)
       setup_form

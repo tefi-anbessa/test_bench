@@ -5,3 +5,5 @@ change_management:
       trial: 0
       temporary: 1
       permanent: 2
+  proposal: {}
+  order: {}

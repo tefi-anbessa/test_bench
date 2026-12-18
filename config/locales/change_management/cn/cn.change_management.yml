@@ -1,4 +1,4 @@
 # General translations for change module in cn
 cn:
-  module_name:
-    project_change: "变更"
+  change_management:
+    name: "变更"

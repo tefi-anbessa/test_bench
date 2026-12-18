@@ -89,11 +89,15 @@ class Workflows::StagesController < ApplicationController
       @discipline_options = Discipline.standard_options.map { |code, attrs|
         [I18n.t("discipline.name.#{code}", default: attrs[:name]), code.to_s]
       }
-      @required_roles = Role.valid_roles_for(Discipline)
+      # Union of both scopes' valid roles - the required_role_scope select
+      # (below) disambiguates which one actually applies; required_role's
+      # own inclusion validation catches a mismatched pairing server-side.
+      @required_roles = (Role.valid_roles_for(Discipline) + Role.valid_roles_for(Project)).uniq
+      @required_role_scopes = Workflows::Stage.required_role_scopes.keys
     end
 
     def resource_params
       params.require(:workflows_stage)
-      .permit(:name, :position, :initial, :required_role, :discipline_code)
+      .permit(:name, :position, :initial, :required_role, :required_role_scope, :discipline_code)
     end
 end

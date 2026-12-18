@@ -7,6 +7,24 @@
 # Purely a labeled edge - who may fire it is entirely a property of the
 # stage it leaves (Workflows::Stage#required_role), not of the
 # transition itself.
+#
+# This class carries no notion of "what else happens when fired" - same
+# as a plain state-machine gem's event, where the graph (states/events)
+# is declarative but any special behavior beyond the default stage
+# change is an ordinary callback method, not a property stored on the
+# event itself. Two complementary hooks elsewhere in the app key off
+# this class's own #code to provide that, for the rarer transition that
+# isn't a plain stage-change at all - it's a navigation to a form for
+# creating some other record (e.g. ChangeManagement::Request's "Approve"
+# transition opens the new Proposal form):
+#   - WorkflowProgressable#workflow_action (declared on the issuable
+#     firing the transition) - resolves the path to navigate to instead
+#     of posting to WorkflowTransitionActions#perform_transition.
+#   - CompletesParentTransition (declared on the model actually being
+#     created) - completes the move once that record is really saved.
+# See app/views/change_management/shared/_transitions.html.erb, which
+# renders this kind as a plain link instead of a submit button in the
+# shared comment-and-buttons form.
 class Workflows::Transition < ApplicationRecord
   # === Mixins ===
 

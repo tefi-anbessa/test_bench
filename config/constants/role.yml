@@ -16,13 +16,14 @@ roles:
         - project_admin
         - team_member
         - data_controller
+        - client
       resource_wide: []
     discipline:
       resource_instance:
         - designer
         - checker
         - approver
-        - controller
         - custodian
         - data_controller
+        - client
       resource_wide: []

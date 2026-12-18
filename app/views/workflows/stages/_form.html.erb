@@ -32,6 +32,8 @@
                 <%= form_field(f, :initial, type: :boolean) %>
                 <%= form_field(f, :required_role, type: :select,
                       collection: @required_roles.map { |r| [r.humanize, r] }, required: false) %>
+                <%= form_field(f, :required_role_scope, type: :select,
+                      collection: @required_role_scopes.map { |s| [s.humanize, s] }, required: true) %>
                 <%= form_field(f, :discipline_code, type: :select,
                       collection: @discipline_options, required: false) %>
               </div>

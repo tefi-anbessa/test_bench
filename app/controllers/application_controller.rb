@@ -9,6 +9,7 @@ class ApplicationController < ActionController::Base
   around_action :set_time_zone
   before_action :configure_permitted_parameters, if: :devise_controller?
   before_action :set_paper_trail_whodunnit
+  before_action { Current.user = current_user }
 
   # So views can fall back to a live per-record check with the same
   # {show:, edit:, destroy:} shape when a controller hasn't precomputed

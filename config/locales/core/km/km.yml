@@ -38,6 +38,10 @@ km:
     import: Import
     grant: ផ្តល់
     revoke: ដកហូត
+    advance: Advance
+    reject: Reject
+    reject_sure: Are you sure? This cannot be undone.
+    submit: Submit
   index:
     admin: អ្នកគ្រប់គ្រង
     orphans:

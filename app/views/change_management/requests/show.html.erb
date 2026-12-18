@@ -84,6 +84,21 @@
                 <%= render 'shared/versions', record: @request, versions: @versions %>
               </div>
             </div>  <!-- end inner card body -->
+
+            <% unless @historical_version %>
+              <div class="card-footer p-2" style="<%= card_styles(@swatch) %>">
+                <% if @request.proposal.present? %>
+                  <div class="container-fluid">
+                    <%= nav_link(action: :show, record: @request.proposal) %>
+                  </div>
+                <% elsif @request.current_stage&.code == "rejected" %>
+                  <span class="text-<%= NavigationHelper::ACTION_CONFIG[:reject][:bs_color] %>"><%= t('workflow.stage.name.rejected') %></span>
+                <% end %>
+
+                <%= render 'change_management/shared/transitions', issuable: @request, transitions: @available_transitions %>
+              </div>
+              <%= render 'shared/transition_history', issuable: @request, events: @request.transition_events.order(:created_at) %>
+            <% end %>
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->
       </div> <!-- end justify-content-center -->

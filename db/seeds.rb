@@ -1,5 +1,6 @@
 
 require_relative "seeds/compliance_strategies"
+require_relative "seeds/change_management"
 
 # Create the "super_admin" user.
 unless User.find_by(name: "app_owner").present?
@@ -58,13 +59,6 @@ end
 
 =end
 
-
-# Create standard disciplines if they don't exist
-Discipline::DISCIPLINES.each do |disc|
-  Discipline.find_or_create_by!(code: disc[:code]) do |d|
-    d.name = disc[:name]
-  end
-end
 
 # Projects
 # Create a known project

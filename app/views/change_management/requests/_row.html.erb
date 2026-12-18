@@ -4,7 +4,8 @@
   <% end %>
   <td><%= row.label || '-' %></td>  
   <td><%= row.title || '-' %></td>  
-  <td><%= row.class.human_enum_name(:duration, row.duration) %></td>
+  <td><%= index_attribute(row, :duration, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :current_stage, type: :association_label) %></td>
   <td>
     <% perms = @permissions || permissions_for(row) %>
     <% if perms[:show] %>

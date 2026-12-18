@@ -20,6 +20,17 @@ module ChangeManagement
       # Set up in and out of scope instances of request
       @resource = create(:change_management_request, project: @project)
       @other_resource = create(:change_management_request, project: @other_project)
+
+      # Request#set_default_workflow looks up the real seeded
+      # "change_request_intake" Workflow by code (db/seeds/change_management.rb)
+      # - unlike Proposal/Order, there's no workflow_id form field for a
+      # create_params test to supply directly, so the generic create
+      # tests (going through the real controller, not a factory) need
+      # this to actually exist.
+      @intake_workflow = Workflow.find_or_create_by!(code: ChangeManagement::Request::STANDARD_WORKFLOW_CODE, project: nil) do |wf|
+        wf.name = "Change Request Intake"
+      end
+      @intake_workflow.stages.create!(name: "Pending", position: 0, initial: true) if @intake_workflow.stages.none?
     end
 
     # Tweak required to setup test roles

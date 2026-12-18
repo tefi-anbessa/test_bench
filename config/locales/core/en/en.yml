@@ -42,6 +42,10 @@ en:
     import:       "Import"
     grant:        "Grant"
     revoke:       "Revoke"
+    advance:      "Advance"
+    reject:       "Reject"
+    reject_sure:  "Are you sure? This cannot be undone."
+    submit:       "Submit"
 
   index:
     admin:            "Admin"

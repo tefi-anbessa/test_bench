@@ -1,0 +1,8 @@
+<% provide(:title, t('.title')) %>
+<% provide(:header, t('.header', label: @order.label)) %>
+<% provide(:button_text, t('actions.update')) %>
+<% partial = File.join(@order.model_name.collection, "form") %>
+<%= render partial,
+  order: @order,
+	swatch: @swatch,
+	project: @project %>

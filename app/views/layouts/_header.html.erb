@@ -117,6 +117,16 @@
                           project_change_management_requests_path(current_project),
                           class: "dropdown-item" %></li>
                   <% end %>
+                  <% if policy(ChangeManagement::Proposal).index? %>
+                    <li><%= link_to t('change_management.proposals.index.title'),
+                          project_change_management_proposals_path(current_project),
+                          class: "dropdown-item" %></li>
+                  <% end %>
+                  <% if policy(ChangeManagement::Order).index? %>
+                    <li><%= link_to t('change_management.orders.index.title'),
+                          project_change_management_orders_path(current_project),
+                          class: "dropdown-item" %></li>
+                  <% end %>
                 </ul>
               </li> <!-- Change dropdown -->
             <% end %>

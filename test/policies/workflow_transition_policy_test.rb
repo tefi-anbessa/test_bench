@@ -84,6 +84,10 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
     assert policy(@admin, @submit).perform?
   end
 
+  test "a project_admin of the issuable's project can always fire the transition" do
+    assert policy(@project_admin, @submit).perform?
+  end
+
   test "even an accredited checker cannot fire a transition that isn't available from the issue's current stage" do
     refute policy(@checker, @approve).perform?
   end
@@ -99,6 +103,40 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
 
   test "no user (unauthenticated) cannot fire any transition" do
     refute policy(nil, @submit).perform?
+  end
+
+  # === Project-scoped stages (required_role_scope: "project") ===
+  # Needed for a stage whose decision-maker is a project-level role
+  # (e.g. project_manager), not a discipline-level one - see
+  # ChangeManagement::Request's own intake workflow. Resolves against
+  # the issuable's #project instead of a discipline.
+
+  test "a project-scoped stage checks the issuable's project, not any discipline" do
+    project_scoped = create(:workflow_stage, workflow: @workflow,
+      required_role_scope: "project", required_role: "project_manager")
+    transition = create(:workflow_transition, from_stage: project_scoped, to_stage: @approved)
+    @issue.update_columns(current_stage_id: project_scoped.id)
+
+    project_manager = create(:user)
+    project_manager.grant(:project_manager, @project)
+    assert policy(project_manager, transition).perform?
+    # @accredited_user is a designer on @discipline, not a project_manager
+    # on @project.
+    refute policy(@accredited_user, transition).perform?
+  end
+
+  test "a project-level grant of a dual-scope role satisfies a discipline-scoped requirement too" do
+    # @data_controller (see setup) only holds data_controller at the
+    # project level - "data_controller" is a valid required_role under
+    # both scopes (see config/constants/role.yml). A project-scoped grant
+    # of a role covers every discipline, so it's checked first regardless
+    # of the stage's own required_role_scope - see perform?'s comment.
+    discipline_scoped = create(:workflow_stage, workflow: @workflow,
+      required_role_scope: "discipline", required_role: "data_controller")
+    transition = create(:workflow_transition, from_stage: discipline_scoped, to_stage: @approved)
+    @issue.update_columns(current_stage_id: discipline_scoped.id)
+
+    assert policy(@data_controller, transition).perform?
   end
 
   # === CRUD (new?/create?/edit?/update?/destroy?) ===

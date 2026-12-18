@@ -101,15 +101,28 @@ module NavigationHelper
     restore: {
       bs_color: "success",
       bs_icon: "arrow-counterclockwise"
+    },
+    advance: {
+      bs_color: "success",
+      bs_icon: "arrow-right-circle-fill"
+    },
+    reject: {
+      bs_color: "warning",
+      bs_icon: "x-circle-fill"
     }
   }.freeze
 
-  def nav_button(action:, path: nil, record: nil, icon_only: false)
+  # label: lets a caller override the derived text entirely - needed for
+  # :advance/:reject, whose wording is specific to the call site (e.g.
+  # "Request Approved" on ChangeManagement::Request#show) rather than
+  # derivable from record/model_name the way :new's label is.
+  def nav_button(action:, path: nil, record: nil, icon_only: false, label: nil)
     config = ACTION_CONFIG[action] || {}
 
     path ||=
       case action
-      when :show, :show_project, :show_discipline, :show_tag, :show_document, :down, :up, :previous, :next, :delete, :index_link
+      when :show, :show_project, :show_discipline, :show_tag, :show_document, 
+        :down, :up, :previous, :next, :delete, :index_link
         tagable_or_record_path(record)
       when :edit
         edit_polymorphic_path(record)
@@ -120,12 +133,14 @@ module NavigationHelper
       else
         path
       end
-    
-    label =
+
+    label ||=
       case action
       when :new
         [I18n.t("actions.new"),
         record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
+      when :advance, :reject
+        I18n.t("actions.#{action}")
       when :link
         I18n.t("actions.link", resource: record.present? ? 
         I18n.t("activerecord.models.#{record.model_name.i18n_key}.one", default: record.model_name.human) : 
@@ -229,6 +244,16 @@ module NavigationHelper
         class: classes,
         form: { class: "d-inline" },
         data: { turbo_confirm: [help_text, t('actions.restore_sure')].join(". ") },
+        title: help_text,
+        aria: { label: help_text } do
+        button_face(bs_icon, label, icon_only)
+      end
+    when :reject
+      button_to path,
+        method: :post,
+        class: classes,
+        form: { class: "d-inline" },
+        data: { turbo_confirm: [help_text, t('actions.reject_sure')].join(". ") },
         title: help_text,
         aria: { label: help_text } do
         button_face(bs_icon, label, icon_only)

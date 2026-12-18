@@ -1,0 +1,42 @@
+# change model translations for cn
+cn:
+  activerecord:
+    models:
+      change_management/order:
+        one: "Order"
+        other: "Orders"
+      change_management/proposal:
+        one: "Proposal"
+        other: "Proposals"
+      change_management/request:
+        one: Change Request
+        other: Change Requests
+    attributes:
+      change_management/order:
+        proposal_id: "Proposal"
+        workflow_id: "Workflow"
+        description: "Description"
+        documents: "Affected Documents"
+      change_management/proposal:
+        request_id: "Request"
+        discipline_id: "Discipline"
+        workflow_id: "Workflow"
+        description: "Description"
+        cost_benefit_analysis: "Cost benefit analysis"
+        risk_assessment: "Risk assessment"
+        engineering_design: "Engineering design"
+        documents: "Affected Documents"
+      change_management/request:
+        project_id: "Project"
+        serial: "Number"
+        title: "Title"
+        reason: "Reason"
+        summary: "Summary"
+        duration: "Duration"
+        durations:
+          permanent: "Permanent"
+          trial: "Trial"
+          temporary: "Temporary"
+    errors:
+      change_management/request:
+        none: None

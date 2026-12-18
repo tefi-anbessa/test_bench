@@ -30,6 +30,14 @@ class Issue < ApplicationRecord
   # lives here rather than anywhere shared in the catalog chain.
   belongs_to :workflow, optional: true
 
+  # The Change Order that authorized this revision, if any - absent for
+  # an informal correction, shared through the normal revision history
+  # with no extra gate (see docs/ROLES_AND_PERMISSIONS.md's Change
+  # Management section and .claude/plans/change-management-engine.md).
+  # Never a Proposal - at proposal time no concrete revision exists yet
+  # to link to.
+  belongs_to :change_order, class_name: "ChangeManagement::Order", optional: true
+
   # The current, live file for a :file-storage_type DocType (see
   # .claude/plans/export-engine.md) - set at creation, only ever replaced
   # or reconfirmed afterward by firing a transition, never edited
@@ -157,6 +165,6 @@ class Issue < ApplicationRecord
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:document, :source_format, :project]
+      [:document, :source_format, :project, :change_order]
     end
 end

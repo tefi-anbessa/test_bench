@@ -225,6 +225,8 @@ th:
         reason: Reason for Issue
         file: File
         created_at: Created at
+        change_order_id: Change Order
+        change_order: Change Order
       source_format:
         vendor: Vendor
         title: Software Title
@@ -242,6 +244,7 @@ th:
         position: Position
         initial: Initial Stage
         required_role: Required Role
+        required_role_scope: Required Role Scope
         discipline_code: Discipline
       workflows/transition:
         name: Name

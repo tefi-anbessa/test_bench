@@ -1,0 +1,125 @@
+<% provide(:title, t('.title')) %>
+<div class="container mt-3" style="<%= container_styles(@swatch) %>">
+  <!-- Proposal Header Card -->
+  <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+    <div class="card-header p-2" style="<%= card_header_styles(@swatch) %>">
+      <div class="row align-items-center">
+        <!-- Left Navigation -->
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <!-- Index Button -->
+            <% if policy(@proposal).index? %>
+              <%= nav_button(action: :index_project, path: project_change_management_proposals_path(@project), record: @proposal) %>
+            <% end %>
+
+            <!-- Previous Button -->
+            <%= nav_button(action: :previous, record: @neighbours[0]) %>
+          </div>
+        </div>
+
+        <!-- Center Badge Info -->
+        <div class="col text-center">
+          <div class="d-flex flex-column align-items-center">
+            <div class="mt-1">
+              <span class="badge fs-6" style="<%= badge_styles(@swatch) %>">
+                <%= t('.header', label: @proposal.long_label)%>
+              </span>
+              <!-- Add descriptor here if available -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Navigation and Actions -->
+        <div class="col-auto">
+          <div class="d-flex align-items-center">
+            <!-- Next Button -->
+            <%= nav_button(action: :next, record: @neighbours[1]) %>
+
+            <!-- Action Buttons -->
+            <div class="btn-group btn-group-sm gap-1">
+              <% if policy(@proposal).edit? %>
+                <%= nav_button(action: :edit, record: @proposal) %>
+              <% end %>
+
+              <% if policy(@proposal).destroy? %>
+                <%= nav_button(action: :delete, record: @proposal) %>
+              <% end %>
+
+              <!-- No new button here - a Proposal can only be raised by
+                   converting an approved Request, not created directly. -->
+            </div> <!-- button group -->
+          </div> <!-- d-flex align-items-center -->
+        </div> <!-- right navigation and actions -->
+      </div> <!-- row align-items-center -->
+    </div> <!-- card header -->
+
+    <div class="card-body">
+
+      <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8 col-xl-6">
+
+          <!-- Proposal Details Card -->
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= t('show.details', model: @proposal.model_name.human) %></h4>
+            </div>
+
+            <div class="card-body p-3">
+ 
+              <%= show_attribute(@proposal, :description, type: :text) %>
+ 
+              <%= show_attribute(@proposal, :cost_benefit_analysis, type: :text) %>
+ 
+              <%= show_attribute(@proposal, :risk_assessment, type: :text) %>
+ 
+              <%= show_attribute(@proposal, :engineering_design, type: :text) %>
+            </div>   <!-- temporary end inner card body -->
+
+            <!-- Associations -->
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= t('show.associations', model: @proposal.class.model_name.human) %></h4>
+            </div>
+
+            <div class="card-body p-3" style="<%= card_styles(@swatch) %>">
+              <%= show_association(@proposal, :project) %>
+              <%= show_association(@proposal, :request) %>
+
+              <!-- "Approved to raise an Order" is itself a real
+                   transition (see WorkflowProgressable#workflow_action),
+                   rendered generically by the shared partial below
+                   alongside the rest of this workflow's transitions -
+                   not a bespoke button/policy check of its own. -->
+              <% if @proposal.order.present? %>
+                <%= nav_link(action: :show, record: @proposal.order) %>
+              <% end %>
+
+              <!-- Affected Documents - a real many-to-many (see
+                   ChangeManagement::ProposalDocument), not a single
+                   association, so show_association (which only knows
+                   belongs_to-shaped associations) doesn't fit - same
+                   row/label layout as it uses, for visual consistency. -->
+              <% documents_label = @proposal.class.human_attribute_name(:documents) %>
+              <div class="row mb-2">
+                <div class="col-4 col-form-label text-muted"><%= documents_label %></div>
+                <div class="col-8">
+                  <% if @proposal.documents.any? %>
+                    <ul class="list-unstyled mb-0">
+                      <% @proposal.documents.each do |document| %>
+                        <li><%= link_to [document.doc_number, document.title].join(" — "), document_path(document) %></li>
+                      <% end %>
+                    </ul>
+                  <% else %>
+                    <%= t('show.unassigned', model: documents_label) %>
+                  <% end %>
+                </div>
+              </div>
+            </div>  <!-- end inner card body -->
+          </div> <!-- end inner card -->
+
+          <%= render 'change_management/shared/transitions', issuable: @proposal, transitions: @available_transitions %>
+          <%= render 'shared/transition_history', issuable: @proposal, events: @proposal.transition_events.order(:created_at) %>
+        </div> <!-- end responsive columns -->
+      </div> <!-- justify-content-center -->
+    </div> <!-- end outer card body -->
+  </div> <!-- end card -->
+</div> <!-- end container -->

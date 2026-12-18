@@ -1,0 +1,28 @@
+<tr>
+  <% unless current_project %>
+    <td><%= row.project.code %></td>
+  <% end %>
+  <td><%= index_attribute(row, :request, type: :association) %></td>
+
+  <td><%= index_attribute(row, :description, type: :text) %></td>
+
+  <td><%= index_attribute(row, :cost_benefit_analysis, type: :text) %></td>
+
+  <td><%= index_attribute(row, :risk_assessment, type: :text) %></td>
+
+  <td><%= index_attribute(row, :engineering_design, type: :text) %></td>
+
+  <td><%= index_attribute(row, :current_stage, type: :association_label) %></td>
+  <td>
+    <% if policy(row).show? %>
+      <%= nav_button(action: :show, record: row, icon_only: true) %>
+    <% end %>
+    <% if policy(row).edit? %>
+      <%= nav_button(action: :edit, record: row, path: edit_change_management_proposal_path(row), icon_only: true) %>
+    <% end %>
+    <% if policy(row).destroy? %>
+      <%= nav_button(action: :delete, record: row, icon_only: true) %>
+    <% end %>
+  </td>
+</tr>
+       
