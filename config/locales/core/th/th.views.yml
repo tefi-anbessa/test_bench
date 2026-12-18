@@ -1,352 +1,352 @@
 th:
   site:
     home:
-      title: Home
+      title: หน้าแรก
     about:
-      title: About
+      title: เกี่ยวกับ
     contact:
-      title: Contact
+      title: ติดต่อ
     help:
-      title: Help
+      title: ช่วยเหลือ
   users:
     index:
-      title: Users
-      header: Users Index
-      message: Sign in
-      avatar: Avatar
+      title: ผู้ใช้
+      header: รายการผู้ใช้
+      message: เข้าสู่ระบบ
+      avatar: รูปประจำตัว
     show:
-      title: User
-      header: Show User
-      message: Sign in
-      avatar: Avatar
+      title: ผู้ใช้
+      header: แสดงผู้ใช้
+      message: เข้าสู่ระบบ
+      avatar: รูปประจำตัว
     edit:
-      title: Edit %{name}
-      header: 'Edit Profile: %{name}'
-      use_app_default: Use app default
+      title: "แก้ไข %{name}"
+      header: 'แก้ไขโปรไฟล์: %{name}'
+      use_app_default: ใช้ค่าเริ่มต้นของแอป
     users:
-      header: Team for %{scope_text}
-      no_users: No users in %{scope_text}
+      header: "ทีมงานสำหรับ %{scope_text}"
+      no_users: "ไม่มีผู้ใช้ใน %{scope_text}"
   errors:
     forbidden:
-      title: Forbidden
-      header: Forbidden
-      subheader: Insufficient Permissions
-      message: You are not authorized to perform this action.
-      action: 'Action:'
-      resource: 'Resource:'
-      policy: 'Policy:'
-      roles: 'Roles:'
-      project: 'Current Project:'
-      back_to_home: Back to Home
-      go_back: Go Back
+      title: ต้องห้าม
+      header: ต้องห้าม
+      subheader: สิทธิ์ไม่เพียงพอ
+      message: คุณไม่ได้รับอนุญาตให้ดำเนินการนี้
+      action: 'การดำเนินการ:'
+      resource: 'ทรัพยากร:'
+      policy: 'นโยบาย:'
+      roles: 'บทบาท:'
+      project: 'โครงการปัจจุบัน:'
+      back_to_home: กลับหน้าแรก
+      go_back: ย้อนกลับ
     not_found:
-      title: Not Found
-      header: Page Not Found
-      message: The page you are looking for doesn't exist, or the item you were working on has been removed.
-      back_to_home: Back to Home
-      go_back: Go Back
+      title: ไม่พบหน้า
+      header: ไม่พบหน้าที่ต้องการ
+      message: หน้าที่คุณกำลังค้นหาไม่มีอยู่ หรือรายการที่คุณกำลังทำงานด้วยถูกลบไปแล้ว
+      back_to_home: กลับหน้าแรก
+      go_back: ย้อนกลับ
     conflict:
-      title: Conflict
-      header: Conflict Detected
-      subheader: This action cannot be completed
-      reason: 'Reason:'
-      resource: Resource
-      user: User
-      roles: Roles
-      show_details: Show technical details
-      back_to_home: Back to Home
-      go_back: Go Back
-      tag_not_found: The specified tag could not be found
-      tag_already_assigned: This tag has already been assigned to another item
-      tagable_type_mismatch: This tag has been assigned a different tag type
-      invalid_enum: Invalid enum value
-      tagable_not_set: The tag has no object to assign the load
-      tag_not_demandable: The tag type is not an electric load
-      out_of_scope: The item requested is not in the current project scope
-      invalid_assignment: The record is not valid for the assignment
-      record_is_orphan: The item requested does not have a valid parent
-      already_assigned: This item is already assigned to another object
-      missing_param: The request is missing a required parameter
-      invalid_type: Invalid type
+      title: ข้อขัดแย้ง
+      header: ตรวจพบข้อขัดแย้ง
+      subheader: ไม่สามารถดำเนินการนี้ให้เสร็จสมบูรณ์ได้
+      reason: 'สาเหตุ:'
+      resource: ทรัพยากร
+      user: ผู้ใช้
+      roles: บทบาท
+      show_details: แสดงรายละเอียดทางเทคนิค
+      back_to_home: กลับหน้าแรก
+      go_back: ย้อนกลับ
+      tag_not_found: ไม่พบแท็กที่ระบุ
+      tag_already_assigned: แท็กนี้ถูกกำหนดให้กับรายการอื่นไปแล้ว
+      tagable_type_mismatch: แท็กนี้ถูกกำหนดประเภทแท็กที่แตกต่างออกไป
+      invalid_enum: ค่า enum ไม่ถูกต้อง
+      tagable_not_set: แท็กนี้ไม่มีวัตถุสำหรับกำหนดโหลด
+      tag_not_demandable: ประเภทแท็กนี้ไม่ใช่โหลดไฟฟ้า
+      out_of_scope: รายการที่ร้องขอไม่อยู่ในขอบเขตของโครงการปัจจุบัน
+      invalid_assignment: ข้อมูลนี้ไม่ถูกต้องสำหรับการกำหนด
+      record_is_orphan: รายการที่ร้องขอไม่มีรายการหลักที่ถูกต้อง
+      already_assigned: รายการนี้ถูกกำหนดให้กับวัตถุอื่นไปแล้ว
+      missing_param: คำขอนี้ขาดพารามิเตอร์ที่จำเป็น
+      invalid_type: ประเภทไม่ถูกต้อง
   projects:
     index:
-      title: Projects
-      header: Projects Index
+      title: โครงการ
+      header: รายการโครงการ
     select:
-      title: Select Project
-      header: Project Selection
-      select: Select
-      no_description: No description
-      cancel: Cancel
+      title: เลือกโครงการ
+      header: การเลือกโครงการ
+      select: เลือก
+      no_description: ไม่มีคำอธิบาย
+      cancel: ยกเลิก
     new:
-      title: New Project
-      header: New Project
+      title: โครงการใหม่
+      header: โครงการใหม่
     show:
-      title: Project
-      header: 'Project: %{label}'
+      title: โครงการ
+      header: 'โครงการ: %{label}'
     edit:
-      title: Edit Project
-      header: 'Edit Project: %{label}'
+      title: แก้ไขโครงการ
+      header: 'แก้ไขโครงการ: %{label}'
     form:
-      disciplines_label: Disciplines
-      disciplines_help: Choose the disciplines this project needs. More can be added later.
-      module_ready: Ready
-      module_pending: Coming soon
+      disciplines_label: สาขางาน
+      disciplines_help: เลือกสาขางานที่โครงการนี้ต้องการ สามารถเพิ่มได้ภายหลัง
+      module_ready: พร้อมใช้งาน
+      module_pending: เร็วๆ นี้
   disciplines:
     index:
-      title: Disciplines
-      header: Disciplines for %{scope_text}
+      title: สาขางาน
+      header: "สาขางานสำหรับ %{scope_text}"
     new:
-      title: New Discipline
-      header: New Discipline
+      title: สาขางานใหม่
+      header: สาขางานใหม่
     show:
-      title: Discipline
-      header: 'Discipline: %{label}'
+      title: สาขางาน
+      header: 'สาขางาน: %{label}'
     edit:
-      title: Edit Discipline
-      header: 'Edit Discipline: %{label}'
+      title: แก้ไขสาขางาน
+      header: 'แก้ไขสาขางาน: %{label}'
   cable_types:
     index:
       title: ประเภทสายไฟ
       header: ประเภทสายไฟ
     edit:
-      title: Edit Cable Type
-      header: Edit Cable Type %{label}
+      title: แก้ไขประเภทสายไฟ
+      header: แก้ไขประเภทสายไฟ %{label}
     new:
-      title: New Cable Type
-      header: New Cable Type
+      title: ประเภทสายไฟใหม่
+      header: ประเภทสายไฟใหม่
     show:
-      title: Cable Type
-      header: Cable Type %{label}
+      title: ประเภทสายไฟ
+      header: ประเภทสายไฟ %{label}
   cables:
     index:
-      title: Cables
-      header: Cable Schedule
+      title: สายไฟ
+      header: ตารางสายไฟ
     edit:
-      title: Edit Cable
-      header: Edit Cable %{label}
+      title: แก้ไขสายไฟ
+      header: แก้ไขสายไฟ %{label}
     new:
-      title: New Cable
-      header: New Cable
+      title: สายไฟใหม่
+      header: สายไฟใหม่
     show:
-      title: Cable
-      header: Cable %{label}
+      title: สายไฟ
+      header: สายไฟ %{label}
     header:
-      cable_type: Cable Type
+      cable_type: ประเภทสายไฟ
   tags:
     index:
-      title: Tags
-      header: Tag List for %{scope_text}
+      title: แท็ก
+      header: "รายการแท็กสำหรับ %{scope_text}"
     new:
-      title: New Tag
-      header: New Tag
+      title: แท็กใหม่
+      header: แท็กใหม่
     show:
-      title: Tag
-      header: 'Tag: %{label}'
+      title: แท็ก
+      header: 'แท็ก: %{label}'
     edit:
-      title: Edit Tag
-      header: 'Edit Tag: %{label}'
+      title: แก้ไขแท็ก
+      header: 'แก้ไขแท็ก: %{label}'
     form:
-      no_tagable_types: No equipment types are available for this discipline yet.
+      no_tagable_types: ยังไม่มีประเภทอุปกรณ์สำหรับสาขางานนี้
     import:
-      title: Import Tags
-      header_discipline: Import Tags into %{discipline}
-      header_project: Import Tags into %{project}
+      title: นำเข้าแท็ก
+      header_discipline: "นำเข้าแท็กเข้าสู่ %{discipline}"
+      header_project: "นำเข้าแท็กเข้าสู่ %{project}"
   roles:
     index:
-      title: Roles
-      header: Roles Index
+      title: บทบาท
+      header: รายการบทบาท
     new:
-      title: New Role
-      header: Assign New Role
-      message_global_html: "<small>This form can only submit global and resource roles. Submit instance roles from the resource view (if available).</small>"
-      message_instance_html: "<small>This form can only submit instance roles. Submit global and resource roles from the roles index view (if available).</small>"
+      title: บทบาทใหม่
+      header: กำหนดบทบาทใหม่
+      message_global_html: "<small>แบบฟอร์มนี้ใช้ส่งได้เฉพาะบทบาทส่วนกลางและบทบาทของทรัพยากรเท่านั้น หากต้องการส่งบทบาทเฉพาะรายการ ให้ดำเนินการจากหน้าแสดงทรัพยากรนั้น (ถ้ามี)</small>"
+      message_instance_html: "<small>แบบฟอร์มนี้ใช้ส่งได้เฉพาะบทบาทเฉพาะรายการเท่านั้น หากต้องการส่งบทบาทส่วนกลางหรือบทบาทของทรัพยากร ให้ดำเนินการจากหน้ารายการบทบาท (ถ้ามี)</small>"
     partial:
-      message_html: Assign a new user role for %{resource}
-      no_roles_assigned: No roles have been assigned yet
-      existing_roles: Existing roles
+      message_html: "กำหนดบทบาทผู้ใช้ใหม่สำหรับ %{resource}"
+      no_roles_assigned: ยังไม่มีการกำหนดบทบาท
+      existing_roles: บทบาทที่มีอยู่
   import:
     upload_form:
-      help: Upload a spreadsheet (.csv, .xlsx or .ods). You'll be able to review every row before anything is saved.
-      file_label: Spreadsheet
-      file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-      submit: Upload
+      help: "อัปโหลดสเปรดชีต (.csv, .xlsx หรือ .ods) คุณจะสามารถตรวจสอบทุกแถวก่อนบันทึกข้อมูล"
+      file_label: สเปรดชีต
+      file_help: 'รูปแบบไฟล์ที่รองรับ: CSV, Excel (.xlsx), OpenDocument (.ods)'
+      submit: อัปโหลด
     batches:
       show:
-        already_finished: This import has already been finished.
+        already_finished: การนำเข้านี้เสร็จสิ้นไปแล้ว
       select_sheet:
-        title: Choose a Worksheet
-        header: Choose a Worksheet - %{filename}
-        help: This file has more than one worksheet. Choose the one that contains the tags to import.
-        sheet_label: Worksheet
-        submit: Continue
+        title: เลือกแผ่นงาน
+        header: "เลือกแผ่นงาน - %{filename}"
+        help: ไฟล์นี้มีแผ่นงานมากกว่าหนึ่งแผ่น กรุณาเลือกแผ่นงานที่มีแท็กที่ต้องการนำเข้า
+        sheet_label: แผ่นงาน
+        submit: ดำเนินการต่อ
       mapping:
-        title: Map Columns
-        header: Map Columns - %{filename}
-        help: Match each column in your file to a field. Columns left as "Ignore this column" won't be imported.
-        column_header: Column in your file
-        field_header: Field
-        ignore_column: Ignore this column
-        create_missing_tags_label: Create a new tag for any reference that doesn't already exist
-        single_discipline_label: Discipline for this whole file
-        single_discipline_blank: Select a discipline
-        single_discipline_help: Only needed if you didn't map a Discipline column above - every row will use this discipline.
-        submit: Continue
+        title: จับคู่คอลัมน์
+        header: "จับคู่คอลัมน์ - %{filename}"
+        help: 'จับคู่แต่ละคอลัมน์ในไฟล์ของคุณกับฟิลด์ คอลัมน์ที่ปล่อยไว้เป็น "ข้ามคอลัมน์นี้" จะไม่ถูกนำเข้า'
+        column_header: คอลัมน์ในไฟล์ของคุณ
+        field_header: ฟิลด์
+        ignore_column: ข้ามคอลัมน์นี้
+        create_missing_tags_label: สร้างแท็กใหม่สำหรับการอ้างอิงใดๆ ที่ยังไม่มีอยู่
+        single_discipline_label: สาขางานสำหรับไฟล์นี้ทั้งหมด
+        single_discipline_blank: เลือกสาขางาน
+        single_discipline_help: จำเป็นเฉพาะเมื่อคุณไม่ได้จับคู่คอลัมน์สาขางานไว้ด้านบน - ทุกแถวจะใช้สาขางานนี้
+        submit: ดำเนินการต่อ
       review:
-        title: Review Import
-        header: Review Import - %{filename}
-        all_valid: All %{count} rows are valid and ready to import.
-        some_invalid: "%{valid} row(s) are valid, %{invalid} have a problem - fix them or choose to skip them below."
-        row_number: Row
-        status: Status
-        details: Details
-        valid: Valid
-        invalid: Invalid
-        partial_label: Skip the %{invalid} invalid row(s) and import the rest
-        back_to_mapping: Back to column mapping
-        commit: Import
-        refresh_file_label: Found a mistake? Upload a corrected file
-        refresh_file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-        refresh_file_submit: Refresh file
+        title: ตรวจสอบการนำเข้า
+        header: "ตรวจสอบการนำเข้า - %{filename}"
+        all_valid: "ทั้งหมด %{count} แถวถูกต้องและพร้อมนำเข้า"
+        some_invalid: "%{valid} แถวถูกต้อง, %{invalid} แถวมีปัญหา - แก้ไขหรือเลือกข้ามแถวเหล่านั้นด้านล่าง"
+        row_number: แถว
+        status: สถานะ
+        details: รายละเอียด
+        valid: ถูกต้อง
+        invalid: ไม่ถูกต้อง
+        partial_label: "ข้าม %{invalid} แถวที่ไม่ถูกต้องและนำเข้าส่วนที่เหลือ"
+        back_to_mapping: กลับไปจับคู่คอลัมน์
+        commit: นำเข้า
+        refresh_file_label: พบข้อผิดพลาดหรือไม่? อัปโหลดไฟล์ที่แก้ไขแล้ว
+        refresh_file_help: 'รูปแบบไฟล์ที่รองรับ: CSV, Excel (.xlsx), OpenDocument (.ods)'
+        refresh_file_submit: รีเฟรชไฟล์
       commit:
-        notice: Imported %{imported} tag(s). Skipped %{skipped}.
+        notice: "นำเข้าแท็กแล้ว %{imported} รายการ ข้าม %{skipped} รายการ"
       destroy:
-        notice: Import cancelled.
+        notice: ยกเลิกการนำเข้าแล้ว
   swatches:
     index:
-      title: Swatches
-      header: Swatches Collection
+      title: ชุดสี
+      header: ชุดสีทั้งหมด
     edit:
-      title: Edit Swatch
-      header: 'Edit Swatch: %{label}'
+      title: แก้ไขชุดสี
+      header: 'แก้ไขชุดสี: %{label}'
     new:
-      title: New Swatch
-      header: New Swatch
+      title: ชุดสีใหม่
+      header: ชุดสีใหม่
     show:
-      title: Swatch
-      header: 'Swatch: %{label}'
+      title: ชุดสี
+      header: 'ชุดสี: %{label}'
   documents:
     index:
-      title: Documents
-      header: Documents Register for %{scope_text}
+      title: เอกสาร
+      header: "ทะเบียนเอกสารสำหรับ %{scope_text}"
     edit:
-      title: Edit Document
-      header: 'Edit Document: %{label}'
+      title: แก้ไขเอกสาร
+      header: 'แก้ไขเอกสาร: %{label}'
     new:
-      title: New Document
-      header: New Document for %{scope_text}
+      title: เอกสารใหม่
+      header: "เอกสารใหม่สำหรับ %{scope_text}"
     show:
-      title: Document
-      header: 'Document: %{label}'
+      title: เอกสาร
+      header: 'เอกสาร: %{label}'
   doc_types:
     index:
-      title: Document types
-      header: Document types list for %{scope_text}
+      title: ประเภทเอกสาร
+      header: "รายการประเภทเอกสารสำหรับ %{scope_text}"
     edit:
-      title: Edit Document Type
-      header: 'Edit Document Type: %{label}'
+      title: แก้ไขประเภทเอกสาร
+      header: 'แก้ไขประเภทเอกสาร: %{label}'
     new:
-      title: New Document Type
-      header: New Document Type
+      title: ประเภทเอกสารใหม่
+      header: ประเภทเอกสารใหม่
     show:
-      title: Document Type
-      header: 'Document Type: %{label}'
+      title: ประเภทเอกสาร
+      header: 'ประเภทเอกสาร: %{label}'
   source_formats:
     index:
-      title: Source Formats
-      header: Source Formats list for all projects
+      title: รูปแบบไฟล์ต้นฉบับ
+      header: รายการรูปแบบไฟล์ต้นฉบับสำหรับทุกโครงการ
     edit:
-      title: Edit Source Format
-      header: 'Edit Source Format: %{label}'
+      title: แก้ไขรูปแบบไฟล์ต้นฉบับ
+      header: 'แก้ไขรูปแบบไฟล์ต้นฉบับ: %{label}'
     new:
-      title: New Source Format
-      header: New Source Format
+      title: รูปแบบไฟล์ต้นฉบับใหม่
+      header: รูปแบบไฟล์ต้นฉบับใหม่
     show:
-      title: Source Format
-      header: 'Source Format: %{label}'
+      title: รูปแบบไฟล์ต้นฉบับ
+      header: 'รูปแบบไฟล์ต้นฉบับ: %{label}'
   workflows:
     index:
-      title: Workflows
-      header: Workflows
+      title: เวิร์กโฟลว์
+      header: เวิร์กโฟลว์
     edit:
-      title: Edit Workflow
-      header: 'Edit Workflow: %{label}'
+      title: แก้ไขเวิร์กโฟลว์
+      header: 'แก้ไขเวิร์กโฟลว์: %{label}'
     new:
-      title: New Workflow
-      header: New Workflow
+      title: เวิร์กโฟลว์ใหม่
+      header: เวิร์กโฟลว์ใหม่
     show:
-      title: Workflow
-      header: 'Workflow: %{label}'
+      title: เวิร์กโฟลว์
+      header: 'เวิร์กโฟลว์: %{label}'
     clone_to_project:
-      header: Clone to project
-      explanation: Create a project-owned copy of this workflow that can be customized independently - the standard definition is unaffected.
-      code_placeholder: 'e.g. %{code}_variant_1'
-      submit: Clone
-      notice: 'Cloned into %{project}.'
-      alert: Could not clone this workflow - see the errors below.
+      header: โคลนไปยังโครงการ
+      explanation: สร้างสำเนาของเวิร์กโฟลว์นี้ที่เป็นของโครงการ ซึ่งสามารถปรับแต่งได้อย่างอิสระ โดยไม่กระทบต่อนิยามมาตรฐานเดิม
+      code_placeholder: 'เช่น %{code}_variant_1'
+      submit: โคลน
+      notice: 'โคลนเข้าสู่ %{project} แล้ว'
+      alert: ไม่สามารถโคลนเวิร์กโฟลว์นี้ได้ - ดูข้อผิดพลาดด้านล่าง
     stages:
       new:
-        title: New Stage
-        header: 'New Stage for %{workflow}'
+        title: ขั้นตอนใหม่
+        header: 'ขั้นตอนใหม่สำหรับ %{workflow}'
       edit:
-        title: Edit Stage
-        header: 'Edit Stage: %{label}'
+        title: แก้ไขขั้นตอน
+        header: 'แก้ไขขั้นตอน: %{label}'
     transitions:
       new:
-        title: New Transition
-        header: 'New Transition for %{workflow}'
+        title: การเปลี่ยนสถานะใหม่
+        header: 'การเปลี่ยนสถานะใหม่สำหรับ %{workflow}'
       edit:
-        title: Edit Transition
-        header: 'Edit Transition: %{label}'
+        title: แก้ไขการเปลี่ยนสถานะ
+        header: 'แก้ไขการเปลี่ยนสถานะ: %{label}'
   compliance_strategies:
     index:
-      title: Compliance Strategies
-      header: Compliance Strategies
+      title: กลยุทธ์การปฏิบัติตามข้อกำหนด
+      header: กลยุทธ์การปฏิบัติตามข้อกำหนด
     edit:
-      title: Edit Compliance Strategy
-      header: 'Edit Compliance Strategy: %{label}'
+      title: แก้ไขกลยุทธ์การปฏิบัติตามข้อกำหนด
+      header: 'แก้ไขกลยุทธ์การปฏิบัติตามข้อกำหนด: %{label}'
     new:
-      title: New Compliance Strategy
-      header: New Compliance Strategy
+      title: กลยุทธ์การปฏิบัติตามข้อกำหนดใหม่
+      header: กลยุทธ์การปฏิบัติตามข้อกำหนดใหม่
     show:
-      title: Compliance Strategy
-      header: 'Compliance Strategy: %{label}'
-    locked_notice: This strategy is referenced by at least one document type or issue, so it can no longer be edited in place.
+      title: กลยุทธ์การปฏิบัติตามข้อกำหนด
+      header: 'กลยุทธ์การปฏิบัติตามข้อกำหนด: %{label}'
+    locked_notice: กลยุทธ์นี้ถูกอ้างอิงโดยประเภทเอกสารหรือฉบับอย่างน้อยหนึ่งรายการ จึงไม่สามารถแก้ไขโดยตรงได้อีกต่อไป
     steps:
       new:
-        title: New Milestone
-        header: 'New Milestone for %{compliance_strategy}'
+        title: เหตุการณ์สำคัญใหม่
+        header: 'เหตุการณ์สำคัญใหม่สำหรับ %{compliance_strategy}'
       edit:
-        title: Edit Milestone
-        header: 'Edit Milestone: %{label}'
+        title: แก้ไขเหตุการณ์สำคัญ
+        header: 'แก้ไขเหตุการณ์สำคัญ: %{label}'
   issues:
     index:
-      title: Revision History
-      header: Revision History%{scope_text}
+      title: ประวัติการแก้ไข
+      header: "ประวัติการแก้ไข%{scope_text}"
     edit:
-      title: Edit Issue
-      header: 'Edit Issue: %{label} (%{document})'
+      title: แก้ไขฉบับ
+      header: 'แก้ไขฉบับ: %{label} (%{document})'
     new:
-      title: New Issue
-      header: New Issue for %{document}
+      title: ฉบับใหม่
+      header: "ฉบับใหม่สำหรับ %{document}"
     show:
-      title: Issue
-      header: 'Issue: %{label} (%{document})'
+      title: ฉบับ
+      header: 'ฉบับ: %{label} (%{document})'
     show_snapshot:
-      title: Snapshot
+      title: สแนปช็อต
       header: '%{transition} - %{date}'
     form:
-      clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
+      clone_workflow_link: ไม่มีตัวเลือกใดที่เหมาะสม? โคลนเวิร์กโฟลว์มาตรฐานสำหรับเหตุการณ์สำคัญนี้
   locations:
     index:
-      title: Locations
-      header: Locations Schedule for %{scope_text}
+      title: ตำแหน่งที่ตั้ง
+      header: "ตารางตำแหน่งที่ตั้งสำหรับ %{scope_text}"
     edit:
-      title: Edit Location
-      header: 'Edit Location: %{label}'
+      title: แก้ไขตำแหน่งที่ตั้ง
+      header: 'แก้ไขตำแหน่งที่ตั้ง: %{label}'
     new:
-      title: New Location
-      header: New Location in %{scope_text}
+      title: ตำแหน่งที่ตั้งใหม่
+      header: "ตำแหน่งที่ตั้งใหม่ใน %{scope_text}"
     show:
-      title: Location
-      header: 'Location: %{label}'
+      title: ตำแหน่งที่ตั้ง
+      header: 'ตำแหน่งที่ตั้ง: %{label}'

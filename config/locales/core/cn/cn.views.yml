@@ -1,352 +1,352 @@
 cn:
   site:
     home:
-      title: Home
+      title: 首页
     about:
-      title: About
+      title: 关于
     contact:
-      title: Contact
+      title: 联系
     help:
-      title: Help
+      title: 帮助
   users:
     index:
-      title: Users
-      header: Users Index
-      message: Sign in
-      avatar: Avatar
+      title: 用户
+      header: 用户列表
+      message: 登录
+      avatar: 头像
     show:
-      title: User
-      header: Show User
-      message: Sign in
-      avatar: Avatar
+      title: 用户
+      header: 查看用户
+      message: 登录
+      avatar: 头像
     edit:
-      title: Edit %{name}
-      header: 'Edit Profile: %{name}'
-      use_app_default: Use app default
+      title: "编辑 %{name}"
+      header: "编辑资料：%{name}"
+      use_app_default: 使用应用默认值
     users:
-      header: Team for %{scope_text}
-      no_users: No users in %{scope_text}
+      header: "%{scope_text} 的团队"
+      no_users: "%{scope_text} 中没有用户"
   errors:
     forbidden:
-      title: Forbidden
-      header: Forbidden
-      subheader: Insufficient Permissions
-      message: You are not authorized to perform this action.
-      action: 'Action:'
-      resource: 'Resource:'
-      policy: 'Policy:'
-      roles: 'Roles:'
-      project: 'Current Project:'
-      back_to_home: Back to Home
-      go_back: Go Back
+      title: 禁止访问
+      header: 禁止访问
+      subheader: 权限不足
+      message: 您无权执行此操作。
+      action: "操作："
+      resource: "资源："
+      policy: "策略："
+      roles: "角色："
+      project: "当前项目："
+      back_to_home: 返回首页
+      go_back: 返回
     not_found:
-      title: Not Found
-      header: Page Not Found
-      message: The page you are looking for doesn't exist, or the item you were working on has been removed.
-      back_to_home: Back to Home
-      go_back: Go Back
+      title: 未找到
+      header: 页面未找到
+      message: 您查找的页面不存在，或您正在处理的项目已被移除。
+      back_to_home: 返回首页
+      go_back: 返回
     conflict:
-      title: Conflict
-      header: Conflict Detected
-      subheader: This action cannot be completed
-      reason: 'Reason:'
-      resource: Resource
-      user: User
-      roles: Roles
-      show_details: Show technical details
-      back_to_home: Back to Home
-      go_back: Go Back
-      tag_not_found: The specified tag could not be found
-      tag_already_assigned: This tag has already been assigned to another item
-      tagable_type_mismatch: This tag has been assigned a different tag type
-      invalid_enum: Invalid enum value
-      tagable_not_set: The tag has no object to assign the load
-      tag_not_demandable: The tag type is not an electric load
-      out_of_scope: The item requested is not in the current project scope
-      invalid_assignment: The record is not valid for the assignment
-      record_is_orphan: The item requested does not have a valid parent
-      already_assigned: This item is already assigned to another object
-      missing_param: The request is missing a required parameter
-      invalid_type: Invalid type
+      title: 冲突
+      header: 检测到冲突
+      subheader: 此操作无法完成
+      reason: "原因："
+      resource: 资源
+      user: 用户
+      roles: 角色
+      show_details: 显示技术详情
+      back_to_home: 返回首页
+      go_back: 返回
+      tag_not_found: 找不到指定的位号
+      tag_already_assigned: 此位号已分配给另一个项目
+      tagable_type_mismatch: 此位号已分配了不同的位号类型
+      invalid_enum: 无效的枚举值
+      tagable_not_set: 该位号没有可分配负载的对象
+      tag_not_demandable: 该位号类型不是电气负载
+      out_of_scope: 请求的项目不在当前项目范围内
+      invalid_assignment: 该记录不适用于此分配
+      record_is_orphan: 请求的项目没有有效的上级
+      already_assigned: 此项目已分配给另一个对象
+      missing_param: 请求缺少必需的参数
+      invalid_type: 无效类型
   projects:
     index:
-      title: Projects
-      header: Projects Index
+      title: 项目
+      header: 项目列表
     select:
-      title: Select Project
-      header: Project Selection
-      select: Select
-      no_description: No description
-      cancel: Cancel
+      title: 选择项目
+      header: 选择项目
+      select: 选择
+      no_description: 无描述
+      cancel: 取消
     new:
-      title: New Project
-      header: New Project
+      title: 新建项目
+      header: 新建项目
     show:
-      title: Project
-      header: 'Project: %{label}'
+      title: 项目
+      header: "项目：%{label}"
     edit:
-      title: Edit Project
-      header: 'Edit Project: %{label}'
+      title: 编辑项目
+      header: "编辑项目：%{label}"
     form:
-      disciplines_label: Disciplines
-      disciplines_help: Choose the disciplines this project needs. More can be added later.
-      module_ready: Ready
-      module_pending: Coming soon
+      disciplines_label: 专业
+      disciplines_help: 选择此项目所需的专业，之后仍可添加更多。
+      module_ready: 就绪
+      module_pending: 即将推出
   disciplines:
     index:
-      title: Disciplines
-      header: Disciplines for %{scope_text}
+      title: 专业
+      header: "%{scope_text} 的专业"
     new:
-      title: New Discipline
-      header: New Discipline
+      title: 新建专业
+      header: 新建专业
     show:
-      title: Discipline
-      header: 'Discipline: %{label}'
+      title: 专业
+      header: "专业：%{label}"
     edit:
-      title: Edit Discipline
-      header: 'Edit Discipline: %{label}'
+      title: 编辑专业
+      header: "编辑专业：%{label}"
   cable_types:
     index:
-      title: Cable Types
-      header: Cable Types
+      title: 电缆类型
+      header: 电缆类型
     edit:
-      title: Edit Cable Type
-      header: Edit Cable Type %{label}
+      title: 编辑电缆类型
+      header: "编辑电缆类型 %{label}"
     new:
-      title: New Cable Type
-      header: New Cable Type
+      title: 新建电缆类型
+      header: 新建电缆类型
     show:
-      title: Cable Type
-      header: Cable Type %{label}
+      title: 电缆类型
+      header: "电缆类型 %{label}"
   cables:
     index:
-      title: Cables
-      header: Cable Schedule
+      title: 电缆
+      header: 电缆清单
     edit:
-      title: Edit Cable
-      header: Edit Cable %{label}
+      title: 编辑电缆
+      header: "编辑电缆 %{label}"
     new:
-      title: New Cable
-      header: New Cable
+      title: 新建电缆
+      header: 新建电缆
     show:
-      title: Cable
-      header: Cable %{label}
+      title: 电缆
+      header: "电缆 %{label}"
     header:
-      cable_type: Cable Type
+      cable_type: 电缆类型
   tags:
     index:
-      title: Tags
-      header: Tag List for %{scope_text}
+      title: 位号
+      header: "%{scope_text} 的位号列表"
     new:
-      title: New Tag
-      header: New Tag
+      title: 新建位号
+      header: 新建位号
     show:
-      title: Tag
-      header: 'Tag: %{label}'
+      title: 位号
+      header: "位号：%{label}"
     edit:
-      title: Edit Tag
-      header: 'Edit Tag: %{label}'
+      title: 编辑位号
+      header: "编辑位号：%{label}"
     form:
-      no_tagable_types: No equipment types are available for this discipline yet.
+      no_tagable_types: 此专业目前没有可用的设备类型。
     import:
-      title: Import Tags
-      header_discipline: Import Tags into %{discipline}
-      header_project: Import Tags into %{project}
+      title: 导入位号
+      header_discipline: "将位号导入 %{discipline}"
+      header_project: "将位号导入 %{project}"
   roles:
     index:
-      title: Roles
-      header: Roles Index
+      title: 角色
+      header: 角色列表
     new:
-      title: New Role
-      header: Assign New Role
-      message_global_html: "<small>This form can only submit global and resource roles. Submit instance roles from the resource view (if available).</small>"
-      message_instance_html: "<small>This form can only submit instance roles. Submit global and resource roles from the roles index view (if available).</small>"
+      title: 新建角色
+      header: 分配新角色
+      message_global_html: "<small>此表单只能提交全局角色和资源角色。实例角色请从资源视图提交（如果可用）。</small>"
+      message_instance_html: "<small>此表单只能提交实例角色。全局角色和资源角色请从角色列表视图提交（如果可用）。</small>"
     partial:
-      message_html: Assign a new user role for %{resource}
-      no_roles_assigned: No roles have been assigned yet
-      existing_roles: Existing roles
+      message_html: "为 %{resource} 分配新的用户角色"
+      no_roles_assigned: 尚未分配任何角色
+      existing_roles: 现有角色
   import:
     upload_form:
-      help: Upload a spreadsheet (.csv, .xlsx or .ods). You'll be able to review every row before anything is saved.
-      file_label: Spreadsheet
-      file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-      submit: Upload
+      help: 上传电子表格（.csv、.xlsx 或 .ods）。保存前您可以逐行检查。
+      file_label: 电子表格
+      file_help: "接受的格式：CSV、Excel（.xlsx）、OpenDocument（.ods）。"
+      submit: 上传
     batches:
       show:
-        already_finished: This import has already been finished.
+        already_finished: 此导入已完成。
       select_sheet:
-        title: Choose a Worksheet
-        header: Choose a Worksheet - %{filename}
-        help: This file has more than one worksheet. Choose the one that contains the tags to import.
-        sheet_label: Worksheet
-        submit: Continue
+        title: 选择工作表
+        header: "选择工作表 - %{filename}"
+        help: 此文件包含多个工作表，请选择包含要导入位号的工作表。
+        sheet_label: 工作表
+        submit: 继续
       mapping:
-        title: Map Columns
-        header: Map Columns - %{filename}
-        help: Match each column in your file to a field. Columns left as "Ignore this column" won't be imported.
-        column_header: Column in your file
-        field_header: Field
-        ignore_column: Ignore this column
-        create_missing_tags_label: Create a new tag for any reference that doesn't already exist
-        single_discipline_label: Discipline for this whole file
-        single_discipline_blank: Select a discipline
-        single_discipline_help: Only needed if you didn't map a Discipline column above - every row will use this discipline.
-        submit: Continue
+        title: 映射列
+        header: "映射列 - %{filename}"
+        help: 将文件中的每一列与字段对应。保留为“忽略此列”的列将不会被导入。
+        column_header: 文件中的列
+        field_header: 字段
+        ignore_column: 忽略此列
+        create_missing_tags_label: 为尚不存在的任何引用创建新位号
+        single_discipline_label: 整个文件使用的专业
+        single_discipline_blank: 选择专业
+        single_discipline_help: 仅当您未在上方映射“专业”列时才需要——所有行都将使用此专业。
+        submit: 继续
       review:
-        title: Review Import
-        header: Review Import - %{filename}
-        all_valid: All %{count} rows are valid and ready to import.
-        some_invalid: "%{valid} row(s) are valid, %{invalid} have a problem - fix them or choose to skip them below."
-        row_number: Row
-        status: Status
-        details: Details
-        valid: Valid
-        invalid: Invalid
-        partial_label: Skip the %{invalid} invalid row(s) and import the rest
-        back_to_mapping: Back to column mapping
-        commit: Import
-        refresh_file_label: Found a mistake? Upload a corrected file
-        refresh_file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-        refresh_file_submit: Refresh file
+        title: 查看导入内容
+        header: "查看导入内容 - %{filename}"
+        all_valid: "全部 %{count} 行均有效，可以导入。"
+        some_invalid: "%{valid} 行有效，%{invalid} 行有问题——请修正或在下方选择跳过。"
+        row_number: 行
+        status: 状态
+        details: 详情
+        valid: 有效
+        invalid: 无效
+        partial_label: "跳过 %{invalid} 个无效行并导入其余部分"
+        back_to_mapping: 返回列映射
+        commit: 导入
+        refresh_file_label: 发现错误？上传修正后的文件
+        refresh_file_help: "接受的格式：CSV、Excel（.xlsx）、OpenDocument（.ods）。"
+        refresh_file_submit: 刷新文件
       commit:
-        notice: Imported %{imported} tag(s). Skipped %{skipped}.
+        notice: "已导入 %{imported} 个位号，跳过 %{skipped} 个。"
       destroy:
-        notice: Import cancelled.
+        notice: 导入已取消。
   swatches:
     index:
-      title: Swatches
-      header: Swatches Collection
+      title: 色板
+      header: 色板集合
     edit:
-      title: Edit Swatch
-      header: 'Edit Swatch: %{label}'
+      title: 编辑色板
+      header: "编辑色板：%{label}"
     new:
-      title: New Swatch
-      header: New Swatch
+      title: 新建色板
+      header: 新建色板
     show:
-      title: Swatch
-      header: 'Swatch: %{label}'
+      title: 色板
+      header: "色板：%{label}"
   documents:
     index:
-      title: Documents
-      header: Documents Schedule for %{scope_text}
+      title: 文档
+      header: "%{scope_text} 的文档清单"
     edit:
-      title: Edit Document
-      header: 'Edit Document: %{label}'
+      title: 编辑文档
+      header: "编辑文档：%{label}"
     new:
-      title: New Document
-      header: New Document for %{scope_text}
+      title: 新建文档
+      header: "为 %{scope_text} 新建文档"
     show:
-      title: Document
-      header: 'Document: %{label}'
+      title: 文档
+      header: "文档：%{label}"
   doc_types:
     index:
-      title: Document types
-      header: Document types list for %{scope_text}
+      title: 文档类型
+      header: "%{scope_text} 的文档类型列表"
     edit:
-      title: Edit Document Type
-      header: 'Edit Document Type: %{label}'
+      title: 编辑文档类型
+      header: "编辑文档类型：%{label}"
     new:
-      title: New Document Type
-      header: New Document Type
+      title: 新建文档类型
+      header: 新建文档类型
     show:
-      title: Document Type
-      header: 'Document Type: %{label}'
+      title: 文档类型
+      header: "文档类型：%{label}"
   source_formats:
     index:
-      title: Source Formats
-      header: Source Formats list for all projects
+      title: 源文件格式
+      header: 所有项目的源文件格式列表
     edit:
-      title: Edit Source Format
-      header: 'Edit Source Format: %{label}'
+      title: 编辑源文件格式
+      header: "编辑源文件格式：%{label}"
     new:
-      title: New Source Format
-      header: New Source Format
+      title: 新建源文件格式
+      header: 新建源文件格式
     show:
-      title: Source Format
-      header: 'Source Format: %{label}'
+      title: 源文件格式
+      header: "源文件格式：%{label}"
   workflows:
     index:
-      title: Workflows
-      header: Workflows
+      title: 工作流
+      header: 工作流
     edit:
-      title: Edit Workflow
-      header: 'Edit Workflow: %{label}'
+      title: 编辑工作流
+      header: "编辑工作流：%{label}"
     new:
-      title: New Workflow
-      header: New Workflow
+      title: 新建工作流
+      header: 新建工作流
     show:
-      title: Workflow
-      header: 'Workflow: %{label}'
+      title: 工作流
+      header: "工作流：%{label}"
     clone_to_project:
-      header: Clone to project
-      explanation: Create a project-owned copy of this workflow that can be customized independently - the standard definition is unaffected.
-      code_placeholder: 'e.g. %{code}_variant_1'
-      submit: Clone
-      notice: 'Cloned into %{project}.'
-      alert: Could not clone this workflow - see the errors below.
+      header: 克隆到项目
+      explanation: 创建此工作流的项目专属副本，可独立自定义——标准定义不受影响。
+      code_placeholder: "例如 %{code}_variant_1"
+      submit: 克隆
+      notice: "已克隆到 %{project}。"
+      alert: 无法克隆此工作流——请参见以下错误。
     stages:
       new:
-        title: New Stage
-        header: 'New Stage for %{workflow}'
+        title: 新建阶段
+        header: "为 %{workflow} 新建阶段"
       edit:
-        title: Edit Stage
-        header: 'Edit Stage: %{label}'
+        title: 编辑阶段
+        header: "编辑阶段：%{label}"
     transitions:
       new:
-        title: New Transition
-        header: 'New Transition for %{workflow}'
+        title: 新建流转
+        header: "为 %{workflow} 新建流转"
       edit:
-        title: Edit Transition
-        header: 'Edit Transition: %{label}'
+        title: 编辑流转
+        header: "编辑流转：%{label}"
   compliance_strategies:
     index:
-      title: Compliance Strategies
-      header: Compliance Strategies
+      title: 合规策略
+      header: 合规策略
     edit:
-      title: Edit Compliance Strategy
-      header: 'Edit Compliance Strategy: %{label}'
+      title: 编辑合规策略
+      header: "编辑合规策略：%{label}"
     new:
-      title: New Compliance Strategy
-      header: New Compliance Strategy
+      title: 新建合规策略
+      header: 新建合规策略
     show:
-      title: Compliance Strategy
-      header: 'Compliance Strategy: %{label}'
-    locked_notice: This strategy is referenced by at least one document type or issue, so it can no longer be edited in place.
+      title: 合规策略
+      header: "合规策略：%{label}"
+    locked_notice: 此策略已被至少一个文档类型或签发引用，因此无法再就地编辑。
     steps:
       new:
-        title: New Milestone
-        header: 'New Milestone for %{compliance_strategy}'
+        title: 新建里程碑
+        header: "为 %{compliance_strategy} 新建里程碑"
       edit:
-        title: Edit Milestone
-        header: 'Edit Milestone: %{label}'
+        title: 编辑里程碑
+        header: "编辑里程碑：%{label}"
   issues:
     index:
-      title: Revision History
-      header: Revision History%{scope_text}
+      title: 版本历史
+      header: "版本历史%{scope_text}"
     edit:
-      title: Edit Issue
-      header: 'Edit Issue: %{label} (%{document})'
+      title: 编辑签发
+      header: "编辑签发：%{label}（%{document}）"
     new:
-      title: New Issue
-      header: New Issue for %{document}
+      title: 新建签发
+      header: "为 %{document} 新建签发"
     show:
-      title: Issue
-      header: 'Issue: %{label} (%{document})'
+      title: 签发
+      header: "签发：%{label}（%{document}）"
     show_snapshot:
-      title: Snapshot
-      header: '%{transition} - %{date}'
+      title: 快照
+      header: "%{transition} - %{date}"
     form:
-      clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
+      clone_workflow_link: 这些都不合适？克隆此里程碑的标准工作流
   locations:
     index:
-      title: Locations
-      header: Locations Schedule for %{scope_text}
+      title: 位置
+      header: "%{scope_text} 的位置清单"
     edit:
-      title: Edit Location
-      header: 'Edit Location: %{label}'
+      title: 编辑位置
+      header: "编辑位置：%{label}"
     new:
-      title: New Location
-      header: New Location in %{scope_text}
+      title: 新建位置
+      header: "在 %{scope_text} 中新建位置"
     show:
-      title: Location
-      header: 'Location: %{label}'
+      title: 位置
+      header: "位置：%{label}"

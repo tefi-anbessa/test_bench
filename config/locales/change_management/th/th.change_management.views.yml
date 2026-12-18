@@ -3,40 +3,40 @@ th:
   change_management:
     orders:
       index:
-        title:            "Orders"
-        header:           "Orders Schedule for %{scope_text}"
+        title:            "คำสั่งเปลี่ยนแปลง"
+        header:           "ตารางคำสั่งเปลี่ยนแปลงสำหรับ %{scope_text}"
       edit:
-        title:            "Edit Order"
-        header:           "Edit Order: %{label}"
+        title:            "แก้ไขคำสั่งเปลี่ยนแปลง"
+        header:           "แก้ไขคำสั่งเปลี่ยนแปลง: %{label}"
       new:
-        title:            "New Order"
-        header:           "New Order in %{scope_text}"
+        title:            "คำสั่งเปลี่ยนแปลงใหม่"
+        header:           "คำสั่งเปลี่ยนแปลงใหม่ใน %{scope_text}"
       show:
-        title:            "Order"
-        header:           "Order: %{label}"
+        title:            "คำสั่งเปลี่ยนแปลง"
+        header:           "คำสั่งเปลี่ยนแปลง: %{label}"
     proposals:
       index:
-        title:            "Proposals"
-        header:           "Proposals Schedule for %{scope_text}"
+        title:            "ข้อเสนอการเปลี่ยนแปลง"
+        header:           "ตารางข้อเสนอการเปลี่ยนแปลงสำหรับ %{scope_text}"
       edit:
-        title:            "Edit Proposal"
-        header:           "Edit Proposal: %{label}"
+        title:            "แก้ไขข้อเสนอการเปลี่ยนแปลง"
+        header:           "แก้ไขข้อเสนอการเปลี่ยนแปลง: %{label}"
       new:
-        title:            "New Proposal"
-        header:           "New Proposal in %{scope_text}"
+        title:            "ข้อเสนอการเปลี่ยนแปลงใหม่"
+        header:           "ข้อเสนอการเปลี่ยนแปลงใหม่ใน %{scope_text}"
       show:
-        title:            "Proposal"
-        header:           "Proposal: %{label}"
+        title:            "ข้อเสนอการเปลี่ยนแปลง"
+        header:           "ข้อเสนอการเปลี่ยนแปลง: %{label}"
     requests:
       index:
-        title:            "Change Requests"
-        header:           "Change Requests for %{project}"
+        title:            "คำขอเปลี่ยนแปลง"
+        header:           "คำขอเปลี่ยนแปลงสำหรับ %{project}"
       edit:
-        title:            "Edit Change Request"
-        header:           "Edit Change Request: %{label}"
+        title:            "แก้ไขคำขอเปลี่ยนแปลง"
+        header:           "แก้ไขคำขอเปลี่ยนแปลง: %{label}"
       new:
-        title:            "New Change Request"
-        header:           "New Change Request"
+        title:            "คำขอเปลี่ยนแปลงใหม่"
+        header:           "คำขอเปลี่ยนแปลงใหม่"
       show:
-        title:            "Change Request"
-        header:           "Change Request: %{label}"
+        title:            "คำขอเปลี่ยนแปลง"
+        header:           "คำขอเปลี่ยนแปลง: %{label}"

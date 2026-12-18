@@ -1,175 +1,175 @@
 th:
-  app_name: ".th Project Assistant"
+  app_name: "Project Assistant"
   rails:
-    walking: ".th Walking on"
+    walking: "กำลังดำเนินการบน"
   actions:
-    actions: Actions
-    save: ".th Save changes"
-    create: Create
-    update: Update
-    set: Set
-    select: Select
-    save_change: Save Changes
-    delete: ".th Delete"
-    delete_sure: ".th Are you sure? Delete cannot be undone."
-    restore: ".th Restore"
-    restore_sure: ".th Are you sure? This will overwrite the current data."
-    discard: ".th Discard changes"
-    discard_new: Discard new
-    cancel: Cancel
-    sure: ".th Are you sure?"
-    link: Link to new
-    jump_to: Jump to %{model}
-    show: ".th Show"
-    show_project: Show
-    show_discipline: Show
-    show_tag: Show
-    show_document: Show
-    new: ".th New"
-    edit: ".th Edit"
-    index: ".th Index"
-    index_project: Index
-    index_discipline: Index
-    next: ".th Next"
-    previous: ".th Prev"
-    up: Show
-    down: Show
-    children: Children
-    import: Import
-    grant: Grant
-    revoke: Revoke
-    advance: Advance
-    reject: Reject
-    reject_sure: Are you sure? This cannot be undone.
-    submit: Submit
+    actions: การดำเนินการ
+    save: บันทึก
+    create: สร้าง
+    update: อัปเดต
+    set: ตั้งค่า
+    select: เลือก
+    save_change: บันทึกการเปลี่ยนแปลง
+    delete: ลบ
+    delete_sure: "คุณแน่ใจหรือไม่? การลบไม่สามารถย้อนกลับได้"
+    restore: กู้คืน
+    restore_sure: "คุณแน่ใจหรือไม่? การดำเนินการนี้จะเขียนทับข้อมูลปัจจุบัน"
+    discard: ยกเลิกการเปลี่ยนแปลง
+    discard_new: ยกเลิกรายการใหม่
+    cancel: ยกเลิก
+    sure: "คุณแน่ใจหรือไม่?"
+    link: เชื่อมโยงไปยังรายการใหม่
+    jump_to: "ไปยัง %{model}"
+    show: แสดง
+    show_project: แสดง
+    show_discipline: แสดง
+    show_tag: แสดง
+    show_document: แสดง
+    new: ใหม่
+    edit: แก้ไข
+    index: รายการ
+    index_project: รายการ
+    index_discipline: รายการ
+    next: ถัดไป
+    previous: ก่อนหน้า
+    up: แสดง
+    down: แสดง
+    children: รายการย่อย
+    import: นำเข้า
+    grant: ให้สิทธิ์
+    revoke: เพิกถอนสิทธิ์
+    advance: ดำเนินการต่อ
+    reject: ปฏิเสธ
+    reject_sure: "คุณแน่ใจหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+    submit: ส่ง
   index:
-    admin: Admin
+    admin: ผู้ดูแลระบบ
     orphans:
-      one: 'The following %{models} does not have an associated tag:'
-      other: 'The following %{models} do not have an associated tag:'
+      one: 'ยังไม่มีแท็กที่เชื่อมโยงกับ %{models} ต่อไปนี้:'
+      other: 'ยังไม่มีแท็กที่เชื่อมโยงกับ %{models} ต่อไปนี้:'
     link_incomplete:
-      one: 'The following tag is listed as %{models} type but is not yet assigned:'
-      other: 'The following tags are listed as %{models} type but are not yet assigned:'
+      one: 'แท็กต่อไปนี้ถูกระบุเป็นประเภท %{models} แต่ยังไม่ได้กำหนด:'
+      other: 'แท็กต่อไปนี้ถูกระบุเป็นประเภท %{models} แต่ยังไม่ได้กำหนด:'
     link_broken:
-      one: 'The following tag is listed as %{models} type but the %{models} does not exist:'
-      other: 'The following tags are listed as %{models} type but the %{models} do not exist:'
-    all: All Accessible %{models}
-    empty: There are no %{models} to be shown
-    link_unassigned: "%{model} not assigned"
-    invalid_type: "%{type} is not a valid type"
-    invalid: Invalid
-    unassigned: Unassigned
+      one: 'แท็กต่อไปนี้ถูกระบุเป็นประเภท %{models} แต่ %{models} ไม่มีอยู่จริง:'
+      other: 'แท็กต่อไปนี้ถูกระบุเป็นประเภท %{models} แต่ %{models} ไม่มีอยู่จริง:'
+    all: "%{models} ทั้งหมดที่เข้าถึงได้"
+    empty: "ไม่มี %{models} ที่จะแสดง"
+    link_unassigned: "%{model} ยังไม่ได้กำหนด"
+    invalid_type: "%{type} ไม่ใช่ประเภทที่ถูกต้อง"
+    invalid: ไม่ถูกต้อง
+    unassigned: ยังไม่ได้กำหนด
   show:
-    orphan: No associated parent %{model}
-    unassigned: "%{model} not assigned"
-    invalid: "%{model} is invalid or missing"
-    linked: Show %{model}
-    model: model
-    label: Label
-    details: "%{model} Details"
-    associations: Associations
-    resource: Resource
-    true: 'Yes'
-    false: 'No'
-    not_numeric: Not a numeric value
-    version_history: Version history
-    no_versions: No recorded history
-    current_version: Current
-    unknown_user: system
-    historical_banner: You are viewing a historical snapshot from %{date}, recorded by %{user}. This is not the live data.
-    current_stage: Current stage
-    transition_history: Transition history
-    no_transition_history: No transitions recorded yet
-    transition_comment_placeholder: Comment
-    transition_file_unchanged: No changes - file remains as issued
-    download_file: Download file
-    snapshot_content: Snapshot content
-    view_snapshot: Show data as of this transition
+    orphan: "ไม่มี %{model} หลักที่เชื่อมโยงอยู่"
+    unassigned: "%{model} ยังไม่ได้กำหนด"
+    invalid: "%{model} ไม่ถูกต้องหรือไม่มีอยู่"
+    linked: "แสดง %{model}"
+    model: โมเดล
+    label: ป้ายชื่อ (Label)
+    details: "รายละเอียด %{model}"
+    associations: ความสัมพันธ์ที่เกี่ยวข้อง
+    resource: ทรัพยากร
+    true: 'ใช่'
+    false: 'ไม่ใช่'
+    not_numeric: ไม่ใช่ค่าตัวเลข
+    version_history: ประวัติเวอร์ชัน
+    no_versions: ไม่มีประวัติที่บันทึกไว้
+    current_version: ปัจจุบัน
+    unknown_user: ระบบ
+    historical_banner: "คุณกำลังดูข้อมูลย้อนหลัง ณ วันที่ %{date} ซึ่งบันทึกโดย %{user} นี่ไม่ใช่ข้อมูลปัจจุบัน"
+    current_stage: ขั้นตอนปัจจุบัน
+    transition_history: ประวัติการเปลี่ยนสถานะ
+    no_transition_history: ยังไม่มีการเปลี่ยนสถานะที่บันทึกไว้
+    transition_comment_placeholder: ความคิดเห็น
+    transition_file_unchanged: "ไม่มีการเปลี่ยนแปลง - ไฟล์ยังคงเป็นฉบับที่ออกไว้"
+    download_file: ดาวน์โหลดไฟล์
+    snapshot_content: เนื้อหาสแนปช็อต
+    view_snapshot: "แสดงข้อมูล ณ การเปลี่ยนสถานะนี้"
   field:
     type:
-      integer: integer
-      float: float
-      string: string
-      text: text
-      boolean: boolean
-      datetime: datetime
-      date: date
-      time: time
+      integer: จำนวนเต็ม (Integer)
+      float: ทศนิยม (Float)
+      string: ข้อความสั้น (String)
+      text: ข้อความยาว (Text)
+      boolean: บูลีน (Boolean)
+      datetime: วันที่เวลา (Datetime)
+      date: วันที่ (Date)
+      time: เวลา (Time)
   form:
-    other: Other
-    new_select: Leave blank when adding new selection
-    required: 'Selection required:'
-    optional: 'Leave blank for no selection:'
-    select_option: Select an option
-    undefined: Undefined
-    none: None
-    unknown: Unknown
+    other: อื่นๆ
+    new_select: เว้นว่างไว้เมื่อเพิ่มรายการใหม่
+    required: 'ต้องเลือกรายการ:'
+    optional: 'เว้นว่างไว้หากไม่ต้องการเลือก:'
+    select_option: เลือกตัวเลือก
+    undefined: ไม่ได้กำหนด
+    none: ไม่มี
+    unknown: ไม่ทราบ
     error_message:
-      one: The form contains %{count} error
-      other: The form contains %{count} errors
-  admin: Admin
+      one: "แบบฟอร์มมีข้อผิดพลาด %{count} รายการ"
+      other: "แบบฟอร์มมีข้อผิดพลาด %{count} รายการ"
+  admin: ผู้ดูแลระบบ
   menu:
-    toggle: Toggle navigation
-    admin: ".th Admin"
-    profile: ".th Profile"
-    edit_profile: ".th Edit Profile"
-    edit_account: ".th Edit"
-    log_out: ".th Sign out"
-    log_in: ".th Sign in"
-    home: ".th Home"
-    about: ".th About"
-    help: ".th Help"
-    contact: ".th Contact"
-    electrical_resources: Electrical Resources
+    toggle: สลับการแสดงเมนูนำทาง
+    admin: ผู้ดูแลระบบ
+    profile: โปรไฟล์
+    edit_profile: แก้ไขโปรไฟล์
+    edit_account: การตั้งค่าบัญชี
+    log_out: ออกจากระบบ
+    log_in: เข้าสู่ระบบ
+    home: หน้าแรก
+    about: เกี่ยวกับ
+    help: ช่วยเหลือ
+    contact: ติดต่อ
+    electrical_resources: ทรัพยากรไฟฟ้า
   table:
-    links: ".th Links"
-    missing: "%{model} missing"
+    links: ลิงก์
+    missing: "%{model} หายไป"
   flash:
     create:
-      notice: "%{resource_name} was successfully created."
-      alert: Could not create %{resource_name}.
+      notice: "%{resource_name} ถูกสร้างเรียบร้อยแล้ว"
+      alert: "ไม่สามารถสร้าง %{resource_name} ได้"
     update:
-      notice: "%{resource_name} was successfully updated."
-      alert: Could not update %{resource_name}.
+      notice: "%{resource_name} ถูกอัปเดตเรียบร้อยแล้ว"
+      alert: "ไม่สามารถอัปเดต %{resource_name} ได้"
     destroy:
-      notice: "%{resource_name} was successfully deleted."
-      alert: Could not delete %{resource_name}.
+      notice: "%{resource_name} ถูกลบเรียบร้อยแล้ว"
+      alert: "ไม่สามารถลบ %{resource_name} ได้"
     restore:
-      notice: "%{resource_name} was successfully restored."
-      alert: Could not restore %{resource_name}.
+      notice: "%{resource_name} ถูกกู้คืนเรียบร้อยแล้ว"
+      alert: "ไม่สามารถกู้คืน %{resource_name} ได้"
     history:
-      unavailable: This version can't be displayed - it predates a database schema change.
+      unavailable: "ไม่สามารถแสดงเวอร์ชันนี้ได้ - เป็นข้อมูลก่อนการเปลี่ยนแปลงโครงสร้างฐานข้อมูล"
     transition:
-      notice: "%{transition} completed successfully."
-      alert: Could not complete %{transition}.
-      alert_missing_comment: "%{transition} requires a comment."
-      alert_missing_file_decision: "%{transition} requires either a new file upload or confirmation that the file is unchanged."
+      notice: "%{transition} เสร็จสมบูรณ์แล้ว"
+      alert: "ไม่สามารถดำเนินการ %{transition} ได้"
+      alert_missing_comment: "%{transition} ต้องมีความคิดเห็นประกอบ"
+      alert_missing_file_decision: "%{transition} ต้องอัปโหลดไฟล์ใหม่หรือยืนยันว่าไฟล์ไม่มีการเปลี่ยนแปลง"
     assigned:
-      one: "%{count} %{resource_name} was successfully assigned."
-      other: "%{count} %{resource_name} were successfully assigned."
+      one: "กำหนด %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+      other: "กำหนด %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
     destroyed:
-      one: "%{count} %{resource_name} was successfully deleted."
-      other: "%{count} %{resource_name} were successfully deleted."
-    already_assigned: "%{resource_name} is already assigned. Edit %{resource_name} to change assignment."
-    not_found: "%{resource_name} not found."
-    required: "%{resource_name} is required."
+      one: "ลบ %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+      other: "ลบ %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+    already_assigned: "%{resource_name} ถูกกำหนดไว้แล้ว แก้ไข %{resource_name} เพื่อเปลี่ยนการกำหนด"
+    not_found: "ไม่พบ %{resource_name}"
+    required: "ต้องระบุ %{resource_name}"
     tags:
-      tagable_already_assigned: Tag %{tag} already has a %{resource_name} assigned
-      tagable_wrong_type: Tag %{tag} is not a %{resource_name}
-      tag_discipline: Tag discipline %{discipline} is not valid for %{resource}
+      tagable_already_assigned: "แท็ก %{tag} มีการกำหนด %{resource_name} ไว้แล้ว"
+      tagable_wrong_type: "แท็ก %{tag} ไม่ใช่ %{resource_name}"
+      tag_discipline: "สาขางานของแท็ก %{discipline} ไม่ถูกต้องสำหรับ %{resource}"
     tagables:
-      assigned_to: Tag %{tag} has been assigned to %{resource_name} %{id}
-      created_and_assigned: "%{resource_name} %{id} has been created and assigned to tag %{tag}"
+      assigned_to: "แท็ก %{tag} ถูกกำหนดให้กับ %{resource_name} %{id} แล้ว"
+      created_and_assigned: "%{resource_name} %{id} ถูกสร้างและกำหนดให้กับแท็ก %{tag} แล้ว"
   projects:
-    selected: Project '%{code}' is now selected
-    invalid_selection: Please select a valid project to continue
-    required: A current project is required for this action. Please select a project to continue.
-    all_projects: All Projects
+    selected: "เลือกโครงการ '%{code}' แล้ว"
+    invalid_selection: กรุณาเลือกโครงการที่ถูกต้องเพื่อดำเนินการต่อ
+    required: การดำเนินการนี้ต้องมีโครงการปัจจุบัน กรุณาเลือกโครงการเพื่อดำเนินการต่อ
+    all_projects: โครงการทั้งหมด
   pundit:
-    unauthorized: You are not authorized to %{action.to_s} %{objects}
-    discipline: You do not have the required role for %{discipline}
+    unauthorized: "คุณไม่ได้รับอนุญาตให้ %{action.to_s} %{objects}"
+    discipline: "คุณไม่มีบทบาทที่จำเป็นสำหรับ %{discipline}"
   import:
-    unsupported_file_type: Unsupported file type %{extension} for %{filename} - expected one of %{formats}.
-    unreadable_file: 'Could not read %{filename}: %{error}'
+    unsupported_file_type: "ไม่รองรับไฟล์ประเภท %{extension} สำหรับ %{filename} - ต้องการประเภทใดประเภทหนึ่งจาก %{formats}"
+    unreadable_file: 'ไม่สามารถอ่านไฟล์ %{filename}: %{error}'
   footer:
-    credit: ".th Website by frankie fusion. "
+    credit: "เว็บไซต์โดย frankie fusion. "

@@ -3,40 +3,40 @@ km:
   change_management:
     orders:
       index:
-        title:            "Orders"
-        header:           "Orders Schedule for %{scope_text}"
+        title:            "ការបញ្ជា"
+        header:           "បញ្ជីការបញ្ជាសម្រាប់ %{scope_text}"
       edit:
-        title:            "Edit Order"
-        header:           "Edit Order: %{label}"
+        title:            "កែសម្រួលការបញ្ជា"
+        header:           "កែសម្រួលការបញ្ជា: %{label}"
       new:
-        title:            "New Order"
-        header:           "New Order in %{scope_text}"
+        title:            "ការបញ្ជាថ្មី"
+        header:           "ការបញ្ជាថ្មីនៅក្នុង %{scope_text}"
       show:
-        title:            "Order"
-        header:           "Order: %{label}"
+        title:            "ការបញ្ជា"
+        header:           "ការបញ្ជា: %{label}"
     proposals:
       index:
-        title:            "Proposals"
-        header:           "Proposals Schedule for %{scope_text}"
+        title:            "សំណើផែនការ"
+        header:           "បញ្ជីសំណើផែនការសម្រាប់ %{scope_text}"
       edit:
-        title:            "Edit Proposal"
-        header:           "Edit Proposal: %{label}"
+        title:            "កែសម្រួលសំណើផែនការ"
+        header:           "កែសម្រួលសំណើផែនការ: %{label}"
       new:
-        title:            "New Proposal"
-        header:           "New Proposal in %{scope_text}"
+        title:            "សំណើផែនការថ្មី"
+        header:           "សំណើផែនការថ្មីនៅក្នុង %{scope_text}"
       show:
-        title:            "Proposal"
-        header:           "Proposal: %{label}"
+        title:            "សំណើផែនការ"
+        header:           "សំណើផែនការ: %{label}"
     requests:
       index:
-        title:            "Change Requests"
-        header:           "Change Requests for %{project}"
+        title:            "សំណើផ្លាស់ប្តូរ"
+        header:           "សំណើផ្លាស់ប្តូរសម្រាប់ %{project}"
       edit:
-        title:            "Edit Change Request"
-        header:           "Edit Change Request: %{label}"
+        title:            "កែសម្រួលសំណើផ្លាស់ប្តូរ"
+        header:           "កែសម្រួលសំណើផ្លាស់ប្តូរ: %{label}"
       new:
-        title:            "New Change Request"
-        header:           "New Change Request"
+        title:            "សំណើផ្លាស់ប្តូរថ្មី"
+        header:           "សំណើផ្លាស់ប្តូរថ្មី"
       show:
-        title:            "Change Request"
-        header:           "Change Request: %{label}"
+        title:            "សំណើផ្លាស់ប្តូរ"
+        header:           "សំណើផ្លាស់ប្តូរ: %{label}"

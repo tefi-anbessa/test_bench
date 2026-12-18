@@ -3,10 +3,10 @@ km:
   rails:
     walking: កំពុងដំណើរការ
   actions:
-    actions: Actions
+    actions: សកម្មភាព
     save: រក្សាទុក
-    create: Create
-    update: Update
+    create: បង្កើត
+    update: ធ្វើបច្ចុប្បន្នភាព
     set: កំណត់
     select: ជ្រើសរើស
     save_change: រក្សាការផ្លាស់ប្តូរ
@@ -15,63 +15,63 @@ km:
     restore: ស្តារ
     restore_sure: តើអ្នកប្រាកដឬទេ? វានឹងសរសេរជាន់លើទិន្នន័យបច្ចុប្បន្ន។
     discard: បោះបង់ការផ្លាស់ប្តូរ
-    discard_new: Discard new
-    cancel: Cancel
+    discard_new: បោះបង់ថ្មី
+    cancel: បោះបង់
     sure: តើអ្នកប្រាកដឬទេ?
-    link: Link to new
-    jump_to: Jump to %{model}
+    link: ភ្ជាប់ទៅថ្មី
+    jump_to: រំលងទៅ %{model}
     show: បង្ហាញ
-    show_project: Show
-    show_discipline: Show
-    show_tag: Show
-    show_document: Show
+    show_project: បង្ហាញ
+    show_discipline: បង្ហាញ
+    show_tag: បង្ហាញ
+    show_document: បង្ហាញ
     new: ថ្មី
     edit: កែសម្រួល
     index: បញ្ជី
-    index_project: Index
-    index_discipline: Index
+    index_project: បញ្ជី
+    index_discipline: បញ្ជី
     next: បន្ទាប់
     previous: មុន
-    up: Show
-    down: Show
-    children: Children
-    import: Import
+    up: បង្ហាញ
+    down: បង្ហាញ
+    children: កូន
+    import: នាំចូល
     grant: ផ្តល់
     revoke: ដកហូត
-    advance: Advance
-    reject: Reject
-    reject_sure: Are you sure? This cannot be undone.
-    submit: Submit
+    advance: ឆ្ពោះទៅមុខ
+    reject: បដិសេធ
+    reject_sure: តើអ្នកប្រាកដឬទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។
+    submit: ដាក់ស្នើ
   index:
     admin: អ្នកគ្រប់គ្រង
     orphans:
-      one: 'The following %{models} does not have an associated tag:'
-      other: 'The following %{models} do not have an associated tag:'
+      one: '%{models} ខាងក្រោមគ្មានស្លាកភ្ជាប់ទេ:'
+      other: '%{models} ខាងក្រោមគ្មានស្លាកភ្ជាប់ទេ:'
     link_incomplete:
-      one: 'The following tag is listed as %{models} type but is not yet assigned:'
-      other: 'The following tags are listed as %{models} type but are not yet assigned:'
+      one: 'ស្លាកខាងក្រោមត្រូវបានចុះបញ្ជីជាប្រភេទ %{models} ប៉ុន្តែមិនទាន់ត្រូវបានផ្គូផ្គងនៅឡើយទេ:'
+      other: 'ស្លាកខាងក្រោមត្រូវបានចុះបញ្ជីជាប្រភេទ %{models} ប៉ុន្តែមិនទាន់ត្រូវបានផ្គូផ្គងនៅឡើយទេ:'
     link_broken:
-      one: 'The following tag is listed as %{models} type but the %{models} does not exist:'
-      other: 'The following tags are listed as %{models} type but the %{models} do not exist:'
-    all: All Accessible %{models}
-    empty: There are no %{models} to be shown
-    link_unassigned: "%{model} not assigned"
-    invalid_type: "%{type} is not a valid type"
-    invalid: Invalid
-    unassigned: Unassigned
+      one: 'ស្លាកខាងក្រោមត្រូវបានចុះបញ្ជីជាប្រភេទ %{models} ប៉ុន្តែ %{models} មិនមានទេ:'
+      other: 'ស្លាកខាងក្រោមត្រូវបានចុះបញ្ជីជាប្រភេទ %{models} ប៉ុន្តែ %{models} មិនមានទេ:'
+    all: "%{models} ដែលអាចចូលប្រើបានទាំងអស់"
+    empty: "មិនមាន %{models} ដើម្បីបង្ហាញទេ"
+    link_unassigned: "%{model} មិនទាន់បានចាត់ចែង"
+    invalid_type: "%{type} មិនមែនជាប្រភេទត្រឹមត្រូវទេ"
+    invalid: មិនត្រឹមត្រូវ
+    unassigned: មិនទាន់បានចាត់ចែង
   show:
     orphan: មិនមាន %{model} ដែលភ្ជាប់ជាមួយ
     unassigned: "%{model} មិនទាន់បានចាត់ចែង"
-    invalid: "%{model} is invalid or missing"
-    linked: Show %{model}
-    model: model
-    label: Label
-    details: "%{model} Details"
-    associations: Associations
-    resource: Resource
-    true: 'Yes'
-    false: 'No'
-    not_numeric: Not a numeric value
+    invalid: "%{model} មិនត្រឹមត្រូវ ឬបាត់"
+    linked: បង្ហាញ %{model}
+    model: ម៉ូដែល
+    label: ស្លាកសញ្ញា
+    details: "ព័ត៌មានលម្អិត %{model}"
+    associations: ទំនាក់ទំនង
+    resource: ធនធាន
+    true: 'បាទ/ចាស'
+    false: 'ទេ'
+    not_numeric: មិនមែនជាតម្លៃលេខទេ
     version_history: ប្រវត្តិកំណែ
     no_versions: គ្មានប្រវត្តិដែលបានកត់ត្រា
     current_version: បច្ចុប្បន្ន
@@ -81,59 +81,59 @@ km:
     transition_history: ប្រវត្តិការផ្លាស់ប្តូរដំណាក់កាល
     no_transition_history: មិនទាន់មានការផ្លាស់ប្តូរដំណាក់កាលត្រូវបានកត់ត្រានៅឡើយទេ
     transition_comment_placeholder: មតិយោបល់
-    transition_file_unchanged: No changes - file remains as issued
-    download_file: Download file
-    snapshot_content: Snapshot content
-    view_snapshot: Show data as of this transition
+    transition_file_unchanged: គ្មានការផ្លាស់ប្តូរ - ឯកសារនៅដដែលតាមការចេញផ្សាយ
+    download_file: ទាញយកឯកសារ
+    snapshot_content: មាតិការូបថត
+    view_snapshot: បង្ហាញទិន្នន័យគិតត្រឹមការផ្លាស់ប្តូរនេះ
   field:
     type:
-      integer: integer
-      float: float
-      string: string
-      text: text
-      boolean: boolean
-      datetime: datetime
-      date: date
-      time: time
+      integer: ចំនួនគត់
+      float: ទសភាគ
+      string: អក្សរ
+      text: អត្ថបទ
+      boolean: ប៊ូលីន
+      datetime: កាលបរិច្ឆេទ-ពេលវេលា
+      date: កាលបរិច្ឆេទ
+      time: ពេលវេលា
   form:
     other: ផ្សេងៗ
     new_select: ទុកចោលប្រសិនបើបន្ថែមជម្រើសថ្មី
-    required: 'Selection required:'
-    optional: 'Leave blank for no selection:'
-    select_option: Select an option
+    required: 'ត្រូវការជ្រើសរើស:'
+    optional: 'ទុកទទេសម្រាប់គ្មានជម្រើស:'
+    select_option: ជ្រើសរើសជម្រើសមួយ
     undefined: មិនបានកំណត់
     none: គ្មាន
     unknown: មិនស្គាល់
     error_message:
-      one: The form contains %{count} error
-      other: The form contains %{count} errors
+      one: ទម្រង់នេះមានកំហុស %{count}
+      other: ទម្រង់នេះមានកំហុស %{count}
   admin: អ្នកគ្រប់គ្រង
   menu:
     toggle: បើក/បិទម៉ឺនុយ
-    admin: Admin
+    admin: អ្នកគ្រប់គ្រង
     profile: ព័ត៌មានផ្ទាល់ខ្លួន
     edit_profile: កែសម្រួលព័ត៌មានផ្ទាល់ខ្លួន
-    edit_account: កែសម្រួល
+    edit_account: ការកំណត់គណនី
     log_out: ចាកចេញ
     log_in: ចូលប្រើ
     home: ទំព័រដើម
     about: អំពីយើង
     help: ជំនួយ
     contact: ទំនាក់ទំនង
-    electrical_resources: Electrical Resources
+    electrical_resources: ធនធានអគ្គិសនី
   table:
     links: តំណភ្ជាប់
-    missing: "%{model} missing"
+    missing: "%{model} បាត់"
   flash:
     create:
-      notice: "%{resource_name} was successfully created."
-      alert: Could not create %{resource_name}.
+      notice: "%{resource_name} ត្រូវបានបង្កើតដោយជោគជ័យ។"
+      alert: មិនអាចបង្កើត %{resource_name} បានទេ។
     update:
-      notice: "%{resource_name} was successfully updated."
-      alert: Could not update %{resource_name}.
+      notice: "%{resource_name} ត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ។"
+      alert: មិនអាចធ្វើបច្ចុប្បន្នភាព %{resource_name} បានទេ។
     destroy:
-      notice: "%{resource_name} was successfully deleted."
-      alert: Could not delete %{resource_name}.
+      notice: "%{resource_name} ត្រូវបានលុបដោយជោគជ័យ។"
+      alert: មិនអាចលុប %{resource_name} បានទេ។
     restore:
       notice: "%{resource_name} ត្រូវបានស្តារឡើងវិញដោយជោគជ័យ។"
       alert: មិនអាចស្តារ %{resource_name} បានទេ។
@@ -143,33 +143,33 @@ km:
       notice: "%{transition}បានបញ្ចប់ដោយជោគជ័យ។"
       alert: មិនអាចបញ្ចប់ %{transition} បានទេ។
       alert_missing_comment: "%{transition} ទាមទារឱ្យមានមតិយោបល់។"
-      alert_missing_file_decision: "%{transition} requires either a new file upload or confirmation that the file is unchanged."
+      alert_missing_file_decision: "%{transition} ទាមទារឱ្យមានការផ្ទុកឡើងឯកសារថ្មី ឬការបញ្ជាក់ថាឯកសារមិនមានការផ្លាស់ប្តូរ។"
     assigned:
-      one: "%{count} %{resource_name} was successfully assigned."
-      other: "%{count} %{resource_name} were successfully assigned."
+      one: "%{count} %{resource_name} ត្រូវបានផ្តល់ដោយជោគជ័យ។"
+      other: "%{count} %{resource_name} ត្រូវបានផ្តល់ដោយជោគជ័យ។"
     destroyed:
-      one: "%{count} %{resource_name} was successfully deleted."
-      other: "%{count} %{resource_name} were successfully deleted."
-    already_assigned: "%{resource_name} is already assigned. Edit %{resource_name} to change assignment."
-    not_found: "%{resource_name} not found."
-    required: "%{resource_name} is required."
+      one: "%{count} %{resource_name} ត្រូវបានលុបដោយជោគជ័យ។"
+      other: "%{count} %{resource_name} ត្រូវបានលុបដោយជោគជ័យ។"
+    already_assigned: "%{resource_name} ត្រូវបានផ្តល់រួចហើយ។ សូមកែសម្រួល %{resource_name} ដើម្បីផ្លាស់ប្តូរការផ្តល់។"
+    not_found: "រកមិនឃើញ %{resource_name} ទេ។"
+    required: "%{resource_name} ត្រូវការ។"
     tags:
-      tagable_already_assigned: Tag %{tag} already has a %{resource_name} assigned
-      tagable_wrong_type: Tag %{tag} is not a %{resource_name}
-      tag_discipline: Tag discipline %{discipline} is not valid for %{resource}
+      tagable_already_assigned: ស្លាក %{tag} មាន %{resource_name} ភ្ជាប់រួចហើយ
+      tagable_wrong_type: ស្លាក %{tag} មិនមែនជា %{resource_name} ទេ
+      tag_discipline: ជំនាញស្លាក %{discipline} មិនត្រឹមត្រូវសម្រាប់ %{resource} ទេ
     tagables:
-      assigned_to: Tag %{tag} has been assigned to %{resource_name} %{id}
-      created_and_assigned: "%{resource_name} %{id} has been created and assigned to tag %{tag}"
+      assigned_to: ស្លាក %{tag} ត្រូវបានផ្តល់ទៅ %{resource_name} %{id}
+      created_and_assigned: "%{resource_name} %{id} ត្រូវបានបង្កើត និងផ្តល់ទៅស្លាក %{tag}"
   projects:
     selected: គម្រោង '%{code}' ត្រូវបានជ្រើសរើស
     invalid_selection: សូមជ្រើសរើសគម្រោងដែលត្រឹមត្រូវដើម្បីបន្ត
-    required: A current project is required for this action. Please select a project to continue.
-    all_projects: All Projects
+    required: គម្រោងបច្ចុប្បន្នត្រូវការសម្រាប់សកម្មភាពនេះ។ សូមជ្រើសរើសគម្រោងមួយដើម្បីបន្ត។
+    all_projects: គម្រោងទាំងអស់
   pundit:
     unauthorized: អ្នកមិនមានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ។
-    discipline: You do not have the required role for %{discipline}
+    discipline: អ្នកមិនមានតួនាទីដែលត្រូវការសម្រាប់ %{discipline} ទេ
   import:
-    unsupported_file_type: Unsupported file type %{extension} for %{filename} - expected one of %{formats}.
-    unreadable_file: 'Could not read %{filename}: %{error}'
+    unsupported_file_type: "ប្រភេទឯកសារ %{extension} មិនគាំទ្រសម្រាប់ %{filename} - រំពឹងថានឹងមានមួយក្នុងចំណោម %{formats}។"
+    unreadable_file: 'មិនអាចអានឯកសារ %{filename} បានទេ: %{error}'
   footer:
     credit: គេហទំព័រដោយ frankie fusion.

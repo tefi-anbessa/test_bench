@@ -3,40 +3,40 @@ th:
   activerecord:
     models:
       change_management/order:
-        one: "Order"
-        other: "Orders"
+        one: "คำสั่งเปลี่ยนแปลง"
+        other: "คำสั่งเปลี่ยนแปลง"
       change_management/proposal:
-        one: "Proposal"
-        other: "Proposals"
+        one: "ข้อเสนอการเปลี่ยนแปลง"
+        other: "ข้อเสนอการเปลี่ยนแปลง"
       change_management/request:
-        one: Change Request
-        other: Change Requests
+        one: คำขอเปลี่ยนแปลง
+        other: คำขอเปลี่ยนแปลง
     attributes:
       change_management/order:
-        proposal_id: "Proposal"
-        workflow_id: "Workflow"
-        description: "Description"
-        documents: "Affected Documents"
+        proposal_id: "ข้อเสนอ"
+        workflow_id: "เวิร์กโฟลว์"
+        description: "รายละเอียด"
+        documents: "เอกสารที่ได้รับผลกระทบ"
       change_management/proposal:
-        request_id: "Request"
-        discipline_id: "Discipline"
-        workflow_id: "Workflow"
-        description: "Description"
-        cost_benefit_analysis: "Cost benefit analysis"
-        risk_assessment: "Risk assessment"
-        engineering_design: "Engineering design"
-        documents: "Affected Documents"
+        request_id: "คำขอ"
+        discipline_id: "สาขางาน"
+        workflow_id: "เวิร์กโฟลว์"
+        description: "รายละเอียด"
+        cost_benefit_analysis: "การวิเคราะห์ต้นทุนและผลประโยชน์"
+        risk_assessment: "การประเมินความเสี่ยง"
+        engineering_design: "การออกแบบทางวิศวกรรม"
+        documents: "เอกสารที่ได้รับผลกระทบ"
       change_management/request:
-        project_id: "Project"
-        serial: "Number"
-        title: "Title"
-        reason: "Reason"
-        summary: "Summary"
-        duration: "Duration"
+        project_id: "โครงการ"
+        serial: "หมายเลข"
+        title: "ชื่อเรื่อง"
+        reason: "เหตุผล"
+        summary: "สรุป"
+        duration: "ระยะเวลา"
         durations:
-          permanent: "Permanent"
-          trial: "Trial"
-          temporary: "Temporary"
+          permanent: "ถาวร"
+          trial: "ทดลอง"
+          temporary: "ชั่วคราว"
     errors:
       change_management/request:
-        none: None
+        none: ไม่มี

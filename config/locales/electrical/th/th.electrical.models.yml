@@ -2,245 +2,247 @@ th:
   activerecord:
     models:
       electrical/heater:
-        one: "Heater"
-        other: "Heaters"
+        one: "ฮีตเตอร์"
+        other: "ฮีตเตอร์"
       electrical/cable_type_detail:
-        one: "Power Cable Details"
-        other: "Power Cable Details"
+        one: "รายละเอียดสายไฟฟ้ากำลัง"
+        other: "รายละเอียดสายไฟฟ้ากำลัง"
       electrical/demand:
-        one: "Load"
-        other: "Loads"
+        one: "โหลด"
+        other: "โหลด"
       electrical/switchboard:
-        one: "Switchboard"
-        other: "Switchboards"
+        one: "สวิตช์บอร์ด"
+        other: "สวิตช์บอร์ด"
       electrical/circuit:
-        one: "Circuit"
-        other: "Circuits"
+        one: "วงจร"
+        other: "วงจร"
       electrical/motor:
-        one: "Motor"
-        other: "Motors"
+        one: "มอเตอร์"
+        other: "มอเตอร์"
       electrical/socket_cct:
-        one: "Socket Circuit"
-        other: "Socket Circuits"
+        one: "วงจรเต้ารับ"
+        other: "วงจรเต้ารับ"
       electrical/light_cct:
-        one: "Light Circuit"
-        other: "Light Circuits"
+        one: "วงจรแสงสว่าง"
+        other: "วงจรแสงสว่าง"
 
     attributes:
       electrical/heater:
-        heater_type: "Heater Type"
+        heater_type: "ประเภทฮีตเตอร์"
         heater_types:
-          heater_type_other: Other heater type
-          cast_in: Cast-In Heater
-          ceramic_fiber: Ceramic Fiber Heater
-          circulation: Circulation Heater
-          drum: Drum Heater
-          duct: Duct Heater
-          enclosure: Enclosure Heater
-          explosion_proof: Explosion Proof Heater
-          flexible: Flexible Heater
-          forced_air: Forced Air Heater
-          heat_torch: Heat Torch
-          heat_tracing: Heat Tracing
-          heating_cable: Heating Cable
-          immersion: Immersion Heater
-          induction: Induction Heater
-          inline: Inline Heater
-          over_the_side: Over-the-Side Heater
-          radiant: Radiant Heater
-          radiant_flat_panel: Radiant Flat Panel Heater
-          radiant_reflective: Radiant Reflective Process Heater
-          radiant_floor: Radiant Floor Heater
-          space: Space Heater
-          strip: Strip Heater
-          tubular: Tubular Heater
-          water: Water Heater
-        application: "Application"
+          heater_type_other: ประเภทฮีตเตอร์อื่นๆ
+          cast_in: ฮีตเตอร์หล่อฝัง (Cast-In)
+          ceramic_fiber: ฮีตเตอร์เซรามิกไฟเบอร์
+          circulation: ฮีตเตอร์แบบหมุนเวียน
+          drum: ฮีตเตอร์ถังดรัม
+          duct: ฮีตเตอร์ท่อลม
+          enclosure: ฮีตเตอร์ตู้ควบคุม
+          explosion_proof: ฮีตเตอร์กันระเบิด
+          flexible: ฮีตเตอร์แบบยืดหยุ่น
+          forced_air: ฮีตเตอร์ลมร้อนแบบบังคับ
+          heat_torch: คบความร้อน (Heat Torch)
+          heat_tracing: สายความร้อน (Heat Tracing)
+          heating_cable: สายเคเบิลทำความร้อน
+          immersion: ฮีตเตอร์แบบจุ่ม
+          induction: ฮีตเตอร์เหนี่ยวนำ
+          inline: ฮีตเตอร์แบบอินไลน์
+          over_the_side: ฮีตเตอร์แขวนข้างถัง (Over-the-Side)
+          radiant: ฮีตเตอร์แบบแผ่รังสี
+          radiant_flat_panel: ฮีตเตอร์แผงแบนแบบแผ่รังสี
+          radiant_reflective: ฮีตเตอร์แผ่รังสีสะท้อนสำหรับกระบวนการ
+          radiant_floor: ฮีตเตอร์พื้นแบบแผ่รังสี
+          space: ฮีตเตอร์ทำความร้อนพื้นที่
+          strip: ฮีตเตอร์แบบแถบ
+          tubular: ฮีตเตอร์แบบท่อ
+          water: เครื่องทำน้ำร้อน
+        application: "การใช้งาน"
         applications:
-          application_other: Other application
-          annealing_heat_treating: Annealing _ Heat Treating
-          curing_tempering: Curing _ Tempering
-          drying: Drying
-          melting: Melting
-          oem_custom: OEM _ Custom
-          gases_vapors: Gases _ Vapors
-          clean_water: Clean Water Heating
-          process_waters: Process Waters
-          high_purity_waters: High Purity Waters
-          lightweight_oils: Lightweight Oils & Degreasing Solutions
-          heavy_weight_oils: Heavy Weight Oils
-          medium_weight_oils: Medium Weight Oils
-          mild_corrosive: Mild Corrosive Solutions
-          severe_corrosive: Severe Corrosive Solutions
-          caustic_solutions: Caustic Solutions
-          liquid_paraffin: Liquid Paraffin
-        ingress_protection: "Ingress Protection"
-        sheath_temperature_max: "Sheath Temperature Max"
-        power_density_min: "Power Density Min"
-        power_density_max: "Power Density Max"
-        sheath_material: "Sheath Material"
+          application_other: การใช้งานอื่นๆ
+          annealing_heat_treating: การอบอ่อน / การอบชุบความร้อน
+          curing_tempering: การบ่ม / การอบคืนตัว
+          drying: การอบแห้ง
+          melting: การหลอมละลาย
+          oem_custom: OEM / สั่งทำพิเศษ
+          gases_vapors: ก๊าซ / ไอระเหย
+          clean_water: การทำความร้อนน้ำสะอาด
+          process_waters: น้ำในกระบวนการผลิต
+          high_purity_waters: น้ำบริสุทธิ์สูง
+          lightweight_oils: น้ำมันเบาและสารละลายขจัดคราบไขมัน
+          heavy_weight_oils: น้ำมันหนัก
+          medium_weight_oils: น้ำมันปานกลาง
+          mild_corrosive: สารละลายกัดกร่อนอ่อน
+          severe_corrosive: สารละลายกัดกร่อนรุนแรง
+          caustic_solutions: สารละลายด่าง
+          liquid_paraffin: พาราฟินเหลว
+        ingress_protection: "ระดับการป้องกัน (IP)"
+        sheath_temperature_max: "อุณหภูมิปลอกหุ้มสูงสุด"
+        power_density_min: "ความหนาแน่นกำลังไฟต่ำสุด"
+        power_density_max: "ความหนาแน่นกำลังไฟสูงสุด"
+        sheath_material: "วัสดุปลอกหุ้ม"
         sheath_materials:
-          sheath_material_other: Other sheath_material
-          sheath_material_none: None
-          aluminium: Aluminum
-          brass: Brass
-          copper: Copper
-          fluoropolymer: Fluoropolymer (Teflon)
-          ht_foil: HT Foil (Ceramic Foil)
-          iron: Iron
-          nickel_alloy: Nickel Alloy
-          polyimide: Polyimide (Kapton)
-          rubber: Rubber
-          stainless_steel: Stainless Steel
-          steel: Steel
-          synthetic_rubber: Synthetic Rubber (Neoprene)
-        insulation_material: "Insulation Material"
+          sheath_material_other: วัสดุปลอกหุ้มอื่นๆ
+          sheath_material_none: ไม่มี
+          aluminium: อะลูมิเนียม
+          brass: ทองเหลือง
+          copper: ทองแดง
+          fluoropolymer: ฟลูออโรพอลิเมอร์ (เทฟลอน)
+          ht_foil: ฟอยล์ทนความร้อนสูง (ฟอยล์เซรามิก)
+          iron: เหล็ก
+          nickel_alloy: โลหะผสมนิกเกิล
+          polyimide: โพลิอิไมด์ (แคปตอน)
+          rubber: ยาง
+          stainless_steel: สเตนเลส
+          steel: เหล็กกล้า
+          synthetic_rubber: ยางสังเคราะห์ (นีโอพรีน)
+        insulation_material: "วัสดุฉนวน"
         insulation_materials:
-          insulation_material_other: Other insulation_material
-          no_insulation: No Insulation
-          ceramic: Ceramic Insulation
-          magnesium_oxide: Magnesium Oxide
-          mica: Mica Insulation
-          mineral: Mineral Insulation
-          fluoropolymer: Fluoropolymer (Teflon)
-          fiberglass: Fiberglass Insulation
-        notes: "Notes"
+          insulation_material_other: วัสดุฉนวนอื่นๆ
+          no_insulation: ไม่มีฉนวน
+          ceramic: ฉนวนเซรามิก
+          magnesium_oxide: แมกนีเซียมออกไซด์
+          mica: ฉนวนไมกา
+          mineral: ฉนวนแร่
+          fluoropolymer: ฟลูออโรพอลิเมอร์ (เทฟลอน)
+          fiberglass: ฉนวนใยแก้ว
+        notes: "หมายเหตุ"
 
       electrical/cable_type_detail:
-        neutral: Neutral
-        neutral_csa: Neutral CSA
-        earth: Earth
-        earth_csa: Earth CSA
+        neutral: สายนิวทรัล
+        neutral_csa: พื้นที่หน้าตัดสายนิวทรัล
+        earth: สายดิน
+        earth_csa: พื้นที่หน้าตัดสายดิน
 
       electrical/demand:
-        incomer: "Incomer"
-        feeder: "Feeder"
-        basis: "Basis"
+        incomer: "สายเมน (Incomer)"
+        feeder: "สายป้อน (Feeder)"
+        basis: "หลักเกณฑ์การคำนวณ"
         bases:
-          summation: "Summation of outgoing feeders"
-          power_pf: "Calculate current from power and power factor"
-          vector_pf: "Calculate current from vector and power factor"
-          current_pf: "Calculate power, vector from current and power factor"
-          current_power: "Calculate vector, power factor from current and power"
-        basis_notes: "Load Basis Notes"
-        config: "Configuration"
+          summation: "ผลรวมของสายป้อนขาออก"
+          power_pf: "คำนวณกระแสจากกำลังไฟฟ้าและตัวประกอบกำลัง"
+          vector_pf: "คำนวณกระแสจากเวกเตอร์และตัวประกอบกำลัง"
+          current_pf: "คำนวณกำลังไฟฟ้าและเวกเตอร์จากกระแสและตัวประกอบกำลัง"
+          current_power: "คำนวณเวกเตอร์และตัวประกอบกำลังจากกระแสและกำลังไฟฟ้า"
+        basis_notes: "หมายเหตุหลักเกณฑ์โหลด"
+        config: "รูปแบบระบบไฟฟ้า"
         configs:
-          dc: "DC"
-          one: "AC L-N 1 phase"
-          two_120: "AC L-N 2 phase 120˚"
-          two_180: "AC L-N 2 phase 180˚"
-          three_3c: "AC L-L 3 phase 3 wire"
-          three_4c: "AC L-N 3 phase 4 wire"
-        supply: "Supply (V)"
-        power: "Power (W)"
-        vector: "Vector (VA)"
-        power_factor: "Power Factor"
-        current: "Current (A)"
-        duty: "Duty"
-        demandable_type: "Load Type"
-        demandable: "Equipment"
-        notes: "Notes"
-        circuit: "Circuit"
+          dc: "ไฟตรง (DC)"
+          one: "ไฟสลับ L-N 1 เฟส"
+          two_120: "ไฟสลับ L-N 2 เฟส 120˚"
+          two_180: "ไฟสลับ L-N 2 เฟส 180˚"
+          three_3c: "ไฟสลับ L-L 3 เฟส 3 สาย"
+          three_4c: "ไฟสลับ L-N 3 เฟส 4 สาย"
+        supply: "แหล่งจ่ายไฟ (V)"
+        power: "กำลังไฟฟ้า (W)"
+        vector: "เวกเตอร์ (VA)"
+        power_factor: "ตัวประกอบกำลัง"
+        current: "กระแสไฟฟ้า (A)"
+        duty: "รอบการทำงาน (Duty)"
+        demandable_type: "ประเภทโหลด"
+        demandable: "อุปกรณ์"
+        notes: "หมายเหตุ"
+        circuit: "วงจร"
 
       electrical/switchboard:
-        ingress_protection: "Ingress Protection"
-        ip_1: "1st digit"
-        ip_2: "2nd digit"
-        voltage_rating: "Voltage Rating"
-        busbar_rating: "Busbar Rating"
-        busbar_fault_rating: "Busbar Fault Rating"
-        busbar_fault_duration: "Busbar Fault Duration"
-        cable_entry: "Cable Entry"
-        incomer_protection: "Incomer Protection"
-        metering: "Metering"
-        neutral_bar_connections: "Neutral Bar Connections"
-        earth_bar_connections: "Earth Bar Connections"
-        circuits: "Circuits"
-        notes: "Notes"
+        ingress_protection: "ระดับการป้องกัน (IP)"
+        ip_1: "หลักที่ 1"
+        ip_2: "หลักที่ 2"
+        voltage_rating: "พิกัดแรงดันไฟฟ้า"
+        busbar_rating: "พิกัดบัสบาร์"
+        busbar_fault_rating: "พิกัดกระแสลัดวงจรบัสบาร์"
+        busbar_fault_duration: "ระยะเวลาทนกระแสลัดวงจรบัสบาร์"
+        cable_entry: "ช่องเข้าสายเคเบิล"
+        incomer_protection: "การป้องกันสายเมน"
+        metering: "มิเตอร์วัด"
+        neutral_bar_connections: "จุดต่อบัสนิวทรัล"
+        earth_bar_connections: "จุดต่อบัสดิน"
+        circuits: "วงจร"
+        notes: "หมายเหตุ"
 
       electrical/circuit:
-        serial: "Circuit Number"
-        phase: "Phase Designation"
-        device: "Protection Device"
-        poles: "Poles"
-        curve: "Curve"
-        rating: "Rating (A)"
+        serial: "หมายเลขวงจร"
+        phase: "การกำหนดเฟส"
+        device: "อุปกรณ์ป้องกัน"
+        poles: "จำนวนขั้ว (Poles)"
+        curve: "เส้นโค้งการตัดวงจร (Curve)"
+        rating: "พิกัด (A)"
         elcb: "ELCB"
-        contactor: "Contactor"
-        feeder: "Feeder"
-        demand: "Load"
-        notes: "Notes"
+        contactor: "คอนแทคเตอร์"
+        feeder: "สายป้อน (Feeder)"
+        feeder_id: "สายป้อน (Feeder)"
+        demand: "โหลด"
+        demand_id: "โหลด"
+        notes: "หมายเหตุ"
 
       electrical/motor:
-        motor_type: "Motor Type"
+        motor_type: "ประเภทมอเตอร์"
         motor_types:
-          induction: "Induction"
-          synchronous: "Synchronous"
-          dc: "DC"
-          servo: "Servo"
-          stepper: "Stepper"
-          brushless_dc: "Brushless DC"
-          universal: "Universal"
-          other: "Other"
-        frame_size: "Frame Size"
-        poles: "Poles"
-        ingress_protection: "Ingress Protection"
-        speed_rated: "Speed At Rated Load"
-        notes: "Notes"
+          induction: "เหนี่ยวนำ"
+          synchronous: "ซิงโครนัส"
+          dc: "กระแสตรง (DC)"
+          servo: "เซอร์โว"
+          stepper: "สเต็ปเปอร์"
+          brushless_dc: "กระแสตรงไร้แปรงถ่าน (Brushless DC)"
+          universal: "ยูนิเวอร์แซล"
+          other: "อื่นๆ"
+        frame_size: "ขนาดเฟรม (Frame Size)"
+        poles: "จำนวนขั้ว (Poles)"
+        ingress_protection: "ระดับการป้องกัน (IP)"
+        speed_rated: "ความเร็วที่โหลดพิกัด"
+        notes: "หมายเหตุ"
 
       electrical/socket_cct:
-        socket_type: "Socket Type"
+        socket_type: "ประเภทเต้ารับ"
         socket_types:
-          other: "Other"
-          "10A": "10A: AS3000 bi) Socket, 10A, general, no HVAC room"
-          "10A_HVAC": "10A_HVAC: AS3000 bii) Socket 10A, general, in HVAC room"
-          "15A": "15A: AS3000 bi) Socket, 15A, general use"
-          "20A": "20A: AS3000 bi) Socket, 20A, general use"
-          "32A": "32A: AS3000 biii) Socket 32A, general use"
-          "40A": "40A: AS3000 biii) Socket 40A, general use"
-          "50A": "50A: AS3000 biii) Socket 50A, general use"
-          "63A": "63A: AS3000 biii) Socket 63A, general use"
-          "80A": "80A: AS3000 biii) Socket 80A, general use"
-          "100A": "100A: AS3000 biii) Socket 100A, general use"
-          "125A": "125A: AS3000 biii) Socket 125A, general use"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "อื่นๆ"
+          "10A": "10A: AS3000 bi) เต้ารับ 10A ทั่วไป ไม่อยู่ในห้องระบบปรับอากาศ"
+          "10A_HVAC": "10A_HVAC: AS3000 bii) เต้ารับ 10A ทั่วไป ในห้องระบบปรับอากาศ"
+          "15A": "15A: AS3000 bi) เต้ารับ 15A ใช้งานทั่วไป"
+          "20A": "20A: AS3000 bi) เต้ารับ 20A ใช้งานทั่วไป"
+          "32A": "32A: AS3000 biii) เต้ารับ 32A ใช้งานทั่วไป"
+          "40A": "40A: AS3000 biii) เต้ารับ 40A ใช้งานทั่วไป"
+          "50A": "50A: AS3000 biii) เต้ารับ 50A ใช้งานทั่วไป"
+          "63A": "63A: AS3000 biii) เต้ารับ 63A ใช้งานทั่วไป"
+          "80A": "80A: AS3000 biii) เต้ารับ 80A ใช้งานทั่วไป"
+          "100A": "100A: AS3000 biii) เต้ารับ 100A ใช้งานทั่วไป"
+          "125A": "125A: AS3000 biii) เต้ารับ 125A ใช้งานทั่วไป"
+        quantity: "จำนวน"
+        notes: "หมายเหตุ"
 
       electrical/light_cct:
-        light_fitting_type: "Light Fitting Type"
+        light_fitting_type: "ประเภทดวงโคม"
         light_fitting_types:
-          other: "Other"
-          general: "General: AS3000 ai) Light, general"
-          outdoor: "Outdoor > 1000W: AS3000 aii) Light, outdoor > 1000W"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "อื่นๆ"
+          general: "ทั่วไป: AS3000 ai) ดวงโคมทั่วไป"
+          outdoor: "กลางแจ้ง > 1000W: AS3000 aii) ดวงโคมกลางแจ้งมากกว่า 1000W"
+        quantity: "จำนวน"
+        notes: "หมายเหตุ"
 
     help:
       electrical/demand:
-        basis: "Defines which load parameters are given and which are calculated"
-        basis_notes: "Record references for derivation of the load parameters"
-        config: "Select the power system for the load"
-        supply: "Select the supply voltage for the load. Leave blank for other supply."
-        other_supply: "Enter the supply voltage for the load if not in the list"
-        duty: "Proportional ON time for the load, for total load estimates"
-        demandable: "Equipment datasheet"
-        notes: "Record additional load related design references here"
+        basis: "กำหนดว่าพารามิเตอร์โหลดใดถูกป้อนและใดถูกคำนวณ"
+        basis_notes: "บันทึกข้อมูลอ้างอิงสำหรับการคำนวณพารามิเตอร์โหลด"
+        config: "เลือกระบบไฟฟ้าสำหรับโหลด"
+        supply: "เลือกแรงดันไฟฟ้าแหล่งจ่ายสำหรับโหลด เว้นว่างไว้หากเป็นแหล่งจ่ายอื่น"
+        other_supply: "ป้อนแรงดันไฟฟ้าแหล่งจ่ายสำหรับโหลดหากไม่มีในรายการ"
+        duty: "สัดส่วนเวลาทำงานของโหลด สำหรับประมาณการโหลดรวม"
+        demandable: "ดาต้าชีทอุปกรณ์"
+        notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับโหลดที่นี่"
       electrical/circuit:
-        notes: "Record additional circuit related design references here"
+        notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับวงจรที่นี่"
       electrical/motor:
-        notes: "Record additional motor related design references here"
+        notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับมอเตอร์ที่นี่"
       electrical/socket_cct:
-        socket_type: "AS3000 load classes"
-        notes: "Record additional socket circuit related design references here"
+        socket_type: "ประเภทโหลดตาม AS3000"
+        notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับวงจรเต้ารับที่นี่"
       electrical/light_cct:
-        light_fitting_type: "AS3000 load classes"
-        notes: "Record additional light circuit related design references here"
+        light_fitting_type: "ประเภทโหลดตาม AS3000"
+        notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับวงจรแสงสว่างที่นี่"
 
     errors:
       custom_messages:
       attributes:
         electrical/demand:
           power_factor:
-            zero_pf: "Power factor of zero will cause calculation errors"
+            zero_pf: "ตัวประกอบกำลังเป็นศูนย์จะทำให้เกิดข้อผิดพลาดในการคำนวณ"
           demandable:
-            tag_association: "%{model} must have a tag to associate with load"
+            tag_association: "%{model} ต้องมีแท็กเพื่อเชื่อมโยงกับโหลด"

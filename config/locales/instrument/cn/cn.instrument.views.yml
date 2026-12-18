@@ -3,27 +3,27 @@ cn:
   instrument:
     pressure_transmitters:
       index:
-        title:            "Pressure transmitters"
-        header:           "Pressure transmitters Schedule for %{scope_text}"
+        title:            "压力变送器"
+        header:           "%{scope_text} 的压力变送器清单"
       edit:
-        title:            "Edit Pressure transmitter"
-        header:           "Edit Pressure transmitter: %{label}"
+        title:            "编辑压力变送器"
+        header:           "编辑压力变送器：%{label}"
       new:
-        title:            "New Pressure transmitter"
-        header:           "New Pressure transmitter in %{scope_text}"
+        title:            "新建压力变送器"
+        header:           "在 %{scope_text} 中新建压力变送器"
       show:
-        title:            "Pressure transmitter"
-        header:           "Pressure transmitter: %{label}"
+        title:            "压力变送器"
+        header:           "压力变送器：%{label}"
     pressure_gauges:
       index:
-        title:            "Pressure gauges"
-        header:           "Pressure gauges Schedule for %{scope_text}"
+        title:            "压力表"
+        header:           "%{scope_text} 的压力表清单"
       edit:
-        title:            "Edit Pressure gauge"
-        header:           "Edit Pressure gauge: %{label}"
+        title:            "编辑压力表"
+        header:           "编辑压力表：%{label}"
       new:
-        title:            "New Pressure gauge"
-        header:           "New Pressure gauge in %{scope_text}"
+        title:            "新建压力表"
+        header:           "在 %{scope_text} 中新建压力表"
       show:
-        title:            "Pressure gauge"
-        header:           "Pressure gauge: %{label}"
+        title:            "压力表"
+        header:           "压力表：%{label}"

@@ -1,13 +1,13 @@
 cn:
   electrical:
-    module: "Electrical"
+    module: "电气"
     motor_type:
-      induction: "Induction"
-      synchronous: "Synchronous"
-      dc: "DC"
-      servo: "Servo"
-      stepper: "Stepper"
-      brushless_dc: "Brushless DC"
-      universal: "Universal"
-      other: "Other"
+      induction: "异步电机"
+      synchronous: "同步电机"
+      dc: "直流电机"
+      servo: "伺服电机"
+      stepper: "步进电机"
+      brushless_dc: "无刷直流电机"
+      universal: "通用电机"
+      other: "其他"
     frame_size: "frame_"

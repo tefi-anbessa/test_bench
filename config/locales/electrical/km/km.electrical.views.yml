@@ -2,98 +2,98 @@ km:
   electrical:
     switchboards:
       index:
-        title:            "Switchboards"
-        header:           "Switchboards Schedule"
+        title:            "បន្ទះចែកចរន្ត"
+        header:           "បញ្ជីបន្ទះចែកចរន្ត"
       edit:
-        title:            "Edit Switchboard"
-        header:           "Edit Switchboard %{label}"
+        title:            "កែសម្រួលបន្ទះចែកចរន្ត"
+        header:           "កែសម្រួលបន្ទះចែកចរន្ត %{label}"
       new:
-        title:            "New Switchboard"
-        header:           "New Switchboard"
+        title:            "បន្ទះចែកចរន្តថ្មី"
+        header:           "បន្ទះចែកចរន្តថ្មី"
       show:
-        title:            "Switchboard"
-        header:           "Switchboard %{label}"
+        title:            "បន្ទះចែកចរន្ត"
+        header:           "បន្ទះចែកចរន្ត %{label}"
 
     circuits:
       index:
-        title:            "Circuits"
-        header:           "Circuits Schedule"
+        title:            "សៀគ្វី"
+        header:           "បញ្ជីសៀគ្វី"
       edit:
-        title:            "Edit Circuit"
-        header:           "Edit Circuit %{label}"
+        title:            "កែសម្រួលសៀគ្វី"
+        header:           "កែសម្រួលសៀគ្វី %{label}"
       new:
-        title:            "New Circuit"
-        header:           "New Circuit for %{label}"
+        title:            "សៀគ្វីថ្មី"
+        header:           "សៀគ្វីថ្មីសម្រាប់ %{label}"
       show:
-        title:            "Circuit"
-        header:           "Circuit %{label}"
+        title:            "សៀគ្វី"
+        header:           "សៀគ្វី %{label}"
 
     motors:
       index:
-        title:            "Motors"
-        header:           "Motors Schedule"
+        title:            "ម៉ូទ័រ"
+        header:           "បញ្ជីម៉ូទ័រ"
       edit:
-        title:            "Edit Motor"
-        header:           "Edit Motor %{label}"
+        title:            "កែសម្រួលម៉ូទ័រ"
+        header:           "កែសម្រួលម៉ូទ័រ %{label}"
       new:
-        title:            "New Motor"
-        header:           "New Motor"
+        title:            "ម៉ូទ័រថ្មី"
+        header:           "ម៉ូទ័រថ្មី"
       show:
-        title:            "Motor"
-        header:           "Motor %{label}"
+        title:            "ម៉ូទ័រ"
+        header:           "ម៉ូទ័រ %{label}"
 
     socket_ccts:
       index:
-        title:            "Socket Circuits"
-        header:           "Socket Circuits Schedule"
+        title:            "សៀគ្វីរន្ធដោត"
+        header:           "បញ្ជីសៀគ្វីរន្ធដោត"
       edit:
-        title:            "Edit Socket Circuit"
-        header:           "Edit Socket Circuit %{label}"
+        title:            "កែសម្រួលសៀគ្វីរន្ធដោត"
+        header:           "កែសម្រួលសៀគ្វីរន្ធដោត %{label}"
       new:
-        title:            "New Socket Circuit"
-        header:           "New Socket Circuit"
+        title:            "សៀគ្វីរន្ធដោតថ្មី"
+        header:           "សៀគ្វីរន្ធដោតថ្មី"
       show:
-        title:            "Socket Circuit"
-        header:           "Socket Circuit %{label}"
+        title:            "សៀគ្វីរន្ធដោត"
+        header:           "សៀគ្វីរន្ធដោត %{label}"
 
     light_ccts:
       index:
-        title:            "Light Circuits"
-        header:           "Light Circuits Schedule"
+        title:            "សៀគ្វីភ្លើង"
+        header:           "បញ្ជីសៀគ្វីភ្លើង"
       edit:
-        title:            "Edit Light Circuit"
-        header:           "Edit Light Circuit %{label}"
+        title:            "កែសម្រួលសៀគ្វីភ្លើង"
+        header:           "កែសម្រួលសៀគ្វីភ្លើង %{label}"
       new:
-        title:            "New Light Circuit"
-        header:           "New Light Circuit"
+        title:            "សៀគ្វីភ្លើងថ្មី"
+        header:           "សៀគ្វីភ្លើងថ្មី"
       show:
-        title:            "Light Circuit"
-        header:           "Light Circuit %{label}"
+        title:            "សៀគ្វីភ្លើង"
+        header:           "សៀគ្វីភ្លើង %{label}"
 
     demands:
       index:
-        title:            "Load List"
-        header:           "Load List"
+        title:            "បញ្ជីបន្ទុក"
+        header:           "បញ្ជីបន្ទុក"
       edit:
-        title:            "Edit Load"
-        header:           "Edit Load for %{label}"
+        title:            "កែសម្រួលបន្ទុក"
+        header:           "កែសម្រួលបន្ទុកសម្រាប់ %{label}"
       new:
-        title:            "New Load"
-        header:           "New Load for %{label}"
+        title:            "បន្ទុកថ្មី"
+        header:           "បន្ទុកថ្មីសម្រាប់ %{label}"
       show:
-        title:            "Load"
-        header:           "Load: %{label}"
+        title:            "បន្ទុក"
+        header:           "បន្ទុក: %{label}"
 
     heaters:
       index:
-        title:            "Heaters"
-        header:           "Heaters Schedule"
+        title:            "ឧបករណ៍កំដៅ"
+        header:           "បញ្ជីឧបករណ៍កំដៅ"
       edit:
-        title:            "Edit Heater"
-        header:           "Edit Heater: %{label}"
+        title:            "កែសម្រួលឧបករណ៍កំដៅ"
+        header:           "កែសម្រួលឧបករណ៍កំដៅ: %{label}"
       new:
-        title:            "New Heater"
-        header:           "New Heater"
+        title:            "ឧបករណ៍កំដៅថ្មី"
+        header:           "ឧបករណ៍កំដៅថ្មី"
       show:
-        title:            "Heater"
-        header:           "Heater: %{label}"
+        title:            "ឧបករណ៍កំដៅ"
+        header:           "ឧបករណ៍កំដៅ: %{label}"

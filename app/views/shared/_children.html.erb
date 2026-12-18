@@ -12,10 +12,22 @@ Relation must reflect a has_many association. -->
 <% children = parent.public_send(association) %>
 <!-- Ensure list does not contain parent - mainly for loop elements -->
 <% children = children.reject { |child| child == parent } %>
+
+<!-- Same model-name-first preference as show_association's own card
+     header (see ViewHelper#association_name_matches_model?) - reuse the
+     child model's own already-translated name when the association is
+     just "the standard collection of this model" (e.g. :documents ->
+     Document), falling back to a dedicated attributes.<parent>.<association>
+     translation only when the association names a distinct role (e.g.
+     :loop_elements, a same-class subset of Tag's children). -->
+<% child_label = if association_name_matches_model?(reflection)
+  t("activerecord.models.#{reflection.klass.model_name.i18n_key}.other", default: reflection.klass.model_name.human(count: 2))
+else
+  t("activerecord.attributes.#{parent.model_name.i18n_key}.#{association}", default: association.to_s.humanize)
+end %>
 <%= render 'components/collapsible',
     id: "#{parent.model_name.element}_#{association}_links",
-    title: [t("activerecord.attributes.#{parent.model_name.i18n_key}.#{association.to_s}", 
-      default: association.to_s.humanize), children.count].join(': '),
+    title: [child_label, children.count].join(': '),
     expanded: false,
     header_class: 'py-1' do %>
   

@@ -1,5 +1,6 @@
 km:
   prefix_schema:
+    non_conforming: "បុព្វបទមិនត្រូវតាមគ្រោងការណ៍ %{schema}"
     key:
       custom: "ផ្ទាល់ខ្លួន"
       default: "លំនាំដើម"
@@ -7,7 +8,8 @@ km:
       dim1: "1 វិមាត្រ"
       dim2: "2 វិមាត្រ"
       alternate_inst: "ISA-5.1 ជំនួស"
-    type:
+    type: "ប្រភេទគ្រោងការណ៍"
+    types:
       default: "លំនាំដើម"
       isa51: "ISA-5.1"
       dim1: "1 វិមាត្រ"
@@ -22,81 +24,108 @@ km:
     schema_help: "TODO: ជំនួយសម្រាប់កម្មវិធីកែសៀម៉ា"
   prefix:
     isa51:
+      measured_variable: "អថេរដែលវាស់"
       measured_variables:
-        'A': 'Analysis'
-        'B': 'Burner, combustion'
-        'C': 'User''s choice'
-        'D': 'User''s choice'
-        'E': 'Voltage'
-        'F': 'Flow rate'
-        'G': 'User''s choice'
-        'H': 'Hand'
-        'I': 'Current (electrical)'
-        'J': 'Power'
-        'K': 'Time, time schedule'
-        'L': 'Level'
-        'M': 'User''s choice'
-        'N': 'User''s choice'
-        'O': 'User''s choice'
-        'P': 'Pressure, vacuum'
-        'Q': 'Quantity'
-        'R': 'Radiation'
-        'S': 'Speed, frequency'
-        'T': 'Temperature'
-        'U': 'Multivariable'
-        'V': 'Vibration, mechanical analyses'
-        'W': 'Weight, force'
-        'X': 'Unclassified'
-        'Y': 'Event, state or presence'
-        'Z': 'Position, dimension'
+        'A': 'ការវិភាគ'
+        'B': 'ម៉ាស៊ីនដុត, ការឆេះ'
+        'C': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'D': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'E': 'វ៉ុល'
+        'F': 'អត្រាលំហូរ'
+        'G': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'H': 'ដៃ'
+        'I': 'ចរន្ត (អគ្គិសនី)'
+        'J': 'ថាមពល'
+        'K': 'ពេលវេលា, កាលវិភាគពេលវេលា'
+        'L': 'កម្រិត'
+        'M': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'N': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'O': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'P': 'សម្ពាធ, សម្ពាធអវិជ្ជមាន'
+        'Q': 'បរិមាណ'
+        'R': 'វិទ្យុសកម្ម'
+        'S': 'ល្បឿន, ប្រេកង់'
+        'T': 'សីតុណ្ហភាព'
+        'U': 'អថេរច្រើន'
+        'V': 'រំញ័រ, ការវិភាគមេកានិក'
+        'W': 'ទម្ងន់, កម្លាំង'
+        'X': 'មិនបានចាត់ថ្នាក់'
+        'Y': 'ព្រឹត្តិការណ៍, ស្ថានភាព ឬវត្តមាន'
+        'Z': 'ទីតាំង, វិមាត្រ'
+      modifier: "កម្មវិធីកែប្រែ"
       modifiers:
-        'D': 'Differential'
-        'F': 'Ration (fraction)'
-        'J': 'Scan'
-        'K': 'Time rate of change'
-        'M': 'Momentary'
-        'Q': 'Integrate, totalizer'
-        'S': 'Safety'
-        'X': 'X-axis'
-        'Y': 'Y-axis'
-        'Z': 'Z-axis'
+        'D': 'ភាពខុសគ្នា'
+        'F': 'សមាមាត្រ (ប្រភាគ)'
+        'J': 'ស្កេន'
+        'K': 'អត្រាផ្លាស់ប្តូរតាមពេលវេលា'
+        'M': 'មួយរំពេច'
+        'Q': 'បូកសរុប, ឧបករណ៍បូកសរុប'
+        'S': 'សុវត្ថិភាព'
+        'X': 'អ័ក្ស X'
+        'Y': 'អ័ក្ស Y'
+        'Z': 'អ័ក្ស Z'
+      function: "មុខងារ"
+      readout_function: "មុខងារបង្ហាញ"
       readout_functions:
-        'A': 'Alarm'
-        'B': 'User''s choice'
-        'E': 'Sensor (primary element)'
-        'G': 'Glass, viewing device'
-        'I': 'Indication'
-        'L': 'Light'
-        'N': 'User''s choice'
-        'O': 'Orifice, restriction'
-        'P': 'Point (test connection)'
-        'R': 'Record'
-        'U': 'Multifunction'
-        'W': 'Well'
-        'X': 'Unclassified'
+        'A': 'ម៉ាស៊ីនរោទ៍'
+        'B': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'E': 'ឧបករណ៍ចាប់សញ្ញា (ធាតុចម្បង)'
+        'G': 'កញ្ចក់, ឧបករណ៍មើល'
+        'I': 'ការបង្ហាញ'
+        'L': 'ភ្លើង'
+        'N': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'O': 'រន្ធរឹត, ការរឹត'
+        'P': 'ចំណុច (ការភ្ជាប់សាកល្បង)'
+        'R': 'កំណត់ត្រា'
+        'U': 'ពហុមុខងារ'
+        'W': 'ប្រអប់ការពារឧបករណ៍វាស់'
+        'X': 'មិនបានចាត់ថ្នាក់'
+      output_function: "មុខងារលទ្ធផល"
       output_functions:
-        'B': 'User''s choice'
-        'C': 'Control'
-        'K': 'Control Station'
-        'N': 'User''s choice'
-        'S': 'Switch'
-        'T': 'Transmit'
-        'U': 'Multifunction'
-        'V': 'Valve, damper, louver'
-        'X': 'Unclassified'
-        'Y': 'Relay, compute, convert'
-        'Z': 'Driver, actuator'
+        'B': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'C': 'ត្រួតពិនិត្យ'
+        'K': 'ស្ថានីយ៍ត្រួតពិនិត្យ'
+        'N': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'S': 'កុងតាក់'
+        'T': 'បញ្ជូន'
+        'U': 'ពហុមុខងារ'
+        'V': 'សន្ទះបិទបើក, ឧបករណ៍បិទបើកខ្យល់, បន្ទះខ្យល់'
+        'X': 'មិនបានចាត់ថ្នាក់'
+        'Y': 'រ៉េឡេ, គណនា, បម្លែង'
+        'Z': 'ឧបករណ៍បញ្ជា, អាក់ទូអេទ័រ'
+      modifier_function: "មុខងារកែប្រែ"
       modifier_functions:
-        'B': 'User''s choice'
-        'H': 'High'
-        'HH': 'High high'
-        'L': 'Low'
-        'LL': 'Low low'
-        'M': 'Middle, intermediate'
-        'N': 'User''s choice'
-        'U': 'Multifunction'
-        'X': 'Unclassified'
+        'B': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'H': 'ខ្ពស់'
+        'HH': 'ខ្ពស់ខ្លាំង'
+        'L': 'ទាប'
+        'LL': 'ទាបខ្លាំង'
+        'M': 'កណ្តាល, មធ្យម'
+        'N': 'ជម្រើសអ្នកប្រើប្រាស់'
+        'U': 'ពហុមុខងារ'
+        'X': 'មិនបានចាត់ថ្នាក់'
     dim1:
+      prefix: "ការជ្រើសរើសបុព្វបទ"
+      prefixes:
+        'A': 'កញ្ចប់'
+        'B': 'អគារ'
+        'EC': 'ខ្សែភ្លើង'
+        "EL": "សៀគ្វីភ្លើង"
+        "EM": "ម៉ូទ័រ"
+        "ES": "សៀគ្វីរន្ធដោត"
+        "EX": "ក្តារអគ្គិសនី"
     dim2:
-      1:
-      2:
+      part1: "ផ្នែកទីមួយ"
+      part1s:
+        'X': 'កុងតាក់'
+        'J': 'ចំណុចភ្ជាប់'
+        'P': 'ថាមពល'
+        'C': 'ត្រួតពិនិត្យ'
+      part2: "ផ្នែកទីពីរ"
+      part2s:
+        'B': 'ប្រអប់'
+        'C': 'ខ្សែ'
+        'M': 'ម៉ូទ័រ'
+        'G': 'ម៉ាស៊ីនភ្លើង'
+    default:
+      prefix: "បុព្វបទទម្រង់សេរី"

@@ -20,54 +20,54 @@ km:
       message: ចូលប្រើ
       avatar: រូបភាព
     edit:
-      title: Edit %{name}
-      header: 'Edit Profile: %{name}'
-      use_app_default: Use app default
+      title: កែសម្រួល %{name}
+      header: 'កែសម្រួលប្រវត្តិរូប: %{name}'
+      use_app_default: ប្រើលំនាំដើមកម្មវិធី
     users:
-      header: Team for %{scope_text}
-      no_users: No users in %{scope_text}
+      header: ក្រុមការងារសម្រាប់ %{scope_text}
+      no_users: មិនមានអ្នកប្រើប្រាស់នៅក្នុង %{scope_text} ទេ
   errors:
     forbidden:
       title: ហាមឃាត់
       header: អ្នកមិនមានសិទ្ធិ
-      subheader: Insufficient Permissions
+      subheader: សិទ្ធិមិនគ្រប់គ្រាន់
       message: អ្នកមិនមានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ។
-      action: 'Action:'
-      resource: 'Resource:'
-      policy: 'Policy:'
-      roles: 'Roles:'
-      project: 'Current Project:'
-      back_to_home: Back to Home
-      go_back: Go Back
+      action: 'សកម្មភាព:'
+      resource: 'ធនធាន:'
+      policy: 'គោលការណ៍:'
+      roles: 'តួនាទី:'
+      project: 'គម្រោងបច្ចុប្បន្ន:'
+      back_to_home: ត្រឡប់ទៅទំព័រដើម
+      go_back: ត្រឡប់ក្រោយ
     not_found:
-      title: Not Found
-      header: Page Not Found
-      message: The page you are looking for doesn't exist, or the item you were working on has been removed.
-      back_to_home: Back to Home
-      go_back: Go Back
+      title: រកមិនឃើញ
+      header: រកមិនឃើញទំព័រ
+      message: ទំព័រដែលអ្នកកំពុងស្វែងរកមិនមានទេ ឬធាតុដែលអ្នកកំពុងធ្វើការលើវាត្រូវបានលុបចេញ។
+      back_to_home: ត្រឡប់ទៅទំព័រដើម
+      go_back: ត្រឡប់ក្រោយ
     conflict:
-      title: Conflict
-      header: Conflict Detected
-      subheader: This action cannot be completed
-      reason: 'Reason:'
-      resource: Resource
-      user: User
-      roles: Roles
-      show_details: Show technical details
-      back_to_home: Back to Home
-      go_back: Go Back
-      tag_not_found: The specified tag could not be found
-      tag_already_assigned: This tag has already been assigned to another item
-      tagable_type_mismatch: This tag has been assigned a different tag type
-      invalid_enum: Invalid enum value
-      tagable_not_set: The tag has no object to assign the load
-      tag_not_demandable: The tag type is not an electric load
-      out_of_scope: The item requested is not in the current project scope
-      invalid_assignment: The record is not valid for the assignment
-      record_is_orphan: The item requested does not have a valid parent
-      already_assigned: This item is already assigned to another object
-      missing_param: The request is missing a required parameter
-      invalid_type: Invalid type
+      title: ជម្លោះ
+      header: បានរកឃើញជម្លោះ
+      subheader: សកម្មភាពនេះមិនអាចបញ្ចប់បានទេ
+      reason: 'មូលហេតុ:'
+      resource: ធនធាន
+      user: អ្នកប្រើប្រាស់
+      roles: តួនាទី
+      show_details: បង្ហាញព័ត៌មានលម្អិតបច្ចេកទេស
+      back_to_home: ត្រឡប់ទៅទំព័រដើម
+      go_back: ត្រឡប់ក្រោយ
+      tag_not_found: រកមិនឃើញស្លាកដែលបានបញ្ជាក់ទេ
+      tag_already_assigned: ស្លាកនេះត្រូវបានផ្តល់ទៅឱ្យធាតុផ្សេងរួចហើយ
+      tagable_type_mismatch: ស្លាកនេះត្រូវបានផ្តល់ប្រភេទស្លាកខុសគ្នា
+      invalid_enum: តម្លៃបញ្ជីមិនត្រឹមត្រូវ
+      tagable_not_set: ស្លាកនេះគ្មានវត្ថុសម្រាប់ផ្តល់បន្ទុកទេ
+      tag_not_demandable: ប្រភេទស្លាកនេះមិនមែនជាបន្ទុកអគ្គិសនីទេ
+      out_of_scope: ធាតុដែលបានស្នើសុំមិននៅក្នុងវិសាលភាពគម្រោងបច្ចុប្បន្នទេ
+      invalid_assignment: កំណត់ត្រានេះមិនត្រឹមត្រូវសម្រាប់ការផ្តល់ទេ
+      record_is_orphan: ធាតុដែលបានស្នើសុំគ្មានមេត្រឹមត្រូវទេ
+      already_assigned: ធាតុនេះត្រូវបានផ្តល់ទៅឱ្យវត្ថុផ្សេងរួចហើយ
+      missing_param: សំណើខ្វះប៉ារ៉ាម៉ែត្រដែលត្រូវការ
+      invalid_type: ប្រភេទមិនត្រឹមត្រូវ
   projects:
     index:
       title: គម្រោង
@@ -88,23 +88,23 @@ km:
       title: កែសម្រួលគម្រោង
       header: 'កែសម្រួលគម្រោង: %{label}'
     form:
-      disciplines_label: Disciplines
-      disciplines_help: Choose the disciplines this project needs. More can be added later.
-      module_ready: Ready
-      module_pending: Coming soon
+      disciplines_label: ជំនាញ
+      disciplines_help: ជ្រើសរើសជំនាញដែលគម្រោងនេះត្រូវការ។ អាចបន្ថែមទៀតនៅពេលក្រោយ។
+      module_ready: រួចរាល់
+      module_pending: ឆាប់ៗនេះ
   disciplines:
     index:
-      title: Disciplines
-      header: Disciplines for %{scope_text}
+      title: ជំនាញ
+      header: ជំនាញសម្រាប់ %{scope_text}
     new:
-      title: New Discipline
-      header: New Discipline in %{scope_text}
+      title: ជំនាញថ្មី
+      header: ជំនាញថ្មីនៅក្នុង %{scope_text}
     show:
-      title: Discipline
-      header: Discipline %{label}
+      title: ជំនាញ
+      header: ជំនាញ %{label}
     edit:
-      title: Edit Discipline
-      header: Edit Discipline %{label} in %{scope_text}
+      title: កែសម្រួលជំនាញ
+      header: កែសម្រួលជំនាញ %{label} នៅក្នុង %{scope_text}
   cable_types:
     index:
       title: ប្រភេទកាប៊ែល
@@ -132,7 +132,7 @@ km:
       title: កាប៊ែល %{tag}
       header: 'កាប៊ែល: %{tag}'
     header:
-      cable_type: Cable Type
+      cable_type: ប្រភេទកាប៊ែល
   tags:
     index:
       title: ស្លាក
@@ -147,11 +147,11 @@ km:
       title: កែសម្រួល %{tag}
       header: "%{tag}"
     form:
-      no_tagable_types: No equipment types are available for this discipline yet.
+      no_tagable_types: មិនទាន់មានប្រភេទឧបករណ៍សម្រាប់ជំនាញនេះនៅឡើយទេ។
     import:
-      title: Import Tags
-      header_discipline: Import Tags into %{discipline}
-      header_project: Import Tags into %{project}
+      title: នាំចូលស្លាក
+      header_discipline: នាំចូលស្លាកទៅក្នុង %{discipline}
+      header_project: នាំចូលស្លាកទៅក្នុង %{project}
   roles:
     index:
       title: តួនាទី
@@ -167,189 +167,189 @@ km:
       existing_roles: តួនាទីដែលមានស្រាប់
   import:
     upload_form:
-      help: Upload a spreadsheet (.csv, .xlsx or .ods). You'll be able to review every row before anything is saved.
-      file_label: Spreadsheet
-      file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-      submit: Upload
+      help: ផ្ទុកឡើងសន្លឹកបញ្ជី (.csv, .xlsx ឬ .ods)។ អ្នកនឹងអាចពិនិត្យមើលជួរដេកនីមួយៗ មុននឹងរក្សាទុកអ្វីមួយ។
+      file_label: សន្លឹកបញ្ជី
+      file_help: 'ទ្រង់ទ្រាយដែលទទួលយក: CSV, Excel (.xlsx), OpenDocument (.ods)។'
+      submit: ផ្ទុកឡើង
     batches:
       show:
-        already_finished: This import has already been finished.
+        already_finished: ការនាំចូលនេះត្រូវបានបញ្ចប់រួចហើយ។
       select_sheet:
-        title: Choose a Worksheet
-        header: Choose a Worksheet - %{filename}
-        help: This file has more than one worksheet. Choose the one that contains the tags to import.
-        sheet_label: Worksheet
-        submit: Continue
+        title: ជ្រើសរើសសន្លឹកកិច្ចការ
+        header: ជ្រើសរើសសន្លឹកកិច្ចការ - %{filename}
+        help: ឯកសារនេះមានសន្លឹកកិច្ចការច្រើនជាងមួយ។ សូមជ្រើសរើសសន្លឹកមួយដែលមានស្លាកសម្រាប់នាំចូល។
+        sheet_label: សន្លឹកកិច្ចការ
+        submit: បន្ត
       mapping:
-        title: Map Columns
-        header: Map Columns - %{filename}
-        help: Match each column in your file to a field. Columns left as "Ignore this column" won't be imported.
-        column_header: Column in your file
-        field_header: Field
-        ignore_column: Ignore this column
-        create_missing_tags_label: Create a new tag for any reference that doesn't already exist
-        single_discipline_label: Discipline for this whole file
-        single_discipline_blank: Select a discipline
-        single_discipline_help: Only needed if you didn't map a Discipline column above - every row will use this discipline.
-        submit: Continue
+        title: ផ្គូផ្គងជួរឈរ
+        header: ផ្គូផ្គងជួរឈរ - %{filename}
+        help: "ផ្គូផ្គងជួរឈរនីមួយៗក្នុងឯកសាររបស់អ្នកទៅនឹងវាល។ ជួរឈរដែលទុកជា \"មិនអើពើជួរឈរនេះ\" នឹងមិនត្រូវបាននាំចូលទេ។"
+        column_header: ជួរឈរក្នុងឯកសាររបស់អ្នក
+        field_header: វាល
+        ignore_column: មិនអើពើជួរឈរនេះ
+        create_missing_tags_label: បង្កើតស្លាកថ្មីសម្រាប់ឯកសារយោងណាមួយដែលមិនទាន់មាន
+        single_discipline_label: ជំនាញសម្រាប់ឯកសារទាំងមូលនេះ
+        single_discipline_blank: ជ្រើសរើសជំនាញមួយ
+        single_discipline_help: ចាំបាច់តែក្នុងករណីដែលអ្នកមិនបានផ្គូផ្គងជួរឈរជំនាញខាងលើ - ជួរដេកទាំងអស់នឹងប្រើជំនាញនេះ។
+        submit: បន្ត
       review:
-        title: Review Import
-        header: Review Import - %{filename}
-        all_valid: All %{count} rows are valid and ready to import.
-        some_invalid: "%{valid} row(s) are valid, %{invalid} have a problem - fix them or choose to skip them below."
-        row_number: Row
-        status: Status
-        details: Details
-        valid: Valid
-        invalid: Invalid
-        partial_label: Skip the %{invalid} invalid row(s) and import the rest
-        back_to_mapping: Back to column mapping
-        commit: Import
-        refresh_file_label: Found a mistake? Upload a corrected file
-        refresh_file_help: 'Accepted formats: CSV, Excel (.xlsx), OpenDocument (.ods).'
-        refresh_file_submit: Refresh file
+        title: ពិនិត្យមើលការនាំចូល
+        header: ពិនិត្យមើលការនាំចូល - %{filename}
+        all_valid: ជួរដេកទាំង %{count} សុទ្ធតែត្រឹមត្រូវ និងត្រៀមរួចជាស្រេចសម្រាប់នាំចូល។
+        some_invalid: "%{valid} ជួរដេកត្រឹមត្រូវ, %{invalid} មានបញ្ហា - សូមកែតម្រូវ ឬជ្រើសរើសរំលងពួកវានៅខាងក្រោម។"
+        row_number: ជួរដេក
+        status: ស្ថានភាព
+        details: ព័ត៌មានលម្អិត
+        valid: ត្រឹមត្រូវ
+        invalid: មិនត្រឹមត្រូវ
+        partial_label: រំលងជួរដេកមិនត្រឹមត្រូវ %{invalid} ហើយនាំចូលផ្នែកដែលនៅសល់
+        back_to_mapping: ត្រឡប់ទៅការផ្គូផ្គងជួរឈរ
+        commit: នាំចូល
+        refresh_file_label: រកឃើញកំហុសមែនទេ? ផ្ទុកឡើងឯកសារដែលបានកែតម្រូវ
+        refresh_file_help: 'ទ្រង់ទ្រាយដែលទទួលយក: CSV, Excel (.xlsx), OpenDocument (.ods)។'
+        refresh_file_submit: ផ្ទុកឡើងឯកសារឡើងវិញ
       commit:
-        notice: Imported %{imported} tag(s). Skipped %{skipped}.
+        notice: បាននាំចូលស្លាក %{imported}។ បានរំលង %{skipped}។
       destroy:
-        notice: Import cancelled.
+        notice: ការនាំចូលត្រូវបានលុបចោល។
   swatches:
     index:
-      title: Swatches
-      header: Swatches Collection
+      title: គំរូពណ៌
+      header: ការប្រមូលគំរូពណ៌
     edit:
-      title: Edit Swatch
-      header: 'Edit Swatch: %{label}'
+      title: កែសម្រួលគំរូពណ៌
+      header: 'កែសម្រួលគំរូពណ៌: %{label}'
     new:
-      title: New Swatch
-      header: New Swatch
+      title: គំរូពណ៌ថ្មី
+      header: គំរូពណ៌ថ្មី
     show:
-      title: Swatch
-      header: 'Swatch: %{label}'
+      title: គំរូពណ៌
+      header: 'គំរូពណ៌: %{label}'
   documents:
     index:
-      title: Documents
-      header: Documents Schedule for %{scope_text}
+      title: ឯកសារ
+      header: បញ្ជីឯកសារសម្រាប់ %{scope_text}
     edit:
-      title: Edit Document
-      header: 'Edit Document: %{label}'
+      title: កែសម្រួលឯកសារ
+      header: 'កែសម្រួលឯកសារ: %{label}'
     new:
-      title: New Document
-      header: New Document for %{scope_text}
+      title: ឯកសារថ្មី
+      header: ឯកសារថ្មីសម្រាប់ %{scope_text}
     show:
-      title: Document
-      header: 'Document: %{label}'
+      title: ឯកសារ
+      header: 'ឯកសារ: %{label}'
   doc_types:
     index:
-      title: Document types
-      header: Document types list for %{scope_text}
+      title: ប្រភេទឯកសារ
+      header: បញ្ជីប្រភេទឯកសារសម្រាប់ %{scope_text}
     edit:
-      title: Edit Document Type
-      header: 'Edit Document Type: %{label}'
+      title: កែសម្រួលប្រភេទឯកសារ
+      header: 'កែសម្រួលប្រភេទឯកសារ: %{label}'
     new:
-      title: New Document Type
-      header: New Document Type
+      title: ប្រភេទឯកសារថ្មី
+      header: ប្រភេទឯកសារថ្មី
     show:
-      title: Document Type
-      header: 'Document Type: %{label}'
+      title: ប្រភេទឯកសារ
+      header: 'ប្រភេទឯកសារ: %{label}'
   source_formats:
     index:
-      title: Source Formats
-      header: Source Formats list for all projects
+      title: ទម្រង់ប្រភព
+      header: បញ្ជីទម្រង់ប្រភពសម្រាប់គម្រោងទាំងអស់
     edit:
-      title: Edit Source Format
-      header: 'Edit Source Format: %{label}'
+      title: កែសម្រួលទម្រង់ប្រភព
+      header: 'កែសម្រួលទម្រង់ប្រភព: %{label}'
     new:
-      title: New Source Format
-      header: New Source Format
+      title: ទម្រង់ប្រភពថ្មី
+      header: ទម្រង់ប្រភពថ្មី
     show:
-      title: Source Format
-      header: 'Source Format: %{label}'
+      title: ទម្រង់ប្រភព
+      header: 'ទម្រង់ប្រភព: %{label}'
   workflows:
     index:
-      title: Workflows
-      header: Workflows
+      title: លំហូរការងារ
+      header: លំហូរការងារ
     edit:
-      title: Edit Workflow
-      header: 'Edit Workflow: %{label}'
+      title: កែសម្រួលលំហូរការងារ
+      header: 'កែសម្រួលលំហូរការងារ: %{label}'
     new:
-      title: New Workflow
-      header: New Workflow
+      title: លំហូរការងារថ្មី
+      header: លំហូរការងារថ្មី
     show:
-      title: Workflow
-      header: 'Workflow: %{label}'
+      title: លំហូរការងារ
+      header: 'លំហូរការងារ: %{label}'
     clone_to_project:
-      header: Clone to project
-      explanation: Create a project-owned copy of this workflow that can be customized independently - the standard definition is unaffected.
-      code_placeholder: 'e.g. %{code}_variant_1'
-      submit: Clone
-      notice: 'Cloned into %{project}.'
-      alert: Could not clone this workflow - see the errors below.
+      header: ចម្លងទៅគម្រោង
+      explanation: បង្កើតច្បាប់ចម្លងលំហូរការងារនេះជាកម្មសិទ្ធិរបស់គម្រោង ដែលអាចប្ដូរតាមបំណងដោយឯករាជ្យ - និយមន័យស្តង់ដារមិនរងផលប៉ះពាល់ទេ។
+      code_placeholder: 'ឧ. %{code}_variant_1'
+      submit: ចម្លង
+      notice: 'បានចម្លងទៅក្នុង %{project}។'
+      alert: មិនអាចចម្លងលំហូរការងារនេះបានទេ - សូមមើលកំហុសខាងក្រោម។
     stages:
       new:
-        title: New Stage
-        header: 'New Stage for %{workflow}'
+        title: ដំណាក់កាលថ្មី
+        header: 'ដំណាក់កាលថ្មីសម្រាប់ %{workflow}'
       edit:
-        title: Edit Stage
-        header: 'Edit Stage: %{label}'
+        title: កែសម្រួលដំណាក់កាល
+        header: 'កែសម្រួលដំណាក់កាល: %{label}'
     transitions:
       new:
-        title: New Transition
-        header: 'New Transition for %{workflow}'
+        title: ការផ្លាស់ប្តូរថ្មី
+        header: 'ការផ្លាស់ប្តូរថ្មីសម្រាប់ %{workflow}'
       edit:
-        title: Edit Transition
-        header: 'Edit Transition: %{label}'
+        title: កែសម្រួលការផ្លាស់ប្តូរ
+        header: 'កែសម្រួលការផ្លាស់ប្តូរ: %{label}'
   compliance_strategies:
     index:
-      title: Compliance Strategies
-      header: Compliance Strategies
+      title: យុទ្ធសាស្ត្រអនុលោមភាព
+      header: យុទ្ធសាស្ត្រអនុលោមភាព
     edit:
-      title: Edit Compliance Strategy
-      header: 'Edit Compliance Strategy: %{label}'
+      title: កែសម្រួលយុទ្ធសាស្ត្រអនុលោមភាព
+      header: 'កែសម្រួលយុទ្ធសាស្ត្រអនុលោមភាព: %{label}'
     new:
-      title: New Compliance Strategy
-      header: New Compliance Strategy
+      title: យុទ្ធសាស្ត្រអនុលោមភាពថ្មី
+      header: យុទ្ធសាស្ត្រអនុលោមភាពថ្មី
     show:
-      title: Compliance Strategy
-      header: 'Compliance Strategy: %{label}'
-    locked_notice: This strategy is referenced by at least one document type or issue, so it can no longer be edited in place.
+      title: យុទ្ធសាស្ត្រអនុលោមភាព
+      header: 'យុទ្ធសាស្ត្រអនុលោមភាព: %{label}'
+    locked_notice: យុទ្ធសាស្ត្រនេះត្រូវបានយោងដោយប្រភេទឯកសារ ឬការចេញផ្សាយយ៉ាងហោចណាស់មួយ ដូច្នេះវាមិនអាចកែសម្រួលដោយផ្ទាល់បានទៀតទេ។
     steps:
       new:
-        title: New Milestone
-        header: 'New Milestone for %{compliance_strategy}'
+        title: ចំណុចសំខាន់ថ្មី
+        header: 'ចំណុចសំខាន់ថ្មីសម្រាប់ %{compliance_strategy}'
       edit:
-        title: Edit Milestone
-        header: 'Edit Milestone: %{label}'
+        title: កែសម្រួលចំណុចសំខាន់
+        header: 'កែសម្រួលចំណុចសំខាន់: %{label}'
   issues:
     index:
-      title: Revision History
-      header: Revision History%{scope_text}
+      title: ប្រវត្តិការកែប្រែ
+      header: ប្រវត្តិការកែប្រែ%{scope_text}
     edit:
-      title: Edit Issue
-      header: 'Edit Issue: %{label} (%{document})'
+      title: កែសម្រួលការចេញផ្សាយ
+      header: 'កែសម្រួលការចេញផ្សាយ: %{label} (%{document})'
     new:
-      title: New Issue
-      header: New Issue for %{document}
+      title: ការចេញផ្សាយថ្មី
+      header: ការចេញផ្សាយថ្មីសម្រាប់ %{document}
     show:
-      title: Issue
-      header: 'Issue: %{label} (%{document})'
+      title: ការចេញផ្សាយ
+      header: 'ការចេញផ្សាយ: %{label} (%{document})'
     show_snapshot:
-      title: Snapshot
+      title: រូបថត
       header: '%{transition} - %{date}'
     form:
-      clone_workflow_link: None of these fit? Clone the standard workflow for this milestone
+      clone_workflow_link: គ្មានមួយណាដែលសមទេ? ចម្លងលំហូរការងារស្តង់ដារសម្រាប់ចំណុចសំខាន់នេះ
   locations:
     index:
-      title: Locations
-      header: Locations Schedule for %{scope_text}
+      title: ទីតាំង
+      header: បញ្ជីទីតាំងសម្រាប់ %{scope_text}
     edit:
-      title: Edit Location
-      header: 'Edit Location: %{label}'
+      title: កែសម្រួលទីតាំង
+      header: 'កែសម្រួលទីតាំង: %{label}'
     new:
-      title: New Location
-      header: New Location in %{scope_text}
+      title: ទីតាំងថ្មី
+      header: ទីតាំងថ្មីនៅក្នុង %{scope_text}
     show:
-      title: Location
-      header: 'Location: %{label}'
+      title: ទីតាំង
+      header: 'ទីតាំង: %{label}'
   demands:
     index:
       title: បញ្ជីបន្ទុក

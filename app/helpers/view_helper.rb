@@ -163,8 +163,12 @@ module ViewHelper
       #   :association looks for a translation of the passed association as an attribute of the passed object, defaults to no translation.
       # If header is not present:
       #   For polymorphic associations, the call to render the card passes the translated model name rather than the provided association,
-      #   as most polymorphic association names are internal constructs (e.g. tagable, demandable) not meant for UI. 
-      #   For other associations, the call to render the card looks for a translation of the association name as an attribute of the passed object.
+      #   as most polymorphic association names are internal constructs (e.g. tagable, demandable) not meant for UI.
+      #   For other associations, if the association's own name matches its target class (e.g. :discipline -> Discipline), the
+      #   already-translated model name is reused rather than requiring a second, redundant attributes.<model>.<association> key that
+      #   would just repeat it (one source of truth). Only when the name names a distinct role rather than just the target model
+      #   (e.g. :parent, self-referential; :feeder on a Circuit) does it fall back to a translation of the association name as an
+      #   attribute of the passed object - that's the case a dedicated translation is actually required for.
       # Note that the header text is forwarded as the context variable to the card partial. 
       # The method also forwards id text, following the same path as the header text but sending the association or element name,
       # without translation. The id text is used by cards to place an id on the block for the collapsible controller.
@@ -192,14 +196,25 @@ module ViewHelper
                 default: association.to_s.humanize)
             id_text = association
           else
-            if object.class.reflect_on_association(association).polymorphic?
-              # Default to the model name of the associated record. 
+            reflection = object.class.reflect_on_association(association)
+            if reflection.polymorphic?
+              # Default to the model name of the associated record.
+              associated = t("activerecord.models.#{record.model_name.i18n_key}.one",
+                  default: record.class.model_name.human)
+              id_text = record.model_name.element
+            elsif association_name_matches_model?(reflection)
+              # The association is just "the standard relationship to this model" - its own
+              # name already matches the target class (e.g. :discipline -> Discipline), so the
+              # model name translation (already present for every model) is reused instead of a
+              # second, redundant attributes.<model>.<association> key.
               associated = t("activerecord.models.#{record.model_name.i18n_key}.one",
                   default: record.class.model_name.human)
               id_text = record.model_name.element
             else
-              # Set label text to attribute translation, if it exists, otherwise use association without translation. 
-              associated = t("activerecord.attributes.#{object.model_name.i18n_key}.#{association}", 
+              # The association name names a distinct role, not just the target model (e.g.
+              # :parent, self-referential; :feeder on a Circuit) - the model name alone wouldn't
+              # distinguish it, so a dedicated translation is required.
+              associated = t("activerecord.attributes.#{object.model_name.i18n_key}.#{association}",
                   default: association.to_s.humanize)
               id_text = association
             end
@@ -234,9 +249,19 @@ module ViewHelper
           end
         end
       else
-        # No record present, show unassigned 
-        label = t("activerecord.attributes.#{object.model_name.i18n_key}.#{association}",
-          default: association.to_s.humanize)
+        # No record present, show unassigned - same model-name-first
+        # preference as the card header above, since there's no loaded
+        # record to read a translated model name from directly, but a
+        # non-polymorphic association still has a static target class
+        # to check via its reflection.
+        reflection = object.class.reflect_on_association(association)
+        label = if reflection && !reflection.polymorphic? && association_name_matches_model?(reflection)
+          t("activerecord.models.#{reflection.klass.model_name.i18n_key}.one",
+              default: reflection.klass.model_name.human)
+        else
+          t("activerecord.attributes.#{object.model_name.i18n_key}.#{association}",
+            default: association.to_s.humanize)
+        end
         text = t('show.unassigned', model: label)
         content_tag(:div, class: "row mb-2") do
           content_tag(:div, label, class: "col-4 col-form-label text-muted")
@@ -253,6 +278,22 @@ module ViewHelper
         content_tag(:div, text, class: "col-8")
       end
     end
+  end
+
+  # Whether a non-polymorphic association's own name already denotes its
+  # target model (e.g. :discipline -> Discipline, :documents -> Document)
+  # rather than naming a distinct role within that model (e.g. :parent,
+  # self-referential on Tag; :feeder on a Circuit). show_association uses
+  # this to decide whether to reuse the target model's own translated name
+  # - already present for every model, so one source of truth - instead of
+  # requiring a second, redundant attributes.<model>.<association> key
+  # that would just repeat it. Only called for non-polymorphic
+  # associations - there's no single target class to compare a
+  # polymorphic association's name against.
+  def association_name_matches_model?(reflection)
+    element = reflection.klass.model_name.element
+    expected = reflection.collection? ? element.pluralize : element
+    reflection.name.to_s == expected
   end
 
   def index_attribute(record, attr, type: :string, **options)

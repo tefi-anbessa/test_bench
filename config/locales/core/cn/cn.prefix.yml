@@ -1,5 +1,6 @@
 cn:
   prefix_schema:
+    non_conforming: "前缀不符合 %{schema} 架构"
     key:
       custom: "自定义"
       default: "默认"
@@ -7,7 +8,8 @@ cn:
       dim1: "1维"
       dim2: "2维"
       alternate_inst: "备用 ISA-5.1"
-    type:
+    type: "架构类型"
+    types:
       default: "默认"
       isa51: "ISA-5.1"
       dim1: "1维"
@@ -22,81 +24,108 @@ cn:
     schema_help: "TODO: 架构编辑器帮助"
   prefix:
     isa51:
+      measured_variable: "被测变量"
       measured_variables:
-        'A': 'Analysis'
-        'B': 'Burner, combustion'
-        'C': 'User''s choice'
-        'D': 'User''s choice'
-        'E': 'Voltage'
-        'F': 'Flow rate'
-        'G': 'User''s choice'
-        'H': 'Hand'
-        'I': 'Current (electrical)'
-        'J': 'Power'
-        'K': 'Time, time schedule'
-        'L': 'Level'
-        'M': 'User''s choice'
-        'N': 'User''s choice'
-        'O': 'User''s choice'
-        'P': 'Pressure, vacuum'
-        'Q': 'Quantity'
-        'R': 'Radiation'
-        'S': 'Speed, frequency'
-        'T': 'Temperature'
-        'U': 'Multivariable'
-        'V': 'Vibration, mechanical analyses'
-        'W': 'Weight, force'
-        'X': 'Unclassified'
-        'Y': 'Event, state or presence'
-        'Z': 'Position, dimension'
+        'A': '分析'
+        'B': '燃烧器，燃烧'
+        'C': '用户自定义'
+        'D': '用户自定义'
+        'E': '电压'
+        'F': '流量'
+        'G': '用户自定义'
+        'H': '手动'
+        'I': '电流（电气）'
+        'J': '功率'
+        'K': '时间，时间程序'
+        'L': '物位'
+        'M': '用户自定义'
+        'N': '用户自定义'
+        'O': '用户自定义'
+        'P': '压力，真空'
+        'Q': '数量'
+        'R': '辐射'
+        'S': '速度，频率'
+        'T': '温度'
+        'U': '多变量'
+        'V': '振动，机械分析'
+        'W': '重量，力'
+        'X': '未分类'
+        'Y': '事件，状态或存在'
+        'Z': '位置，尺寸'
+      modifier: "修饰符"
       modifiers:
-        'D': 'Differential'
-        'F': 'Ration (fraction)'
-        'J': 'Scan'
-        'K': 'Time rate of change'
-        'M': 'Momentary'
-        'Q': 'Integrate, totalizer'
-        'S': 'Safety'
-        'X': 'X-axis'
-        'Y': 'Y-axis'
-        'Z': 'Z-axis'
+        'D': '差值'
+        'F': '比值（分数）'
+        'J': '扫描'
+        'K': '变化率'
+        'M': '瞬时'
+        'Q': '积算，累计'
+        'S': '安全'
+        'X': 'X轴'
+        'Y': 'Y轴'
+        'Z': 'Z轴'
+      function: "功能"
+      readout_function: "显示功能"
       readout_functions:
-        'A': 'Alarm'
-        'B': 'User''s choice'
-        'E': 'Sensor (primary element)'
-        'G': 'Glass, viewing device'
-        'I': 'Indication'
-        'L': 'Light'
-        'N': 'User''s choice'
-        'O': 'Orifice, restriction'
-        'P': 'Point (test connection)'
-        'R': 'Record'
-        'U': 'Multifunction'
-        'W': 'Well'
-        'X': 'Unclassified'
+        'A': '报警'
+        'B': '用户自定义'
+        'E': '传感器（检测元件）'
+        'G': '玻璃，观察装置'
+        'I': '指示'
+        'L': '指示灯'
+        'N': '用户自定义'
+        'O': '孔板，节流'
+        'P': '测点（测试接口）'
+        'R': '记录'
+        'U': '多功能'
+        'W': '套管'
+        'X': '未分类'
+      output_function: "输出功能"
       output_functions:
-        'B': 'User''s choice'
-        'C': 'Control'
-        'K': 'Control Station'
-        'N': 'User''s choice'
-        'S': 'Switch'
-        'T': 'Transmit'
-        'U': 'Multifunction'
-        'V': 'Valve, damper, louver'
-        'X': 'Unclassified'
-        'Y': 'Relay, compute, convert'
-        'Z': 'Driver, actuator'
+        'B': '用户自定义'
+        'C': '控制'
+        'K': '控制站'
+        'N': '用户自定义'
+        'S': '开关'
+        'T': '变送'
+        'U': '多功能'
+        'V': '阀门，风门，百叶窗'
+        'X': '未分类'
+        'Y': '继电器，运算，转换'
+        'Z': '驱动器，执行机构'
+      modifier_function: "修饰功能"
       modifier_functions:
-        'B': 'User''s choice'
-        'H': 'High'
-        'HH': 'High high'
-        'L': 'Low'
-        'LL': 'Low low'
-        'M': 'Middle, intermediate'
-        'N': 'User''s choice'
-        'U': 'Multifunction'
-        'X': 'Unclassified'
+        'B': '用户自定义'
+        'H': '高'
+        'HH': '高高'
+        'L': '低'
+        'LL': '低低'
+        'M': '中，中间'
+        'N': '用户自定义'
+        'U': '多功能'
+        'X': '未分类'
     dim1:
+      prefix: "前缀选择"
+      prefixes:
+        'A': '设备包'
+        'B': '建筑物'
+        'EC': '电缆'
+        "EL": "照明回路"
+        "EM": "电机"
+        "ES": "插座回路"
+        "EX": "配电盘"
     dim2:
-      part1:
-      part2:
+      part1: "第一部分"
+      part1s:
+        'X': '开关'
+        'J': '接线盒'
+        'P': '电源'
+        'C': '控制'
+      part2: "第二部分"
+      part2s:
+        'B': '箱体'
+        'C': '电缆'
+        'M': '电机'
+        'G': '发电机'
+    default:
+      prefix: "自由格式前缀"
