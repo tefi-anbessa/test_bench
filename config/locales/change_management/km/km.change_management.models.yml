@@ -15,6 +15,7 @@ km:
         proposal_id: "Proposal"
         workflow_id: "Workflow"
         description: "Description"
+        documents: "Affected Documents"
       change_management/proposal:
         request_id: "Request"
         discipline_id: "Discipline"

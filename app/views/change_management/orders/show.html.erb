@@ -80,6 +80,41 @@
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
 
+          <!-- Affected Documents, with the Issue(s) raised against each
+               one that cite this Order - an Issue's own change_order_id
+               is set from the Issue's own form, not here (see
+               IssuesController#setup_form/Document#orders). Zero, one, or
+               several Issues per document is normal - each milestone of a
+               document's re-issue under this CO should cite it. -->
+          <div class="card mb-4" style="<%= card_styles(@swatch) %>">
+            <div class="card-header py-1" style="<%= card_header_styles(@swatch) %>">
+              <h4 class="mb-0"><%= @order.class.human_attribute_name(:documents) %></h4>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <th><%= Document.model_name.human %></th>
+                  <th><%= t('activerecord.models.issue.other') %></th>
+                </thead>
+                <tbody>
+                  <% @order.documents.order(:doc_number).each do |document| %>
+                    <tr>
+                      <td><%= link_to [document.doc_number, document.title].join(" — "), document_path(document) %></td>
+                      <td>
+                        <% issues = document.issues.where(change_order: @order).order(:created_at) %>
+                        <% if issues.any? %>
+                          <%= safe_join(issues.map { |issue| link_to issue.long_label, issue_path(issue) }, ", ".html_safe) %>
+                        <% else %>
+                          &mdash;
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div> <!-- end documents card -->
+
           <%= render 'change_management/shared/transitions', issuable: @order, transitions: @available_transitions %>
           <%= render 'shared/transition_history', issuable: @order, events: @order.transition_events.order(:created_at) %>
         </div> <!-- end responsive columns -->

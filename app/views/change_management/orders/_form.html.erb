@@ -52,8 +52,12 @@
                 <% workflow_collection = options_from_collection_for_select(@workflows, :id, :label, order.workflow_id) %>
                 <%= form_field(f, :workflow_id, type: :select, collection: workflow_collection, required: true) %>
                 <%= form_field(f, :description, type: :text) %>
-                <% document_collection = options_from_collection_for_select(@documents, :id, :label, order.document_ids) %>
-                <%= form_field(f, :document_ids, type: :select, collection: document_collection, multiple: true) %>
+                <!-- Tom Select-enhanced multi-select (see
+                     app/javascript/controllers/tom_select_controller.js) -
+                     same idiom as the Proposal form's own document_ids
+                     field. -->
+                <% document_collection = @documents.map { |d| [[d.doc_number, d.title].join(" — "), d.id] } %>
+                <%= form_field(f, :document_ids, type: :tom_select, collection: document_collection, multiple: true) %>
 
               </div> <!-- end order card body -->
             </div> <!-- end order card -->

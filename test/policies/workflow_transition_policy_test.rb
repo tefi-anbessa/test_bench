@@ -125,18 +125,18 @@ class WorkflowTransitionPolicyTest < ActiveSupport::TestCase
     refute policy(@accredited_user, transition).perform?
   end
 
-  test "data_controller is ambiguous between scopes - a project-level grant doesn't satisfy a discipline-scoped requirement" do
+  test "a project-level grant of a dual-scope role satisfies a discipline-scoped requirement too" do
     # @data_controller (see setup) only holds data_controller at the
     # project level - "data_controller" is a valid required_role under
-    # both scopes (see config/constants/role.yml), so this guards against
-    # perform? ever resolving a discipline-scoped stage against the
-    # issuable's project instead of its discipline.
+    # both scopes (see config/constants/role.yml). A project-scoped grant
+    # of a role covers every discipline, so it's checked first regardless
+    # of the stage's own required_role_scope - see perform?'s comment.
     discipline_scoped = create(:workflow_stage, workflow: @workflow,
       required_role_scope: "discipline", required_role: "data_controller")
     transition = create(:workflow_transition, from_stage: discipline_scoped, to_stage: @approved)
     @issue.update_columns(current_stage_id: discipline_scoped.id)
 
-    refute policy(@data_controller, transition).perform?
+    assert policy(@data_controller, transition).perform?
   end
 
   # === CRUD (new?/create?/edit?/update?/destroy?) ===

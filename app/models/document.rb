@@ -31,6 +31,12 @@ class Document < ApplicationRecord
   has_one :discipline, through: :doc_type
   has_one :project, through: :discipline
   has_many :issues, dependent: :destroy
+  # Which Change Orders list this document among their affected documents
+  # (see ChangeManagement::OrderDocument) - lets an Issue's own
+  # change_order_id selector be scoped to Orders that already cover this
+  # document, rather than every Order in the project.
+  has_many :order_documents, class_name: "ChangeManagement::OrderDocument", dependent: :destroy
+  has_many :orders, through: :order_documents, source: :order, class_name: "ChangeManagement::Order"
   # Only a :data_snapshot-storage document has one of these at all - see
   # DataSnapshotSource and the presence/absence validations below.
   # reject_if: :all_blank - the form's content_model select always submits

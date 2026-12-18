@@ -539,52 +539,106 @@ nothing can be fired from it. Admins and project admins can always fire
 any transition regardless of role - omitted from every graph for
 clarity, not a gap in these diagrams.
 
-#### Issue: Simple Review
+#### Issue
+
+Every standard seeded Issue workflow is presented here in graphical form.
+
+##### Issue: Simple Review
 
 The simplest of several seeded Issue workflows - ISO 19650/EPC
 compliance strategies chain multiple workflows like this one together,
-with more stages in between (see [Permission for Issue
-Model](#permission-for-issue-model)).
+with more stages in between.
 
 ```mermaid
 graph LR
-    Draft["Draft (designer)"] -->|Submit for Checking| Checking["Checking (checker)"]
-    Checking -->|Approve| Approved["Approved"]
-    Checking -->|Reject| Draft
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Check| Issued["Issued"]
+    Checking -->|Return| Draft
 ```
 
-#### Change Request Intake
+##### Issue: Formal Approval
 
 ```mermaid
 graph LR
-    Pending["Pending (project_manager)"] -->|Approved to raise a Proposal| Approved["Approved"]
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Lead Engineer Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| Issued["Stage Approved"]
+```
+
+##### Issue: Client Review
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| ClientReview["Client Review (:client)"]
+    ClientReview -->|Return| Draft
+    ClientReview -->|Approve| Issued["Issued"]
+```
+
+##### Issue: Coordination Check
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Coordinated["Coordinated"]
+```
+
+##### Issue: Construction Issue
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Checking["Checking (:checker)"]
+    Checking -->|Return| Draft
+    Checking -->|Check| Approval["Approval (:approver)"]
+    Approval -->|Return| Draft
+    Approval -->|Approve| Issued["Issued for Construction"]
+```
+
+##### Issue: As-Built Capture
+
+```mermaid
+graph LR
+    Draft["Draft (:designer)"] -->|Submit| Verified["Verified (:checker)"]
+```
+
+#### Change Management
+
+The change management workflows are fixed and cannot be modified by projects.
+
+##### Change Request
+
+```mermaid
+graph LR
+    Create["Create (any project role)"] --> Pending
+    Pending["Pending (:project_manager)"] -->|Approve| RaiseProposal["Raise Proposal"]
     Pending -->|Reject and close| Rejected["Rejected"]
 ```
 
-#### Change Proposal Review
+##### Change Proposal
 
 ```mermaid
 graph LR
-    Submitted["Submitted (approver)"] -->|Approve| Approved["Approved (project_manager)"]
-    Submitted -->|Request Revision| NeedsRevision["Needs Revision (designer)"]
+    Develop["Develop (:designer)"] -->|Submit| Submitted["Submitted (:project_manager)"]
+    Submitted -->|Approve| RaiseOrder["Raise Order"]
+    Submitted -->|Request Revision| Develop
     Submitted -->|Reject and close| Rejected["Rejected"]
-    NeedsRevision -->|Resubmit| Submitted
-    Approved -->|Approved to raise an Order| OrderRaised["Order Raised"]
 ```
 
-#### Change Order Implementation
+##### Change Order
 
 ```mermaid
 graph LR
-    Raised["Raised (designer)"] -->|Begin Implementation| InProgress["In Progress (designer)"]
-    Raised -->|Cancel and close| Cancelled["Cancelled"]
-    InProgress -->|Complete| Completed["Completed"]
-    InProgress -->|Cancel and close| Cancelled
+    Design["Design (:designer)"] -->|Submit| Submitted["Submitted (:checker)"]
+    Submitted --> |Request Revision| Design
+    Submitted --> |Check| Approval["Approval (:approver)"]
+    Approval --> |Request Revision| Design
+    Approval --> |Approve| Issued["Issued"]
+    Approval -->|Cancel and close| Cancelled["Cancelled"]
 ```
-
-| Action                                                       | Admins | Accredited User                                | Team Member |
-| ------------------------------------------------------------ | ------ | ---------------------------------------------- | ----------- |
-| Fire a workflow transition (Issue, Request, Proposal, Order) | ✓      | only if holding that stage's own required role | x           |
 
 ## Implementation Guidance
 

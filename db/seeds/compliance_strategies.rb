@@ -71,22 +71,27 @@ seed_workflow(
   name: "Simple Review",
   stages: [
     { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
-      transitions: [{ to: :checking, name: "Submit for Checking", code: "submit_for_checking" }] },
+      transitions: [{ to: :checking, name: "Submit", code: "submit_for_checking" }] },
     { key: :checking, name: "Checking", code: "checking", position: 1, required_role: "checker",
       transitions: [
-        { to: :approved, name: "Approve", code: "approve" },
-        { to: :draft, name: "Reject", code: "reject", comment_required: true }
+        { to: :approved, name: "Check", code: "check" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
       ] },
     { key: :approved, name: "Approved", code: "approved", position: 2 }
   ]
 )
 
+# ISO 19650's "Suitable for Coordination" milestone - an early, lighter
+# check (no sign-off tier at all) that a document's basic coordination
+# (clash-free, correctly positioned/referenced) is in order before it
+# goes on to the heavier Simple/Formal Review milestones below. Pre-dates
+# this session's change-management work entirely.
 seed_workflow(
   code: "coordination_check",
   name: "Coordination Check",
   stages: [
     { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
-      transitions: [{ to: :coordinated, name: "Submit for Coordination", code: "submit_for_coordination" }] },
+      transitions: [{ to: :coordinated, name: "Submit", code: "submit_for_coordination" }] },
     { key: :coordinated, name: "Coordinated", code: "coordinated", position: 1 }
   ]
 )
@@ -103,15 +108,53 @@ seed_workflow(
   name: "Formal Approval",
   stages: [
     { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
-      transitions: [{ to: :checking, name: "Submit for Checking", code: "submit_for_checking" }] },
+      transitions: [{ to: :checking, name: "Submit", code: "submit_for_checking" }] },
     { key: :checking, name: "Checking", code: "checking", position: 1, required_role: "checker",
       transitions: [
-        { to: :lead_engineer_approval, name: "Approve", code: "approve" },
-        { to: :draft, name: "Reject", code: "reject", comment_required: true }
+        { to: :lead_engineer_approval, name: "Check", code: "check" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
       ] },
     { key: :lead_engineer_approval, name: "Lead Engineer Approval", code: "lead_engineer_approval", position: 2, required_role: "approver",
-      transitions: [{ to: :stage_approved, name: "Approve", code: "approve" }] },
+      transitions: [
+        { to: :stage_approved, name: "Approve", code: "approve" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
+      ] },
     { key: :stage_approved, name: "Stage Approved", code: "stage_approved", position: 3 }
+  ]
+)
+
+# Same Draft/Checking/Approval chain as formal_approval - a separate,
+# standalone workflow (not an edit of formal_approval in place), adding
+# one more sign-off tier, :client, after the lead engineer's own
+# Approval - see docs/ROLES_AND_PERMISSIONS.md's "Issue: Client Review"
+# graph, which this follows exactly. "Return" is a distinct code from
+# "reject" (reused by every other review stage's own backward
+# transition) precisely so its own translation doesn't mask this
+# workflow's literal "Return" name - see change_management.rb's
+# "reject_and_close"/"cancel_and_close" comments for the same masking
+# failure mode.
+seed_workflow(
+  code: "client_approval",
+  name: "Client Review",
+  stages: [
+    { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
+      transitions: [{ to: :checking, name: "Submit", code: "submit_for_checking" }] },
+    { key: :checking, name: "Checking", code: "checking", position: 1, required_role: "checker",
+      transitions: [
+        { to: :approval, name: "Check", code: "check" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
+      ] },
+    { key: :approval, name: "Approval", code: "approval", position: 2, required_role: "approver",
+      transitions: [
+        { to: :client_review, name: "Approve", code: "approve" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
+      ] },
+    { key: :client_review, name: "Client Review", code: "client_review", position: 3, required_role: "client",
+      transitions: [
+        { to: :issued, name: "Approve", code: "approve" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
+      ] },
+    { key: :issued, name: "Issued", code: "issued", position: 4 }
   ]
 )
 
@@ -120,14 +163,17 @@ seed_workflow(
   name: "Construction Issue",
   stages: [
     { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
-      transitions: [{ to: :checking, name: "Submit for Checking", code: "submit_for_checking" }] },
+      transitions: [{ to: :checking, name: "Submit", code: "submit_for_checking" }] },
     { key: :checking, name: "Checking", code: "checking", position: 1, required_role: "checker",
       transitions: [
-        { to: :lead_engineer_approval, name: "Approve", code: "approve" },
-        { to: :draft, name: "Reject", code: "reject", comment_required: true }
+        { to: :lead_engineer_approval, name: "Check", code: "check" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
       ] },
     { key: :lead_engineer_approval, name: "Lead Engineer Approval", code: "lead_engineer_approval", position: 2, required_role: "approver",
-      transitions: [{ to: :issued_for_construction, name: "Approve", code: "approve" }] },
+      transitions: [
+        { to: :issued_for_construction, name: "Approve", code: "approve" },
+        { to: :draft, name: "Return", code: "return", comment_required: true }
+      ] },
     { key: :issued_for_construction, name: "Issued for Construction", code: "issued_for_construction", position: 3 }
   ]
 )
@@ -137,7 +183,7 @@ seed_workflow(
   name: "As-Built Capture",
   stages: [
     { key: :draft, name: "Draft", code: "draft", position: 0, initial: true, required_role: "designer",
-      transitions: [{ to: :verified, name: "Submit for Verification", code: "submit_for_verification" }] },
+      transitions: [{ to: :verified, name: "Submit", code: "submit_for_verification" }] },
     { key: :verified, name: "Verified", code: "verified", position: 1, required_role: "checker" }
   ]
 )
@@ -149,6 +195,14 @@ seed_compliance_strategy(
   name: "Simple Review",
   steps: [
     { name: "Issued for Review", code: "issued_for_review", workflow_code: "simple_review" }
+  ]
+)
+
+seed_compliance_strategy(
+  code: "client_approval",
+  name: "Client Review",
+  steps: [
+    { name: "Client Review", code: "client_review", workflow_code: "client_approval" }
   ]
 )
 

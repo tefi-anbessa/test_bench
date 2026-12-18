@@ -66,7 +66,7 @@ module ChangeManagement
         # the form partial's own comment), always prefilled and readonly.
         @disciplines = policy_scope(Discipline)
         @workflows = Proposal.workflow_candidates(current_project)
-        @documents = policy_scope(Document)
+        @documents = policy_scope(Document).order(:doc_number)
       end
 
       # Honors the request_id query param a "Convert to Proposal" link

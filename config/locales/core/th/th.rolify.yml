@@ -1,0 +1,44 @@
+th:
+  rolify:
+    names:
+      app_owner: "Owner"
+      admin: "Administrator"
+      project_manager: "Project Manager"
+      project_admin: "Project Administrator"
+      team_member: "Team Member"
+      designer: "Designer"
+      checker: "Checker"
+      approver: "Approver"
+      custodian: "Custodian"
+      data_controller: "Data Controller"
+      client: "Client"
+    descriptions:
+      app_owner: "Owner"
+      admin: "Administrator"
+      team_member: "Can view and contribute to the project"
+      designer: "Content control on discipline resources"
+      checker: "Checking of discipline workflow"
+      approver: "Approval of discipline workflow"
+      custodian: "Content control on discipline catalog resources"
+      data_controller: "Control of catalog/reference data across disciplines or projects"
+    groups:
+      global: "Global Roles"
+      functional: "Functional Roles"
+      resource: "%{resource} Roles"
+    role_types:
+      global: "Global"
+      resource_wide: "Resource-wide"
+      resource_instance: "Resource instance"
+    # Roles controller flash messages
+    flash:
+      granted: "%{role_type} role was granted"
+      revoked: "%{role_type} role was revoked"
+      failed_to_grant: "%{role_type} role could not be granted"
+      failed_to_revoke: "%{role_type} role could not be revoked"
+      resource_not_found: "Resource not found"
+      resource_not_valid: "%{resource} is not valid for role assignment"
+      role_not_found: "Role not found"
+      user_id_blank: "User must be selected"
+      user_not_found: "User not found"
+      name_blank: "Role must be selected"
+      name_invalid: "%{name} is not a valid role for %{resource}"

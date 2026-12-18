@@ -60,7 +60,7 @@ module ChangeManagement
         # (see the form partial's own comment), always prefilled and
         # readonly.
         @workflows = Order.workflow_candidates(current_project)
-        @documents = policy_scope(Document)
+        @documents = policy_scope(Document).order(:doc_number)
       end
 
       # Honors the proposal_id query param a "Convert to Order" link
