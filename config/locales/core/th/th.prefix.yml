@@ -1,5 +1,6 @@
 th:
   prefix_schema:
+    non_conforming: "คำนำหน้าไม่สอดคล้องกับสคีมา %{schema}"
     key:
       custom: "กำหนดเอง"
       default: "ค่าเริ่มต้น"
@@ -7,7 +8,8 @@ th:
       dim1: "1 มิติ"
       dim2: "2 มิติ"
       alternate_inst: "ISA-5.1 ทางเลือก"
-    type:
+    type: "ประเภทสคีมา"
+    types:
       default: "ค่าเริ่มต้น"
       isa51: "ISA-5.1"
       dim1: "1 มิติ"
@@ -22,81 +24,108 @@ th:
     schema_help: "TODO: ความช่วยเหลือสำหรับตัวแก้ไขสคีมา"
   prefix:
     isa51:
+      measured_variable: "ตัวแปรที่วัด"
       measured_variables:
-        'A': 'Analysis'
-        'B': 'Burner, combustion'
-        'C': 'User''s choice'
-        'D': 'User''s choice'
-        'E': 'Voltage'
-        'F': 'Flow rate'
-        'G': 'User''s choice'
-        'H': 'Hand'
-        'I': 'Current (electrical)'
-        'J': 'Power'
-        'K': 'Time, time schedule'
-        'L': 'Level'
-        'M': 'User''s choice'
-        'N': 'User''s choice'
-        'O': 'User''s choice'
-        'P': 'Pressure, vacuum'
-        'Q': 'Quantity'
-        'R': 'Radiation'
-        'S': 'Speed, frequency'
-        'T': 'Temperature'
-        'U': 'Multivariable'
-        'V': 'Vibration, mechanical analyses'
-        'W': 'Weight, force'
-        'X': 'Unclassified'
-        'Y': 'Event, state or presence'
-        'Z': 'Position, dimension'
+        'A': 'การวิเคราะห์'
+        'B': 'หัวเผา, การเผาไหม้'
+        'C': 'กำหนดโดยผู้ใช้'
+        'D': 'กำหนดโดยผู้ใช้'
+        'E': 'แรงดันไฟฟ้า'
+        'F': 'อัตราการไหล'
+        'G': 'กำหนดโดยผู้ใช้'
+        'H': 'ควบคุมด้วยมือ (Hand)'
+        'I': 'กระแสไฟฟ้า'
+        'J': 'กำลังไฟฟ้า'
+        'K': 'เวลา, ตารางเวลา'
+        'L': 'ระดับ'
+        'M': 'กำหนดโดยผู้ใช้'
+        'N': 'กำหนดโดยผู้ใช้'
+        'O': 'กำหนดโดยผู้ใช้'
+        'P': 'ความดัน, สุญญากาศ'
+        'Q': 'ปริมาณ'
+        'R': 'รังสี'
+        'S': 'ความเร็ว, ความถี่'
+        'T': 'อุณหภูมิ'
+        'U': 'หลายตัวแปร'
+        'V': 'การสั่นสะเทือน, การวิเคราะห์ทางกล'
+        'W': 'น้ำหนัก, แรง'
+        'X': 'ไม่จัดประเภท'
+        'Y': 'เหตุการณ์, สถานะ หรือการมีอยู่'
+        'Z': 'ตำแหน่ง, ขนาด'
+      modifier: "ตัวดัดแปลง"
       modifiers:
-        'D': 'Differential'
-        'F': 'Ration (fraction)'
-        'J': 'Scan'
-        'K': 'Time rate of change'
-        'M': 'Momentary'
-        'Q': 'Integrate, totalizer'
-        'S': 'Safety'
-        'X': 'X-axis'
-        'Y': 'Y-axis'
-        'Z': 'Z-axis'
+        'D': 'ผลต่าง (Differential)'
+        'F': 'อัตราส่วน (เศษส่วน)'
+        'J': 'การสแกน (Scan)'
+        'K': 'อัตราการเปลี่ยนแปลงตามเวลา'
+        'M': 'ชั่วขณะ (Momentary)'
+        'Q': 'การอินทิเกรต, ตัวรวมยอด (Totalizer)'
+        'S': 'ความปลอดภัย'
+        'X': 'แกน X'
+        'Y': 'แกน Y'
+        'Z': 'แกน Z'
+      function: "ฟังก์ชัน"
+      readout_function: "ฟังก์ชันแสดงผล"
       readout_functions:
-        'A': 'Alarm'
-        'B': 'User''s choice'
-        'E': 'Sensor (primary element)'
-        'G': 'Glass, viewing device'
-        'I': 'Indication'
-        'L': 'Light'
-        'N': 'User''s choice'
-        'O': 'Orifice, restriction'
-        'P': 'Point (test connection)'
-        'R': 'Record'
-        'U': 'Multifunction'
-        'W': 'Well'
-        'X': 'Unclassified'
+        'A': 'สัญญาณเตือน (Alarm)'
+        'B': 'กำหนดโดยผู้ใช้'
+        'E': 'เซนเซอร์ (องค์ประกอบปฐมภูมิ)'
+        'G': 'กระจก, อุปกรณ์มองดู'
+        'I': 'การแสดงผล (Indication)'
+        'L': 'ไฟแสดงผล (Light)'
+        'N': 'กำหนดโดยผู้ใช้'
+        'O': 'ออริฟิซ, ตัวจำกัดการไหล'
+        'P': 'จุดทดสอบ (Test Connection)'
+        'R': 'การบันทึก (Record)'
+        'U': 'หลายฟังก์ชัน'
+        'W': 'ปลอกวัด (Well)'
+        'X': 'ไม่จัดประเภท'
+      output_function: "ฟังก์ชันเอาต์พุต"
       output_functions:
-        'B': 'User''s choice'
-        'C': 'Control'
-        'K': 'Control Station'
-        'N': 'User''s choice'
-        'S': 'Switch'
-        'T': 'Transmit'
-        'U': 'Multifunction'
-        'V': 'Valve, damper, louver'
-        'X': 'Unclassified'
-        'Y': 'Relay, compute, convert'
-        'Z': 'Driver, actuator'
+        'B': 'กำหนดโดยผู้ใช้'
+        'C': 'การควบคุม'
+        'K': 'สถานีควบคุม'
+        'N': 'กำหนดโดยผู้ใช้'
+        'S': 'สวิตช์'
+        'T': 'การส่งสัญญาณ (Transmit)'
+        'U': 'หลายฟังก์ชัน'
+        'V': 'วาล์ว, แดมเปอร์, บานเกล็ด'
+        'X': 'ไม่จัดประเภท'
+        'Y': 'รีเลย์, คำนวณ, แปลงสัญญาณ'
+        'Z': 'ตัวขับ, แอคชูเอเตอร์'
+      modifier_function: "ฟังก์ชันตัวดัดแปลง"
       modifier_functions:
-        'B': 'User''s choice'
-        'H': 'High'
-        'HH': 'High high'
-        'L': 'Low'
-        'LL': 'Low low'
-        'M': 'Middle, intermediate'
-        'N': 'User''s choice'
-        'U': 'Multifunction'
-        'X': 'Unclassified'
+        'B': 'กำหนดโดยผู้ใช้'
+        'H': 'สูง'
+        'HH': 'สูงมาก'
+        'L': 'ต่ำ'
+        'LL': 'ต่ำมาก'
+        'M': 'ปานกลาง'
+        'N': 'กำหนดโดยผู้ใช้'
+        'U': 'หลายฟังก์ชัน'
+        'X': 'ไม่จัดประเภท'
     dim1:
+      prefix: "การเลือกคำนำหน้า"
+      prefixes:
+        'A': 'แพ็กเกจ'
+        'B': 'อาคาร'
+        'EC': 'สายไฟฟ้า'
+        "EL": "วงจรไฟแสงสว่าง"
+        "EM": "มอเตอร์"
+        "ES": "วงจรเต้ารับ"
+        "EX": "ตู้สวิตช์บอร์ด"
     dim2:
-      1:
-      2:
+      part1: "ส่วนแรก"
+      part1s:
+        'X': 'สวิตช์'
+        'J': 'จุดต่อ'
+        'P': 'กำลังไฟฟ้า'
+        'C': 'การควบคุม'
+      part2: "ส่วนที่สอง"
+      part2s:
+        'B': 'กล่อง'
+        'C': 'สายเคเบิล'
+        'M': 'มอเตอร์'
+        'G': 'เครื่องกำเนิดไฟฟ้า'
+    default:
+      prefix: "คำนำหน้าแบบอิสระ"

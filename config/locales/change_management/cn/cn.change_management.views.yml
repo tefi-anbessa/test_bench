@@ -3,40 +3,40 @@ cn:
   change_management:
     orders:
       index:
-        title:            "Orders"
-        header:           "Orders Schedule for %{scope_text}"
+        title:            "变更单"
+        header:           "%{scope_text} 的变更单清单"
       edit:
-        title:            "Edit Order"
-        header:           "Edit Order: %{label}"
+        title:            "编辑变更单"
+        header:           "编辑变更单：%{label}"
       new:
-        title:            "New Order"
-        header:           "New Order in %{scope_text}"
+        title:            "新建变更单"
+        header:           "在 %{scope_text} 中新建变更单"
       show:
-        title:            "Order"
-        header:           "Order: %{label}"
+        title:            "变更单"
+        header:           "变更单：%{label}"
     proposals:
       index:
-        title:            "Proposals"
-        header:           "Proposals Schedule for %{scope_text}"
+        title:            "变更提案"
+        header:           "%{scope_text} 的变更提案清单"
       edit:
-        title:            "Edit Proposal"
-        header:           "Edit Proposal: %{label}"
+        title:            "编辑变更提案"
+        header:           "编辑变更提案：%{label}"
       new:
-        title:            "New Proposal"
-        header:           "New Proposal in %{scope_text}"
+        title:            "新建变更提案"
+        header:           "在 %{scope_text} 中新建变更提案"
       show:
-        title:            "Proposal"
-        header:           "Proposal: %{label}"
+        title:            "变更提案"
+        header:           "变更提案：%{label}"
     requests:
       index:
-        title:            "Change Requests"
-        header:           "Change Requests for %{project}"
+        title:            "变更申请"
+        header:           "%{project} 的变更申请"
       edit:
-        title:            "Edit Change Request"
-        header:           "Edit Change Request: %{label}"
+        title:            "编辑变更申请"
+        header:           "编辑变更申请：%{label}"
       new:
-        title:            "New Change Request"
-        header:           "New Change Request"
+        title:            "新建变更申请"
+        header:           "新建变更申请"
       show:
-        title:            "Change Request"
-        header:           "Change Request: %{label}"
+        title:            "变更申请"
+        header:           "变更申请：%{label}"

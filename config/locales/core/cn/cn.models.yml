@@ -2,431 +2,432 @@ cn:
   activerecord:
     models:
       location:
-        one: Location
-        other: Locations
+        one: 位置
+        other: 位置
       document:
-        one: Document
-        other: Documents
+        one: 文档
+        other: 文档
       swatch:
-        one: Swatch
-        other: Swatches
-      resource: Resource
+        one: 色板
+        other: 色板
+      resource: 资源
       user:
-        one: User
-        other: Users
+        one: 用户
+        other: 用户
       project:
-        one: Project
-        other: Projects
+        one: 项目
+        other: 项目
       discipline:
-        one: Discipline
-        other: Disciplines
+        one: 专业
+        other: 专业
       tag:
-        one: Tag
-        other: Tags
+        one: 位号
+        other: 位号
       cable:
-        one: Cable
-        other: Cables
+        one: 电缆
+        other: 电缆
       cable_type:
-        one: Cable Type
-        other: Cable Types
+        one: 电缆类型
+        other: 电缆类型
       doc_type:
-        one: Document Type
-        other: Document Types
+        one: 文档类型
+        other: 文档类型
       issue:
-        one: Issue
-        other: Issues
+        one: 签发
+        other: 签发
       source_format:
-        one: Source Format
-        other: Source Formats
+        one: 源文件格式
+        other: 源文件格式
       workflow:
-        one: Workflow
-        other: Workflows
+        one: 工作流
+        other: 工作流
       workflows/stage:
-        one: Stage
-        other: Stages
+        one: 阶段
+        other: 阶段
       workflows/transition:
-        one: Transition
-        other: Transitions
+        one: 流转
+        other: 流转
       workflows/transition_event:
-        one: Transition Event
-        other: Transition Events
+        one: 流转事件
+        other: 流转事件
       compliance_strategy:
-        one: Compliance Strategy
-        other: Compliance Strategies
+        one: 合规策略
+        other: 合规策略
       compliance_strategies/step:
-        one: Milestone
-        other: Milestones
-      role: Role
+        one: 里程碑
+        other: 里程碑
+      role: 角色
     attributes:
       enums:
         pressure_unit:
-          bar: Bar
-          psi: Psi
-          kpa: Kpa
-          kgf_cm2: Kgf cm2
-          in_hg: In hg
-          other: Other
+          bar: bar
+          psi: psi
+          kpa: kPa
+          kgf_cm2: kgf cm2
+          in_hg: in Hg
+          other: 其他
         measurement_type:
-          positive_pressure: Positive pressure
-          vacuum: Vacuum
-          absolute: Absolute
-          differential: Differential
+          positive_pressure: 正压
+          vacuum: 真空
+          absolute: 绝压
+          differential: 差压
         fluid_phase:
-          gas: Gas
-          liquid: Liquid
-          other: Other
+          gas: 气体
+          liquid: 液体
+          other: 其他
         process_fluid:
-          air: Air
-          water: Water
-          oil: Oil
-          steam: Steam
-          other: Other
+          air: 空气
+          water: 水
+          oil: 油
+          steam: 蒸汽
+          other: 其他
         accuracy_class:
-          grade_1_0: Grade 1 0
-          grade_1_6: Grade 1 6
-          grade_2_5: Grade 2 5
-          other: Other
+          grade_1_0: 1.0级
+          grade_1_6: 1.6级
+          grade_2_5: 2.5级
+          other: 其他
         connection_type:
-          npt: Npt
-          bsp: Bsp
-          flanged: Flanged
-          other: Other
+          npt: NPT
+          bsp: BSP
+          flanged: 法兰连接
+          other: 其他
         connection_size:
-          in_1_4: In 1 4
-          in_1_2: In 1 2
-          in_3_4: In 3 4
-          other: Other
+          in_1_4: "1/4\""
+          in_1_2: "1/2\""
+          in_3_4: "3/4\""
+          other: 其他
         case_material:
-          stainless_steel: Stainless steel
-          carbon_steel: Carbon steel
-          aluminium: Aluminium
-          phenolic: Phenolic
-          other: Other
+          stainless_steel: 不锈钢
+          carbon_steel: 碳钢
+          aluminium: 铝
+          phenolic: 酚醛树脂
+          other: 其他
         wetted_material:
-          ss316: Ss316
-          brass: Brass
-          monel: Monel
-          other: Other
+          ss316: SS316
+          brass: 黄铜
+          monel: 蒙乃尔合金
+          other: 其他
         movement_type:
-          bourdon_tube: Bourdon tube
-          diaphragm: Diaphragm
-          bellows: Bellows
-          other: Other
+          bourdon_tube: 波登管
+          diaphragm: 隔膜
+          bellows: 波纹管
+          other: 其他
         dial_size:
-          mm63: Mm63
-          mm100: Mm100
-          mm150: Mm150
-          other: Other
+          mm63: 63mm
+          mm100: 100mm
+          mm150: 150mm
+          other: 其他
         fill_fluid:
-          none: None
-          glycerine: Glycerine
-          silicone: Silicone
-          other: Other
+          none: 无
+          glycerine: 甘油
+          silicone: 硅油
+          other: 其他
         signal:
-          ma_4_20: Ma 4 20
-          voltage_1_5: Voltage 1 5
-          voltage_0_10: Voltage 0 10
-          other: Other
+          ma_4_20: 4-20mA
+          voltage_1_5: 1-5V
+          voltage_0_10: 0-10V
+          other: 其他
         communication:
           hart: Hart
           profibus: Profibus
-          foundation_fieldbus: Foundation fieldbus
-          other: Other
+          foundation_fieldbus: Foundation Fieldbus
+          other: 其他
       location:
-        name: Name
-        description: Description
-        exposure: Exposure
+        name: 名称
+        description: 描述
+        exposure: 暴露环境
         exposures:
-          other: Other
-          controlled_atmosphere: Controlled atmosphere
-          indoor: Indoor
-          outdoor_sheltered: Outdoor sheltered
-          outdoor_exposed: Outdoor exposed
-        exposure_notes: Exposure notes
-        corrosivity: Corrosivity
+          other: 其他
+          controlled_atmosphere: 受控环境
+          indoor: 室内
+          outdoor_sheltered: 室外有遮蔽
+          outdoor_exposed: 室外暴露
+        exposure_notes: 暴露环境备注
+        corrosivity: 腐蚀等级
         corrosivities:
-          other: Other
-          c1: C1
-          c2: C2
-          c3: C3
-          c4: C4
-          c5: C5
-          cx: Cx
-        corrosivity_notes: Corrosivity notes
-        parent: Parent
+          other: 其他
+          c1: C1 - 极低
+          c2: C2 - 低
+          c3: C3 - 中等
+          c4: C4 - 高
+          c5: C5 - 极高
+          cx: CX - 极端
+        corrosivity_notes: 腐蚀等级备注
+        parent: 上级
       document:
-        doc_type_id: Document Type
-        doc_type: Document Type
-        serial: Serial
-        doc_number: Document Number
-        title: Title
-        notes: Notes
+        doc_type_id: 文档类型
+        doc_type: 文档类型
+        serial: 序号
+        doc_number: 文档编号
+        title: 标题
+        notes: 备注
       swatch:
-        name: Name
-        bg: Bg
-        text: Text
-        form_bg: Form bg
-        form_field: Form field
-        card_bg: Card bg
-        card_header_bg: Card header bg
-        card_border: Card border
-        badge_bg: Badge bg
-        badge_text: Badge text
-        link_text: Link text
-        link_hover: Link hover
+        name: 名称
+        bg: 背景
+        text: 文字
+        form_bg: 表单背景
+        form_field: 表单字段
+        card_bg: 卡片背景
+        card_header_bg: 卡片标题背景
+        card_border: 卡片边框
+        badge_bg: 徽章背景
+        badge_text: 徽章文字
+        link_text: 链接文字
+        link_hover: 链接悬停
       resource:
         id: ID
       user:
-        name: User
-        email: Email
-        password: Password
-        password_confirmation: Confirm password
-        avatar: Avatar
-        job_title: Job title
-        time_zone: Time zone
-        preferred_locale: Preferred locale
+        name: 用户
+        email: 电子邮件
+        password: 密码
+        password_confirmation: 确认密码
+        avatar: 头像
+        job_title: 职位
+        time_zone: 时区
+        preferred_locale: 首选语言
       project:
-        swatch_id: Swatch
-        code: Code
-        title: Title
-        description: Description
+        swatch_id: 色板
+        code: 代码
+        title: 标题
+        description: 描述
       discipline:
-        project_id: Project
-        swatch_id: Swatch
-        name: Name
-        code: Code
-        sort_order: Sort Order
-        prefix_schema: Prefix Schema
+        project_id: 项目
+        swatch_id: 色板
+        name: 名称
+        code: 代码
+        sort_order: 排序
+        prefix_schema: 前缀方案
         default_prefix_schema_name: user_defined
         prefix_schema_keys:
-          name: Name
-          type: Type
-          schema: Schema
-        module_name: Module Name
-        notes: Notes
-        copy_from_standard: Copy from Standard
+          name: 名称
+          type: 类型
+          schema: 方案
+        module_name: 模块名称
+        notes: 备注
+        copy_from_standard: 从标准复制
       doc_type:
-        code: Code
-        name: Type
-        description: Description
-        compliance_strategy_id: Compliance Strategy
-        compliance_strategy: Compliance Strategy
-        storage_type: "Storage type"
+        code: 代码
+        name: 类型
+        description: 描述
+        compliance_strategy_id: 合规策略
+        compliance_strategy: 合规策略
+        storage_type: "存储类型"
         storage_types:
-          data_snapshot: "Data snapshot"
-          file: "File"
+          data_snapshot: "数据快照"
+          file: "文件"
       data_snapshot_source:
-        content_model: "Content"
+        content_model: "内容"
       issue:
-        source_format_id: Source Format
-        compliance_strategy_step_id: Milestone
-        workflow_id: Workflow override
-        revision_code: Revision Code
-        reason: Reason for Issue
-        file: File
-        created_at: Created at
-        change_order_id: Change Order
-        change_order: Change Order
+        source_format_id: 源文件格式
+        compliance_strategy_step_id: 里程碑
+        workflow_id: 工作流覆盖
+        revision_code: 版本代码
+        reason: 签发原因
+        file: 文件
+        created_at: 创建时间
+        change_order_id: 变更单
+        change_order: 变更单
       source_format:
-        vendor: Vendor
-        title: Software Title
-        file_extension: File extension
-        revision: Revision
-        notes: Notes
+        vendor: 供应商
+        title: 软件名称
+        file_extension: 文件扩展名
+        revision: 版本
+        notes: 备注
       workflow:
-        name: Name
-        code: Code
-        project_id: Project
-        cloned_from_id: Cloned from
-        variant_reason: Reason for this variant
+        name: 名称
+        code: 代码
+        project_id: 项目
+        cloned_from_id: 克隆自
+        variant_reason: 此变体的原因
       workflows/stage:
-        name: Name
-        position: Position
-        initial: Initial Stage
-        required_role: Required Role
-        required_role_scope: Required Role Scope
-        discipline_code: Discipline
+        name: 名称
+        position: 位置
+        initial: 初始阶段
+        required_role: 所需角色
+        required_role_scope: 所需角色范围
+        discipline_code: 专业
       workflows/transition:
-        name: Name
-        comment_required: Comment Required
-        from_stage_id: From Stage
-        to_stage_id: To Stage
+        name: 名称
+        comment_required: 需要备注
+        from_stage_id: 来源阶段
+        to_stage_id: 目标阶段
       compliance_strategy:
-        name: Name
-        code: Code
+        name: 名称
+        code: 代码
       compliance_strategies/step:
-        name: Name
-        position: Position
-        workflow_id: Workflow
+        name: 名称
+        position: 位置
+        workflow_id: 工作流
       tag:
-        discipline_id: Discipline
-        prefix: Prefix
+        discipline_id: 专业
+        prefix: 前缀
         prefix_parts:
-          measured_variable: Measured Variable
-          modifier: Modifier
-          function: Function
-          readout_function: Readout Function
-          output_function: Output Function
-          modifier_function: Modifier Function
-          part1: Part 1
-          part2: Part 2
-        serial: Loop
-        suffix: Suffix
-        service: Service
-        stage: Stage
-        notes: Notes
-        full_tag: Tag
-        loop_id: Loop ID
-        tagable_id: Tag Type
-        tagable_type: Tag Type
-        parent: Parent
-        children: Children
-        location: Location
+          measured_variable: 被测变量
+          modifier: 修饰符
+          function: 功能
+          readout_function: 读出功能
+          output_function: 输出功能
+          modifier_function: 修饰功能
+          part1: 第一部分
+          part2: 第二部分
+        serial: 回路
+        suffix: 后缀
+        service: 用途
+        stage: 阶段
+        notes: 备注
+        full_tag: 位号
+        loop_id: 回路编号
+        tagable_id: 位号类型
+        tagable_type: 位号类型
+        parent: 上级
+        children: 下级
+        loop_elements: 回路元件
+        location: 位置
       cable:
-        tag_id: Tag
-        from: From
-        from_type: From type
-        from_id: From selection
-        to: To
-        to_type: To type
-        to_id: To selection
-        cable_type: Cable Type
-        cable_type_id: Cable Type
-        route_length: Route Length
-        vertical_allowance: Vertical Allowance
-        termination_allowance: Termination Allowance
-        start_mark: Installed Start Mark
-        end_mark: Installed End Mark
-        notes: Notes
+        tag_id: 位号
+        from: 起点
+        from_type: 起点类型
+        from_id: 起点选择
+        to: 终点
+        to_type: 终点类型
+        to_id: 终点选择
+        cable_type: 电缆类型
+        cable_type_id: 电缆类型
+        route_length: 走线长度
+        vertical_allowance: 垂直余量
+        termination_allowance: 端接余量
+        start_mark: 起始端标记
+        end_mark: 终端标记
+        notes: 备注
       cable_type:
         id: ID
-        code: Code
-        spec_summary: Spec Summary
-        primary_role: Primary Role
+        code: 代码
+        spec_summary: 规格摘要
+        primary_role: 主要用途
         primary_roles:
-          power_distribution: Power Distribution
-          electrical_control: Electrical Control
-          analog_signal: Analog Signal
-          digital_signal: Digital Signal
-          communication: Communication
-          thermocouple: Thermocouple
-          other: Other
-        conductor_material: Conductor Material
-        groups: Conductor Groups
-        construction: Construction
+          power_distribution: 配电
+          electrical_control: 电气控制
+          analog_signal: 模拟信号
+          digital_signal: 数字信号
+          communication: 通讯
+          thermocouple: 热电偶
+          other: 其他
+        conductor_material: 导体材料
+        groups: 导体组数
+        construction: 结构
         constructions:
-          core: Core
-          pair: Pair
-          triple: Triple
+          core: 芯线
+          pair: 双绞线对
+          triple: 三芯组
         csa: CSA
         csa_units: mm²
-        insulation: Insulation
-        bedding: Bedding
-        armour: Armour
-        sheath: Sheath
-        bedding_od: Bedding OD
-        overall_od: Overall OD
+        insulation: 绝缘层
+        bedding: 衬垫层
+        armour: 铠装
+        sheath: 护套
+        bedding_od: 衬垫外径
+        overall_od: 总外径
         od_units: mm
-        temperature_rating: Temperature Rating
-        voltage_rating: Voltage Rating
-        fire_protection: Fire Protection
+        temperature_rating: 温度等级
+        voltage_rating: 电压等级
+        fire_protection: 防火等级
         fire_protections:
-          standard: Standard
-          flame_retardant: Flame Retardant
-          low_smoke_zero_halogen: Low Smoke Zero Halogen (LSZH)
-          fire_resistant: Fire Resistant
-        environment_protection: Environment Protection
-        applicable_standard: Applicable Standard(s)
-        detail: Discipline-specific Details
-        notes: Notes
+          standard: 标准
+          flame_retardant: 阻燃
+          low_smoke_zero_halogen: 低烟无卤（LSZH）
+          fire_resistant: 耐火
+        environment_protection: 环境防护
+        applicable_standard: 适用标准
+        detail: 专业特定详情
+        notes: 备注
       role:
-        name: Name
-        resource_type: Resource
-        resource_id: Instance
+        name: 名称
+        resource_type: 资源
+        resource_id: 实例
     help:
       project:
-        code: 2 uppercase characters
-        title: Maximum 50 characters
+        code: 两个大写字母
+        title: 最多50个字符
       tag:
-        prefix: Build prefix using discipline specific schema
-        serial: Loop should be 4 digits
-        suffix: Suffix should be typically one character, blank if not required
-        service: Service description (40 characters maximum)
-        location: Physical location of design element
-        stage: Construction stage or phase (0 to 10)
-        notes: Record useful tag related design information here
+        prefix: 使用专业特定方案构建前缀
+        serial: 回路应为4位数字
+        suffix: 后缀通常为一个字符，如不需要可留空
+        service: 用途说明（最多40个字符）
+        location: 设计元素的物理位置
+        stage: 施工阶段或工序（0至10）
+        notes: 在此记录与位号相关的有用设计信息
       cable:
-        route_length: Route length of cable run, plan view
-        vertical_allowance: Cable length to be added to plan view, e.g. for riser to switchboard. If routes are 3D modeled, set to zero.
-        termination_allowance: Allowance for cable routing inside boxes
-        notes: Record useful cable related design references here
+        route_length: 电缆走线的平面图长度
+        vertical_allowance: 需在平面图长度基础上增加的电缆长度，例如竖井至配电柜的部分。如果走线已采用3D建模，则设为零。
+        termination_allowance: 箱内电缆走线余量
+        notes: 在此记录与电缆相关的有用设计参考信息
       cable_type:
-        environment_protection: Include applicable standards required for environment protection such as water penetration, oil resistance, termite resistance, UV resistance, etc.
-        applicable_standard: Reference any applicable cable standards (e.g. Cat6, IEC 60332)
+        environment_protection: 列出环境防护所需的适用标准，例如防水、耐油、防白蚁、耐紫外线等
+        applicable_standard: 参考任何适用的电缆标准（例如Cat6、IEC 60332）
       discipline:
-        name: Descriptive name, maximum 50 characters
-        code: Unique code, maximum 5 characters
-        prefix_schema: Select a standard schema or define a custom schema. Custom schema must have a unique name, set to project code + discipline code
-        module_name: 'ignore: not implemented'
-        notes: Additional information
-        required_role: Role required to work with elements in this discipline
+        name: 描述性名称，最多50个字符
+        code: 唯一代码，最多5个字符
+        prefix_schema: 选择标准方案或定义自定义方案。自定义方案必须具有唯一名称，默认设为项目代码加专业代码
+        module_name: 将该专业关联到应用程序中的一个模块
+        notes: 其他信息
+        required_role: 在此专业中处理元素所需的角色
     errors:
       custom:
-        invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
-        unique: "%{model} %{attribute} has already been taken, must be unique"
-        custom_required: "%{model} %{attribute} is required"
-        already_associated: "%{child} is already associated with another %{parent}"
-        record_invalid: Record is invalid
-        self_reference: cannot be itself
-        circular_reference: cannot create a circular reference
-        cross_scope_reference: must be in the same %{scope_name}
+        invalid_symbol: "%{model} 的 %{attribute} 必须是有效的符号（字母、数字、下划线，且须以字母或下划线开头）"
+        unique: "%{model} 的 %{attribute} 已被使用，必须唯一"
+        custom_required: "%{model} 的 %{attribute} 为必填项"
+        already_associated: "%{child} 已与另一个 %{parent} 关联"
+        record_invalid: 记录无效
+        self_reference: 不能是自身
+        circular_reference: 不能创建循环引用
+        cross_scope_reference: 必须在同一个 %{scope_name} 内
       models:
         tag:
           base:
-            taken: Tag %{tag} already exists
+            taken: 位号 %{tag} 已存在
           attributes:
             prefix:
-              only_letters: must contain only letters
+              only_letters: 只能包含字母
             tagable_type:
-              not_assigned: Not assigned
-              change_tagable: Cannot change tagable association once set
-              invalid: Invalid type %{tagable_type}
-              taken: This %{tagable_type} is already associated with another tag
-              discipline_mismatch: does not belong to this discipline
+              not_assigned: 未分配
+              change_tagable: 一旦设置后不能更改位号类型关联
+              invalid: 无效类型 %{tagable_type}
+              taken: 此 %{tagable_type} 已与另一个位号关联
+              discipline_mismatch: 不属于此专业
         role:
           attributes:
             name:
-              blank: Role must be selected
-              invalid: "%{name} is not a valid role for %{resource}"
+              blank: 必须选择角色
+              invalid: "%{name} 不是 %{resource} 的有效角色"
         cable:
           attributes:
             cable_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: 不属于此专业
         cable_type:
           attributes:
             detail:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: 不属于此专业
         document:
           attributes:
             doc_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: 不属于此专业
         doc_type:
           attributes:
             storage_type:
-              locked_after_start: cannot be changed once any issue of this doc type has started progressing
+              locked_after_start: 一旦此文档类型的任何签发开始流转后将无法更改
         data_snapshot_source:
           attributes:
             content_model:
-              locked_after_start: cannot be changed once any issue of this document has started progressing
+              locked_after_start: 一旦此文档的任何签发开始流转后将无法更改
         issue:
           attributes:
             workflow_id:
-              locked_after_start: cannot be changed once the issue has started progressing
+              locked_after_start: 一旦签发开始流转后将无法更改
       attributes:
         code:
-          invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
+          invalid_symbol: "%{model} 的 %{attribute} 必须是有效的符号（字母、数字、下划线，且须以字母或下划线开头）"
       jsonb_fields:
-        blank: "%{field} can't be blank"
-        invalid: "%{field} is invalid"
-        included: "%{field} must be included in the allowed list"
-        taken: "%{field} has already been taken"
+        blank: "%{field} 不能为空"
+        invalid: "%{field} 无效"
+        included: "%{field} 必须包含在允许的列表中"
+        taken: "%{field} 已被使用"

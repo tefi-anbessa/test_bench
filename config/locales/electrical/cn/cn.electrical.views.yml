@@ -2,98 +2,98 @@ cn:
   electrical:
     switchboards:
       index:
-        title:            "Switchboards"
-        header:           "Switchboards Schedule"
+        title:            "配电柜"
+        header:           "配电柜清单"
       edit:
-        title:            "Edit Switchboard"
-        header:           "Edit Switchboard %{label}"
+        title:            "编辑配电柜"
+        header:           "编辑配电柜 %{label}"
       new:
-        title:            "New Switchboard"
-        header:           "New Switchboard"
+        title:            "新建配电柜"
+        header:           "新建配电柜"
       show:
-        title:            "Switchboard"
-        header:           "Switchboard %{label}"
+        title:            "配电柜"
+        header:           "配电柜 %{label}"
 
     circuits:
       index:
-        title:            "Circuits"
-        header:           "Circuits Schedule"
+        title:            "回路"
+        header:           "回路清单"
       edit:
-        title:            "Edit Circuit"
-        header:           "Edit Circuit %{label}"
+        title:            "编辑回路"
+        header:           "编辑回路 %{label}"
       new:
-        title:            "New Circuit"
-        header:           "New Circuit for %{label}"
+        title:            "新建回路"
+        header:           "为 %{label} 新建回路"
       show:
-        title:            "Circuit"
-        header:           "Circuit %{label}"
+        title:            "回路"
+        header:           "回路 %{label}"
 
     motors:
       index:
-        title:            "Motors"
-        header:           "Motors Schedule"
+        title:            "电机"
+        header:           "电机清单"
       edit:
-        title:            "Edit Motor"
-        header:           "Edit Motor %{label}"
+        title:            "编辑电机"
+        header:           "编辑电机 %{label}"
       new:
-        title:            "New Motor"
-        header:           "New Motor"
+        title:            "新建电机"
+        header:           "新建电机"
       show:
-        title:            "Motor"
-        header:           "Motor %{label}"
+        title:            "电机"
+        header:           "电机 %{label}"
 
     socket_ccts:
       index:
-        title:            "Socket Circuits"
-        header:           "Socket Circuits Schedule"
+        title:            "插座回路"
+        header:           "插座回路清单"
       edit:
-        title:            "Edit Socket Circuit"
-        header:           "Edit Socket Circuit %{label}"
+        title:            "编辑插座回路"
+        header:           "编辑插座回路 %{label}"
       new:
-        title:            "New Socket Circuit"
-        header:           "New Socket Circuit"
+        title:            "新建插座回路"
+        header:           "新建插座回路"
       show:
-        title:            "Socket Circuit"
-        header:           "Socket Circuit %{label}"
+        title:            "插座回路"
+        header:           "插座回路 %{label}"
 
     light_ccts:
       index:
-        title:            "Light Circuits"
-        header:           "Light Circuits Schedule"
+        title:            "照明回路"
+        header:           "照明回路清单"
       edit:
-        title:            "Edit Light Circuit"
-        header:           "Edit Light Circuit %{label}"
+        title:            "编辑照明回路"
+        header:           "编辑照明回路 %{label}"
       new:
-        title:            "New Light Circuit"
-        header:           "New Light Circuit"
+        title:            "新建照明回路"
+        header:           "新建照明回路"
       show:
-        title:            "Light Circuit"
-        header:           "Light Circuit %{label}"
+        title:            "照明回路"
+        header:           "照明回路 %{label}"
 
     demands:
       index:
-        title:            "Load List"
-        header:           "Load List"
+        title:            "负荷清单"
+        header:           "负荷清单"
       edit:
-        title:            "Edit Load"
-        header:           "Edit Load for %{label}"
+        title:            "编辑负荷"
+        header:           "为 %{label} 编辑负荷"
       new:
-        title:            "New Load"
-        header:           "New Load for %{label}"
+        title:            "新建负荷"
+        header:           "为 %{label} 新建负荷"
       show:
-        title:            "Load"
-        header:           "Load: %{label}"
+        title:            "负荷"
+        header:           "负荷：%{label}"
 
     heaters:
       index:
-        title:            "Heaters"
-        header:           "Heaters Schedule"
+        title:            "加热器"
+        header:           "加热器清单"
       edit:
-        title:            "Edit Heater"
-        header:           "Edit Heater: %{label}"
+        title:            "编辑加热器"
+        header:           "编辑加热器：%{label}"
       new:
-        title:            "New Heater"
-        header:           "New Heater"
+        title:            "新建加热器"
+        header:           "新建加热器"
       show:
-        title:            "Heater"
-        header:           "Heater: %{label}"
+        title:            "加热器"
+        header:           "加热器：%{label}"

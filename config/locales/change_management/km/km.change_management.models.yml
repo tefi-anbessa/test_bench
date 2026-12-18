@@ -2,40 +2,40 @@ km:
   activerecord:
     models:
       change_management/order:
-        one: "Order"
-        other: "Orders"
+        one: "ការបញ្ជា"
+        other: "ការបញ្ជា"
       change_management/proposal:
-        one: "Proposal"
-        other: "Proposals"
+        one: "សំណើផែនការ"
+        other: "សំណើផែនការ"
       change_management/request:
-        one: Change Request
-        other: Change Requests
+        one: សំណើផ្លាស់ប្តូរ
+        other: សំណើផ្លាស់ប្តូរ
     attributes:
       change_management/order:
-        proposal_id: "Proposal"
-        workflow_id: "Workflow"
-        description: "Description"
-        documents: "Affected Documents"
+        proposal_id: "សំណើផែនការ"
+        workflow_id: "លំហូរការងារ"
+        description: "ការពិពណ៌នា"
+        documents: "ឯកសារដែលរងឥទ្ធិពល"
       change_management/proposal:
-        request_id: "Request"
-        discipline_id: "Discipline"
-        workflow_id: "Workflow"
-        description: "Description"
-        cost_benefit_analysis: "Cost benefit analysis"
-        risk_assessment: "Risk assessment"
-        engineering_design: "Engineering design"
-        documents: "Affected Documents"
+        request_id: "សំណើ"
+        discipline_id: "ជំនាញ"
+        workflow_id: "លំហូរការងារ"
+        description: "ការពិពណ៌នា"
+        cost_benefit_analysis: "ការវិភាគចំណាយ-ផលប្រយោជន៍"
+        risk_assessment: "ការវាយតម្លៃហានិភ័យ"
+        engineering_design: "ការរចនាវិស្វកម្ម"
+        documents: "ឯកសារដែលរងឥទ្ធិពល"
       change_management/request:
-        project_id: "Project"
-        serial: "Number"
-        title: "Title"
-        reason: "Reason"
-        summary: "Summary"
-        duration: "Duration"
+        project_id: "គម្រោង"
+        serial: "លេខរៀង"
+        title: "ចំណងជើង"
+        reason: "មូលហេតុ"
+        summary: "សេចក្តីសង្ខេប"
+        duration: "រយៈពេល"
         durations:
-          permanent: "Permanent"
-          trial: "Trial"
-          temporary: "Temporary"
+          permanent: "អចិន្ត្រៃយ៍"
+          trial: "សាកល្បង"
+          temporary: "បណ្តោះអាសន្ន"
     errors:
       change_management/request:
-        none: None
+        none: គ្មាន

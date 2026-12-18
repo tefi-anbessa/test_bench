@@ -1,20 +1,18 @@
 # Default display names for the standard ComplianceStrategy catalog - see
-# en/en.compliance_strategy.yml for the full explanation. English
-# placeholder text below (per the project's i18n-parity rule: every
-# locale needs every key) - needs a real Khmer translation.
+# en/en.compliance_strategy.yml for the full explanation.
 km:
   compliance_strategy:
     name:
-      simple_review: "Simple Review"
+      simple_review: "ការត្រួតពិនិត្យសាមញ្ញ"
       iso_19650: "ISO 19650"
-      epc: "EPC Project"
+      epc: "គម្រោង EPC"
     step:
       name:
-        issued_for_review: "Issued for Review"
-        suitable_for_coordination: "Suitable for Coordination"
-        suitable_for_review_and_comment: "Suitable for Review and Comment"
-        suitable_for_stage_approval: "Suitable for Stage Approval"
-        authorized_and_accepted: "Authorized and Accepted"
-        issued_for_approval: "Issued for Approval"
-        issued_for_construction: "Issued for Construction"
-        as_built_record: "As-Built Record"
+        issued_for_review: "ចេញផ្សាយសម្រាប់ការត្រួតពិនិត្យ"
+        suitable_for_coordination: "សមស្របសម្រាប់ការសម្របសម្រួល"
+        suitable_for_review_and_comment: "សមស្របសម្រាប់ការត្រួតពិនិត្យ និងផ្តល់មតិយោបល់"
+        suitable_for_stage_approval: "សមស្របសម្រាប់ការអនុម័តដំណាក់កាល"
+        authorized_and_accepted: "បានអនុញ្ញាត និងទទួលយក"
+        issued_for_approval: "ចេញផ្សាយសម្រាប់ការអនុម័ត"
+        issued_for_construction: "ចេញផ្សាយសម្រាប់សាងសង់"
+        as_built_record: "កំណត់ត្រាសាងសង់ជាក់ស្តែង"

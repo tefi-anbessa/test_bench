@@ -2,431 +2,432 @@ th:
   activerecord:
     models:
       location:
-        one: Location
-        other: Locations
+        one: ตำแหน่งที่ตั้ง
+        other: ตำแหน่งที่ตั้ง
       document:
-        one: Document
-        other: Documents
+        one: เอกสาร
+        other: เอกสาร
       swatch:
-        one: Swatch
-        other: Swatches
-      resource: Resource
+        one: ชุดสี
+        other: ชุดสี
+      resource: ทรัพยากร
       user:
-        one: User
-        other: Users
+        one: ผู้ใช้
+        other: ผู้ใช้
       project:
-        one: Project
-        other: Projects
+        one: โครงการ
+        other: โครงการ
       discipline:
-        one: Discipline
-        other: Disciplines
+        one: สาขางาน
+        other: สาขางาน
       tag:
-        one: Tag
-        other: Tags
+        one: แท็ก
+        other: แท็ก
       cable:
-        one: Cable
-        other: Cables
+        one: สายไฟ
+        other: สายไฟ
       cable_type:
-        one: Cable Type
-        other: Cable Types
+        one: ประเภทสายไฟ
+        other: ประเภทสายไฟ
       doc_type:
-        one: Document Type
-        other: Document Types
+        one: ประเภทเอกสาร
+        other: ประเภทเอกสาร
       issue:
-        one: Issue
-        other: Issues
+        one: ฉบับ
+        other: ฉบับ
       source_format:
-        one: Source Format
-        other: Source Formats
+        one: รูปแบบไฟล์ต้นฉบับ
+        other: รูปแบบไฟล์ต้นฉบับ
       workflow:
-        one: Workflow
-        other: Workflows
+        one: เวิร์กโฟลว์
+        other: เวิร์กโฟลว์
       workflows/stage:
-        one: Stage
-        other: Stages
+        one: ขั้นตอน
+        other: ขั้นตอน
       workflows/transition:
-        one: Transition
-        other: Transitions
+        one: การเปลี่ยนสถานะ
+        other: การเปลี่ยนสถานะ
       workflows/transition_event:
-        one: Transition Event
-        other: Transition Events
+        one: เหตุการณ์การเปลี่ยนสถานะ
+        other: เหตุการณ์การเปลี่ยนสถานะ
       compliance_strategy:
-        one: Compliance Strategy
-        other: Compliance Strategies
+        one: กลยุทธ์การปฏิบัติตามข้อกำหนด
+        other: กลยุทธ์การปฏิบัติตามข้อกำหนด
       compliance_strategies/step:
-        one: Milestone
-        other: Milestones
-      role: Role
+        one: เหตุการณ์สำคัญ
+        other: เหตุการณ์สำคัญ
+      role: บทบาท
     attributes:
       enums:
         pressure_unit:
-          bar: Bar
-          psi: Psi
-          kpa: Kpa
-          kgf_cm2: Kgf cm2
-          in_hg: In hg
-          other: Other
+          bar: bar
+          psi: psi
+          kpa: kPa
+          kgf_cm2: kgf cm2
+          in_hg: in Hg
+          other: อื่นๆ
         measurement_type:
-          positive_pressure: Positive pressure
-          vacuum: Vacuum
-          absolute: Absolute
-          differential: Differential
+          positive_pressure: ความดันบวก
+          vacuum: สุญญากาศ
+          absolute: สัมบูรณ์
+          differential: ผลต่าง
         fluid_phase:
-          gas: Gas
-          liquid: Liquid
-          other: Other
+          gas: แก๊ส
+          liquid: ของเหลว
+          other: อื่นๆ
         process_fluid:
-          air: Air
-          water: Water
-          oil: Oil
-          steam: Steam
-          other: Other
+          air: อากาศ
+          water: น้ำ
+          oil: น้ำมัน
+          steam: ไอน้ำ
+          other: อื่นๆ
         accuracy_class:
-          grade_1_0: Grade 1 0
-          grade_1_6: Grade 1 6
-          grade_2_5: Grade 2 5
-          other: Other
+          grade_1_0: เกรด 1.0
+          grade_1_6: เกรด 1.6
+          grade_2_5: เกรด 2.5
+          other: อื่นๆ
         connection_type:
-          npt: Npt
-          bsp: Bsp
-          flanged: Flanged
-          other: Other
+          npt: NPT
+          bsp: BSP
+          flanged: แบบหน้าแปลน (Flanged)
+          other: อื่นๆ
         connection_size:
-          in_1_4: In 1 4
-          in_1_2: In 1 2
-          in_3_4: In 3 4
-          other: Other
+          in_1_4: "1/4\""
+          in_1_2: "1/2\""
+          in_3_4: "3/4\""
+          other: อื่นๆ
         case_material:
-          stainless_steel: Stainless steel
-          carbon_steel: Carbon steel
-          aluminium: Aluminium
-          phenolic: Phenolic
-          other: Other
+          stainless_steel: สเตนเลส
+          carbon_steel: เหล็กกล้าคาร์บอน
+          aluminium: อะลูมิเนียม
+          phenolic: ฟีนอลิก (Phenolic)
+          other: อื่นๆ
         wetted_material:
-          ss316: Ss316
-          brass: Brass
-          monel: Monel
-          other: Other
+          ss316: SS316
+          brass: ทองเหลือง
+          monel: โมเนล (Monel)
+          other: อื่นๆ
         movement_type:
-          bourdon_tube: Bourdon tube
-          diaphragm: Diaphragm
-          bellows: Bellows
-          other: Other
+          bourdon_tube: หลอดบูร์ดอง (Bourdon Tube)
+          diaphragm: ไดอะแฟรม
+          bellows: เบลโลว์ (Bellows)
+          other: อื่นๆ
         dial_size:
-          mm63: Mm63
-          mm100: Mm100
-          mm150: Mm150
-          other: Other
+          mm63: 63mm
+          mm100: 100mm
+          mm150: 150mm
+          other: อื่นๆ
         fill_fluid:
-          none: None
-          glycerine: Glycerine
-          silicone: Silicone
-          other: Other
+          none: ไม่มี
+          glycerine: กลีเซอรีน
+          silicone: ซิลิโคน
+          other: อื่นๆ
         signal:
-          ma_4_20: Ma 4 20
-          voltage_1_5: Voltage 1 5
-          voltage_0_10: Voltage 0 10
-          other: Other
+          ma_4_20: 4-20mA
+          voltage_1_5: 1-5V
+          voltage_0_10: 0-10V
+          other: อื่นๆ
         communication:
           hart: Hart
           profibus: Profibus
-          foundation_fieldbus: Foundation fieldbus
-          other: Other
+          foundation_fieldbus: Foundation Fieldbus
+          other: อื่นๆ
       location:
-        name: Name
-        description: Description
-        exposure: Exposure
+        name: ชื่อ
+        description: รายละเอียด
+        exposure: สภาพแวดล้อม (Exposure)
         exposures:
-          other: Other
-          controlled_atmosphere: Controlled atmosphere
-          indoor: Indoor
-          outdoor_sheltered: Outdoor sheltered
-          outdoor_exposed: Outdoor exposed
-        exposure_notes: Exposure notes
-        corrosivity: Corrosivity
+          other: อื่นๆ
+          controlled_atmosphere: บรรยากาศควบคุม
+          indoor: ในอาคาร
+          outdoor_sheltered: กลางแจ้งมีหลังคาคลุม
+          outdoor_exposed: กลางแจ้งไม่มีหลังคาคลุม
+        exposure_notes: หมายเหตุสภาพแวดล้อม
+        corrosivity: ความรุนแรงการกัดกร่อน
         corrosivities:
-          other: Other
-          c1: C1
-          c2: C2
-          c3: C3
-          c4: C4
-          c5: C5
-          cx: Cx
-        corrosivity_notes: Corrosivity notes
-        parent: Parent
+          other: อื่นๆ
+          c1: C1 - ต่ำมาก
+          c2: C2 - ต่ำ
+          c3: C3 - ปานกลาง
+          c4: C4 - สูง
+          c5: C5 - สูงมาก
+          cx: CX - รุนแรงที่สุด
+        corrosivity_notes: หมายเหตุความรุนแรงการกัดกร่อน
+        parent: รายการหลัก (Parent)
       document:
-        doc_type_id: Document Type
-        doc_type: Document Type
-        serial: Serial
-        doc_number: Document Number
-        title: Title
-        notes: Notes
+        doc_type_id: ประเภทเอกสาร
+        doc_type: ประเภทเอกสาร
+        serial: ลำดับ
+        doc_number: เลขที่เอกสาร
+        title: ชื่อเรื่อง
+        notes: หมายเหตุ
       swatch:
-        name: Name
-        bg: Background
-        text: Text
-        form_bg: Form background
-        form_field: Form field
-        card_bg: Card background
-        card_header_bg: Card header background
-        card_border: Card border
-        badge_bg: Badge background
-        badge_text: Badge text
-        link_text: Link text
-        link_hover: Link hover
+        name: ชื่อ
+        bg: พื้นหลัง
+        text: ข้อความ
+        form_bg: พื้นหลังฟอร์ม
+        form_field: ช่องกรอกข้อมูลฟอร์ม
+        card_bg: พื้นหลังการ์ด
+        card_header_bg: พื้นหลังส่วนหัวการ์ด
+        card_border: ขอบการ์ด
+        badge_bg: พื้นหลังป้าย (Badge)
+        badge_text: ข้อความป้าย (Badge)
+        link_text: ข้อความลิงก์
+        link_hover: สีเมื่อชี้ลิงก์ (Hover)
       resource:
         id: ID
       user:
-        name: User
-        email: Email
-        password: Password
-        password_confirmation: Confirm password
-        avatar: Avatar
-        job_title: Job title
-        time_zone: Time zone
-        preferred_locale: Preferred locale
+        name: ผู้ใช้
+        email: อีเมล
+        password: รหัสผ่าน
+        password_confirmation: ยืนยันรหัสผ่าน
+        avatar: รูปประจำตัว
+        job_title: ตำแหน่งงาน
+        time_zone: เขตเวลา
+        preferred_locale: ภาษาที่ต้องการ
       project:
-        swatch_id: Swatch
-        code: Code
-        title: Title
-        description: Description
+        swatch_id: ชุดสี (Swatch)
+        code: รหัส
+        title: ชื่อเรื่อง
+        description: รายละเอียด
       discipline:
-        project_id: Project
-        swatch_id: Swatch
-        name: Name
-        code: Code
-        sort_order: Sort Order
-        prefix_schema: Prefix Schema
+        project_id: โครงการ
+        swatch_id: ชุดสี (Swatch)
+        name: ชื่อ
+        code: รหัส
+        sort_order: ลำดับการเรียง
+        prefix_schema: สคีมาคำนำหน้า
         default_prefix_schema_name: user_defined
         prefix_schema_keys:
-          name: Name
-          type: Type
-          schema: Schema
-        module_name: Module Name
-        notes: Notes
-        copy_from_standard: Copy from Standard
+          name: ชื่อ
+          type: ประเภท
+          schema: สคีมา
+        module_name: ชื่อโมดูล
+        notes: หมายเหตุ
+        copy_from_standard: คัดลอกจากมาตรฐาน
       doc_type:
-        code: Code
-        name: Type
-        description: Description
-        compliance_strategy_id: Compliance Strategy
-        compliance_strategy: Compliance Strategy
-        storage_type: "Storage type"
+        code: รหัส
+        name: ประเภท
+        description: รายละเอียด
+        compliance_strategy_id: กลยุทธ์การปฏิบัติตามข้อกำหนด
+        compliance_strategy: กลยุทธ์การปฏิบัติตามข้อกำหนด
+        storage_type: "ประเภทการจัดเก็บ"
         storage_types:
-          data_snapshot: "Data snapshot"
-          file: "File"
+          data_snapshot: "สแนปช็อตข้อมูล"
+          file: "ไฟล์"
       data_snapshot_source:
-        content_model: "Content"
+        content_model: "เนื้อหา"
       issue:
-        source_format_id: Source Format
-        compliance_strategy_step_id: Milestone
-        workflow_id: Workflow override
-        revision_code: Revision Code
-        reason: Reason for Issue
-        file: File
-        created_at: Created at
-        change_order_id: Change Order
-        change_order: Change Order
+        source_format_id: รูปแบบไฟล์ต้นฉบับ
+        compliance_strategy_step_id: เหตุการณ์สำคัญ
+        workflow_id: เวิร์กโฟลว์ที่กำหนดเอง (Override)
+        revision_code: รหัสฉบับแก้ไข
+        reason: เหตุผลของการออกฉบับ
+        file: ไฟล์
+        created_at: สร้างเมื่อ
+        change_order_id: คำสั่งเปลี่ยนแปลง
+        change_order: คำสั่งเปลี่ยนแปลง
       source_format:
-        vendor: Vendor
-        title: Software Title
-        file_extension: File extension
-        revision: Revision
-        notes: Notes
+        vendor: ผู้จำหน่าย
+        title: ชื่อซอฟต์แวร์
+        file_extension: นามสกุลไฟล์
+        revision: ฉบับแก้ไข
+        notes: หมายเหตุ
       workflow:
-        name: Name
-        code: Code
-        project_id: Project
-        cloned_from_id: Cloned from
-        variant_reason: Reason for this variant
+        name: ชื่อ
+        code: รหัส
+        project_id: โครงการ
+        cloned_from_id: โคลนมาจาก
+        variant_reason: เหตุผลของรูปแบบนี้
       workflows/stage:
-        name: Name
-        position: Position
-        initial: Initial Stage
-        required_role: Required Role
-        required_role_scope: Required Role Scope
-        discipline_code: Discipline
+        name: ชื่อ
+        position: ลำดับ
+        initial: ขั้นตอนเริ่มต้น
+        required_role: บทบาทที่ต้องการ
+        required_role_scope: ขอบเขตบทบาทที่ต้องการ
+        discipline_code: สาขางาน
       workflows/transition:
-        name: Name
-        comment_required: Comment Required
-        from_stage_id: From Stage
-        to_stage_id: To Stage
+        name: ชื่อ
+        comment_required: ต้องมีความคิดเห็น
+        from_stage_id: จากขั้นตอน
+        to_stage_id: ไปยังขั้นตอน
       compliance_strategy:
-        name: Name
-        code: Code
+        name: ชื่อ
+        code: รหัส
       compliance_strategies/step:
-        name: Name
-        position: Position
-        workflow_id: Workflow
+        name: ชื่อ
+        position: ลำดับ
+        workflow_id: เวิร์กโฟลว์
       tag:
-        discipline_id: Discipline
-        prefix: Prefix
+        discipline_id: สาขางาน
+        prefix: คำนำหน้า (Prefix)
         prefix_parts:
-          measured_variable: Measured Variable
-          modifier: Modifier
-          function: Function
-          readout_function: Readout Function
-          output_function: Output Function
-          modifier_function: Modifier Function
-          part1: Part 1
-          part2: Part 2
-        serial: Loop
-        suffix: Suffix
-        service: Service
-        stage: Stage
-        notes: Notes
-        full_tag: Tag
-        loop_id: Loop ID
-        tagable_id: Tag Type
-        tagable_type: Tag Type
-        parent: Parent
-        children: Children
-        location: Location
+          measured_variable: ตัวแปรที่วัด
+          modifier: ตัวขยายความ (Modifier)
+          function: ฟังก์ชัน
+          readout_function: ฟังก์ชันการอ่านค่า
+          output_function: ฟังก์ชันขาออก
+          modifier_function: ฟังก์ชันตัวขยายความ
+          part1: ส่วนที่ 1
+          part2: ส่วนที่ 2
+        serial: ลูป (Loop)
+        suffix: คำต่อท้าย (Suffix)
+        service: งานบริการ (Service)
+        stage: ขั้นตอน
+        notes: หมายเหตุ
+        full_tag: แท็ก
+        loop_id: รหัสลูป
+        tagable_id: ประเภทแท็ก
+        tagable_type: ประเภทแท็ก
+        parent: รายการหลัก (Parent)
+        children: รายการย่อย (Children)
+        loop_elements: องค์ประกอบของลูป (Loop)
+        location: ตำแหน่งที่ตั้ง
       cable:
-        tag_id: Tag
-        from: From
-        from_type: From type
-        from_id: From selection
-        to: To
-        to_type: To type
-        to_id: To selection
-        cable_type: Cable Type
-        cable_type_id: Cable Type
-        route_length: Route Length
-        vertical_allowance: Vertical Allowance
-        termination_allowance: Termination Allowance
-        start_mark: Installed Start Mark
-        end_mark: Installed End Mark
-        notes: Notes
+        tag_id: แท็ก
+        from: จาก
+        from_type: ประเภทต้นทาง
+        from_id: รายการที่เลือกต้นทาง
+        to: ถึง
+        to_type: ประเภทปลายทาง
+        to_id: รายการที่เลือกปลายทาง
+        cable_type: ประเภทสายไฟ
+        cable_type_id: ประเภทสายไฟ
+        route_length: ความยาวเส้นทาง
+        vertical_allowance: ระยะเผื่อแนวดิ่ง
+        termination_allowance: ระยะเผื่อปลายสาย
+        start_mark: เครื่องหมายจุดเริ่มต้นที่ติดตั้ง
+        end_mark: เครื่องหมายจุดสิ้นสุดที่ติดตั้ง
+        notes: หมายเหตุ
       cable_type:
         id: ID
-        code: Code
-        spec_summary: Spec Summary
-        primary_role: Primary Role
+        code: รหัส
+        spec_summary: สรุปข้อกำหนด
+        primary_role: บทบาทหลัก
         primary_roles:
-          power_distribution: Power Distribution
-          electrical_control: Electrical Control
-          analog_signal: Analog Signal
-          digital_signal: Digital Signal
-          communication: Communication
-          thermocouple: Thermocouple
-          other: Other
-        conductor_material: Conductor Material
-        groups: Conductor Groups
-        construction: Construction
+          power_distribution: จ่ายกำลังไฟฟ้า
+          electrical_control: ควบคุมทางไฟฟ้า
+          analog_signal: สัญญาณอนาล็อก
+          digital_signal: สัญญาณดิจิทัล
+          communication: การสื่อสาร
+          thermocouple: เทอร์โมคัปเปิล
+          other: อื่นๆ
+        conductor_material: วัสดุตัวนำ
+        groups: กลุ่มตัวนำ
+        construction: โครงสร้างสาย
         constructions:
-          core: Core
-          pair: Pair
-          triple: Triple
+          core: คอร์ (Core)
+          pair: คู่สาย (Pair)
+          triple: สามสาย (Triple)
         csa: CSA
         csa_units: mm²
-        insulation: Insulation
-        bedding: Bedding
-        armour: Armour
-        sheath: Sheath
-        bedding_od: Bedding OD
-        overall_od: Overall OD
+        insulation: ฉนวน
+        bedding: ชั้นรองใต้เกราะ (Bedding)
+        armour: เกราะหุ้มสาย (Armour)
+        sheath: ปลอกหุ้มสาย (Sheath)
+        bedding_od: เส้นผ่านศูนย์กลางภายนอกชั้นรอง
+        overall_od: เส้นผ่านศูนย์กลางภายนอกรวม
         od_units: mm
-        temperature_rating: Temperature Rating
-        voltage_rating: Voltage Rating
-        fire_protection: Fire Protection
+        temperature_rating: พิกัดอุณหภูมิ
+        voltage_rating: พิกัดแรงดันไฟฟ้า
+        fire_protection: การป้องกันอัคคีภัย
         fire_protections:
-          standard: Standard
-          flame_retardant: Flame Retardant
-          low_smoke_zero_halogen: Low Smoke Zero Halogen (LSZH)
-          fire_resistant: Fire Resistant
-        environment_protection: Environment Protection
-        applicable_standard: Applicable Standard(s)
-        detail: Discipline-specific Details
-        notes: Notes
+          standard: มาตรฐานทั่วไป
+          flame_retardant: หน่วงไฟ (Flame Retardant)
+          low_smoke_zero_halogen: ควันน้อยปลอดฮาโลเจน (LSZH)
+          fire_resistant: ทนไฟ (Fire Resistant)
+        environment_protection: การป้องกันสภาพแวดล้อม
+        applicable_standard: มาตรฐานที่เกี่ยวข้อง
+        detail: รายละเอียดเฉพาะสาขางาน
+        notes: หมายเหตุ
       role:
-        name: Name
-        resource_type: Resource
-        resource_id: Instance
+        name: ชื่อ
+        resource_type: ประเภททรัพยากร
+        resource_id: รายการ (Instance)
     help:
       project:
-        code: 2 uppercase characters
-        title: Maximum 50 characters
+        code: ตัวพิมพ์ใหญ่ 2 ตัว
+        title: สูงสุด 50 ตัวอักษร
       tag:
-        prefix: Build prefix using discipline specific schema
-        serial: Loop should be 4 digits
-        suffix: Suffix should be typically one character, blank if not required
-        service: Service description (40 characters maximum)
-        location: Physical location of design element
-        stage: Construction stage or phase (0 to 10)
-        notes: Record useful tag related design information here
+        prefix: สร้างคำนำหน้าโดยใช้สคีมาเฉพาะของสาขางาน
+        serial: ลูปควรมี 4 หลัก
+        suffix: คำต่อท้ายโดยทั่วไปควรมี 1 ตัวอักษร เว้นว่างไว้หากไม่จำเป็น
+        service: คำอธิบายงานบริการ (สูงสุด 40 ตัวอักษร)
+        location: ตำแหน่งทางกายภาพขององค์ประกอบการออกแบบ
+        stage: ขั้นตอนหรือระยะการก่อสร้าง (0 ถึง 10)
+        notes: บันทึกข้อมูลการออกแบบที่เกี่ยวข้องกับแท็กที่เป็นประโยชน์ที่นี่
       cable:
-        route_length: Route length of cable run, plan view
-        vertical_allowance: Cable length to be added to plan view, e.g. for riser to switchboard. If routes are 3D modeled, set to zero.
-        termination_allowance: Allowance for cable routing inside boxes
-        notes: Record useful cable related design references here
+        route_length: ความยาวเส้นทางเดินสายในผังพื้น
+        vertical_allowance: ความยาวสายที่ต้องเพิ่มจากผังพื้น เช่น ไรเซอร์ไปยังสวิตช์บอร์ด หากเส้นทางถูกจำลองแบบ 3 มิติแล้ว ให้ตั้งค่าเป็นศูนย์
+        termination_allowance: ระยะเผื่อสำหรับการเดินสายภายในกล่อง
+        notes: บันทึกข้อมูลอ้างอิงการออกแบบที่เกี่ยวข้องกับสายไฟที่เป็นประโยชน์ที่นี่
       cable_type:
-        environment_protection: Include applicable standards required for environment protection such as water penetration, oil resistance, termite resistance, UV resistance, etc.
-        applicable_standard: Reference any applicable cable standards (e.g. Cat6, IEC 60332)
+        environment_protection: ระบุมาตรฐานที่เกี่ยวข้องซึ่งจำเป็นสำหรับการป้องกันสภาพแวดล้อม เช่น การซึมผ่านของน้ำ ความทนทานต่อน้ำมัน ความทนทานต่อปลวก ความทนทานต่อรังสียูวี เป็นต้น
+        applicable_standard: อ้างอิงมาตรฐานสายไฟที่เกี่ยวข้อง (เช่น Cat6, IEC 60332)
       discipline:
-        name: Descriptive name, maximum 50 characters
-        code: Unique code, maximum 5 characters
-        prefix_schema: Select a standard schema or define a custom schema. Custom schema must have a unique name, defaults to project code + discipline code
-        module_name: Links the discipline to a module in the application
-        notes: Additional information
-        required_role: Role required to work with elements in this discipline
+        name: ชื่อเชิงพรรณนา สูงสุด 50 ตัวอักษร
+        code: รหัสเฉพาะ สูงสุด 5 ตัวอักษร
+        prefix_schema: เลือกสคีมามาตรฐานหรือกำหนดสคีมาเอง สคีมาที่กำหนดเองต้องมีชื่อไม่ซ้ำกัน ค่าเริ่มต้นคือรหัสโครงการ + รหัสสาขางาน
+        module_name: เชื่อมโยงสาขางานกับโมดูลในแอปพลิเคชัน
+        notes: ข้อมูลเพิ่มเติม
+        required_role: บทบาทที่จำเป็นในการทำงานกับองค์ประกอบในสาขางานนี้
     errors:
       custom:
-        invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
-        unique: "%{model} %{attribute} has already been taken, must be unique"
-        custom_required: "%{model} %{attribute} is required"
-        already_associated: "%{child} is already associated with another %{parent}"
-        record_invalid: Record is invalid
-        self_reference: cannot be itself
-        circular_reference: cannot create a circular reference
-        cross_scope_reference: must be in the same %{scope_name}
+        invalid_symbol: "%{model} %{attribute} ต้องเป็นสัญลักษณ์ที่ถูกต้อง (ตัวอักษร ตัวเลข ขีดล่าง โดยต้องขึ้นต้นด้วยตัวอักษรหรือขีดล่าง)"
+        unique: "%{model} %{attribute} ถูกใช้ไปแล้ว ต้องไม่ซ้ำกัน"
+        custom_required: "%{model} %{attribute} จำเป็นต้องกรอก"
+        already_associated: "%{child} เชื่อมโยงกับ %{parent} อื่นอยู่แล้ว"
+        record_invalid: ข้อมูลไม่ถูกต้อง
+        self_reference: ต้องไม่ใช่ตัวมันเอง
+        circular_reference: ไม่สามารถสร้างการอ้างอิงแบบวนกลับได้
+        cross_scope_reference: ต้องอยู่ใน %{scope_name} เดียวกัน
       models:
         tag:
           base:
-            taken: Tag %{tag} already exists
+            taken: แท็ก %{tag} มีอยู่แล้ว
           attributes:
             prefix:
-              only_letters: must contain only letters
+              only_letters: ต้องมีเฉพาะตัวอักษรเท่านั้น
             tagable_type:
-              not_assigned: Not assigned
-              change_tagable: Cannot change tagable association once set
-              invalid: Invalid type %{tagable_type}
-              taken: This %{tagable_type} is already associated with another tag
-              discipline_mismatch: does not belong to this discipline
+              not_assigned: ยังไม่ได้กำหนด
+              change_tagable: ไม่สามารถเปลี่ยนการเชื่อมโยงประเภทแท็กได้เมื่อกำหนดแล้ว
+              invalid: ประเภท %{tagable_type} ไม่ถูกต้อง
+              taken: "%{tagable_type} นี้เชื่อมโยงกับแท็กอื่นอยู่แล้ว"
+              discipline_mismatch: ไม่ได้อยู่ในสาขางานนี้
         role:
           attributes:
             name:
-              blank: Role must be selected
-              invalid: "%{name} is not a valid role for %{resource}"
+              blank: ต้องเลือกบทบาท
+              invalid: "%{name} ไม่ใช่บทบาทที่ถูกต้องสำหรับ %{resource}"
         cable:
           attributes:
             cable_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: ไม่ได้อยู่ในสาขางานนี้
         cable_type:
           attributes:
             detail:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: ไม่ได้อยู่ในสาขางานนี้
         document:
           attributes:
             doc_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: ไม่ได้อยู่ในสาขางานนี้
         doc_type:
           attributes:
             storage_type:
-              locked_after_start: cannot be changed once any issue of this doc type has started progressing
+              locked_after_start: ไม่สามารถเปลี่ยนแปลงได้เมื่อฉบับใดของประเภทเอกสารนี้เริ่มดำเนินการแล้ว
         data_snapshot_source:
           attributes:
             content_model:
-              locked_after_start: cannot be changed once any issue of this document has started progressing
+              locked_after_start: ไม่สามารถเปลี่ยนแปลงได้เมื่อฉบับใดของเอกสารนี้เริ่มดำเนินการแล้ว
         issue:
           attributes:
             workflow_id:
-              locked_after_start: cannot be changed once the issue has started progressing
+              locked_after_start: ไม่สามารถเปลี่ยนแปลงได้เมื่อฉบับนี้เริ่มดำเนินการแล้ว
       attributes:
         code:
-          invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
+          invalid_symbol: "%{model} %{attribute} ต้องเป็นสัญลักษณ์ที่ถูกต้อง (ตัวอักษร ตัวเลข ขีดล่าง โดยต้องขึ้นต้นด้วยตัวอักษรหรือขีดล่าง)"
       jsonb_fields:
-        blank: "%{field} can''t be blank"
-        invalid: "%{field} is invalid"
-        included: "%{field} must be included in the allowed list"
-        taken: "%{field} has already been taken"
+        blank: "%{field} ต้องไม่เว้นว่าง"
+        invalid: "%{field} ไม่ถูกต้อง"
+        included: "%{field} ต้องอยู่ในรายการที่อนุญาต"
+        taken: "%{field} ถูกใช้ไปแล้ว"

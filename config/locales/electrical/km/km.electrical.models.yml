@@ -2,245 +2,247 @@ km:
   activerecord:
     models:
       electrical/heater:
-        one: "Heater"
-        other: "Heaters"
+        one: "ឧបករណ៍កំដៅ"
+        other: "ឧបករណ៍កំដៅ"
       electrical/cable_type_detail:
-        one: "Power Cable Details"
-        other: "Power Cable Details"
+        one: "ព័ត៌មានលម្អិតកាប៊ែលថាមពល"
+        other: "ព័ត៌មានលម្អិតកាប៊ែលថាមពល"
       electrical/demand:
-        one: "Load"
-        other: "Loads"
+        one: "បន្ទុក"
+        other: "បន្ទុក"
       electrical/switchboard:
-        one: "Switchboard"
-        other: "Switchboards"
+        one: "បន្ទះចែកចរន្ត"
+        other: "បន្ទះចែកចរន្ត"
       electrical/circuit:
-        one: "Circuit"
-        other: "Circuits"
+        one: "សៀគ្វី"
+        other: "សៀគ្វី"
       electrical/motor:
-        one: "Motor"
-        other: "Motors"
+        one: "ម៉ូទ័រ"
+        other: "ម៉ូទ័រ"
       electrical/socket_cct:
-        one: "Socket Circuit"
-        other: "Socket Circuits"
+        one: "សៀគ្វីរន្ធដោត"
+        other: "សៀគ្វីរន្ធដោត"
       electrical/light_cct:
-        one: "Light Circuit"
-        other: "Light Circuits"
+        one: "សៀគ្វីភ្លើង"
+        other: "សៀគ្វីភ្លើង"
 
     attributes:
       electrical/heater:
-        heater_type: "Heater Type"
+        heater_type: "ប្រភេទឧបករណ៍កំដៅ"
         heater_types:
-          heater_type_other: Other heater type
-          cast_in: Cast-In Heater
-          ceramic_fiber: Ceramic Fiber Heater
-          circulation: Circulation Heater
-          drum: Drum Heater
-          duct: Duct Heater
-          enclosure: Enclosure Heater
-          explosion_proof: Explosion Proof Heater
-          flexible: Flexible Heater
-          forced_air: Forced Air Heater
-          heat_torch: Heat Torch
-          heat_tracing: Heat Tracing
-          heating_cable: Heating Cable
-          immersion: Immersion Heater
-          induction: Induction Heater
-          inline: Inline Heater
-          over_the_side: Over-the-Side Heater
-          radiant: Radiant Heater
-          radiant_flat_panel: Radiant Flat Panel Heater
-          radiant_reflective: Radiant Reflective Process Heater
-          radiant_floor: Radiant Floor Heater
-          space: Space Heater
-          strip: Strip Heater
-          tubular: Tubular Heater
-          water: Water Heater
-        application: "Application"
+          heater_type_other: ប្រភេទឧបករណ៍កំដៅផ្សេងទៀត
+          cast_in: ឧបករណ៍កំដៅចាក់បង្កប់ (Cast-In)
+          ceramic_fiber: ឧបករណ៍កំដៅសរសៃសេរ៉ាមិច
+          circulation: ឧបករណ៍កំដៅចរាចរ
+          drum: ឧបករណ៍កំដៅធុង
+          duct: ឧបករណ៍កំដៅបំពង់ខ្យល់
+          enclosure: ឧបករណ៍កំដៅប្រអប់
+          explosion_proof: ឧបករណ៍កំដៅការពារការផ្ទុះ
+          flexible: ឧបករណ៍កំដៅបត់បែន
+          forced_air: ឧបករណ៍កំដៅខ្យល់បង្ខំ
+          heat_torch: ដំបកំដៅ
+          heat_tracing: ខ្សែកំដៅតាមដាន
+          heating_cable: ខ្សែកាប៊ែលកំដៅ
+          immersion: ឧបករណ៍កំដៅជ្រមុជ
+          induction: ឧបករណ៍កំដៅអាំងឌុចស្យុង
+          inline: ឧបករណ៍កំដៅក្នុងបំពង់
+          over_the_side: ឧបករណ៍កំដៅព្យួរជ្រុង
+          radiant: ឧបករណ៍កំដៅវិទ្យុសកម្ម
+          radiant_flat_panel: ឧបករណ៍កំដៅបន្ទះរាបស្មើវិទ្យុសកម្ម
+          radiant_reflective: ឧបករណ៍កំដៅដំណើរការឆ្លុះវិទ្យុសកម្ម
+          radiant_floor: ឧបករណ៍កំដៅក្រោមឥដ្ឋវិទ្យុសកម្ម
+          space: ឧបករណ៍កំដៅបន្ទប់
+          strip: ឧបករណ៍កំដៅបន្ទះខ្សែ
+          tubular: ឧបករណ៍កំដៅបំពង់
+          water: ឧបករណ៍កំដៅទឹក
+        application: "កម្មវិធីប្រើប្រាស់"
         applications:
-          application_other: Other application
-          annealing_heat_treating: Annealing _ Heat Treating
-          curing_tempering: Curing _ Tempering
-          drying: Drying
-          melting: Melting
-          oem_custom: OEM _ Custom
-          gases_vapors: Gases _ Vapors
-          clean_water: Clean Water Heating
-          process_waters: Process Waters
-          high_purity_waters: High Purity Waters
-          lightweight_oils: Lightweight Oils & Degreasing Solutions
-          heavy_weight_oils: Heavy Weight Oils
-          medium_weight_oils: Medium Weight Oils
-          mild_corrosive: Mild Corrosive Solutions
-          severe_corrosive: Severe Corrosive Solutions
-          caustic_solutions: Caustic Solutions
-          liquid_paraffin: Liquid Paraffin
-        ingress_protection: "Ingress Protection"
-        sheath_temperature_max: "Sheath Temperature Max"
-        power_density_min: "Power Density Min"
-        power_density_max: "Power Density Max"
-        sheath_material: "Sheath Material"
+          application_other: កម្មវិធីផ្សេងទៀត
+          annealing_heat_treating: ការដុតអប់រំ _ ការព្យាបាលកំដៅ
+          curing_tempering: ការធ្វើឱ្យរឹង _ ការពង្រឹងកំដៅ
+          drying: ការធ្វើឱ្យស្ងួត
+          melting: ការលាយរំលាយ
+          oem_custom: OEM _ តាមបំណង
+          gases_vapors: ឧស្ម័ន _ ចំហាយ
+          clean_water: ការកំដៅទឹកស្អាត
+          process_waters: ទឹកដំណើរការ
+          high_purity_waters: ទឹកសុទ្ធកម្រិតខ្ពស់
+          lightweight_oils: ប្រេងស្រាល និងសារធាតុរំលាយខ្លាញ់
+          heavy_weight_oils: ប្រេងធ្ងន់
+          medium_weight_oils: ប្រេងមធ្យម
+          mild_corrosive: សារធាតុរំលាយបំផ្លាញស្រាល
+          severe_corrosive: សារធាតុរំលាយបំផ្លាញធ្ងន់ធ្ងរ
+          caustic_solutions: សារធាតុរំលាយអាល់កាឡាំង
+          liquid_paraffin: ប៉ារ៉ាហ្វីនរាវ
+        ingress_protection: "ការការពារការជ្រៀតចូល"
+        sheath_temperature_max: "សីតុណ្ហភាពស្រោបអតិបរមា"
+        power_density_min: "ដង់ស៊ីតេថាមពលអប្បបរមា"
+        power_density_max: "ដង់ស៊ីតេថាមពលអតិបរមា"
+        sheath_material: "សម្ភារៈស្រោប"
         sheath_materials:
-          sheath_material_other: Other sheath_material
-          sheath_material_none: None
-          aluminium: Aluminum
-          brass: Brass
-          copper: Copper
-          fluoropolymer: Fluoropolymer (Teflon)
-          ht_foil: HT Foil (Ceramic Foil)
-          iron: Iron
-          nickel_alloy: Nickel Alloy
-          polyimide: Polyimide (Kapton)
-          rubber: Rubber
-          stainless_steel: Stainless Steel
-          steel: Steel
-          synthetic_rubber: Synthetic Rubber (Neoprene)
-        insulation_material: "Insulation Material"
+          sheath_material_other: សម្ភារៈស្រោបផ្សេងទៀត
+          sheath_material_none: គ្មាន
+          aluminium: អាលុយមីញ៉ូម
+          brass: លង្ហិន
+          copper: ទង់ដែង
+          fluoropolymer: ហ្វ្លុយអូរប៉ូលីម័រ (តេហ្វឡុន)
+          ht_foil: ផ្ទាំងសន្លឹក HT (ផ្ទាំងសេរ៉ាមិច)
+          iron: ដែក
+          nickel_alloy: លោហធាតុលាយនីកែល
+          polyimide: ប៉ូលីអ៊ីមីដ (Kapton)
+          rubber: កៅស៊ូ
+          stainless_steel: ដែកអ៊ីណុក
+          steel: ដែកថែប
+          synthetic_rubber: កៅស៊ូសំយោគ (Neoprene)
+        insulation_material: "សម្ភារៈខ្ចាប់"
         insulation_materials:
-          insulation_material_other: Other insulation_material
-          no_insulation: No Insulation
-          ceramic: Ceramic Insulation
-          magnesium_oxide: Magnesium Oxide
-          mica: Mica Insulation
-          mineral: Mineral Insulation
-          fluoropolymer: Fluoropolymer (Teflon)
-          fiberglass: Fiberglass Insulation
-        notes: "Notes"
+          insulation_material_other: សម្ភារៈខ្ចាប់ផ្សេងទៀត
+          no_insulation: គ្មានការខ្ចាប់
+          ceramic: ការខ្ចាប់សេរ៉ាមិច
+          magnesium_oxide: ម៉ាញេស្យូមអុកស៊ីត
+          mica: ការខ្ចាប់មីកា
+          mineral: ការខ្ចាប់រ៉ែ
+          fluoropolymer: ហ្វ្លុយអូរប៉ូលីម័រ (តេហ្វឡុន)
+          fiberglass: ការខ្ចាប់ជាសរសៃកញ្ចក់
+        notes: "កំណត់ចំណាំ"
 
       electrical/cable_type_detail:
-        neutral: Neutral
-        neutral_csa: Neutral CSA
-        earth: Earth
-        earth_csa: Earth CSA
+        neutral: អព្យាក្រឹត
+        neutral_csa: ផ្ទៃកាត់អព្យាក្រឹត (CSA)
+        earth: ដី
+        earth_csa: ផ្ទៃកាត់ដី (CSA)
 
       electrical/demand:
-        incomer: "Incomer"
-        feeder: "Feeder"
-        basis: "Basis"
+        incomer: "ចំណូលចរន្ត"
+        feeder: "ខ្សែចែកចរន្ត"
+        basis: "មូលដ្ឋានគណនា"
         bases:
-          summation: "Summation of outgoing feeders"
-          power_pf: "Calculate current from power and power factor"
-          vector_pf: "Calculate current from vector and power factor"
-          current_pf: "Calculate power, vector from current and power factor"
-          current_power: "Calculate vector, power factor from current and power"
-        basis_notes: "Load Basis Notes"
-        config: "Configuration"
+          summation: "ផលបូកនៃខ្សែចែកចរន្តចេញ"
+          power_pf: "គណនាចរន្តពីថាមពល និងកត្តាថាមពល"
+          vector_pf: "គណនាចរន្តពីវ៉ិចទ័រ និងកត្តាថាមពល"
+          current_pf: "គណនាថាមពល, វ៉ិចទ័រពីចរន្ត និងកត្តាថាមពល"
+          current_power: "គណនាវ៉ិចទ័រ, កត្តាថាមពលពីចរន្ត និងថាមពល"
+        basis_notes: "កំណត់ចំណាំមូលដ្ឋានបន្ទុក"
+        config: "ការកំណត់រចនាសម្ព័ន្ធ"
         configs:
           dc: "DC"
-          one: "AC L-N 1 phase"
-          two_120: "AC L-N 2 phase 120˚"
-          two_180: "AC L-N 2 phase 180˚"
-          three_3c: "AC L-L 3 phase 3 wire"
-          three_4c: "AC L-N 3 phase 4 wire"
-        supply: "Supply (V)"
-        power: "Power (W)"
-        vector: "Vector (VA)"
-        power_factor: "Power Factor"
-        current: "Current (A)"
-        duty: "Duty"
-        demandable_type: "Load Type"
-        demandable: "Equipment"
-        notes: "Notes"
-        circuit: "Circuit"
+          one: "AC L-N 1 ហ្វាស"
+          two_120: "AC L-N 2 ហ្វាស 120˚"
+          two_180: "AC L-N 2 ហ្វាស 180˚"
+          three_3c: "AC L-L 3 ហ្វាស 3 ខ្សែ"
+          three_4c: "AC L-N 3 ហ្វាស 4 ខ្សែ"
+        supply: "ប្រភពផ្គត់ផ្គង់ (V)"
+        power: "ថាមពល (W)"
+        vector: "វ៉ិចទ័រ (VA)"
+        power_factor: "កត្តាថាមពល"
+        current: "ចរន្ត (A)"
+        duty: "រយៈពេលប្រើប្រាស់"
+        demandable_type: "ប្រភេទបន្ទុក"
+        demandable: "ឧបករណ៍"
+        notes: "កំណត់ចំណាំ"
+        circuit: "សៀគ្វី"
 
       electrical/switchboard:
-        ingress_protection: "Ingress Protection"
-        ip_1: "1st digit"
-        ip_2: "2nd digit"
-        voltage_rating: "Voltage Rating"
-        busbar_rating: "Busbar Rating"
-        busbar_fault_rating: "Busbar Fault Rating"
-        busbar_fault_duration: "Busbar Fault Duration"
-        cable_entry: "Cable Entry"
-        incomer_protection: "Incomer Protection"
-        metering: "Metering"
-        neutral_bar_connections: "Neutral Bar Connections"
-        earth_bar_connections: "Earth Bar Connections"
-        circuits: "Circuits"
-        notes: "Notes"
+        ingress_protection: "ការការពារការជ្រៀតចូល"
+        ip_1: "ខ្ទង់ទី 1"
+        ip_2: "ខ្ទង់ទី 2"
+        voltage_rating: "កម្រិតវ៉ុល"
+        busbar_rating: "កម្រិតបារបញ្ជូនចរន្ត"
+        busbar_fault_rating: "កម្រិតបារបញ្ជូនចរន្តករណីខូច"
+        busbar_fault_duration: "រយៈពេលបារបញ្ជូនចរន្តករណីខូច"
+        cable_entry: "ច្រកចូលកាប៊ែល"
+        incomer_protection: "ការការពារចំណូលចរន្ត"
+        metering: "ការវាស់ស្ទង់"
+        neutral_bar_connections: "ការភ្ជាប់របារអព្យាក្រឹត"
+        earth_bar_connections: "ការភ្ជាប់របារដី"
+        circuits: "សៀគ្វី"
+        notes: "កំណត់ចំណាំ"
 
       electrical/circuit:
-        serial: "Circuit Number"
-        phase: "Phase Designation"
-        device: "Protection Device"
-        poles: "Poles"
-        curve: "Curve"
-        rating: "Rating (A)"
+        serial: "លេខសៀគ្វី"
+        phase: "ការកំណត់ហ្វាស"
+        device: "ឧបករណ៍ការពារ"
+        poles: "បូល"
+        curve: "ខ្សែកោង"
+        rating: "កម្រិត (A)"
         elcb: "ELCB"
-        contactor: "Contactor"
-        feeder: "Feeder"
-        demand: "Load"
-        notes: "Notes"
+        contactor: "កុងតាក់ទ្រនិច"
+        feeder: "ខ្សែចែកចរន្ត"
+        feeder_id: "ខ្សែចែកចរន្ត"
+        demand: "បន្ទុក"
+        demand_id: "បន្ទុក"
+        notes: "កំណត់ចំណាំ"
 
       electrical/motor:
-        motor_type: "Motor Type"
+        motor_type: "ប្រភេទម៉ូទ័រ"
         motor_types:
-          induction: "Induction"
-          synchronous: "Synchronous"
+          induction: "អាំងឌុចស្យុង"
+          synchronous: "សមកាលកម្ម"
           dc: "DC"
-          servo: "Servo"
-          stepper: "Stepper"
-          brushless_dc: "Brushless DC"
-          universal: "Universal"
-          other: "Other"
-        frame_size: "Frame Size"
-        poles: "Poles"
-        ingress_protection: "Ingress Protection"
-        speed_rated: "Speed At Rated Load"
-        notes: "Notes"
+          servo: "សឺវ៉ូ"
+          stepper: "ស្តេបពឺ"
+          brushless_dc: "DC គ្មានច្រាស"
+          universal: "សកល"
+          other: "ផ្សេងទៀត"
+        frame_size: "ទំហំគម្រោង"
+        poles: "បូល"
+        ingress_protection: "ការការពារការជ្រៀតចូល"
+        speed_rated: "ល្បឿននៅពេលមានបន្ទុកតាមកម្រិត"
+        notes: "កំណត់ចំណាំ"
 
       electrical/socket_cct:
-        socket_type: "Socket Type"
+        socket_type: "ប្រភេទរន្ធដោត"
         socket_types:
-          other: "Other"
-          "10A": "10A: AS3000 bi) Socket, 10A, general, no HVAC room"
-          "10A_HVAC": "10A_HVAC: AS3000 bii) Socket 10A, general, in HVAC room"
-          "15A": "15A: AS3000 bi) Socket, 15A, general use"
-          "20A": "20A: AS3000 bi) Socket, 20A, general use"
-          "32A": "32A: AS3000 biii) Socket 32A, general use"
-          "40A": "40A: AS3000 biii) Socket 40A, general use"
-          "50A": "50A: AS3000 biii) Socket 50A, general use"
-          "63A": "63A: AS3000 biii) Socket 63A, general use"
-          "80A": "80A: AS3000 biii) Socket 80A, general use"
-          "100A": "100A: AS3000 biii) Socket 100A, general use"
-          "125A": "125A: AS3000 biii) Socket 125A, general use"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "ផ្សេងទៀត"
+          "10A": "10A: AS3000 bi) រន្ធដោត, 10A, ទូទៅ, មិនមែនបន្ទប់ HVAC"
+          "10A_HVAC": "10A_HVAC: AS3000 bii) រន្ធដោត 10A, ទូទៅ, ក្នុងបន្ទប់ HVAC"
+          "15A": "15A: AS3000 bi) រន្ធដោត, 15A, ប្រើប្រាស់ទូទៅ"
+          "20A": "20A: AS3000 bi) រន្ធដោត, 20A, ប្រើប្រាស់ទូទៅ"
+          "32A": "32A: AS3000 biii) រន្ធដោត 32A, ប្រើប្រាស់ទូទៅ"
+          "40A": "40A: AS3000 biii) រន្ធដោត 40A, ប្រើប្រាស់ទូទៅ"
+          "50A": "50A: AS3000 biii) រន្ធដោត 50A, ប្រើប្រាស់ទូទៅ"
+          "63A": "63A: AS3000 biii) រន្ធដោត 63A, ប្រើប្រាស់ទូទៅ"
+          "80A": "80A: AS3000 biii) រន្ធដោត 80A, ប្រើប្រាស់ទូទៅ"
+          "100A": "100A: AS3000 biii) រន្ធដោត 100A, ប្រើប្រាស់ទូទៅ"
+          "125A": "125A: AS3000 biii) រន្ធដោត 125A, ប្រើប្រាស់ទូទៅ"
+        quantity: "បរិមាណ"
+        notes: "កំណត់ចំណាំ"
 
       electrical/light_cct:
-        light_fitting_type: "Light Fitting Type"
+        light_fitting_type: "ប្រភេទគ្រឿងបំពាក់ភ្លើង"
         light_fitting_types:
-          other: "Other"
-          general: "General: AS3000 ai) Light, general"
-          outdoor: "Outdoor > 1000W: AS3000 aii) Light, outdoor > 1000W"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "ផ្សេងទៀត"
+          general: "ទូទៅ: AS3000 ai) ភ្លើង, ទូទៅ"
+          outdoor: "ក្រៅផ្ទះ > 1000W: AS3000 aii) ភ្លើង, ក្រៅផ្ទះ > 1000W"
+        quantity: "បរិមាណ"
+        notes: "កំណត់ចំណាំ"
 
     help:
       electrical/demand:
-        basis: "Defines which load parameters are given and which are calculated"
-        basis_notes: "Record references for derivation of the load parameters"
-        config: "Select the power system for the load"
-        supply: "Select the supply voltage for the load. Leave blank for other supply."
-        other_supply: "Enter the supply voltage for the load if not in the list"
-        duty: "Proportional ON time for the load, for total load estimates"
-        demandable: "Equipment datasheet"
-        notes: "Record additional load related design references here"
+        basis: "កំណត់ថាតើប៉ារ៉ាម៉ែត្របន្ទុកមួយណាត្រូវបានផ្តល់ឱ្យ និងមួយណាត្រូវបានគណនា"
+        basis_notes: "កត់ត្រាឯកសារយោងសម្រាប់ការបង្កើតប៉ារ៉ាម៉ែត្របន្ទុក"
+        config: "ជ្រើសរើសប្រព័ន្ធថាមពលសម្រាប់បន្ទុក"
+        supply: "ជ្រើសរើសវ៉ុលផ្គត់ផ្គង់សម្រាប់បន្ទុក។ ទុកទទេសម្រាប់ប្រភពផ្គត់ផ្គង់ផ្សេងទៀត។"
+        other_supply: "បញ្ចូលវ៉ុលផ្គត់ផ្គង់សម្រាប់បន្ទុក ប្រសិនបើមិននៅក្នុងបញ្ជី"
+        duty: "ពេលវេលាបើករបស់បន្ទុកជាសមាមាត្រ សម្រាប់ការប៉ាន់ស្មានបន្ទុកសរុប"
+        demandable: "សន្លឹកទិន្នន័យឧបករណ៍"
+        notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងបន្ទុកបន្ថែមនៅទីនេះ"
       electrical/circuit:
-        notes: "Record additional circuit related design references here"
+        notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងសៀគ្វីបន្ថែមនៅទីនេះ"
       electrical/motor:
-        notes: "Record additional motor related design references here"
+        notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងម៉ូទ័របន្ថែមនៅទីនេះ"
       electrical/socket_cct:
-        socket_type: "AS3000 load classes"
-        notes: "Record additional socket circuit related design references here"
+        socket_type: "ថ្នាក់បន្ទុក AS3000"
+        notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងសៀគ្វីរន្ធដោតបន្ថែមនៅទីនេះ"
       electrical/light_cct:
-        light_fitting_type: "AS3000 load classes"
-        notes: "Record additional light circuit related design references here"
+        light_fitting_type: "ថ្នាក់បន្ទុក AS3000"
+        notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងសៀគ្វីភ្លើងបន្ថែមនៅទីនេះ"
 
     errors:
       custom_messages:
       attributes:
         electrical/demand:
           power_factor:
-            zero_pf: "Power factor of zero will cause calculation errors"
+            zero_pf: "កត្តាថាមពលសូន្យនឹងបណ្តាលឱ្យមានកំហុសគណនា"
           demandable:
-            tag_association: "%{model} must have a tag to associate with load"
+            tag_association: "%{model} ត្រូវតែមានស្លាកដើម្បីភ្ជាប់ជាមួយបន្ទុក"

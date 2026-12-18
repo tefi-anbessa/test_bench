@@ -2,245 +2,247 @@ cn:
   activerecord:
     models:
       electrical/heater:
-        one: "Heater"
-        other: "Heaters"
+        one: "电加热器"
+        other: "电加热器"
       electrical/cable_type_detail:
-        one: "Power Cable Details"
-        other: "Power Cable Details"
+        one: "电力电缆详情"
+        other: "电力电缆详情"
       electrical/demand:
-        one: "Load"
-        other: "Loads"
+        one: "负荷"
+        other: "负荷"
       electrical/switchboard:
-        one: "Switchboard"
-        other: "Switchboards"
+        one: "配电柜"
+        other: "配电柜"
       electrical/circuit:
-        one: "Circuit"
-        other: "Circuits"
+        one: "回路"
+        other: "回路"
       electrical/motor:
-        one: "Motor"
-        other: "Motors"
+        one: "电机"
+        other: "电机"
       electrical/socket_cct:
-        one: "Socket Circuit"
-        other: "Socket Circuits"
+        one: "插座回路"
+        other: "插座回路"
       electrical/light_cct:
-        one: "Light Circuit"
-        other: "Light Circuits"
+        one: "照明回路"
+        other: "照明回路"
 
     attributes:
       electrical/heater:
-        heater_type: "Heater Type"
+        heater_type: "加热器类型"
         heater_types:
-          heater_type_other: Other heater type
-          cast_in: Cast-In Heater
-          ceramic_fiber: Ceramic Fiber Heater
-          circulation: Circulation Heater
-          drum: Drum Heater
-          duct: Duct Heater
-          enclosure: Enclosure Heater
-          explosion_proof: Explosion Proof Heater
-          flexible: Flexible Heater
-          forced_air: Forced Air Heater
-          heat_torch: Heat Torch
-          heat_tracing: Heat Tracing
-          heating_cable: Heating Cable
-          immersion: Immersion Heater
-          induction: Induction Heater
-          inline: Inline Heater
-          over_the_side: Over-the-Side Heater
-          radiant: Radiant Heater
-          radiant_flat_panel: Radiant Flat Panel Heater
-          radiant_reflective: Radiant Reflective Process Heater
-          radiant_floor: Radiant Floor Heater
-          space: Space Heater
-          strip: Strip Heater
-          tubular: Tubular Heater
-          water: Water Heater
-        application: "Application"
+          heater_type_other: 其他加热器类型
+          cast_in: 铸入式加热器
+          ceramic_fiber: 陶瓷纤维加热器
+          circulation: 循环加热器
+          drum: 滚筒加热器
+          duct: 风管加热器
+          enclosure: 箱体加热器
+          explosion_proof: 防爆加热器
+          flexible: 柔性加热器
+          forced_air: 强制通风加热器
+          heat_torch: 热熔枪
+          heat_tracing: 伴热
+          heating_cable: 加热电缆
+          immersion: 浸没式加热器
+          induction: 感应加热器
+          inline: 管道式加热器
+          over_the_side: 侧挂式加热器
+          radiant: 辐射加热器
+          radiant_flat_panel: 辐射平板加热器
+          radiant_reflective: 辐射反射式工艺加热器
+          radiant_floor: 辐射地板加热器
+          space: 空间加热器
+          strip: 带式加热器
+          tubular: 管状加热器
+          water: 水加热器
+        application: "应用"
         applications:
-          application_other: Other application
-          annealing_heat_treating: Annealing _ Heat Treating
-          curing_tempering: Curing _ Tempering
-          drying: Drying
-          melting: Melting
-          oem_custom: OEM _ Custom
-          gases_vapors: Gases _ Vapors
-          clean_water: Clean Water Heating
-          process_waters: Process Waters
-          high_purity_waters: High Purity Waters
-          lightweight_oils: Lightweight Oils & Degreasing Solutions
-          heavy_weight_oils: Heavy Weight Oils
-          medium_weight_oils: Medium Weight Oils
-          mild_corrosive: Mild Corrosive Solutions
-          severe_corrosive: Severe Corrosive Solutions
-          caustic_solutions: Caustic Solutions
-          liquid_paraffin: Liquid Paraffin
-        ingress_protection: "Ingress Protection"
-        sheath_temperature_max: "Sheath Temperature Max"
-        power_density_min: "Power Density Min"
-        power_density_max: "Power Density Max"
-        sheath_material: "Sheath Material"
+          application_other: 其他应用
+          annealing_heat_treating: 退火/热处理
+          curing_tempering: 固化/回火
+          drying: 干燥
+          melting: 熔化
+          oem_custom: OEM/定制
+          gases_vapors: 气体/蒸汽
+          clean_water: 清水加热
+          process_waters: 工艺用水
+          high_purity_waters: 高纯水
+          lightweight_oils: 轻质油及脱脂溶液
+          heavy_weight_oils: 重质油
+          medium_weight_oils: 中质油
+          mild_corrosive: 弱腐蚀性溶液
+          severe_corrosive: 强腐蚀性溶液
+          caustic_solutions: 碱性溶液
+          liquid_paraffin: 液态石蜡
+        ingress_protection: "防护等级"
+        sheath_temperature_max: "护套最高温度"
+        power_density_min: "最小功率密度"
+        power_density_max: "最大功率密度"
+        sheath_material: "护套材料"
         sheath_materials:
-          sheath_material_other: Other sheath_material
-          sheath_material_none: None
-          aluminium: Aluminum
-          brass: Brass
-          copper: Copper
-          fluoropolymer: Fluoropolymer (Teflon)
-          ht_foil: HT Foil (Ceramic Foil)
-          iron: Iron
-          nickel_alloy: Nickel Alloy
-          polyimide: Polyimide (Kapton)
-          rubber: Rubber
-          stainless_steel: Stainless Steel
-          steel: Steel
-          synthetic_rubber: Synthetic Rubber (Neoprene)
-        insulation_material: "Insulation Material"
+          sheath_material_other: 其他护套材料
+          sheath_material_none: 无
+          aluminium: 铝
+          brass: 黄铜
+          copper: 铜
+          fluoropolymer: 氟聚合物（聚四氟乙烯）
+          ht_foil: 高温箔（陶瓷箔）
+          iron: 铁
+          nickel_alloy: 镍合金
+          polyimide: 聚酰亚胺（Kapton）
+          rubber: 橡胶
+          stainless_steel: 不锈钢
+          steel: 钢
+          synthetic_rubber: 合成橡胶（氯丁橡胶）
+        insulation_material: "绝缘材料"
         insulation_materials:
-          insulation_material_other: Other insulation_material
-          no_insulation: No Insulation
-          ceramic: Ceramic Insulation
-          magnesium_oxide: Magnesium Oxide
-          mica: Mica Insulation
-          mineral: Mineral Insulation
-          fluoropolymer: Fluoropolymer (Teflon)
-          fiberglass: Fiberglass Insulation
-        notes: "Notes"
+          insulation_material_other: 其他绝缘材料
+          no_insulation: 无绝缘
+          ceramic: 陶瓷绝缘
+          magnesium_oxide: 氧化镁
+          mica: 云母绝缘
+          mineral: 矿物绝缘
+          fluoropolymer: 氟聚合物（聚四氟乙烯）
+          fiberglass: 玻璃纤维绝缘
+        notes: "备注"
 
       electrical/cable_type_detail:
-        neutral: Neutral
-        neutral_csa: Neutral CSA
-        earth: Earth
-        earth_csa: Earth CSA
+        neutral: 中性线
+        neutral_csa: 中性线截面积
+        earth: 接地线
+        earth_csa: 接地线截面积
 
       electrical/demand:
-        incomer: "Incomer"
-        feeder: "Feeder"
-        basis: "Basis"
+        incomer: "进线"
+        feeder: "馈线"
+        basis: "计算依据"
         bases:
-          summation: "Summation of outgoing feeders"
-          power_pf: "Calculate current from power and power factor"
-          vector_pf: "Calculate current from vector and power factor"
-          current_pf: "Calculate power, vector from current and power factor"
-          current_power: "Calculate vector, power factor from current and power"
-        basis_notes: "Load Basis Notes"
-        config: "Configuration"
+          summation: "出线馈线总和"
+          power_pf: "根据功率和功率因数计算电流"
+          vector_pf: "根据视在功率和功率因数计算电流"
+          current_pf: "根据电流和功率因数计算功率、视在功率"
+          current_power: "根据电流和功率计算视在功率、功率因数"
+        basis_notes: "负荷依据备注"
+        config: "配置"
         configs:
-          dc: "DC"
-          one: "AC L-N 1 phase"
-          two_120: "AC L-N 2 phase 120˚"
-          two_180: "AC L-N 2 phase 180˚"
-          three_3c: "AC L-L 3 phase 3 wire"
-          three_4c: "AC L-N 3 phase 4 wire"
-        supply: "Supply (V)"
-        power: "Power (W)"
-        vector: "Vector (VA)"
-        power_factor: "Power Factor"
-        current: "Current (A)"
-        duty: "Duty"
-        demandable_type: "Load Type"
-        demandable: "Equipment"
-        notes: "Notes"
-        circuit: "Circuit"
+          dc: "直流"
+          one: "交流 单相 L-N"
+          two_120: "交流 两相 L-N 120˚"
+          two_180: "交流 两相 L-N 180˚"
+          three_3c: "交流 三相三线 L-L"
+          three_4c: "交流 三相四线 L-N"
+        supply: "供电电压（V）"
+        power: "功率（W）"
+        vector: "视在功率（VA）"
+        power_factor: "功率因数"
+        current: "电流（A）"
+        duty: "占空比"
+        demandable_type: "负荷类型"
+        demandable: "设备"
+        notes: "备注"
+        circuit: "回路"
 
       electrical/switchboard:
-        ingress_protection: "Ingress Protection"
-        ip_1: "1st digit"
-        ip_2: "2nd digit"
-        voltage_rating: "Voltage Rating"
-        busbar_rating: "Busbar Rating"
-        busbar_fault_rating: "Busbar Fault Rating"
-        busbar_fault_duration: "Busbar Fault Duration"
-        cable_entry: "Cable Entry"
-        incomer_protection: "Incomer Protection"
-        metering: "Metering"
-        neutral_bar_connections: "Neutral Bar Connections"
-        earth_bar_connections: "Earth Bar Connections"
-        circuits: "Circuits"
-        notes: "Notes"
+        ingress_protection: "防护等级"
+        ip_1: "第一位数字"
+        ip_2: "第二位数字"
+        voltage_rating: "电压等级"
+        busbar_rating: "母线额定值"
+        busbar_fault_rating: "母线故障额定值"
+        busbar_fault_duration: "母线故障持续时间"
+        cable_entry: "电缆入口"
+        incomer_protection: "进线保护"
+        metering: "计量"
+        neutral_bar_connections: "中性线排连接"
+        earth_bar_connections: "接地排连接"
+        circuits: "回路"
+        notes: "备注"
 
       electrical/circuit:
-        serial: "Circuit Number"
-        phase: "Phase Designation"
-        device: "Protection Device"
-        poles: "Poles"
-        curve: "Curve"
-        rating: "Rating (A)"
+        serial: "回路编号"
+        phase: "相位标识"
+        device: "保护装置"
+        poles: "极数"
+        curve: "曲线"
+        rating: "额定值（A）"
         elcb: "ELCB"
-        contactor: "Contactor"
-        feeder: "Feeder"
-        demand: "Load"
-        notes: "Notes"
+        contactor: "接触器"
+        feeder: "馈线"
+        feeder_id: "馈线"
+        demand: "负荷"
+        demand_id: "负荷"
+        notes: "备注"
 
       electrical/motor:
-        motor_type: "Motor Type"
+        motor_type: "电机类型"
         motor_types:
-          induction: "Induction"
-          synchronous: "Synchronous"
-          dc: "DC"
-          servo: "Servo"
-          stepper: "Stepper"
-          brushless_dc: "Brushless DC"
-          universal: "Universal"
-          other: "Other"
-        frame_size: "Frame Size"
-        poles: "Poles"
-        ingress_protection: "Ingress Protection"
-        speed_rated: "Speed At Rated Load"
-        notes: "Notes"
+          induction: "异步电机"
+          synchronous: "同步电机"
+          dc: "直流电机"
+          servo: "伺服电机"
+          stepper: "步进电机"
+          brushless_dc: "无刷直流电机"
+          universal: "通用电机"
+          other: "其他"
+        frame_size: "机座号"
+        poles: "极数"
+        ingress_protection: "防护等级"
+        speed_rated: "额定负载转速"
+        notes: "备注"
 
       electrical/socket_cct:
-        socket_type: "Socket Type"
+        socket_type: "插座类型"
         socket_types:
-          other: "Other"
-          "10A": "10A: AS3000 bi) Socket, 10A, general, no HVAC room"
-          "10A_HVAC": "10A_HVAC: AS3000 bii) Socket 10A, general, in HVAC room"
-          "15A": "15A: AS3000 bi) Socket, 15A, general use"
-          "20A": "20A: AS3000 bi) Socket, 20A, general use"
-          "32A": "32A: AS3000 biii) Socket 32A, general use"
-          "40A": "40A: AS3000 biii) Socket 40A, general use"
-          "50A": "50A: AS3000 biii) Socket 50A, general use"
-          "63A": "63A: AS3000 biii) Socket 63A, general use"
-          "80A": "80A: AS3000 biii) Socket 80A, general use"
-          "100A": "100A: AS3000 biii) Socket 100A, general use"
-          "125A": "125A: AS3000 biii) Socket 125A, general use"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "其他"
+          "10A": "10A：AS3000 bi）插座，10A，通用，非空调房间"
+          "10A_HVAC": "10A_HVAC：AS3000 bii）插座10A，通用，空调房间内"
+          "15A": "15A：AS3000 bi）插座，15A，通用"
+          "20A": "20A：AS3000 bi）插座，20A，通用"
+          "32A": "32A：AS3000 biii）插座32A，通用"
+          "40A": "40A：AS3000 biii）插座40A，通用"
+          "50A": "50A：AS3000 biii）插座50A，通用"
+          "63A": "63A：AS3000 biii）插座63A，通用"
+          "80A": "80A：AS3000 biii）插座80A，通用"
+          "100A": "100A：AS3000 biii）插座100A，通用"
+          "125A": "125A：AS3000 biii）插座125A，通用"
+        quantity: "数量"
+        notes: "备注"
 
       electrical/light_cct:
-        light_fitting_type: "Light Fitting Type"
+        light_fitting_type: "灯具类型"
         light_fitting_types:
-          other: "Other"
-          general: "General: AS3000 ai) Light, general"
-          outdoor: "Outdoor > 1000W: AS3000 aii) Light, outdoor > 1000W"
-        quantity: "Quantity"
-        notes: "Notes"
+          other: "其他"
+          general: "通用：AS3000 ai）灯具，通用"
+          outdoor: "室外 > 1000W：AS3000 aii）灯具，室外 > 1000W"
+        quantity: "数量"
+        notes: "备注"
 
     help:
       electrical/demand:
-        basis: "Defines which load parameters are given and which are calculated"
-        basis_notes: "Record references for derivation of the load parameters"
-        config: "Select the power system for the load"
-        supply: "Select the supply voltage for the load. Leave blank for other supply."
-        other_supply: "Enter the supply voltage for the load if not in the list"
-        duty: "Proportional ON time for the load, for total load estimates"
-        demandable: "Equipment datasheet"
-        notes: "Record additional load related design references here"
+        basis: "定义哪些负荷参数为已知值，哪些为计算值"
+        basis_notes: "记录用于推导负荷参数的参考资料"
+        config: "选择该负荷的电力系统"
+        supply: "选择该负荷的供电电压。如为其他电源，请留空。"
+        other_supply: "如列表中没有，请输入该负荷的供电电压"
+        duty: "该负荷的通电时间占比，用于估算总负荷"
+        demandable: "设备数据表"
+        notes: "在此记录与负荷相关的其他设计参考信息"
       electrical/circuit:
-        notes: "Record additional circuit related design references here"
+        notes: "在此记录与回路相关的其他设计参考信息"
       electrical/motor:
-        notes: "Record additional motor related design references here"
+        notes: "在此记录与电机相关的其他设计参考信息"
       electrical/socket_cct:
-        socket_type: "AS3000 load classes"
-        notes: "Record additional socket circuit related design references here"
+        socket_type: "AS3000 负荷等级"
+        notes: "在此记录与插座回路相关的其他设计参考信息"
       electrical/light_cct:
-        light_fitting_type: "AS3000 load classes"
-        notes: "Record additional light circuit related design references here"
+        light_fitting_type: "AS3000 负荷等级"
+        notes: "在此记录与照明回路相关的其他设计参考信息"
 
     errors:
       custom_messages:
       attributes:
         electrical/demand:
           power_factor:
-            zero_pf: "Power factor of zero will cause calculation errors"
+            zero_pf: "功率因数为零将导致计算错误"
           demandable:
-            tag_association: "%{model} must have a tag to associate with load"
+            tag_association: "%{model} 必须具有位号才能与负荷关联"

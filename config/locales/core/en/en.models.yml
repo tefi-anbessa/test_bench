@@ -296,6 +296,7 @@ en:
         tagable_type:     "Tag Type"
         parent:           "Parent"
         children:         "Children"
+        loop_elements:    "Loop Elements"
         location: "Location"
       cable:
         tag_id: "Tag"

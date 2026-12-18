@@ -1,20 +1,18 @@
 # Default display names for the standard ComplianceStrategy catalog - see
-# en/en.compliance_strategy.yml for the full explanation. English
-# placeholder text below (per the project's i18n-parity rule: every
-# locale needs every key) - needs a real Thai translation.
+# en/en.compliance_strategy.yml for the full explanation.
 th:
   compliance_strategy:
     name:
-      simple_review: "Simple Review"
+      simple_review: "การตรวจสอบอย่างง่าย"
       iso_19650: "ISO 19650"
-      epc: "EPC Project"
+      epc: "โครงการ EPC"
     step:
       name:
-        issued_for_review: "Issued for Review"
-        suitable_for_coordination: "Suitable for Coordination"
-        suitable_for_review_and_comment: "Suitable for Review and Comment"
-        suitable_for_stage_approval: "Suitable for Stage Approval"
-        authorized_and_accepted: "Authorized and Accepted"
-        issued_for_approval: "Issued for Approval"
-        issued_for_construction: "Issued for Construction"
-        as_built_record: "As-Built Record"
+        issued_for_review: "ออกเพื่อการตรวจสอบ"
+        suitable_for_coordination: "เหมาะสำหรับการประสานงาน"
+        suitable_for_review_and_comment: "เหมาะสำหรับการตรวจสอบและแสดงความคิดเห็น"
+        suitable_for_stage_approval: "เหมาะสำหรับการอนุมัติขั้นตอน"
+        authorized_and_accepted: "ได้รับอนุญาตและยอมรับแล้ว"
+        issued_for_approval: "ออกเพื่อการอนุมัติ"
+        issued_for_construction: "ออกเพื่อการก่อสร้าง"
+        as_built_record: "บันทึกตามที่ก่อสร้างจริง"

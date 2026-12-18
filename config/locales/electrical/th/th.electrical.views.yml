@@ -2,98 +2,98 @@ th:
   electrical:
     switchboards:
       index:
-        title:            "Switchboards"
-        header:           "Switchboards Schedule"
+        title:            "สวิตช์บอร์ด"
+        header:           "ตารางสวิตช์บอร์ด"
       edit:
-        title:            "Edit Switchboard"
-        header:           "Edit Switchboard %{label}"
+        title:            "แก้ไขสวิตช์บอร์ด"
+        header:           "แก้ไขสวิตช์บอร์ด %{label}"
       new:
-        title:            "New Switchboard"
-        header:           "New Switchboard"
+        title:            "สวิตช์บอร์ดใหม่"
+        header:           "สวิตช์บอร์ดใหม่"
       show:
-        title:            "Switchboard"
-        header:           "Switchboard %{label}"
+        title:            "สวิตช์บอร์ด"
+        header:           "สวิตช์บอร์ด %{label}"
 
     circuits:
       index:
-        title:            "Circuits"
-        header:           "Circuits Schedule"
+        title:            "วงจร"
+        header:           "ตารางวงจร"
       edit:
-        title:            "Edit Circuit"
-        header:           "Edit Circuit %{label}"
+        title:            "แก้ไขวงจร"
+        header:           "แก้ไขวงจร %{label}"
       new:
-        title:            "New Circuit"
-        header:           "New Circuit for %{label}"
+        title:            "วงจรใหม่"
+        header:           "วงจรใหม่สำหรับ %{label}"
       show:
-        title:            "Circuit"
-        header:           "Circuit %{label}"
+        title:            "วงจร"
+        header:           "วงจร %{label}"
 
     motors:
       index:
-        title:            "Motors"
-        header:           "Motors Schedule"
+        title:            "มอเตอร์"
+        header:           "ตารางมอเตอร์"
       edit:
-        title:            "Edit Motor"
-        header:           "Edit Motor %{label}"
+        title:            "แก้ไขมอเตอร์"
+        header:           "แก้ไขมอเตอร์ %{label}"
       new:
-        title:            "New Motor"
-        header:           "New Motor"
+        title:            "มอเตอร์ใหม่"
+        header:           "มอเตอร์ใหม่"
       show:
-        title:            "Motor"
-        header:           "Motor %{label}"
+        title:            "มอเตอร์"
+        header:           "มอเตอร์ %{label}"
 
     socket_ccts:
       index:
-        title:            "Socket Circuits"
-        header:           "Socket Circuits Schedule"
+        title:            "วงจรเต้ารับ"
+        header:           "ตารางวงจรเต้ารับ"
       edit:
-        title:            "Edit Socket Circuit"
-        header:           "Edit Socket Circuit %{label}"
+        title:            "แก้ไขวงจรเต้ารับ"
+        header:           "แก้ไขวงจรเต้ารับ %{label}"
       new:
-        title:            "New Socket Circuit"
-        header:           "New Socket Circuit"
+        title:            "วงจรเต้ารับใหม่"
+        header:           "วงจรเต้ารับใหม่"
       show:
-        title:            "Socket Circuit"
-        header:           "Socket Circuit %{label}"
+        title:            "วงจรเต้ารับ"
+        header:           "วงจรเต้ารับ %{label}"
 
     light_ccts:
       index:
-        title:            "Light Circuits"
-        header:           "Light Circuits Schedule"
+        title:            "วงจรแสงสว่าง"
+        header:           "ตารางวงจรแสงสว่าง"
       edit:
-        title:            "Edit Light Circuit"
-        header:           "Edit Light Circuit %{label}"
+        title:            "แก้ไขวงจรแสงสว่าง"
+        header:           "แก้ไขวงจรแสงสว่าง %{label}"
       new:
-        title:            "New Light Circuit"
-        header:           "New Light Circuit"
+        title:            "วงจรแสงสว่างใหม่"
+        header:           "วงจรแสงสว่างใหม่"
       show:
-        title:            "Light Circuit"
-        header:           "Light Circuit %{label}"
+        title:            "วงจรแสงสว่าง"
+        header:           "วงจรแสงสว่าง %{label}"
 
     demands:
       index:
-        title:            "Load List"
-        header:           "Load List"
+        title:            "รายการโหลด"
+        header:           "รายการโหลด"
       edit:
-        title:            "Edit Load"
-        header:           "Edit Load for %{label}"
+        title:            "แก้ไขโหลด"
+        header:           "แก้ไขโหลดสำหรับ %{label}"
       new:
-        title:            "New Load"
-        header:           "New Load for %{label}"
+        title:            "โหลดใหม่"
+        header:           "โหลดใหม่สำหรับ %{label}"
       show:
-        title:            "Load"
-        header:           "Load: %{label}"
+        title:            "โหลด"
+        header:           "โหลด: %{label}"
 
     heaters:
       index:
-        title:            "Heaters"
-        header:           "Heaters Schedule"
+        title:            "ฮีตเตอร์"
+        header:           "ตารางฮีตเตอร์"
       edit:
-        title:            "Edit Heater"
-        header:           "Edit Heater: %{label}"
+        title:            "แก้ไขฮีตเตอร์"
+        header:           "แก้ไขฮีตเตอร์: %{label}"
       new:
-        title:            "New Heater"
-        header:           "New Heater"
+        title:            "ฮีตเตอร์ใหม่"
+        header:           "ฮีตเตอร์ใหม่"
       show:
-        title:            "Heater"
-        header:           "Heater: %{label}"
+        title:            "ฮีตเตอร์"
+        header:           "ฮีตเตอร์: %{label}"

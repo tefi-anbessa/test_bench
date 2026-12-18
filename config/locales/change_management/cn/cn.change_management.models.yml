@@ -3,40 +3,40 @@ cn:
   activerecord:
     models:
       change_management/order:
-        one: "Order"
-        other: "Orders"
+        one: "变更单"
+        other: "变更单"
       change_management/proposal:
-        one: "Proposal"
-        other: "Proposals"
+        one: "变更提案"
+        other: "变更提案"
       change_management/request:
-        one: Change Request
-        other: Change Requests
+        one: 变更申请
+        other: 变更申请
     attributes:
       change_management/order:
-        proposal_id: "Proposal"
-        workflow_id: "Workflow"
-        description: "Description"
-        documents: "Affected Documents"
+        proposal_id: "提案"
+        workflow_id: "工作流"
+        description: "描述"
+        documents: "受影响的文档"
       change_management/proposal:
-        request_id: "Request"
-        discipline_id: "Discipline"
-        workflow_id: "Workflow"
-        description: "Description"
-        cost_benefit_analysis: "Cost benefit analysis"
-        risk_assessment: "Risk assessment"
-        engineering_design: "Engineering design"
-        documents: "Affected Documents"
+        request_id: "申请"
+        discipline_id: "专业"
+        workflow_id: "工作流"
+        description: "描述"
+        cost_benefit_analysis: "成本效益分析"
+        risk_assessment: "风险评估"
+        engineering_design: "工程设计"
+        documents: "受影响的文档"
       change_management/request:
-        project_id: "Project"
-        serial: "Number"
-        title: "Title"
-        reason: "Reason"
-        summary: "Summary"
-        duration: "Duration"
+        project_id: "项目"
+        serial: "编号"
+        title: "标题"
+        reason: "原因"
+        summary: "概要"
+        duration: "持续时间"
         durations:
-          permanent: "Permanent"
-          trial: "Trial"
-          temporary: "Temporary"
+          permanent: "永久"
+          trial: "试行"
+          temporary: "临时"
     errors:
       change_management/request:
-        none: None
+        none: 无

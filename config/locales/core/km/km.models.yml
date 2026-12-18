@@ -2,431 +2,432 @@ km:
   activerecord:
     models:
       location:
-        one: Location
-        other: Locations
+        one: ទីតាំង
+        other: ទីតាំង
       document:
-        one: Document
-        other: Documents
+        one: ឯកសារ
+        other: ឯកសារ
       swatch:
-        one: Swatch
-        other: Swatches
-      resource: Resource
+        one: គំរូពណ៌
+        other: គំរូពណ៌
+      resource: ធនធាន
       user:
-        one: User
-        other: Users
+        one: អ្នកប្រើប្រាស់
+        other: អ្នកប្រើប្រាស់
       project:
-        one: Project
-        other: Projects
+        one: គម្រោង
+        other: គម្រោង
       discipline:
-        one: Discipline
-        other: Disciplines
+        one: ជំនាញ
+        other: ជំនាញ
       tag:
-        one: Tag
-        other: Tags
+        one: ស្លាក
+        other: ស្លាក
       cable:
-        one: Cable
-        other: Cables
+        one: កាប៊ែល
+        other: កាប៊ែល
       cable_type:
-        one: Cable Type
-        other: Cable Types
+        one: ប្រភេទកាប៊ែល
+        other: ប្រភេទកាប៊ែល
       doc_type:
-        one: Document Type
-        other: Document Types
+        one: ប្រភេទឯកសារ
+        other: ប្រភេទឯកសារ
       issue:
-        one: Issue
-        other: Issues
+        one: ការចេញផ្សាយ
+        other: ការចេញផ្សាយ
       source_format:
-        one: Source Format
-        other: Source Formats
+        one: ទម្រង់ប្រភព
+        other: ទម្រង់ប្រភព
       workflow:
-        one: Workflow
-        other: Workflows
+        one: លំហូរការងារ
+        other: លំហូរការងារ
       workflows/stage:
-        one: Stage
-        other: Stages
+        one: ដំណាក់កាល
+        other: ដំណាក់កាល
       workflows/transition:
-        one: Transition
-        other: Transitions
+        one: ការផ្លាស់ប្តូរ
+        other: ការផ្លាស់ប្តូរ
       workflows/transition_event:
-        one: Transition Event
-        other: Transition Events
+        one: ព្រឹត្តិការណ៍ផ្លាស់ប្តូរ
+        other: ព្រឹត្តិការណ៍ផ្លាស់ប្តូរ
       compliance_strategy:
-        one: Compliance Strategy
-        other: Compliance Strategies
+        one: យុទ្ធសាស្ត្រអនុលោមភាព
+        other: យុទ្ធសាស្ត្រអនុលោមភាព
       compliance_strategies/step:
-        one: Milestone
-        other: Milestones
-      role: Role
+        one: ចំណុចសំខាន់
+        other: ចំណុចសំខាន់
+      role: តួនាទី
     attributes:
       enums:
         pressure_unit:
-          bar: Bar
-          psi: Psi
-          kpa: Kpa
-          kgf_cm2: Kgf cm2
-          in_hg: In hg
-          other: Other
+          bar: bar
+          psi: psi
+          kpa: kPa
+          kgf_cm2: kgf cm2
+          in_hg: in Hg
+          other: ផ្សេងទៀត
         measurement_type:
-          positive_pressure: Positive pressure
-          vacuum: Vacuum
-          absolute: Absolute
-          differential: Differential
+          positive_pressure: សម្ពាធវិជ្ជមាន
+          vacuum: សម្ពាធអវិជ្ជមាន
+          absolute: ដាច់ខាត
+          differential: ភាពខុសគ្នា
         fluid_phase:
-          gas: Gas
-          liquid: Liquid
-          other: Other
+          gas: ឧស្ម័ន
+          liquid: វត្ថុរាវ
+          other: ផ្សេងទៀត
         process_fluid:
-          air: Air
-          water: Water
-          oil: Oil
-          steam: Steam
-          other: Other
+          air: ខ្យល់
+          water: ទឹក
+          oil: ប្រេង
+          steam: ចំហាយ
+          other: ផ្សេងទៀត
         accuracy_class:
-          grade_1_0: Grade 1 0
-          grade_1_6: Grade 1 6
-          grade_2_5: Grade 2 5
-          other: Other
+          grade_1_0: កម្រិត 1.0
+          grade_1_6: កម្រិត 1.6
+          grade_2_5: កម្រិត 2.5
+          other: ផ្សេងទៀត
         connection_type:
-          npt: Npt
-          bsp: Bsp
-          flanged: Flanged
-          other: Other
+          npt: NPT
+          bsp: BSP
+          flanged: ភ្ជាប់ដោយបន្ទះផ្លង់
+          other: ផ្សេងទៀត
         connection_size:
-          in_1_4: In 1 4
-          in_1_2: In 1 2
-          in_3_4: In 3 4
-          other: Other
+          in_1_4: 1/4"
+          in_1_2: 1/2"
+          in_3_4: 3/4"
+          other: ផ្សេងទៀត
         case_material:
-          stainless_steel: Stainless steel
-          carbon_steel: Carbon steel
-          aluminium: Aluminium
-          phenolic: Phenolic
-          other: Other
+          stainless_steel: ដែកអ៊ីណុក
+          carbon_steel: ដែកកាបូន
+          aluminium: អាលុយមីញ៉ូម
+          phenolic: ហ្វេណូលិច
+          other: ផ្សេងទៀត
         wetted_material:
-          ss316: Ss316
-          brass: Brass
-          monel: Monel
-          other: Other
+          ss316: SS316
+          brass: លង្ហិន
+          monel: ម៉ូណែល
+          other: ផ្សេងទៀត
         movement_type:
-          bourdon_tube: Bourdon tube
-          diaphragm: Diaphragm
-          bellows: Bellows
-          other: Other
+          bourdon_tube: បំពង់ប័រដុង (Bourdon Tube)
+          diaphragm: ភ្នាស (Diaphragm)
+          bellows: ប្រដាប់បត់ (Bellows)
+          other: ផ្សេងទៀត
         dial_size:
-          mm63: Mm63
-          mm100: Mm100
-          mm150: Mm150
-          other: Other
+          mm63: 63mm
+          mm100: 100mm
+          mm150: 150mm
+          other: ផ្សេងទៀត
         fill_fluid:
-          none: None
-          glycerine: Glycerine
-          silicone: Silicone
-          other: Other
+          none: គ្មាន
+          glycerine: គ្លីសេរីន
+          silicone: ស៊ីលីកុន
+          other: ផ្សេងទៀត
         signal:
-          ma_4_20: Ma 4 20
-          voltage_1_5: Voltage 1 5
-          voltage_0_10: Voltage 0 10
-          other: Other
+          ma_4_20: 4-20mA
+          voltage_1_5: 1-5V
+          voltage_0_10: 0-10V
+          other: ផ្សេងទៀត
         communication:
           hart: Hart
           profibus: Profibus
-          foundation_fieldbus: Foundation fieldbus
-          other: Other
+          foundation_fieldbus: Foundation Fieldbus
+          other: ផ្សេងទៀត
       location:
-        name: Name
-        description: Description
-        exposure: Exposure
+        name: ឈ្មោះ
+        description: ការពិពណ៌នា
+        exposure: ការប៉ះពាល់
         exposures:
-          other: Other
-          controlled_atmosphere: Controlled atmosphere
-          indoor: Indoor
-          outdoor_sheltered: Outdoor sheltered
-          outdoor_exposed: Outdoor exposed
-        exposure_notes: Exposure notes
-        corrosivity: Corrosivity
+          other: ផ្សេងទៀត
+          controlled_atmosphere: បរិយាកាសគ្រប់គ្រង
+          indoor: ក្នុងអាគារ
+          outdoor_sheltered: ក្រៅអាគារមានដំបូល
+          outdoor_exposed: ក្រៅអាគារប៉ះពាល់ដោយផ្ទាល់
+        exposure_notes: កំណត់ចំណាំការប៉ះពាល់
+        corrosivity: កម្រិតច្រេះ
         corrosivities:
-          other: Other
-          c1: C1
-          c2: C2
-          c3: C3
-          c4: C4
-          c5: C5
-          cx: Cx
-        corrosivity_notes: Corrosivity notes
-        parent: Parent
+          other: ផ្សេងទៀត
+          c1: C1 - ទាបបំផុត
+          c2: C2 - ទាប
+          c3: C3 - មធ្យម
+          c4: C4 - ខ្ពស់
+          c5: C5 - ខ្ពស់បំផុត
+          cx: CX - ខ្លាំងបំផុត
+        corrosivity_notes: កំណត់ចំណាំកម្រិតច្រេះ
+        parent: មេ
       document:
-        doc_type_id: Document Type
-        doc_type: Document Type
-        serial: Serial
-        doc_number: Document Number
-        title: Title
-        notes: Notes
+        doc_type_id: ប្រភេទឯកសារ
+        doc_type: ប្រភេទឯកសារ
+        serial: លេខរៀង
+        doc_number: លេខឯកសារ
+        title: ចំណងជើង
+        notes: កំណត់ចំណាំ
       swatch:
-        name: Name
-        bg: Background
-        text: Text
-        form_bg: Form background
-        form_field: Form field
-        card_bg: Card background
-        card_header_bg: Card header background
-        card_border: Card border
-        badge_bg: Badge background
-        badge_text: Badge text
-        link_text: Link text
-        link_hover: Link hover
+        name: ឈ្មោះ
+        bg: ផ្ទៃខាងក្រោយ
+        text: អក្សរ
+        form_bg: ផ្ទៃខាងក្រោយទម្រង់
+        form_field: វាលទម្រង់
+        card_bg: ផ្ទៃខាងក្រោយកាត
+        card_header_bg: ផ្ទៃខាងក្រោយក្បាលកាត
+        card_border: ស៊ុមកាត
+        badge_bg: ផ្ទៃខាងក្រោយផ្លាក
+        badge_text: អក្សរផ្លាក
+        link_text: អក្សរតំណ
+        link_hover: តំណនៅពេលចង្អុល
       resource:
-        id: ID
+        id: លេខសម្គាល់
       user:
-        name: User
-        email: Email
-        password: Password
-        password_confirmation: Confirm password
-        avatar: Avatar
-        job_title: Job title
-        time_zone: Time zone
-        preferred_locale: Preferred locale
+        name: អ្នកប្រើប្រាស់
+        email: អ៊ីមែល
+        password: ពាក្យសម្ងាត់
+        password_confirmation: បញ្ជាក់ពាក្យសម្ងាត់
+        avatar: រូបតំណាង
+        job_title: មុខតំណែង
+        time_zone: តំបន់ពេលវេលា
+        preferred_locale: ភាសាដែលពេញចិត្ត
       project:
-        swatch_id: Swatch
-        code: Code
-        title: Title
-        description: Description
+        swatch_id: គំរូពណ៌
+        code: កូដ
+        title: ចំណងជើង
+        description: ការពិពណ៌នា
       discipline:
-        project_id: Project
-        swatch_id: Swatch
-        name: Name
-        code: Code
-        sort_order: Sort Order
-        prefix_schema: Prefix Schema
+        project_id: គម្រោង
+        swatch_id: គំរូពណ៌
+        name: ឈ្មោះ
+        code: កូដ
+        sort_order: លំដាប់តម្រៀប
+        prefix_schema: គ្រោងការបុព្វបទ
         default_prefix_schema_name: user_defined
         prefix_schema_keys:
-          name: Name
-          type: Type
-          schema: Schema
-        module_name: Module Name
-        notes: Notes
-        copy_from_standard: Copy from Standard
+          name: ឈ្មោះ
+          type: ប្រភេទ
+          schema: គ្រោងការ
+        module_name: ឈ្មោះម៉ូឌុល
+        notes: កំណត់ចំណាំ
+        copy_from_standard: ចម្លងពីស្តង់ដារ
       doc_type:
-        code: Code
-        name: Type
-        description: Description
-        compliance_strategy_id: Compliance Strategy
-        compliance_strategy: Compliance Strategy
-        storage_type: "Storage type"
+        code: កូដ
+        name: ប្រភេទ
+        description: ការពិពណ៌នា
+        compliance_strategy_id: យុទ្ធសាស្ត្រអនុលោមភាព
+        compliance_strategy: យុទ្ធសាស្ត្រអនុលោមភាព
+        storage_type: ប្រភេទផ្ទុក
         storage_types:
-          data_snapshot: "Data snapshot"
-          file: "File"
+          data_snapshot: ចំណាំទិន្នន័យ
+          file: ឯកសារ
       data_snapshot_source:
-        content_model: "Content"
+        content_model: មាតិកា
       issue:
-        source_format_id: Source Format
-        compliance_strategy_step_id: Milestone
-        workflow_id: Workflow override
-        revision_code: Revision Code
-        reason: Reason for Issue
-        file: File
-        created_at: Created at
-        change_order_id: Change Order
-        change_order: Change Order
+        source_format_id: ទម្រង់ប្រភព
+        compliance_strategy_step_id: ចំណុចសំខាន់
+        workflow_id: ការជំនួសលំហូរការងារ
+        revision_code: កូដកំណែ
+        reason: មូលហេតុនៃការចេញផ្សាយ
+        file: ឯកសារ
+        created_at: បង្កើតនៅ
+        change_order_id: ការបញ្ជាផ្លាស់ប្តូរ
+        change_order: ការបញ្ជាផ្លាស់ប្តូរ
       source_format:
-        vendor: Vendor
-        title: Software Title
-        file_extension: File extension
-        revision: Revision
-        notes: Notes
+        vendor: ក្រុមហ៊ុនផលិត
+        title: ចំណងជើងកម្មវិធី
+        file_extension: កន្ទុយឯកសារ
+        revision: កំណែ
+        notes: កំណត់ចំណាំ
       workflow:
-        name: Name
-        code: Code
-        project_id: Project
-        cloned_from_id: Cloned from
-        variant_reason: Reason for this variant
+        name: ឈ្មោះ
+        code: កូដ
+        project_id: គម្រោង
+        cloned_from_id: ចម្លងពី
+        variant_reason: មូលហេតុនៃវ៉ារ្យ៉ង់នេះ
       workflows/stage:
-        name: Name
-        position: Position
-        initial: Initial Stage
-        required_role: Required Role
-        required_role_scope: Required Role Scope
-        discipline_code: Discipline
+        name: ឈ្មោះ
+        position: ទីតាំង
+        initial: ដំណាក់កាលដំបូង
+        required_role: តួនាទីដែលត្រូវការ
+        required_role_scope: វិសាលភាពតួនាទីដែលត្រូវការ
+        discipline_code: ជំនាញ
       workflows/transition:
-        name: Name
-        comment_required: Comment Required
-        from_stage_id: From Stage
-        to_stage_id: To Stage
+        name: ឈ្មោះ
+        comment_required: តម្រូវឱ្យមានមតិយោបល់
+        from_stage_id: ពីដំណាក់កាល
+        to_stage_id: ទៅដំណាក់កាល
       compliance_strategy:
-        name: Name
-        code: Code
+        name: ឈ្មោះ
+        code: កូដ
       compliance_strategies/step:
-        name: Name
-        position: Position
-        workflow_id: Workflow
+        name: ឈ្មោះ
+        position: ទីតាំង
+        workflow_id: លំហូរការងារ
       tag:
-        discipline_id: Discipline
-        prefix: Prefix
+        discipline_id: ជំនាញ
+        prefix: បុព្វបទ
         prefix_parts:
-          measured_variable: Measured Variable
-          modifier: Modifier
-          function: Function
-          readout_function: Readout Function
-          output_function: Output Function
-          modifier_function: Modifier Function
-          part1: Part 1
-          part2: Part 2
-        serial: Loop
-        suffix: Suffix
-        service: Service
-        stage: Stage
-        notes: Notes
-        full_tag: Tag
-        loop_id: Loop ID
-        tagable_id: Tag Type
-        tagable_type: Tag Type
-        parent: Parent
-        children: Children
-        location: Location
+          measured_variable: អថេរដែលវាស់វែង
+          modifier: កត្តាកែប្រែ
+          function: មុខងារ
+          readout_function: មុខងារបង្ហាញតម្លៃ
+          output_function: មុខងារទិន្នផល
+          modifier_function: មុខងារកែប្រែ
+          part1: ផ្នែកទី 1
+          part2: ផ្នែកទី 2
+        serial: រង្វិលជុំ
+        suffix: បច្ច័យ
+        service: សេវាកម្ម
+        stage: ដំណាក់កាល
+        notes: កំណត់ចំណាំ
+        full_tag: ស្លាក
+        loop_id: លេខរង្វិលជុំ
+        tagable_id: ប្រភេទស្លាក
+        tagable_type: ប្រភេទស្លាក
+        parent: មេ
+        children: កូន
+        loop_elements: ធាតុរង្វិលជុំ
+        location: ទីតាំង
       cable:
-        tag_id: Tag
-        from: From
-        from_type: From type
-        from_id: From selection
-        to: To
-        to_type: To type
-        to_id: To selection
-        cable_type: Cable Type
-        cable_type_id: Cable Type
-        route_length: Route Length
-        vertical_allowance: Vertical Allowance
-        termination_allowance: Termination Allowance
-        start_mark: Installed Start Mark
-        end_mark: Installed End Mark
-        notes: Notes
+        tag_id: ស្លាក
+        from: ពី
+        from_type: ប្រភេទប្រភព
+        from_id: ជម្រើសប្រភព
+        to: ទៅ
+        to_type: ប្រភេទទិសដៅ
+        to_id: ជម្រើសទិសដៅ
+        cable_type: ប្រភេទកាប៊ែល
+        cable_type_id: ប្រភេទកាប៊ែល
+        route_length: ប្រវែងផ្លូវដើរ
+        vertical_allowance: ប្រវែងបន្ថែមបញ្ឈរ
+        termination_allowance: ប្រវែងបន្ថែមចុងបញ្ចប់
+        start_mark: សញ្ញាចំណាំចំណុចចាប់ផ្តើម
+        end_mark: សញ្ញាចំណាំចំណុចបញ្ចប់
+        notes: កំណត់ចំណាំ
       cable_type:
-        id: ID
-        code: Code
-        spec_summary: Spec Summary
-        primary_role: Primary Role
+        id: លេខសម្គាល់
+        code: កូដ
+        spec_summary: សេចក្តីសង្ខេបលក្ខណៈបច្ចេកទេស
+        primary_role: តួនាទីចម្បង
         primary_roles:
-          power_distribution: Power Distribution
-          electrical_control: Electrical Control
-          analog_signal: Analog Signal
-          digital_signal: Digital Signal
-          communication: Communication
-          thermocouple: Thermocouple
-          other: Other
-        conductor_material: Conductor Material
-        groups: Conductor Groups
-        construction: Construction
+          power_distribution: ចែកចាយថាមពល
+          electrical_control: ត្រួតពិនិត្យអគ្គិសនី
+          analog_signal: សញ្ញាអាណាឡូក
+          digital_signal: សញ្ញាឌីជីថល
+          communication: ទំនាក់ទំនង
+          thermocouple: ឧបករណ៍វាស់សីតុណ្ហភាព (Thermocouple)
+          other: ផ្សេងទៀត
+        conductor_material: សម្ភារៈចម្លងចរន្ត
+        groups: ក្រុមចម្លងចរន្ត
+        construction: រចនាសម្ព័ន្ធ
         constructions:
-          core: Core
-          pair: Pair
-          triple: Triple
+          core: ស្នូល
+          pair: គូ
+          triple: បី
         csa: CSA
         csa_units: mm²
-        insulation: Insulation
-        bedding: Bedding
-        armour: Armour
-        sheath: Sheath
-        bedding_od: Bedding OD
-        overall_od: Overall OD
+        insulation: ស្រទាប់ខ្ចាប់
+        bedding: ស្រទាប់បាត
+        armour: ក្រោបការពារ
+        sheath: ស្រោប
+        bedding_od: អង្កត់ផ្ចិតខាងក្រៅស្រទាប់បាត
+        overall_od: អង្កត់ផ្ចិតខាងក្រៅសរុប
         od_units: mm
-        temperature_rating: Temperature Rating
-        voltage_rating: Voltage Rating
-        fire_protection: Fire Protection
+        temperature_rating: កម្រិតសីតុណ្ហភាព
+        voltage_rating: កម្រិតវ៉ុល
+        fire_protection: ការពារអគ្គីភ័យ
         fire_protections:
-          standard: Standard
-          flame_retardant: Flame Retardant
-          low_smoke_zero_halogen: Low Smoke Zero Halogen (LSZH)
-          fire_resistant: Fire Resistant
-        environment_protection: Environment Protection
-        applicable_standard: Applicable Standard(s)
-        detail: Discipline-specific Details
-        notes: Notes
+          standard: ស្តង់ដារ
+          flame_retardant: ទប់ស្កាត់អណ្តាតភ្លើង
+          low_smoke_zero_halogen: ផ្សែងតិច គ្មានហាឡូសែន (LSZH)
+          fire_resistant: ធន់នឹងអគ្គីភ័យ
+        environment_protection: ការពារបរិស្ថាន
+        applicable_standard: ស្តង់ដារពាក់ព័ន្ធ
+        detail: ព័ត៌មានលម្អិតជាក់លាក់តាមជំនាញ
+        notes: កំណត់ចំណាំ
       role:
-        name: Name
-        resource_type: Resource
-        resource_id: Instance
+        name: ឈ្មោះ
+        resource_type: ធនធាន
+        resource_id: ករណី
     help:
       project:
-        code: 2 uppercase characters
-        title: Maximum 50 characters
+        code: តួអក្សរធំ 2 តួ
+        title: អតិបរមា 50 តួអក្សរ
       tag:
-        prefix: Build prefix using discipline specific schema
-        serial: Loop should be 4 digits
-        suffix: Suffix should be typically one character, blank if not required
-        service: Service description (40 characters maximum)
-        location: Physical location of design element
-        stage: Construction stage or phase (0 to 10)
-        notes: Record useful tag related design information here
+        prefix: បង្កើតបុព្វបទដោយប្រើគ្រោងការជាក់លាក់របស់ជំនាញ
+        serial: រង្វិលជុំគួរមាន 4 ខ្ទង់
+        suffix: បច្ច័យជាធម្មតាគួរមានតួអក្សរមួយ ទុកទទេប្រសិនបើមិនត្រូវការ
+        service: ការពិពណ៌នាសេវាកម្ម (អតិបរមា 40 តួអក្សរ)
+        location: ទីតាំងជាក់ស្តែងនៃធាតុរចនា
+        stage: ដំណាក់កាល ឬដំណាក់កាលសាងសង់ (0 ដល់ 10)
+        notes: កត់ត្រាព័ត៌មានរចនាស្លាកដែលមានប្រយោជន៍នៅទីនេះ
       cable:
-        route_length: Route length of cable run, plan view
-        vertical_allowance: Cable length to be added to plan view, e.g. for riser to switchboard. If routes are 3D modeled, set to zero.
-        termination_allowance: Allowance for cable routing inside boxes
-        notes: Record useful cable related design references here
+        route_length: ប្រវែងផ្លូវដើរកាប៊ែល ទិដ្ឋភាពផែនការ
+        vertical_allowance: ប្រវែងកាប៊ែលត្រូវបន្ថែមទៅទិដ្ឋភាពផែនការ ឧ. សម្រាប់បង្គោលឡើងទៅបន្ទះចែកចរន្ត។ ប្រសិនបើផ្លូវត្រូវបានបង្កើតជាគំរូ 3D កំណត់ទៅសូន្យ។
+        termination_allowance: ប្រវែងបន្ថែមសម្រាប់ការតភ្ជាប់កាប៊ែលក្នុងប្រអប់
+        notes: កត់ត្រាឯកសារយោងរចនាកាប៊ែលដែលមានប្រយោជន៍នៅទីនេះ
       cable_type:
-        environment_protection: Include applicable standards required for environment protection such as water penetration, oil resistance, termite resistance, UV resistance, etc.
-        applicable_standard: Reference any applicable cable standards (e.g. Cat6, IEC 60332)
+        environment_protection: រួមបញ្ចូលស្តង់ដារពាក់ព័ន្ធដែលត្រូវការសម្រាប់ការពារបរិស្ថាន ដូចជាការជ្រាបទឹក ភាពធន់នឹងប្រេង ភាពធន់នឹងស្រមោច ភាពធន់នឹងកាំរស្មី UV ជាដើម។
+        applicable_standard: យោងស្តង់ដារកាប៊ែលពាក់ព័ន្ធ (ឧ. Cat6, IEC 60332)
       discipline:
-        name: Descriptive name, maximum 50 characters
-        code: Unique code, maximum 5 characters
-        prefix_schema: Select a standard schema or define a custom schema. Custom schema must have a unique name, defaults to project code + discipline code
-        module_name: Links the discipline to a module in the application
-        notes: Additional information
-        required_role: Role required to work with elements in this discipline
+        name: ឈ្មោះពិពណ៌នា អតិបរមា 50 តួអក្សរ
+        code: កូដតែមួយគត់ អតិបរមា 5 តួអក្សរ
+        prefix_schema: ជ្រើសរើសគ្រោងការស្តង់ដារ ឬកំណត់គ្រោងការផ្ទាល់ខ្លួន។ គ្រោងការផ្ទាល់ខ្លួនត្រូវតែមានឈ្មោះតែមួយគត់ លំនាំដើមគឺកូដគម្រោង + កូដជំនាញ
+        module_name: ភ្ជាប់ជំនាញទៅម៉ូឌុលនៅក្នុងកម្មវិធី
+        notes: ព័ត៌មានបន្ថែម
+        required_role: តួនាទីត្រូវការដើម្បីធ្វើការជាមួយធាតុនៅក្នុងជំនាញនេះ
     errors:
       custom:
-        invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
-        unique: "%{model} %{attribute} has already been taken, must be unique"
-        custom_required: "%{model} %{attribute} is required"
-        already_associated: "%{child} is already associated with another %{parent}"
-        record_invalid: Record is invalid
-        self_reference: cannot be itself
-        circular_reference: cannot create a circular reference
-        cross_scope_reference: must be in the same %{scope_name}
+        invalid_symbol: "%{model} %{attribute} ត្រូវតែជានិមិត្តសញ្ញាត្រឹមត្រូវ (អក្សរ, លេខ, សញ្ញាគូស, ចាប់ផ្តើមដោយអក្សរ ឬសញ្ញាគូស)"
+        unique: "%{model} %{attribute} ត្រូវបានប្រើរួចហើយ ត្រូវតែមានតែមួយគត់"
+        custom_required: "%{model} %{attribute} ត្រូវការ"
+        already_associated: "%{child} ត្រូវបានភ្ជាប់ជាមួយ %{parent} ផ្សេងរួចហើយ"
+        record_invalid: កំណត់ត្រាមិនត្រឹមត្រូវ
+        self_reference: មិនអាចយោងខ្លួនឯងបានទេ
+        circular_reference: មិនអាចបង្កើតការយោងជារង្វង់បានទេ
+        cross_scope_reference: ត្រូវតែនៅក្នុង %{scope_name} ដូចគ្នា
       models:
         tag:
           base:
-            taken: Tag %{tag} already exists
+            taken: ស្លាក %{tag} មានរួចហើយ
           attributes:
             prefix:
-              only_letters: must contain only letters
+              only_letters: ត្រូវតែមានតែអក្សរប៉ុណ្ណោះ
             tagable_type:
-              not_assigned: Not assigned
-              change_tagable: Cannot change tagable association once set
-              invalid: Invalid type %{tagable_type}
-              taken: This %{tagable_type} is already associated with another tag
-              discipline_mismatch: does not belong to this discipline
+              not_assigned: មិនទាន់បានកំណត់
+              change_tagable: មិនអាចផ្លាស់ប្តូរទំនាក់ទំនង tagable នៅពេលដែលបានកំណត់រួចហើយ
+              invalid: ប្រភេទ %{tagable_type} មិនត្រឹមត្រូវ
+              taken: "%{tagable_type} នេះត្រូវបានភ្ជាប់ជាមួយស្លាកផ្សេងរួចហើយ"
+              discipline_mismatch: មិនមែនជារបស់ជំនាញនេះទេ
         role:
           attributes:
             name:
-              blank: Role must be selected
-              invalid: "%{name} is not a valid role for %{resource}"
+              blank: ត្រូវតែជ្រើសរើសតួនាទី
+              invalid: "%{name} មិនមែនជាតួនាទីត្រឹមត្រូវសម្រាប់ %{resource} ទេ"
         cable:
           attributes:
             cable_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: មិនមែនជារបស់ជំនាញនេះទេ
         cable_type:
           attributes:
             detail:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: មិនមែនជារបស់ជំនាញនេះទេ
         document:
           attributes:
             doc_type:
-              discipline_mismatch: does not belong to this discipline
+              discipline_mismatch: មិនមែនជារបស់ជំនាញនេះទេ
         doc_type:
           attributes:
             storage_type:
-              locked_after_start: cannot be changed once any issue of this doc type has started progressing
+              locked_after_start: មិនអាចផ្លាស់ប្តូរបានទេ នៅពេលដែលការចេញផ្សាយនៃប្រភេទឯកសារនេះបានចាប់ផ្តើមដំណើរការ
         data_snapshot_source:
           attributes:
             content_model:
-              locked_after_start: cannot be changed once any issue of this document has started progressing
+              locked_after_start: មិនអាចផ្លាស់ប្តូរបានទេ នៅពេលដែលការចេញផ្សាយនៃឯកសារនេះបានចាប់ផ្តើមដំណើរការ
         issue:
           attributes:
             workflow_id:
-              locked_after_start: cannot be changed once the issue has started progressing
+              locked_after_start: មិនអាចផ្លាស់ប្តូរបានទេ នៅពេលដែលការចេញផ្សាយបានចាប់ផ្តើមដំណើរការ
       attributes:
         code:
-          invalid_symbol: "%{model} %{attribute} must be a valid symbol (letters, numbers, underscores, starting with a letter or underscore)"
+          invalid_symbol: "%{model} %{attribute} ត្រូវតែជានិមិត្តសញ្ញាត្រឹមត្រូវ (អក្សរ, លេខ, សញ្ញាគូស, ចាប់ផ្តើមដោយអក្សរ ឬសញ្ញាគូស)"
       jsonb_fields:
-        blank: "%{field} can''t be blank"
-        invalid: "%{field} is invalid"
-        included: "%{field} must be included in the allowed list"
-        taken: "%{field} has already been taken"
+        blank: "%{field} មិនអាចទទេបានទេ"
+        invalid: "%{field} មិនត្រឹមត្រូវ"
+        included: "%{field} ត្រូវតែស្ថិតនៅក្នុងបញ្ជីដែលអនុញ្ញាត"
+        taken: "%{field} ត្រូវបានប្រើរួចហើយ"

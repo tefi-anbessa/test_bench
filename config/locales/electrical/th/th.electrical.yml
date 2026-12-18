@@ -1,13 +1,13 @@
 th:
   electrical:
-    module: "Electrical"
+    module: "ไฟฟ้า"
     motor_type:
-      induction: "Induction"
-      synchronous: "Synchronous"
-      dc: "DC"
-      servo: "Servo"
-      stepper: "Stepper"
-      brushless_dc: "Brushless DC"
-      universal: "Universal"
-      other: "Other"
+      induction: "เหนี่ยวนำ"
+      synchronous: "ซิงโครนัส"
+      dc: "กระแสตรง (DC)"
+      servo: "เซอร์โว"
+      stepper: "สเต็ปเปอร์"
+      brushless_dc: "กระแสตรงไร้แปรงถ่าน (Brushless DC)"
+      universal: "ยูนิเวอร์แซล"
+      other: "อื่นๆ"
     frame_size: "frame_"
