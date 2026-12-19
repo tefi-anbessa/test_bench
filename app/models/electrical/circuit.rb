@@ -99,7 +99,7 @@ module Electrical
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [ :switchboard, :electrical_demand, :feeder ]
+      [ "switchboard", "electrical_demand", "feeder" ]
     end
 
     # Ransacker for long_label method  

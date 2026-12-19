@@ -163,7 +163,7 @@ module Electrical
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:demandable, :tag, :discipline, :project, :incomer, :feeder, :circuit]
+      ["demandable", "tag", "discipline", "project", "incomer", "feeder", "circuit"]
     end
   end
 end

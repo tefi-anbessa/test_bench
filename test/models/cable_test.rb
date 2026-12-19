@@ -32,6 +32,8 @@ class CableTest < ActiveSupport::TestCase
   end
 
   test_associations(:cable_type)
+  test_ransackable_search(:notes)
+  test_ransackable_association_search(:tag, :notes)
 
   test "should reject a cable_type from a different discipline" do
     other_discipline = create(:project).disciplines.find_by(code: "E")

@@ -7,6 +7,27 @@ class WorkflowTransitionTest < ActiveSupport::TestCase
     @to_stage = create(:workflow_stage, workflow: @workflow)
   end
 
+  test "ransackable_attributes search actually filters results" do
+    transition = create(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage, name: "Ransack Search Probe")
+    other = create(:workflow_transition)
+
+    result = Workflows::Transition.ransack(name_eq: "Ransack Search Probe").result
+
+    assert_includes result, transition
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through from_stage actually filters results" do
+    @from_stage.update!(name: "Ransack Search Probe")
+    transition = create(:workflow_transition, from_stage: @from_stage, to_stage: @to_stage)
+    other = create(:workflow_transition)
+
+    result = Workflows::Transition.ransack(from_stage_name_eq: "Ransack Search Probe").result
+
+    assert_includes result, transition
+    refute_includes result, other
+  end
+
   test "from_stage and to_stage must belong to the same workflow" do
     stage_on_another_workflow = create(:workflow_stage)
     transition = build(:workflow_transition, from_stage: @from_stage, to_stage: stage_on_another_workflow)

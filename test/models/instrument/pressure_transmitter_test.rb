@@ -15,6 +15,9 @@ module Instrument
       # E.g. setup electrical_demand for electrical models.
     end
 
+    test_ransackable_search(:notes)
+    test_ransackable_association_search(:tag, :notes)
+
     test "measurement_type must be present" do
       @resource.measurement_type = nil
       refute @resource.valid?

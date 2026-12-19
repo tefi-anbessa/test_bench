@@ -53,10 +53,10 @@ class Workflows::TransitionEvent < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:comment, :created_at]
+      ["comment", "created_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:transition, :issuable, :user]
+      ["transition", "issuable", "user"]
     end
 end

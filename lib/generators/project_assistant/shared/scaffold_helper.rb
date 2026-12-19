@@ -1171,24 +1171,24 @@ module ProjectAssistant
           attributes = eval(array_code)
 
           @searchable_fields.each do |field|
-            assert_includes attributes, field[:name].to_sym,
+            assert_includes attributes, field[:name].to_s,
               "Expected #{field[:name]} to be in ransackable_attributes"
           end
-          %i[created_at updated_at].each do |timestamp|
+          %w[created_at updated_at].each do |timestamp|
             assert_includes attributes, timestamp, "Expected #{timestamp} to be in ransackable_attributes"
           end
-          
+
           # Check ransackable_associations
           assert_includes content, "def self.ransackable_associations"
           match = content.match(/ransackable_associations.*?\[(.*?)\]/m)
           array_code = match[0][/\[.*\]/m]
           attributes = eval(array_code)
           @association_fields.each do |field|
-            assert_includes attributes, field[:name].to_sym,
+            assert_includes attributes, field[:name].to_s,
               "Expected #{field[:name]} to be in ransackable_associations"
           end
           if nesting == :tagable
-            [:tag, :tag_discipline, :tag_discipline_project].each do |field|
+            %w[tag tag_discipline tag_discipline_project].each do |field|
               assert_includes attributes, field,
                 "Expected #{field} to be in ransackable_associations"
             end

@@ -54,12 +54,12 @@ module Electrical
     private
 
     def self.ransackable_attributes(auth_object = nil)
-      [:heater_type, :application, :ingress_protection, :sheath_temperature_max, :power_density_min, 
-        :power_density_max, :sheath_material, :insulation_material, :created_at, :updated_at]
+      ["heater_type", "application", "ingress_protection", "sheath_temperature_max", "power_density_min",
+        "power_density_max", "sheath_material", "insulation_material", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [ :tag, :tag_discipline, :tag_discipline_project ]
+      [ "tag", "tag_discipline", "tag_discipline_project" ]
     end
   end
 end

@@ -9,6 +9,40 @@ class WorkflowTransitionEventTest < ActiveSupport::TestCase
     @user = create(:user)
   end
 
+  # A bare create(:workflow_transition_event) pairs the factory's own
+  # independent transition/issuable defaults, which don't share a stage -
+  # so "other" is instead a second self-consistent transition/issuable
+  # pair, built the same way this test's own setup builds @transition/@issue.
+  def other_transition_event
+    other_issue = create(:issue)
+    other_from_stage = other_issue.current_stage
+    other_to_stage = create(:workflow_stage, workflow: other_from_stage.workflow)
+    other_transition = create(:workflow_transition, from_stage: other_from_stage, to_stage: other_to_stage)
+    create(:workflow_transition_event, transition: other_transition, issuable: other_issue, user: create(:user))
+  end
+
+  test "ransackable_attributes search actually filters results" do
+    event = create(:workflow_transition_event, transition: @transition, issuable: @issue, user: @user,
+      comment: "Ransack Search Probe")
+    other = other_transition_event
+
+    result = Workflows::TransitionEvent.ransack(comment_eq: "Ransack Search Probe").result
+
+    assert_includes result, event
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through user actually filters results" do
+    @user.update!(job_title: "Ransack Search Probe")
+    event = create(:workflow_transition_event, transition: @transition, issuable: @issue, user: @user)
+    other = other_transition_event
+
+    result = Workflows::TransitionEvent.ransack(user_job_title_eq: "Ransack Search Probe").result
+
+    assert_includes result, event
+    refute_includes result, other
+  end
+
   test "valid when the transition's from_stage matches the issuable's current stage" do
     event = build(:workflow_transition_event, transition: @transition, issuable: @issue, user: @user)
     assert event.valid?

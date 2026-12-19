@@ -23,6 +23,8 @@ class DemandTest < ActiveSupport::TestCase
     @demand = create(:electrical_demand, demandable: @light_cct)
   end
 
+  test_ransackable_search(:basis_notes)
+
   # Factory tests
   test "setup should be valid" do
     assert @project.valid?

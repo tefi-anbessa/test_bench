@@ -112,6 +112,6 @@ class Cable < ApplicationRecord
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:tag, :tag_discipline, :tag_discipline_project, :cable_type, :from, :to]
+      ["tag", "tag_discipline", "tag_discipline_project", "cable_type", "from", "to"]
     end
 end

@@ -1,12 +1,16 @@
 require "test_helper"
+require "helpers/model_test_macros"
 
 class SourceFormatTest < ActiveSupport::TestCase
+    include ModelTestMacros
 
     def setup
       # Create project with standard disciplines
       @project = create(:project, title: "Source Format Model Test")
       @resource = create(:source_format)
     end
+
+    test_ransackable_search(:title)
 
     # Common test patterns used for all model tests
     test "setup is valid" do

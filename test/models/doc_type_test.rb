@@ -16,6 +16,8 @@ class DocTypeTest < ActiveSupport::TestCase
   test_unique_fields(code: [:discipline])
   test_enum_field(:storage_type, prefix: true)
   test_enum_translations(:storage_type)
+  test_ransackable_search(:name)
+  test_ransackable_association_search(:discipline, :notes)
 
   # Insert model specific tests here.
 

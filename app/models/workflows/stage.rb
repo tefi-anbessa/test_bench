@@ -114,10 +114,10 @@ class Workflows::Stage < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :position, :initial, :required_role, :discipline_code]
+      ["name", "position", "initial", "required_role", "discipline_code"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:workflow, :transitions]
+      ["workflow", "transitions"]
     end
 end

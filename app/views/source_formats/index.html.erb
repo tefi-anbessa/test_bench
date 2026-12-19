@@ -37,6 +37,9 @@
           <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
             <%== bs_icon('search') %>
           <% end %>
+          <% if params[:q].present? %>
+            <%= nav_button(action: :clear, path: source_formats_path, icon_only: true, icon_link: false) %>
+          <% end %>
         <% end %>
       </div>
 

@@ -82,10 +82,10 @@ class ComplianceStrategy < ApplicationRecord
 
     # === Private methods ===
     def self.ransackable_attributes(auth_object = nil)
-      [:code, :name, :created_at, :updated_at]
+      ["code", "name", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:steps]
+      ["steps"]
     end
 end

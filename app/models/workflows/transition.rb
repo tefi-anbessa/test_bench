@@ -70,10 +70,10 @@ class Workflows::Transition < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :comment_required]
+      ["name", "comment_required"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:from_stage, :to_stage]
+      ["from_stage", "to_stage"]
     end
 end

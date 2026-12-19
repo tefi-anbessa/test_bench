@@ -90,10 +90,10 @@ class DocType < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:code, :name, :description, :created_at, :updated_at, :storage_type]
+      ["code", "name", "description", "created_at", "updated_at", "storage_type"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:discipline, :documents]
+      ["discipline", "documents"]
     end
 end

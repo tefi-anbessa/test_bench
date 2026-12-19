@@ -28,6 +28,8 @@ class LocationTest < ActiveSupport::TestCase
   test_enum_field(:exposure, prefix: true)
   test_enum_field(:corrosivity, prefix: true)
   test_enum_translations(:exposure, :corrosivity)
+  test_ransackable_search(:description)
+  test_ransackable_association_search(:project, :title)
 
   # Insert model specific tests here.
   # E.g. test electrical_demand for electrical models.

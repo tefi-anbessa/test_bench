@@ -5,6 +5,27 @@ class WorkflowStageTest < ActiveSupport::TestCase
     @workflow = create(:workflow)
   end
 
+  test "ransackable_attributes search actually filters results" do
+    stage = create(:workflow_stage, workflow: @workflow, name: "Ransack Search Probe")
+    other = create(:workflow_stage)
+
+    result = Workflows::Stage.ransack(name_eq: "Ransack Search Probe").result
+
+    assert_includes result, stage
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through workflow actually filters results" do
+    @workflow.update!(name: "Ransack Search Probe")
+    stage = create(:workflow_stage, workflow: @workflow)
+    other = create(:workflow_stage)
+
+    result = Workflows::Stage.ransack(workflow_name_eq: "Ransack Search Probe").result
+
+    assert_includes result, stage
+    refute_includes result, other
+  end
+
   test "exactly one initial stage is allowed per workflow" do
     create(:workflow_stage, workflow: @workflow, initial: true)
     second = build(:workflow_stage, workflow: @workflow, initial: true)

@@ -5,6 +5,27 @@ class ProjectTest < ActiveSupport::TestCase
     @project = create(:project)
   end
 
+  test "ransackable_attributes search actually filters results" do
+    @project.update!(title: "Ransack Search Probe")
+    other = create(:project)
+
+    result = Project.ransack(title_eq: "Ransack Search Probe").result
+
+    assert_includes result, @project
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through disciplines actually filters results" do
+    discipline = @project.disciplines.first
+    discipline.update!(notes: "Ransack Search Probe")
+    other = create(:project)
+
+    result = Project.ransack(disciplines_notes_eq: "Ransack Search Probe").result
+
+    assert_includes result, @project
+    refute_includes result, other
+  end
+
   test "create new project" do
     assert_difference 'Project.count', 1 do
       create(:project)
@@ -48,7 +69,7 @@ class ProjectTest < ActiveSupport::TestCase
   end
 
   test "has change requests with dependent destroy" do
-    assert_respond_to @project, :change_requests
+    assert_respond_to @project, :change_management_requests
     assert_kind_of ActiveRecord::Associations::CollectionProxy, @project.change_management_requests
   end
 

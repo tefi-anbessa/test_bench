@@ -1,14 +1,16 @@
 require "test_helper"
 require "helpers/test_setup_helpers"
+require "helpers/model_test_macros"
 class IssueTest < ActiveSupport::TestCase
   include TestSetupHelpers
+  include ModelTestMacros
 
   def setup
     @project = create(:project, title: "Issue Model Test")
     @discipline = @project.disciplines.find_by(name: "Electrical") || @project.disciplines.first
     setup_model_specific_data
   end
-  
+
   def setup_model_specific_data
     @dt = create(:doc_type, discipline: @discipline, code: "DOC", name: "Test Issue Type")
     @document = create(:document, doc_type: @dt)
@@ -16,6 +18,9 @@ class IssueTest < ActiveSupport::TestCase
     # Insert model specific test setup here, including relationships with other models.
     # E.g. setup electrical_demand for electrical models.
   end
+
+  test_ransackable_search(:reason)
+  test_ransackable_association_search(:document, :title)
 
   test "document must be present" do
     @resource.document = nil

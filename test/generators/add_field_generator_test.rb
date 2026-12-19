@@ -182,7 +182,7 @@ module ProjectAssistant
     test "adds an optional reference field, including the migration's add_reference" do
       run_add_field("new_owner:references")
       assert_added_to_model(/belongs_to :new_owner, optional: true\n/)
-      assert_added_to_model(/:new_owner\]/) # ransackable_associations
+      assert_added_to_model(/"new_owner"\]/) # ransackable_associations
       assert_added_to_controller(/:new_owner_id\b/)
       assert_added_to_controller(/@new_owners = policy_scope\(NewOwner\)/)
       migration = migration_content(:new_owner)
@@ -248,7 +248,7 @@ module ProjectAssistant
       model_path = File.join(destination_root, "app", "models", "add_field_test_gizmo.rb")
       original = File.read(model_path)
       hand_edited = original.sub(
-        "def self.ransackable_attributes(auth_object = nil)\n      [:existing_field, :existing_unique, :existing_status, :created_at, :updated_at]\n    end",
+        "def self.ransackable_attributes(auth_object = nil)\n      [\"existing_field\", \"existing_unique\", \"existing_status\", \"created_at\", \"updated_at\"]\n    end",
         "def self.ransackable_attributes(auth_object = nil)\n      %w[existing_field existing_unique existing_status created_at updated_at]\n    end"
       )
       refute_equal original, hand_edited, "the sub! didn't actually match - fixture text drifted"
@@ -265,7 +265,7 @@ module ProjectAssistant
       model_path = File.join(destination_root, "app", "models", "add_field_test_gizmo.rb")
       original = File.read(model_path)
       hand_edited = original.sub(
-        "def self.ransackable_attributes(auth_object = nil)\n      [:existing_field, :existing_unique, :existing_status, :created_at, :updated_at]\n    end",
+        "def self.ransackable_attributes(auth_object = nil)\n      [\"existing_field\", \"existing_unique\", \"existing_status\", \"created_at\", \"updated_at\"]\n    end",
         "def self.ransackable_attributes(auth_object = nil)\n      %w[existing_field existing_unique existing_status created_at updated_at]\n    end"
       )
       File.write(model_path, hand_edited)

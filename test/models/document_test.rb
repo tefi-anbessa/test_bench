@@ -2,8 +2,10 @@
 
 require "test_helper"
 require "helpers/nested_resource_model_tests"
+require "helpers/model_test_macros"
 class DocumentTest < ActiveSupport::TestCase
   include NestedResourceModelTests
+  include ModelTestMacros
 
   # Document reaches its discipline/project indirectly through doc_type
   # (see Document's own NESTED_SCOPES) and this test's own setup doesn't
@@ -16,6 +18,9 @@ class DocumentTest < ActiveSupport::TestCase
     @dt = create(:doc_type, discipline: @discipline, code: "DOC", name: "Test Document Type")
     @resource = create(:document, doc_type: @dt)
   end
+
+  test_ransackable_search(:title)
+  test_ransackable_association_search(:discipline, :notes)
 
   test "title must be present" do
     @resource.title = nil

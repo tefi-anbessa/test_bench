@@ -127,6 +127,46 @@ module ModelTestMacros
     # own independent scope association (e.g. a different project), which
     # would make it legitimately valid, so the listed scope association(s)
     # are also copied from @resource onto the duplicate first.
+    # Ransack's ransackable_attributes/ransackable_associations whitelist
+    # drops a condition silently rather than raising when the given name
+    # isn't present, as a string, in the returned array - a symbol entry
+    # matches nothing there, so the search becomes a no-op with no error
+    # anywhere. This sets attribute to a known value, searches for it,
+    # and asserts the result actually narrows - catching that silent
+    # failure mode directly rather than just inspecting the array's
+    # literal contents.
+    def test_ransackable_search(attribute, value: "Ransack Search Probe")
+      define_method("test_ransackable_search_filters_by_#{attribute}") do
+        model = export_resource.class
+        export_resource.update!(attribute => value)
+        other = create(model.model_name.singular)
+
+        result = model.ransack(attribute.to_s + "_eq" => value).result
+
+        assert_includes result, export_resource
+        refute_includes result, other
+      end
+    end
+
+    # Same regression guard as test_ransackable_search, for a search that
+    # must traverse a belongs_to/has_many association to reach attribute
+    # on the associated model - the case that specifically exercises
+    # ransackable_associations rather than ransackable_attributes.
+    def test_ransackable_association_search(association, attribute, value: "Ransack Search Probe")
+      define_method("test_ransackable_search_filters_by_#{association}_#{attribute}") do
+        model = export_resource.class
+        related = export_resource.public_send(association)
+        related = related.first if related.is_a?(ActiveRecord::Associations::CollectionProxy)
+        related.update!(attribute => value)
+        other = create(model.model_name.singular)
+
+        result = model.ransack("#{association}_#{attribute}_eq" => value).result
+
+        assert_includes result, export_resource
+        refute_includes result, other
+      end
+    end
+
     def test_unique_fields(*fields, **scoped_fields)
       define_method("test_unique_fields_uniqueness") do
         fields.index_with { [] }.merge(scoped_fields).each do |field, scope_fields|

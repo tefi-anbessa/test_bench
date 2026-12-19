@@ -18,6 +18,8 @@ module ChangeManagement
 
     test_required_associations(:request, :discipline, :workflow)
     test_unique_fields(:request)
+    test_ransackable_search(:description)
+    test_ransackable_association_search(:request, :title)
 
     # Insert model specific tests here.
 

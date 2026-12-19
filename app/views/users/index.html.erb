@@ -23,6 +23,9 @@
       <%= f.button nil, class: "btn btn-primary btn-sm", action: :submit do %>
         <%== bs_icon('search') %>
       <% end %>
+      <% if params[:q].present? %>
+        <%= nav_button(action: :clear, path: users_path, icon_only: true, icon_link: false) %>
+      <% end %>
     <% end %>
     <%== pagy_bootstrap_nav(@pagy, classes: 'pagination pagination-sm') %>
     <div class="card mb-3" style="<%= card_styles(@swatch) %>">

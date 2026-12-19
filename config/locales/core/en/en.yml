@@ -46,6 +46,7 @@ en:
     reject:       "Reject"
     reject_sure:  "Are you sure? This cannot be undone."
     submit:       "Submit"
+    clear:        "Clear Search"
 
   index:
     admin:            "Admin"

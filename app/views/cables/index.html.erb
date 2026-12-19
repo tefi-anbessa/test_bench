@@ -39,6 +39,9 @@
           <%= f.button class: "btn btn-outline-primary btn-sm mb-1", type: :submit do %>
             <%== bs_icon('search') %>
           <% end %>
+          <% if params[:q].present? %>
+            <%= nav_button(action: :clear, path: discipline_tagables_path(@discipline, tagable_type: "Cable"), icon_only: true, icon_link: false) %>
+          <% end %>
         <% end %>
       </div>
 

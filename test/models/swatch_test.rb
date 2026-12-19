@@ -1,15 +1,19 @@
 require "test_helper"
+require "helpers/model_test_macros"
 class SwatchTest < ActiveSupport::TestCase
+  include ModelTestMacros
 
   def setup
     setup_model_specific_data
   end
-  
+
   def setup_model_specific_data
     @resource = create(:swatch)
     # Insert model specific test setup here, including relationships with other models.
     # E.g. setup electrical_demand for electrical models.
   end
+
+  test_ransackable_search(:name)
 
   test "model specific setup should be valid" do
   assert @resource.valid?

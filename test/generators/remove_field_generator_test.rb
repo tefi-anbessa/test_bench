@@ -225,7 +225,7 @@ module ProjectAssistant
       model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
       original = File.read(model_path)
       hand_edited = original.sub(
-        "def self.ransackable_attributes(auth_object = nil)\n      [:plain_field, :unique_field, :status, :created_at, :updated_at]\n    end",
+        "def self.ransackable_attributes(auth_object = nil)\n      [\"plain_field\", \"unique_field\", \"status\", \"created_at\", \"updated_at\"]\n    end",
         "def self.ransackable_attributes(auth_object = nil)\n      %w[plain_field unique_field status created_at updated_at]\n    end"
       )
       refute_equal original, hand_edited, "the sub! didn't actually match - fixture text drifted"
@@ -242,7 +242,7 @@ module ProjectAssistant
       model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
       original = File.read(model_path)
       hand_edited = original.sub(
-        "def self.ransackable_attributes(auth_object = nil)\n      [:plain_field, :unique_field, :status, :created_at, :updated_at]\n    end",
+        "def self.ransackable_attributes(auth_object = nil)\n      [\"plain_field\", \"unique_field\", \"status\", \"created_at\", \"updated_at\"]\n    end",
         "def self.ransackable_attributes(auth_object = nil)\n      %w[plain_field unique_field status created_at updated_at]\n    end"
       )
       File.write(model_path, hand_edited)

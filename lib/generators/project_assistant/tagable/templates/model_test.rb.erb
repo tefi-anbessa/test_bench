@@ -33,6 +33,11 @@ module <%= module_name %>
 <%- if translated_fields.any? -%>
     test_enum_translations(<%= translated_fields.map { |f| ":#{f[:name]}" }.join(", ") %>)
 <%- end -%>
+<%- plain_searchable_fields = @searchable_fields - @enum_fields -%>
+<%- if plain_searchable_fields.any? -%>
+    test_ransackable_search(:<%= plain_searchable_fields.first[:name] %>)
+<%- end -%>
+    test_ransackable_association_search(:tag, :notes)
 
     # Exportable (see app/models/concerns/exportable.rb)
     test "export_scope returns only <%= plural_name %> belonging to the given discipline" do

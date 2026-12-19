@@ -110,10 +110,13 @@ module ProjectAssistant
     end
 
     def create_model_file
-      @ransack_attributes = (@searchable_fields.map { |f| f[:name].to_sym } + %i[created_at updated_at]).uniq
-      @ransack_associations = (@association_fields.map { |f| f[:name].to_sym } ).uniq
+      # Ransack 4.x requires these as strings - a symbol silently matches
+      # nothing in its whitelist check, so the condition is dropped instead
+      # of raising.
+      @ransack_attributes = (@searchable_fields.map { |f| f[:name].to_s } + %w[created_at updated_at]).uniq
+      @ransack_associations = (@association_fields.map { |f| f[:name].to_s } ).uniq
       if @nesting.in?(%i[project discipline tag])
-        @ransack_associations += [@nesting]
+        @ransack_associations += [@nesting.to_s]
       end
       template "model.rb.erb", File.join('app', 'models', "#{file_path}.rb")
     end
