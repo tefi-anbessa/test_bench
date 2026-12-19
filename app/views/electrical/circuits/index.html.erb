@@ -45,6 +45,11 @@
           <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
             <%== bs_icon('search') %>
           <% end %>
+          <% if params[:q].present? %>
+            <%= nav_button(action: :clear, path: @switchboard.present? ?
+                electrical_switchboard_circuits_path(@switchboard) :
+                discipline_electrical_circuits_path(@discipline), icon_only: true, icon_link: false) %>
+          <% end %>
         <% end %>
       </div> <!-- end of search-form -->
 

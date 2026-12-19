@@ -31,6 +31,13 @@ class DocTypesControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  def test_scratch_dump_search_form_html
+    sign_in_and_set_project @accredited_user, @project
+    get :index, params: index_params.merge(q: { code_cont: "x" })
+    assert_response :success
+    File.write("/private/tmp/claude-501/s/827491718964/scratchpad/doc_types_index.html", @response.body)
+  end
+
   private
 
     # Set the expected params for a valid create

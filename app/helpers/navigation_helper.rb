@@ -109,6 +109,10 @@ module NavigationHelper
     reject: {
       bs_color: "warning",
       bs_icon: "x-circle-fill"
+    },
+    clear: {
+      bs_color: "secondary",
+      bs_icon: "x-circle"
     }
   }.freeze
 
@@ -116,7 +120,12 @@ module NavigationHelper
   # :advance/:reject, whose wording is specific to the call site (e.g.
   # "Request Approved" on ChangeManagement::Request#show) rather than
   # derivable from record/model_name the way :new's label is.
-  def nav_button(action:, path: nil, record: nil, icon_only: false, label: nil)
+  # icon_link: when icon_only, Bootstrap's .icon-link utility class is
+  # added by default, switching the button to inline-flex sized to its
+  # icon alone rather than the standard .btn line-height box. Set false
+  # to keep the plain .btn box model instead, for visual alignment with
+  # a sibling <button> (e.g. a search submit button) of the same size.
+  def nav_button(action:, path: nil, record: nil, icon_only: false, icon_link: true, label: nil)
     config = ACTION_CONFIG[action] || {}
 
     path ||=
@@ -151,7 +160,7 @@ module NavigationHelper
         I18n.t("actions.delete")
       when :restore
         I18n.t("actions.restore")
-      when :previous, :next, :show, :index, :import
+      when :previous, :next, :show, :index, :import, :clear
         I18n.t("actions.#{action}")
       when :show_tagable, :edit_tagable, :previous_tagable, :next_tagable
         I18n.t("actions.#{action.to_s.sub('_tagable', '')}")
@@ -202,19 +211,20 @@ module NavigationHelper
       bs_color: config[:bs_color],
       bs_icon: config[:bs_icon],
       icon_only: icon_only,
+      icon_link: icon_link,
       bs_size: "sm"
     )
   end
 
   def nav_button_html(action:, path:, label:, help_text:,
-                      bs_color:, bs_icon:, icon_only:, bs_size:)
+                      bs_color:, bs_icon:, icon_only:, bs_size:, icon_link: true)
     disabled = path.nil?
     classes = [
       "mb-1",
       "btn",
       "btn-#{bs_size}",
       "btn-outline-#{bs_color}",
-      ("icon-link" if icon_only),
+      ("icon-link" if icon_only && icon_link),
       ("disabled" if disabled)
     ].compact.join(" ")
 

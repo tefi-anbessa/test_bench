@@ -7,6 +7,26 @@ class ComplianceStrategyStepTest < ActiveSupport::TestCase
     @step = create(:compliance_strategy_step, workflow: @workflow)
   end
 
+  test "ransackable_attributes search actually filters results" do
+    @step.update!(name: "Ransack Search Probe")
+    other = create(:compliance_strategy_step)
+
+    result = ComplianceStrategies::Step.ransack(name_eq: "Ransack Search Probe").result
+
+    assert_includes result, @step
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through workflow actually filters results" do
+    @workflow.update!(name: "Ransack Search Probe")
+    other = create(:compliance_strategy_step)
+
+    result = ComplianceStrategies::Step.ransack(workflow_name_eq: "Ransack Search Probe").result
+
+    assert_includes result, @step
+    refute_includes result, other
+  end
+
   test "name must be present" do
     @step.name = nil
     refute @step.valid?

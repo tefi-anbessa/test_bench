@@ -45,11 +45,11 @@ module Electrical
 
     private
       def self.ransackable_attributes(auth_object = nil)
-        [:light_fitting_type, :quantity, :notes, :created_at, :updated_at]
+        ["light_fitting_type", "quantity", "notes", "created_at", "updated_at"]
       end
 
       def self.ransackable_associations(auth_object = nil)
-        [ :electrical_demand, :tag, :tag_discipline, :tag_discipline_project ]
+        [ "electrical_demand", "tag", "tag_discipline", "tag_discipline_project" ]
       end
   end
 end

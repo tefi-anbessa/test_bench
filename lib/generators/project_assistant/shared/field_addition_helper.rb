@@ -190,6 +190,13 @@ module ProjectAssistant
           ":#{name}"
         end
 
+        # Ransack 4.x requires ransackable_attributes/ransackable_associations
+        # entries as strings, not symbols - a symbol silently matches nothing
+        # in its whitelist check, dropping the condition instead of raising.
+        def string_token(name)
+          "\"#{name}\""
+        end
+
         def tp(key:, path:, locate:, insert:, optional: false)
           { key: key, path: path, locate: locate, insert: insert, optional: optional }
         end
@@ -272,12 +279,13 @@ module ProjectAssistant
             # the surrounding bracket style), insertion needs to know
             # exactly where the closing bracket is. ScaffoldGenerator's own
             # <%= @ransack_attributes %> always renders Ruby's Array#to_s
-            # bracket form (confirmed real), never %i[...] - a hand-edited
-            # %i[...] form (confirmed real on Switchboard) simply won't
-            # match here, which is correct: this touchpoint reports MISSING
-            # rather than guess where to insert.
+            # bracket form of a string array (confirmed real), never %i[...]
+            # or %w[...] - a hand-edited bracket form of either kind simply
+            # won't match here, which is correct: this touchpoint reports
+            # MISSING rather than guess where to insert. The token itself
+            # must be a string, not a symbol - see string_token.
             ransack_array_regex = /def self\.#{ransack_array_name}\(auth_object = nil\)\n[ \t]*\[(.*?)\]\n[ \t]*end\n/m
-            ransack_token = symbol_token(field_name)
+            ransack_token = string_token(field_name)
             points << tp(
               key: :"model_#{ransack_array_name}", path: path,
               locate: ->(c) { c.match?(ransack_array_regex) },

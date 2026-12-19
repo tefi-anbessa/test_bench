@@ -1,7 +1,9 @@
 require "test_helper"
+require "helpers/model_test_macros"
 # require "helpers/model_test_patterns"
 module ChangeManagement
   class RequestTest < ActiveSupport::TestCase
+    include ModelTestMacros
     # include ModelTestPatterns
 
     def setup
@@ -10,6 +12,9 @@ module ChangeManagement
       # Insert model specific test setup here, including relationships with other models.
       # E.g. setup electrical_demand for electrical models.
     end
+
+    test_ransackable_search(:title)
+    test_ransackable_association_search(:project, :title)
 
     test "title must be present" do
       @resource.title = nil

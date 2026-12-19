@@ -48,7 +48,7 @@ class Swatch < ApplicationRecord
   private
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :bg, :text, :form_bg, :form_field, :card_bg, :card_header_bg, :card_border, :badge_bg, :badge_text, :link_text, :link_hover, :created_at, :updated_at]
+      ["name", "bg", "text", "form_bg", "form_field", "card_bg", "card_header_bg", "card_border", "badge_bg", "badge_text", "link_text", "link_hover", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)

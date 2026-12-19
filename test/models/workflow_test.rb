@@ -9,6 +9,26 @@ class WorkflowTest < ActiveSupport::TestCase
     @project = create(:project)
   end
 
+  test "ransackable_attributes search actually filters results" do
+    @workflow.update!(name: "Ransack Search Probe")
+    other = create(:workflow)
+
+    result = Workflow.ransack(name_eq: "Ransack Search Probe").result
+
+    assert_includes result, @workflow
+    refute_includes result, other
+  end
+
+  test "ransackable_associations search through stages actually filters results" do
+    @draft.update!(name: "Ransack Search Probe")
+    other = create(:workflow)
+
+    result = Workflow.ransack(stages_name_eq: "Ransack Search Probe").result
+
+    assert_includes result, @workflow
+    refute_includes result, other
+  end
+
   test "variant_reason is required for a project-owned workflow" do
     workflow = build(:workflow, project: @project, variant_reason: nil)
     refute workflow.valid?

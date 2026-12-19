@@ -19,6 +19,8 @@ module ChangeManagement
 
     test_required_associations(:proposal, :workflow)
     test_unique_fields(:proposal)
+    test_ransackable_search(:description)
+    test_ransackable_association_search(:proposal, :description)
 
     # Insert model specific tests here.
 

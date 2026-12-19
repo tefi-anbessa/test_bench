@@ -37,6 +37,10 @@ module <%= module_name %>
 <%- if translated_fields.any? -%>
     test_enum_translations(<%= translated_fields.map { |f| ":#{f[:name]}" }.join(", ") %>)
 <%- end -%>
+<%- plain_searchable_fields = @searchable_fields - @enum_fields -%>
+<%- if plain_searchable_fields.any? -%>
+    test_ransackable_search(:<%= plain_searchable_fields.first[:name] %>)
+<%- end -%>
 
     # Insert model specific tests here.
     # E.g. test electrical_demand for electrical models.

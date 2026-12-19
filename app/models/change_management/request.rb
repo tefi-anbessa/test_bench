@@ -122,11 +122,11 @@ module ChangeManagement
       end
 
       def self.ransackable_attributes(auth_object = nil)
-        [:title, :reason, :summary, :duration, :created_at, :updated_at]
+        ["title", "reason", "summary", "duration", "created_at", "updated_at"]
       end
 
       def self.ransackable_associations(auth_object = nil)
-        [:project, :workflow, :current_stage]
+        ["project", "workflow", "current_stage"]
       end
   end
 end

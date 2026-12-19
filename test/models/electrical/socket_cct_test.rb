@@ -13,6 +13,8 @@ module Electrical
     end
 
     test_required_fields(:socket_type)
+    test_ransackable_search(:notes)
+    test_ransackable_association_search(:tag, :notes)
     test_enum_field(:socket_type)
     test_demandable_association
 

@@ -16,6 +16,8 @@ module Instrument
     end
 
     test_required_fields(:measurement_type, :range_min, :range_max)
+    test_ransackable_search(:notes)
+    test_ransackable_association_search(:tag, :notes)
     test_enum_field(:measurement_type, prefix: true, constants_path: "enums.measurement_type")
     test_enum_field(:pressure_unit, prefix: true, constants_path: "enums.pressure_unit")
     test_enum_field(:fluid_phase, prefix: true, constants_path: "enums.fluid_phase")

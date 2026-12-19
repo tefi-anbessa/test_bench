@@ -13,6 +13,8 @@ module Electrical
     end
 
     test_required_fields(:heater_type, :application)
+    test_ransackable_search(:ingress_protection)
+    test_ransackable_association_search(:tag, :notes)
     test_enum_field(:heater_type)
     test_enum_field(:application)
     test_enum_field(:sheath_material, prefix: true)

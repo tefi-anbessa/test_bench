@@ -12,6 +12,8 @@ module Electrical
     end
 
     test_required_fields(:motor_type)
+    test_ransackable_search(:notes)
+    test_ransackable_association_search(:tag, :notes)
     test_enum_field(:motor_type)
     test_enum_field(:frame_size)
     test_demandable_association

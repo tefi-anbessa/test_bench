@@ -89,11 +89,11 @@ class Location < ApplicationRecord
   private
 
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :description, :exposure, :exposure_notes, :corrosivity, :corrosivity_notes,
-        :created_at, :updated_at]
+      ["name", "description", "exposure", "exposure_notes", "corrosivity", "corrosivity_notes",
+        "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:project, :parent]
+      ["project", "parent"]
     end
 end

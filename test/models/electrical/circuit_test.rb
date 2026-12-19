@@ -23,6 +23,9 @@ class CircuitTest < ActiveSupport::TestCase
     @circuit = create(:electrical_circuit, switchboard: @switchboard)
   end
 
+  test_ransackable_search(:notes)
+  test_ransackable_association_search(:switchboard, :notes)
+
   test "setup should be valid" do
     assert @circuit.valid?
     assert @switchboard.circuits.include?(@circuit)

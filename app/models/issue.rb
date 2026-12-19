@@ -161,10 +161,10 @@ class Issue < ApplicationRecord
     end
 
     def self.ransackable_attributes(auth_object = nil)
-      [:revision_code, :reason, :created_at, :updated_at]
+      ["revision_code", "reason", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:document, :source_format, :project, :change_order]
+      ["document", "source_format", "project", "change_order"]
     end
 end

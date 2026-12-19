@@ -75,7 +75,7 @@ class Project < ApplicationRecord
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [ :disciplines, :tags, :cable_types ]
+      [ "disciplines", "tags", "cable_types" ]
     end
 
     # Only the disciplines explicitly chosen on the new-project form - see

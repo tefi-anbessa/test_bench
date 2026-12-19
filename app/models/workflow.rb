@@ -127,10 +127,10 @@ class Workflow < ApplicationRecord
 
     # === Private methods ===
     def self.ransackable_attributes(auth_object = nil)
-      [:name, :code, :created_at, :updated_at]
+      ["name", "code", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)
-      [:project, :stages]
+      ["project", "stages"]
     end
 end

@@ -54,6 +54,11 @@
           <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
             <%== bs_icon('search') %>
           <% end %>
+          <% if params[:q].present? %>
+            <%= nav_button(action: :clear, path: @discipline.present? ?
+                discipline_documents_path(@discipline) :
+                project_documents_path(@project), icon_only: true, icon_link: false) %>
+          <% end %>
         <% end %>
       </div>
 

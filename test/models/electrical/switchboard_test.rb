@@ -13,6 +13,8 @@ module Electrical
     end
 
     test_required_fields(:voltage_rating, :busbar_rating)
+    test_ransackable_search(:notes)
+    test_ransackable_association_search(:tag, :notes)
     test_enum_field(:voltage_rating, constants_path: "cable.voltage_rating")
 
     test "circuit setup must be valid" do
