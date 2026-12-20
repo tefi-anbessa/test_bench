@@ -48,7 +48,7 @@
                 placeholder: t('activerecord.attributes.electrical/motor.poles') %>
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
-                placeholder: t('activerecord.attributes.electrical/motor.ingress_protection') %>
+                placeholder: Electrical::Motor.human_attribute_name(:ingress_protection) %>
           <%= f.search_field :speed_rated_eq,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/motor.speed_rated') %>

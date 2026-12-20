@@ -75,7 +75,6 @@ en:
           severe_corrosive: Severe Corrosive Solutions
           caustic_solutions: Caustic Solutions
           liquid_paraffin: Liquid Paraffin
-        ingress_protection: "Ingress Protection"
         sheath_temperature_max: "Sheath Temperature Max"
         power_density_min: "Power Density Min"
         power_density_max: "Power Density Max"
@@ -144,7 +143,6 @@ en:
         circuit: "Circuit"
 
       electrical/switchboard:
-        voltage_rating: "Voltage Rating"
         busbar_rating: "Busbar Rating"
         busbar_fault_rating: "Busbar Fault Rating"
         busbar_fault_duration: "Busbar Fault Duration"
@@ -185,7 +183,6 @@ en:
           other: "Other"
         frame_size: "Frame Size"
         poles: "Poles"
-        ingress_protection: "Ingress Protection"
         speed_rated: "Speed At Rated Load"
         notes: "Notes"
 

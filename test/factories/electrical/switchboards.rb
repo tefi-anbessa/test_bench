@@ -19,7 +19,7 @@ FactoryBot.define do
     metering { "None"}
     neutral_bar_connections { "10 x 4mm²"}
     earth_bar_connections { "10 x 4mm²"}
-    ingress_protection { "IP44"}
+    ingress_protection { "44" }
     notes { Faker::Lorem.paragraph(sentence_count: 2) }
 
     # Create tag association in a single transaction

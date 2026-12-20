@@ -167,6 +167,34 @@ module ModelTestMacros
       end
     end
 
+    # IngressProtected's format validation
+    # (app/models/concerns/ingress_protected.rb) - the stored value must
+    # be exactly two digits, each within Constants.ingress_protection's
+    # own first_digit/second_digit range. Tests the translated default
+    # :invalid message, not the raw key, per docs/TESTING.md.
+    def test_ingress_protection_format
+      define_method("test_ingress_protection_format_validation") do
+        export_resource.ingress_protection = "44"
+        assert export_resource.valid?, "Expected a valid 2-digit rating to pass"
+
+        export_resource.ingress_protection = "99"
+        refute export_resource.valid?, "Expected an out-of-range rating to fail"
+        assert_includes export_resource.errors[:ingress_protection], I18n.t("errors.messages.invalid"),
+          "Expected ingress_protection to have an invalid error, got #{export_resource.errors[:ingress_protection].inspect}"
+      end
+    end
+
+    # IngressProtected's decoded display methods (#ip_rating/#ip_rating_description).
+    def test_ip_rating_display
+      define_method("test_ip_rating_display_decodes_value") do
+        export_resource.ingress_protection = "65"
+
+        assert_equal "IP65", export_resource.ip_rating
+        assert_includes export_resource.ip_rating_description, I18n.t("ingress_protection.first_digit.dust_tight")
+        assert_includes export_resource.ip_rating_description, I18n.t("ingress_protection.second_digit.water_jets")
+      end
+    end
+
     def test_unique_fields(*fields, **scoped_fields)
       define_method("test_unique_fields_uniqueness") do
         fields.index_with { [] }.merge(scoped_fields).each do |field, scope_fields|

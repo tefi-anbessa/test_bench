@@ -5,6 +5,7 @@ module Electrical
     include Tagable
     include Electrical::Demandable
     include Exportable
+    include IngressProtected
 
     # === Constants ===
     # enum declarations

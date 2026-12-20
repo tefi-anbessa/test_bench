@@ -31,7 +31,6 @@ th:
         case_material: "วัสดุตัวเรือน"
         wetted_material: "วัสดุสัมผัสของไหล"
         movement_type: "ประเภทกลไก"
-        ingress_protection: "ระดับการป้องกัน (IP)"
         accessories: "อุปกรณ์เสริม"
         notes: "หมายเหตุ"
       instrument/pressure_gauge:
@@ -50,7 +49,6 @@ th:
         movement_type: "ประเภทกลไก"
         liquid_filled: "บรรจุของเหลว"
         fill_fluid: "ของเหลวบรรจุ"
-        ingress_protection: "ระดับการป้องกัน (IP)"
         safety_pattern: "แบบปลอดภัย (Safety Pattern)"
         accessories: "อุปกรณ์เสริม"
         notes: "หมายเหตุ"

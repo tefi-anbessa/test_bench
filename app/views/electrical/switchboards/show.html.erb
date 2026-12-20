@@ -74,7 +74,7 @@
 
             <div class="card-body p-3" style="<%= card_styles(@swatch) %>">
               <%= show_attribute(@switchboard, :notes, type: :text) %>
-              <%= show_attribute(@switchboard, :ingress_protection) %>
+              <%= show_attribute(@switchboard, :ingress_protection, type: :ip) %>
               <%= show_attribute(@switchboard, :voltage_rating, type: :enum) %>
               <%= show_attribute(@switchboard, :busbar_rating, type: :float, units: "A") %>
               <%= show_attribute(@switchboard, :busbar_fault_rating, type: :float, units: "A") %>

@@ -74,7 +74,6 @@ cn:
           severe_corrosive: 强腐蚀性溶液
           caustic_solutions: 碱性溶液
           liquid_paraffin: 液态石蜡
-        ingress_protection: "防护等级"
         sheath_temperature_max: "护套最高温度"
         power_density_min: "最小功率密度"
         power_density_max: "最大功率密度"
@@ -143,10 +142,8 @@ cn:
         circuit: "回路"
 
       electrical/switchboard:
-        ingress_protection: "防护等级"
         ip_1: "第一位数字"
         ip_2: "第二位数字"
-        voltage_rating: "电压等级"
         busbar_rating: "母线额定值"
         busbar_fault_rating: "母线故障额定值"
         busbar_fault_duration: "母线故障持续时间"
@@ -186,7 +183,6 @@ cn:
           other: "其他"
         frame_size: "机座号"
         poles: "极数"
-        ingress_protection: "防护等级"
         speed_rated: "额定负载转速"
         notes: "备注"
 

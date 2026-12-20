@@ -74,7 +74,6 @@ km:
           severe_corrosive: សារធាតុរំលាយបំផ្លាញធ្ងន់ធ្ងរ
           caustic_solutions: សារធាតុរំលាយអាល់កាឡាំង
           liquid_paraffin: ប៉ារ៉ាហ្វីនរាវ
-        ingress_protection: "ការការពារការជ្រៀតចូល"
         sheath_temperature_max: "សីតុណ្ហភាពស្រោបអតិបរមា"
         power_density_min: "ដង់ស៊ីតេថាមពលអប្បបរមា"
         power_density_max: "ដង់ស៊ីតេថាមពលអតិបរមា"
@@ -143,10 +142,8 @@ km:
         circuit: "សៀគ្វី"
 
       electrical/switchboard:
-        ingress_protection: "ការការពារការជ្រៀតចូល"
         ip_1: "ខ្ទង់ទី 1"
         ip_2: "ខ្ទង់ទី 2"
-        voltage_rating: "កម្រិតវ៉ុល"
         busbar_rating: "កម្រិតបារបញ្ជូនចរន្ត"
         busbar_fault_rating: "កម្រិតបារបញ្ជូនចរន្តករណីខូច"
         busbar_fault_duration: "រយៈពេលបារបញ្ជូនចរន្តករណីខូច"
@@ -186,7 +183,6 @@ km:
           other: "ផ្សេងទៀត"
         frame_size: "ទំហំគម្រោង"
         poles: "បូល"
-        ingress_protection: "ការការពារការជ្រៀតចូល"
         speed_rated: "ល្បឿននៅពេលមានបន្ទុកតាមកម្រិត"
         notes: "កំណត់ចំណាំ"
 

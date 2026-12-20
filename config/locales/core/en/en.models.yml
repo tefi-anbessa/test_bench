@@ -1,4 +1,13 @@
 en:
+  # Shared, model-agnostic attribute labels - Rails' own
+  # ActiveModel::Translation#human_attribute_name already falls back to
+  # this namespace when no model-specific activerecord.attributes.<model>
+  # key exists, so adding a name here is all that's needed to share a
+  # label across every model with that column, instead of duplicating it
+  # per model.
+  attributes:
+    ingress_protection: "Ingress Protection"
+    voltage_rating: "Voltage Rating"
   activerecord:
     models:
       location:
@@ -344,7 +353,6 @@ en:
         overall_od: "Overall OD"
         od_units: "mm"
         temperature_rating: "Temperature Rating"
-        voltage_rating: "Voltage Rating"
         fire_protection: "Fire Protection"
         fire_protections:
           standard: "Standard"

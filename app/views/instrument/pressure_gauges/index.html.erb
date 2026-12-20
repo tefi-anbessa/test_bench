@@ -69,7 +69,7 @@
                 placeholder: t("activerecord.attributes.instrument/pressure_gauge.fill_fluid") %>
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.ingress_protection") %>
+                placeholder: Instrument::PressureGauge.human_attribute_name(:ingress_protection) %>
           <%= f.search_field :accessories_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.instrument/pressure_gauge.accessories") %>

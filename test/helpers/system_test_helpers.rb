@@ -174,9 +174,11 @@ module SystemTestHelpers
         assert_nav_button(:index_discipline, path: discipline_resource_index_path(@discipline), label: @discipline.code) # Link back to discipline resource index
       end
 
-      # Field labels
+      # Field labels - human_attribute_name, not a raw I18n.t lookup, so
+      # a field using the shared cross-model attributes.<field> fallback
+      # (see IngressProtected) resolves the same way the page itself does.
       @show_fields.each do |field|
-        assert_text I18n.t("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field}")
+        assert_text resource_class.human_attribute_name(field)
       end
 
       # Field data 
@@ -455,7 +457,10 @@ module SystemTestHelpers
           assert_text I18n.t("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field}_id")
           assert_text I18n.t("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field}_type")
         else
-          assert_text I18n.t("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field}")
+          # human_attribute_name, not a raw I18n.t lookup, so a field
+          # using the shared cross-model attributes.<field> fallback
+          # (see IngressProtected) resolves the same way the page itself does.
+          assert_text resource_class.human_attribute_name(field)
         end
       end
     end

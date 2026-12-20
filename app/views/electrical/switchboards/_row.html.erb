@@ -5,7 +5,7 @@
   <td><%= index_attribute(row.tag, :stage, type: :integer) %></td>
   <td><%= index_link(action: :show_tag, record: row.tag) %></td>
   <td><%= index_attribute(row, :notes, type: :text) %></td>
-  <td><%= index_attribute(row, :ingress_protection) %></td>
+  <td><%= index_attribute(row, :ingress_protection, type: :ip) %></td>
   <td><%= index_attribute(row, :voltage_rating, type: :enum) %></td>
   <td><%= index_attribute(row, :busbar_rating, type: :float, units: "A") %></td>
   <td><%= index_attribute(row, :busbar_fault_rating, type: :float, units: "A") %></td>

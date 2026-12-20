@@ -9,9 +9,9 @@
   <%- opts = options.map { |k, v| "#{k}: #{v.inspect}" }.join(", ") -%>
   <%- attr = "#{field[:name]}" -%>
   <%- case field[:type] -%>
-  <%- when :string, :ip -%>
+  <%- when :string -%>
   <td><%%= index_attribute(row, :<%= attr %>) %></td>
-  <%- when :integer, :bigint, :text, :jsonb, :boolean, :date, :datetime, :time, :timestamp, :enum, :enum_translated -%>
+  <%- when :integer, :bigint, :text, :jsonb, :boolean, :date, :datetime, :time, :timestamp, :enum, :enum_translated, :ip -%>
   <td><%%= index_attribute(row, :<%= attr %>, type: :<%= field[:type] %>) %></td>
   <%- when :decimal, :float -%>
   <td><%%= index_attribute(row, :<%= attr %>, type: :<%= field[:type] %><%= ", #{opts}" unless opts.empty? %>) %></td>

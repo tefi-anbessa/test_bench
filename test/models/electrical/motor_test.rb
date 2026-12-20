@@ -17,6 +17,8 @@ module Electrical
     test_enum_field(:motor_type)
     test_enum_field(:frame_size)
     test_demandable_association
+    test_ingress_protection_format
+    test_ip_rating_display
 
     # Exportable (see app/models/concerns/exportable.rb)
     test_export_scope

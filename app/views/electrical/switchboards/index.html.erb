@@ -33,10 +33,13 @@
           <%= hidden_field_tag :tagable_type, @type %>
           <%= f.search_field :voltage_rating_cont,
                 class: "search_field",
-                placeholder: t('activerecord.attributes.electrical/switchboard.voltage_rating') %>
+                placeholder: Electrical::Switchboard.human_attribute_name(:voltage_rating) %>
           <%= f.search_field :busbar_rating_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.busbar_rating') %>
+          <%= f.search_field :ingress_protection_cont,
+                class: "search_field",
+                placeholder: Electrical::Switchboard.human_attribute_name(:ingress_protection) %>
           <%= f.search_field :incomer_protection_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.incomer_protection') %>

@@ -74,7 +74,6 @@ th:
           severe_corrosive: สารละลายกัดกร่อนรุนแรง
           caustic_solutions: สารละลายด่าง
           liquid_paraffin: พาราฟินเหลว
-        ingress_protection: "ระดับการป้องกัน (IP)"
         sheath_temperature_max: "อุณหภูมิปลอกหุ้มสูงสุด"
         power_density_min: "ความหนาแน่นกำลังไฟต่ำสุด"
         power_density_max: "ความหนาแน่นกำลังไฟสูงสุด"
@@ -143,10 +142,8 @@ th:
         circuit: "วงจร"
 
       electrical/switchboard:
-        ingress_protection: "ระดับการป้องกัน (IP)"
         ip_1: "หลักที่ 1"
         ip_2: "หลักที่ 2"
-        voltage_rating: "พิกัดแรงดันไฟฟ้า"
         busbar_rating: "พิกัดบัสบาร์"
         busbar_fault_rating: "พิกัดกระแสลัดวงจรบัสบาร์"
         busbar_fault_duration: "ระยะเวลาทนกระแสลัดวงจรบัสบาร์"
@@ -186,7 +183,6 @@ th:
           other: "อื่นๆ"
         frame_size: "ขนาดเฟรม (Frame Size)"
         poles: "จำนวนขั้ว (Poles)"
-        ingress_protection: "ระดับการป้องกัน (IP)"
         speed_rated: "ความเร็วที่โหลดพิกัด"
         notes: "หมายเหตุ"
 

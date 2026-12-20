@@ -16,6 +16,8 @@ module Electrical
     test_ransackable_search(:notes)
     test_ransackable_association_search(:tag, :notes)
     test_enum_field(:voltage_rating, constants_path: "cable.voltage_rating")
+    test_ingress_protection_format
+    test_ip_rating_display
 
     test "circuit setup must be valid" do
       assert @circuit.valid?

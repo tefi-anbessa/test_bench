@@ -28,7 +28,7 @@ module ProjectAssistant
       VALID_NESTING_OPTIONS = %i[project discipline tag document issue none].freeze
 
       # Options can be added, but you will have to write the generator and test code to implement them.
-      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min].freeze
+      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared_label].freeze
       # required will add a validation to the model and a null: false in the migration.
       # index will add an index to the migration.
       # uniq or unique will add a unique index to the migration. Its value
@@ -41,7 +41,11 @@ module ProjectAssistant
       # precision and scale will provide those options to decimal and float types
       # units and si (boolean) will be used in presentation of decimal or float numbers.
       # step, max and min will be used in number fields for forms.
-      
+      # shared_label marks a field's own attribute label as shared across
+      # every model that has it, instead of duplicated per model - see
+      # ScaffoldHelper#shared_label? and app/models/concerns/ingress_protected.rb
+      # for the first field type (:ip) that uses this.
+
       # These types (remaining after the subtraction) will include a searchable field in the index view.
       # You can tweak the list as required before generation, leave it as you found it.
       # Number fields are not really searchable for content, they generally require comparison operators. 
@@ -444,9 +448,18 @@ module ProjectAssistant
                   end
                   options[key] = value.to_sym
 
+                when :shared_label
+                  value, error = coerce(value, :boolean)
+                  if error
+                    errors << "#{name} option #{key}: #{error}"
+                    @valid = false
+                    next
+                  end
+                  options[key] = value
+
                 when :precision, :scale
                   unless %i[decimal float].include?(type)
-                    errors << "#{name}: #{key} is not a valid option for #{type}." 
+                    errors << "#{name}: #{key} is not a valid option for #{type}."
                     # clear flag
                     @valid = false
                   end
@@ -604,6 +617,53 @@ module ProjectAssistant
           content[match.end(0)...block_end].match?(/^[ \t]+#{Regexp.escape(name.to_s)}:[ \t]*\n/)
         end
 
+        # Whether a field's own attribute label is shared across every
+        # model that has it, via the top-level attributes.<field_name>
+        # locale fallback ActiveModel::Translation#human_attribute_name
+        # already resolves (see app/models/concerns/ingress_protected.rb)
+        # - rather than a per-model entry. An :ip field is always shared
+        # this way (ingress_protection never has a legitimate
+        # model-specific label); any other field type opts in with
+        # shared_label: true.
+        def shared_label?(field)
+          field[:type] == :ip || field[:options][:shared_label]
+        end
+
+        # Fields whose label is written into this model's own locale
+        # section as normal (see insert_translations) - i.e. every field
+        # except the shared_label ones.
+        def own_label_fields
+          @fields.reject { |field| shared_label?(field) }
+        end
+
+        # Whether the given field name already has a top-level
+        # attributes.<name> key (a sibling of activerecord:, not nested
+        # under it) in English's core models.yml - i.e. whether a
+        # shared_label field is reusing an existing shared label (true)
+        # or defining one for the first time (false). Reads the file's
+        # own text at destination_root, same reasoning as
+        # shared_enum_defined? - and, like that method, only ever checks
+        # English, since this namespace isn't per-locale in concept.
+        def shared_label_defined?(name)
+          core_models_file = Pathname.new(File.join(destination_root, "config", "locales", "core", "en", "en.models.yml"))
+          return false unless File.exist?(core_models_file)
+          content = File.read(core_models_file)
+          # The top-level attributes: key sits one level under the locale
+          # root (e.g. "  attributes:"), not at column 0 - captured so
+          # block_end_offset knows the right indent to stop at, same as
+          # shared_enum_defined?'s own enums_match[1] capture.
+          match = content.match(/^([ \t]*)attributes:[ \t]*\n/)
+          return false unless match
+          block_end = block_end_offset(content, after_index: match.end(0), indent: match[1])
+          content[match.end(0)...block_end].match?(/^[ \t]+#{Regexp.escape(name.to_s)}:[ \t]*\n/)
+        end
+
+        # Memoized for the same reason as new_shared_enum_fields - computed
+        # once, from the state before this run touched anything.
+        def new_shared_label_fields
+          @new_shared_label_fields ||= @fields.select { |field| shared_label?(field) && !shared_label_defined?(field[:name]) }
+        end
+
         # An existing shared enum's keys, read the same way
         # shared_enum_defined? does - from core.yml's own text at
         # destination_root, not the live Constants object (same reason).
@@ -687,6 +747,7 @@ module ProjectAssistant
           @attribute_fields = @fields - @association_fields
           @required_fields = @fields.select { |field| field[:options][:required] == true }
           @enum_fields = @fields.select { |field| field[:type].in?(%i[enum enum_translated]) }
+          @ip_fields = @fields.select { |field| field[:type] == :ip }
           @unique_fields = @fields.select { |field| field_unique?(field) }
           @all_field_names = @fields.map { |field| field[:name].to_sym } 
           @index_field_names = @index_fields.map { |field| "#{field[:name]}" } 
@@ -998,6 +1059,45 @@ module ProjectAssistant
             "#{translated_new_fields.map { |f| shared_enum_name(f) }.join(', ')} to attributes.enums:", :green
         end
 
+        # Labels for a brand-new shared_label field (see shared_label?) go
+        # into the given locale's core models.yml under its top-level
+        # attributes: key (a sibling of activerecord:, not nested under
+        # it - the namespace ActiveModel::Translation#human_attribute_name
+        # already falls back to when no model-specific key exists) - a
+        # field reusing an already-shared label needs nothing written
+        # here at all (see new_shared_label_fields).
+        def insert_shared_label_translations(locale)
+          return if new_shared_label_fields.empty?
+
+          core_models_file = Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
+          unless File.exist?(core_models_file)
+            say_status :error, "#{core_models_file.relative_path_from(Rails.root)}: Not found", :red
+            return
+          end
+          content = File.read(core_models_file)
+          tab = "  "
+          # Captured indent, same reasoning as shared_label_defined? - the
+          # top-level attributes: key sits one level under the locale root.
+          match = content.match(/^([ \t]*)attributes:[ \t]*\n/)
+          unless match
+            say_status :error, "#{core_models_file.relative_path_from(Rails.root)}: Could not find top-level " \
+              "attributes: key - add it by hand first (see app/models/concerns/ingress_protected.rb)", :red
+            return
+          end
+          indent = match[1]
+
+          new_shared_label_fields.each do |field|
+            label = field[:type] == :ip ? "Ingress Protection" : field[:name].humanize
+            insertion_text = "#{indent}#{tab}#{field[:name]}: \"#{label}\"\n"
+            insert_at = block_end_offset(content, after_index: match.end(0), indent: indent)
+            needs_newline = insert_at > 0 && content[insert_at - 1] != "\n"
+            content = content[0...insert_at] + (needs_newline ? "\n" : "") + insertion_text + content[insert_at..]
+          end
+          File.write(core_models_file, content) unless options[:pretend]
+          say_status :update, "#{core_models_file.relative_path_from(Rails.root)}: Added " \
+            "#{new_shared_label_fields.map { |f| f[:name] }.join(', ')} to top-level attributes:", :green
+        end
+
         # Shared between ScaffoldGenerator and TagableGenerator - edits the
         # model translations file for each locale. No nesting-specific logic
         # anywhere in this method.
@@ -1028,8 +1128,11 @@ module ProjectAssistant
               # pluralized enum-values sub-block is skipped here, either
               # because it already exists under enums: (reusing), or
               # because it's being written there for the first time
-              # instead (see shared_enum_translations_section below).
-              @fields.each do |field|
+              # instead (see shared_enum_translations_section below). A
+              # shared_label field (see shared_label?) is different - its
+              # own label is skipped here too, going to
+              # insert_shared_label_translations below instead.
+              own_label_fields.each do |field|
                 attributes_section += tab*4 + "#{field[:name]}: \"#{field[:name].humanize}\"\n"
                 if field[:type] == :enum_translated && !shared_enum_name(field)
                   attributes_section += tab*4 + "#{field[:name].pluralize}:\n"
@@ -1060,6 +1163,7 @@ module ProjectAssistant
             end
 
             insert_new_shared_enum_translations(locale)
+            insert_shared_label_translations(locale)
 
             if @namespaced
               views_file = Pathname.new(File.join(destination_root, "config", "locales",
@@ -1132,6 +1236,9 @@ module ProjectAssistant
           if nesting == :tagable
             assert_includes content, "include Tagable"
             assert_includes content, "include Exportable"
+          end
+          if @ip_fields.any?
+            assert_includes content, "include IngressProtected"
           end
 
           # Check for constants
@@ -1245,6 +1352,10 @@ module ProjectAssistant
           translated_fields = @enum_fields.select { |f| f[:type] == :enum_translated }
           if translated_fields.any?
             assert_includes content, "test_enum_translations(#{translated_fields.map { |f| ":#{f[:name]}" }.join(", ")})"
+          end
+          if @ip_fields.any?
+            assert_includes content, "test_ingress_protection_format"
+            assert_includes content, "test_ip_rating_display"
           end
 
           # Exportable (see app/models/concerns/exportable.rb)
@@ -1401,9 +1512,9 @@ module ProjectAssistant
         def test_assertions_row_view(content, nesting)
           @index_fields.each do |field|
             case field[:type]
-            when :string, :ip
+            when :string
               assert_includes content, "index_attribute(row, :#{field[:name]}"
-            when :enum, :enum_translated, :integer, :bigint, :decimal, :float, :boolean, :date, :datetime, :timestamp, :jsonb, :binary
+            when :enum, :enum_translated, :integer, :bigint, :decimal, :float, :boolean, :date, :datetime, :timestamp, :jsonb, :binary, :ip
               assert_includes content, "index_attribute(row, :#{field[:name]}, type: :#{field[:type]}"
             end
           end
@@ -1447,9 +1558,9 @@ module ProjectAssistant
           @attribute_fields.each do |field|
             case field[:type]
             # Breaking these lines causes errors...
-            when :string, :ip
+            when :string
               assert_includes content, "show_attribute(@#{@singular_name}, :#{field[:name]})"
-            when :integer, :bigint, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated
+            when :integer, :bigint, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated, :ip
               assert_includes content, "show_attribute(@#{@singular_name}, :#{field[:name]}, type: :#{field[:type]}"
             when :float, :decimal
               assert_includes content, "show_attribute(@#{@singular_name}, :#{field[:name]}, type: :#{field[:type]}"
@@ -1538,9 +1649,9 @@ module ProjectAssistant
           @attribute_fields.each do |field|
             case field[:type]
             # Breaking these lines causes errors...
-            when :string, :ip
+            when :string
               assert_includes content, "show_attribute(#{singular_name}, :#{field[:name]})"
-            when :integer, :bigint, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated
+            when :integer, :bigint, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated, :ip
               assert_includes content, "show_attribute(#{singular_name}, :#{field[:name]}, type: :#{field[:type]}"
             when :float, :decimal
               assert_includes content, "show_attribute(#{singular_name}, :#{field[:name]}, type: :#{field[:type]}"

@@ -41,6 +41,19 @@ module ProjectAssistant
           # Document
       YAML
 
+      # Create clean core models locale file, with an existing top-level
+      # attributes: key, for insert_shared_label_translations to edit (see
+      # the ingress_protection:ip field in @args below).
+      FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
+      File.write(File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml'), <<~YAML)
+        en:
+          attributes:
+          activerecord:
+            models:
+            attributes:
+            errors: {}
+      YAML
+
       File.write(File.join(destination_root, 'config/application.rb'), <<~RUBY
         module TestApp
           class Application < Rails::Application
@@ -324,10 +337,21 @@ module ProjectAssistant
         assert_file models_file do |content|
           assert_match(/#{@folder}\/#{@singular_name}:\s*\n\s*one:\s+"#{@model_class_name.underscore.humanize}"/, content)
           assert_match(/other:\s+"#{@model_class_name.underscore.humanize.pluralize}"/, content)
-          @fields.each do |field|
+          own_label_fields.each do |field|
             assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
           end
+          # A shared_label field (ingress_protection here) never gets a
+          # per-model label - only the shared top-level one (see below).
+          refute_match(/ingress_protection:\s+\"/, content)
         end
+      end
+
+      # The shared top-level attributes: key only has an English fixture
+      # (see setup) - same precedent as scaffold_generator_test's own
+      # :shared enum assertions, which likewise only ever check :en.
+      core_models_file = File.join(destination_root, "config", "locales", "core", "en", "en.models.yml")
+      assert_file core_models_file do |content|
+        assert_match(/^\s*attributes:\n\s+ingress_protection:\s+\"Ingress Protection\"/, content)
       end
     end
 

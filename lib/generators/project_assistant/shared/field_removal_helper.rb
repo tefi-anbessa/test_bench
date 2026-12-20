@@ -211,6 +211,18 @@ module ProjectAssistant
             )
           end
 
+          # ingress_protection is the only :ip field a model can ever have
+          # (see ScaffoldHelper#process_fields' name check), so removing it
+          # always removes the mixin too - never a shared include left
+          # behind for some other field.
+          if @is_ip
+            points << tp(
+              key: :model_ingress_protected, path: path,
+              locate: ->(c) { c.match?(/^[ \t]*include IngressProtected\n/) },
+              remove: ->(c) { remove_whole_line(c, /^[ \t]*include IngressProtected\n/) }
+            )
+          end
+
           if @kind == :association
             points << tp(
               key: :model_belongs_to, path: path,
@@ -774,6 +786,12 @@ module ProjectAssistant
             path = locale_model_file(locale)
             field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*".*?"\n/
 
+            # A shared_label field (:ip today - see ScaffoldHelper#shared_label?)
+            # never gets a per-model label line in the first place - its
+            # label lives in the top-level attributes: key instead, shared
+            # with every other model that has the same field, so it must
+            # not be touched just because this one model's field is being
+            # removed. Optional for exactly that case.
             points = [tp(
               key: :"locale_#{locale}_attribute_label", path: path,
               locate: ->(c) {
@@ -788,7 +806,8 @@ module ProjectAssistant
                 block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
                 block = c[m.end(0)...block_end]
                 c[0...m.end(0)] + remove_whole_line(block, field_key_regex) + c[block_end..]
-              }
+              },
+              optional: @is_ip
             )]
 
             # enum_translated's sibling pluralized block - discovered by

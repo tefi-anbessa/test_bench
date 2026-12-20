@@ -1,4 +1,7 @@
 km:
+  attributes:
+    ingress_protection: "ការការពារការជ្រៀតចូល"
+    voltage_rating: "កម្រិតវ៉ុល"
   activerecord:
     models:
       location:
@@ -329,7 +332,6 @@ km:
         overall_od: អង្កត់ផ្ចិតខាងក្រៅសរុប
         od_units: mm
         temperature_rating: កម្រិតសីតុណ្ហភាព
-        voltage_rating: កម្រិតវ៉ុល
         fire_protection: ការពារអគ្គីភ័យ
         fire_protections:
           standard: ស្តង់ដារ

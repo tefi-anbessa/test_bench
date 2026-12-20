@@ -4,6 +4,7 @@ module Instrument
   # === Mixins ===
     include Tagable
     include Exportable
+    include IngressProtected
 
   # === Constants ===
     # enum declarations

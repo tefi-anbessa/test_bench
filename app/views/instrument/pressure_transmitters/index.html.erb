@@ -68,7 +68,7 @@
                 placeholder: t("activerecord.attributes.instrument/pressure_transmitter.movement_type") %>
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_transmitter.ingress_protection") %>
+                placeholder: Instrument::PressureTransmitter.human_attribute_name(:ingress_protection) %>
           <%= f.search_field :accessories_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.instrument/pressure_transmitter.accessories") %>
