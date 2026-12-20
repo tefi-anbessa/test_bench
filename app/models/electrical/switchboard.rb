@@ -6,6 +6,7 @@ module Electrical
     include Electrical::Demandable
     include Electrical::Distributable
     include Exportable
+    include IngressProtected
 
     # === Constants ===
     enum :voltage_rating, Constants.cable.voltage_rating.to_h

@@ -4,6 +4,9 @@ module <%= module_name %>
   # === Mixins ===
     include Tagable
     include Exportable
+<%- if @ip_fields.any? -%>
+    include IngressProtected
+<%- end -%>
 
   # === Constants ===
     # enum declarations

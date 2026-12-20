@@ -11,7 +11,7 @@
   </td>
   <td><%= row.class.human_enum_name(:heater_type, row.heater_type) %></td>
   <td><%= row.class.human_enum_name(:application, row.application) %></td>
-  <td><%= row.ingress_protection || '-' %></td>
+  <td><%= index_attribute(row, :ingress_protection, type: :ip) %></td>
   <td><%= number_to_human(row.sheath_temperature_max, 
     precision: 4, units: { unit: "°C" }) || '-' %></td>
   <td><%= number_to_human(row.power_density_min, 

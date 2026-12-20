@@ -76,7 +76,7 @@
               <%= show_attribute(@motor, :motor_type, type: :enum_translated) %>
               <%= show_attribute(@motor, :frame_size, type: :enum) %>
               <%= show_attribute(@motor, :poles, type: :integer) %>
-              <%= show_attribute(@motor, :ingress_protection) %>
+              <%= show_attribute(@motor, :ingress_protection, type: :ip) %>
               <%= show_attribute(@motor, :speed_rated, type: :float, units: "rpm") %>
               <%= show_attribute(@motor, :notes, type: :text) %>
             </div>  <!-- temporary end inner card body -->

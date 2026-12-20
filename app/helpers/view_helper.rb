@@ -46,6 +46,13 @@ module ViewHelper
         content_tag(:div, label + ": ", class: "col-#{label_cols} text-muted") +
         content_tag(:div, value, class: "col-#{value_cols}")
       end
+    when :ip
+      description = record.ip_rating_description
+      value = description.present? ? "#{record.ip_rating} - #{description}" : record.ip_rating
+      content_tag(:div, class: "row mb-1") do
+        content_tag(:div, label + ": ", class: "col-#{label_cols} text-muted") +
+        content_tag(:div, value, class: "col-#{value_cols}")
+      end
     when :decimal
       # Accepts the following options:
       # :scale - if present it sets the decimal places to match the db, defaults to 2 if not provided.
@@ -325,6 +332,8 @@ module ViewHelper
       end
     when :enum_translated
       record.class.human_enum_name(attr, value)
+    when :ip
+      record.ip_rating
     when :decimal
       # Accepts the following options:
       # :scale - if present it sets the decimal places to match the db, defaults to 2 if not provided.

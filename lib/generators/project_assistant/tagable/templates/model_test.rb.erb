@@ -35,9 +35,18 @@ module <%= module_name %>
 <%- end -%>
 <%- plain_searchable_fields = @searchable_fields - @enum_fields -%>
 <%- if plain_searchable_fields.any? -%>
-    test_ransackable_search(:<%= plain_searchable_fields.first[:name] %>)
+<%- first_searchable = plain_searchable_fields.first -%>
+<%- if first_searchable[:type] == :ip -%>
+    test_ransackable_search(:<%= first_searchable[:name] %>, value: "44")
+<%- else -%>
+    test_ransackable_search(:<%= first_searchable[:name] %>)
+<%- end -%>
 <%- end -%>
     test_ransackable_association_search(:tag, :notes)
+<%- if @ip_fields.any? -%>
+    test_ingress_protection_format
+    test_ip_rating_display
+<%- end -%>
 
     # Exportable (see app/models/concerns/exportable.rb)
     test "export_scope returns only <%= plural_name %> belonging to the given discipline" do

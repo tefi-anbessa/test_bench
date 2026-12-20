@@ -12,8 +12,7 @@
   <td><%= row.class.human_enum_name(:motor_type, row.motor_type) %></td>
   <td><%= row.frame_size.present? ? "frame_#{row.frame_size}" : '-'  %></td>
   <td><%= row.poles || '-' %></td>
-  <td><%= row.ingress_protection.present? ?
-                      ["IP", row.ingress_protection].join('') : '-' %></td>
+  <td><%= index_attribute(row, :ingress_protection, type: :ip) %></td>
   <td><%= row.speed_rated || '-' %></td>
   <td>
     <%= render 'electrical/demands/index_link', row: row %>

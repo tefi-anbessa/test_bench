@@ -14,7 +14,7 @@
 
       <%= show_attribute(heater, :heater_type, type: :enum_translated) %>
       <%= show_attribute(heater, :application, type: :enum_translated) %>
-      <%= show_attribute(heater, :ingress_protection) %>
+      <%= show_attribute(heater, :ingress_protection, type: :ip) %>
       <%= show_attribute(heater, :sheath_temperature_max, type: :float, units: "°C") %>
       <%= show_attribute(heater, :power_density_min, type: :float, units: "W/m²") %>
       <%= show_attribute(heater, :power_density_max, type: :float, units: "W/m²") %>

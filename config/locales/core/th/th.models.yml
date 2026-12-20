@@ -1,4 +1,7 @@
 th:
+  attributes:
+    ingress_protection: "ระดับการป้องกัน (IP)"
+    voltage_rating: "พิกัดแรงดันไฟฟ้า"
   activerecord:
     models:
       location:
@@ -329,7 +332,6 @@ th:
         overall_od: เส้นผ่านศูนย์กลางภายนอกรวม
         od_units: mm
         temperature_rating: พิกัดอุณหภูมิ
-        voltage_rating: พิกัดแรงดันไฟฟ้า
         fire_protection: การป้องกันอัคคีภัย
         fire_protections:
           standard: มาตรฐานทั่วไป

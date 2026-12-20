@@ -31,7 +31,6 @@ cn:
         case_material: "壳体材料"
         wetted_material: "接液材料"
         movement_type: "测量机构类型"
-        ingress_protection: "防护等级"
         accessories: "附件"
         notes: "备注"
       instrument/pressure_gauge:
@@ -50,7 +49,6 @@ cn:
         movement_type: "测量机构类型"
         liquid_filled: "充液式"
         fill_fluid: "填充液"
-        ingress_protection: "防护等级"
         safety_pattern: "安全型"
         accessories: "附件"
         notes: "备注"

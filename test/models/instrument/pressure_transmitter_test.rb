@@ -17,6 +17,8 @@ module Instrument
 
     test_ransackable_search(:notes)
     test_ransackable_association_search(:tag, :notes)
+    test_ingress_protection_format
+    test_ip_rating_display
 
     test "measurement_type must be present" do
       @resource.measurement_type = nil

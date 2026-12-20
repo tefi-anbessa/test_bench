@@ -32,6 +32,8 @@ module Instrument
     test_enum_field(:fill_fluid, prefix: true, constants_path: "enums.fill_fluid")
     test_enum_translations(:measurement_type, :pressure_unit, :fluid_phase, :process_fluid, :accuracy_class,
       :dial_size, :connection_type, :connection_size, :case_material, :wetted_material, :movement_type, :fill_fluid)
+    test_ingress_protection_format
+    test_ip_rating_display
 
     # Insert model specific tests here.
     # E.g. test electrical_demand for electrical models.

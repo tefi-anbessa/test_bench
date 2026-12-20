@@ -11,7 +11,7 @@ FactoryBot.define do
     # Attributes
     heater_type { "cast_in" }
     application { "annealing_heat_treating" }
-    ingress_protection { 11 } 
+    ingress_protection { "11" }
     sheath_temperature_max { 500.0 } 
     power_density_min { 0.1 } 
     power_density_max { 99.9 } 

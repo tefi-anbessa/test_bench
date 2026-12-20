@@ -31,7 +31,6 @@ km:
         case_material: "សម្ភារៈប្រអប់"
         wetted_material: "សម្ភារៈប៉ះទឹក"
         movement_type: "ប្រភេទយន្តការ"
-        ingress_protection: "ការការពារការជ្រៀតចូល"
         accessories: "គ្រឿងបន្លាស់"
         notes: "កំណត់ចំណាំ"
       instrument/pressure_gauge:
@@ -50,7 +49,6 @@ km:
         movement_type: "ប្រភេទយន្តការ"
         liquid_filled: "ពេញដោយវត្ថុរាវ"
         fill_fluid: "វត្ថុរាវបំពេញ"
-        ingress_protection: "ការការពារការជ្រៀតចូល"
         safety_pattern: "គំរូសុវត្ថិភាព"
         accessories: "គ្រឿងបន្លាស់"
         notes: "កំណត់ចំណាំ"

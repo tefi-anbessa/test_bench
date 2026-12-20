@@ -1,4 +1,7 @@
 cn:
+  attributes:
+    ingress_protection: "防护等级"
+    voltage_rating: "电压等级"
   activerecord:
     models:
       location:
@@ -329,7 +332,6 @@ cn:
         overall_od: 总外径
         od_units: mm
         temperature_rating: 温度等级
-        voltage_rating: 电压等级
         fire_protection: 防火等级
         fire_protections:
           standard: 标准
