@@ -14,7 +14,7 @@ module Electrical
     end
 
     def self.swatch
-      Swatch.find_by(name: "Discipline E")
+      Swatch.find_by(name: "Electrical") || Swatch.find_by(name: "app_theme")
     end
   end
 end

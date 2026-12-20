@@ -210,7 +210,41 @@ module ProjectAssistant
         say_status :error, "#{tagable_file.relative_path_from(Rails.root)}: Not found", :red
       end
     end
-    
+
+    # Matches base.rb.erb's own Swatch.find_by(name: "<%= name %>") lookup,
+    # so #swatch resolves to a real row as soon as the module exists -
+    # colors are an obvious grayscale placeholder, left for a follow-up.
+    #
+    # The existence check runs even under --pretend (a read, not a
+    # mutation) so the status message accurately says :create or :exists
+    # either way - only the actual write is skipped, same as every other
+    # pretend-aware step in this generator (e.g. edit_routes_file).
+    def create_module_swatch
+      if Swatch.exists?(name: name)
+        say_status :exists, "Swatch: #{name} already exists, skipping", :blue
+        return
+      end
+
+      unless options[:pretend]
+        Swatch.create!(
+          name: name,
+          bg: "#f0f0f0",
+          text: "#000000",
+          form_bg: "#e0e0e0",
+          form_field: "#d0d0d0",
+          card_bg: "#f5f5f5",
+          card_header_bg: "#e8e8e8",
+          card_border: "#808080",
+          badge_bg: "#c0c0c0",
+          badge_text: "#202020",
+          link_text: "#505050",
+          link_hover: "#707070"
+        )
+      end
+      say_status :create, "Swatch: #{name} (placeholder grayscale colors)", :green
+      say_status :info, "Design real colors for the '#{name}' swatch and update its row.", :yellow
+    end
+
     private
     
     def should_abort?(path)

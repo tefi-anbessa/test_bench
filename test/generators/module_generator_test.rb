@@ -211,6 +211,37 @@ module ProjectAssistant
       assert_includes content, "# #{@module_class}", "Should include module comment in tagable.yml"
     end
 
+    test "creates a placeholder swatch matching the module's own name" do
+      run_generator [@module_class]
+
+      swatch = Swatch.find_by(name: @module_class)
+      assert swatch.present?
+      assert_equal "#f0f0f0", swatch.bg
+    end
+
+    test "does not duplicate or error on an existing swatch of the same name" do
+      create(:swatch, name: @module_class)
+
+      assert_nothing_raised do
+        run_generator [@module_class]
+      end
+      assert_equal 1, Swatch.where(name: @module_class).count
+    end
+
+    test "does not create a swatch in --pretend mode, but still reports it" do
+      # run_generator itself wraps execution in its own capture(:stdout),
+      # discarding output before an outer capture could see it - calling
+      # the generator directly instead, same as AddFieldGeneratorTest's
+      # own run_add_field, is what lets this test see the real output.
+      output = capture(:stdout) do
+        ProjectAssistant::ModuleGenerator.new([@module_class], { pretend: true },
+          destination_root: destination_root).invoke_all
+      end
+
+      assert_nil Swatch.find_by(name: @module_class)
+      assert_match(/create.*Swatch: #{@module_class}/, output)
+    end
+
     private
 
       # Runs the generator once per level of @nested_module_array, each
