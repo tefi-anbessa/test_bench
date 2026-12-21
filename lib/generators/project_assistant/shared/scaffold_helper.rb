@@ -171,6 +171,20 @@ module ProjectAssistant
           end
         end
 
+        # Single-copy pre-fill link from a record's own show page (see
+        # CopyableResource#copy_from_source_resource) - only generated when
+        # @copy is set, which ScaffoldGenerator#validate_copy already
+        # restricts to :discipline nesting, so no :tagable/:none case is
+        # needed here (unlike new_path/new_build above).
+        def copy_from_path(nesting)
+          "new_#{nesting}_#{singular_table_name}_path(@#{nesting}, copy_from_id: @#{singular_name}.id)"
+        end
+
+        # Bulk-copy entry point link from the index page.
+        def copy_index_path(nesting)
+          "copy_#{nesting}_#{table_name}_path(@#{nesting})"
+        end
+
         def policy_resource_class
           case @nesting
           when :project

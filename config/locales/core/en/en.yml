@@ -185,6 +185,13 @@ en:
       copies_failed:
         one: "%{count} %{resource_name} could not be copied."
         other: "%{count} %{resource_name} could not be copied."
+    copyable_resource:
+      copies_created:
+        one: "%{count} %{resource_name} was copied."
+        other: "%{count} %{resource_name} were copied."
+      copies_failed:
+        one: "%{count} %{resource_name} could not be copied."
+        other: "%{count} %{resource_name} could not be copied."
 
   # Resource specific messages
   projects:

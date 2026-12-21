@@ -48,6 +48,12 @@
               <%% if policy(@<%= singular_name %>).new? %>
                 <%%= nav_button(action: :new, path: <%= new_path(@nesting) %>, record: @<%= singular_name %>) %>
               <%% end %>
+<%- if @copy -%>
+
+              <%% if policy(@<%= singular_name %>).copy? %>
+                <%%= nav_button(action: :copy, path: <%= copy_from_path(@nesting) %>, record: @<%= singular_name %>) %>
+              <%% end %>
+<%- end -%>
             </div> <!-- button group -->
           </div> <!-- d-flex align-items-center -->
         </div> <!-- right navigation and actions -->

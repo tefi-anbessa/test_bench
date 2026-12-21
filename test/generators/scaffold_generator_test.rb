@@ -241,6 +241,63 @@ enums:
       end
     end
 
+    test "generator rejects --copy for any nesting other than discipline" do
+      (@nesting_options - [:discipline]).each do |nesting|
+        generator = ProjectAssistant::ScaffoldGenerator.new(
+          [@class_name, "name:string"],
+          { nesting: nesting.to_s, copy: true },
+          destination_root: destination_root
+        )
+        assert_raises(Thor::Error) do
+          generator.invoke_all
+        end
+      end
+    end
+
+    test "--copy with --nesting=discipline wires controller, routes and views for bulk/single copy" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline", "--copy"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_includes content, "include CopyableResource"
+        assert_includes content, "before_action :set_parent, only: %i[index new create copy create_copies]"
+        assert_includes content, "before_action :require_project!, only: %i[new create edit update copy create_copies]"
+        assert_includes content, "def copy\n      copy_resource\n    end"
+        assert_includes content, "def create_copies\n      create_copies_resource\n    end"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        assert_match(/resources :#{@plural_name} do\s*collection do\s*get :copy\s*post :copy, action: :create_copies\s*end\s*end/, content)
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
+        assert_includes content, "policy(@#{@singular_name}).copy?"
+        assert_includes content, "nav_button(action: :copy, path: new_discipline_#{@singular_table_name}_path(@discipline, copy_from_id: @#{@singular_name}.id), record: @#{@singular_name})"
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
+        assert_includes content, "nav_button(action: :copy_bulk, path: copy_discipline_#{@table_name}_path(@discipline), record: @discipline.#{@table_name}.build)"
+      end
+    end
+
+    test "--copy is omitted entirely without the flag" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        refute_includes content, "CopyableResource"
+        refute_includes content, "def copy"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        refute_includes content, "action: :create_copies"
+      end
+    end
+
     test "validates invalid field names" do
       invalid_args = ["123invalid:string", "invalid-name:string", "invalid name:string"]
       generator = ProjectAssistant::ScaffoldGenerator.new(

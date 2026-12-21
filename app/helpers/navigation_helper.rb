@@ -30,6 +30,14 @@ module NavigationHelper
       bs_color: "primary",
       bs_icon: "files"
     },
+    copy: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
+    copy_bulk: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
     link: {
       bs_color: "primary",
       bs_icon: "link"
@@ -152,7 +160,7 @@ module NavigationHelper
       when :new
         [I18n.t("actions.new"),
         record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
-      when :copy_tagable
+      when :copy_tagable, :copy, :copy_bulk
         [I18n.t("actions.copy"),
         record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
       when :advance, :reject

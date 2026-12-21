@@ -169,6 +169,13 @@ cn:
       copies_failed:
         one: "%{count} 个 %{resource_name} 无法复制。"
         other: "%{count} 个 %{resource_name} 无法复制。"
+    copyable_resource:
+      copies_created:
+        one: "%{count} 个 %{resource_name} 已成功复制。"
+        other: "%{count} 个 %{resource_name} 已成功复制。"
+      copies_failed:
+        one: "%{count} 个 %{resource_name} 无法复制。"
+        other: "%{count} 个 %{resource_name} 无法复制。"
   projects:
     selected: 项目“%{code}”现已选中
     invalid_selection: 请选择一个有效的项目以继续

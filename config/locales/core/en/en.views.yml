@@ -360,3 +360,13 @@ en:
     candidates:
       none:             "%{discipline} has no %{model} to copy."
       submit:           "Copy Selected"
+  copyable_resource:
+    copy:
+      title:            "Copy from Another Project"
+      header:           "Copy %{model} into %{discipline}"
+    picker:
+      help:             "Choose a project and discipline to copy from."
+      no_projects:      "There are no other projects you have access to copy from."
+    candidates:
+      none:             "%{discipline} has no %{model} to copy."
+      submit:           "Copy Selected"

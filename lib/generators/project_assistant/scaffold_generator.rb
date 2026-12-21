@@ -8,6 +8,9 @@ module ProjectAssistant
     source_root File.expand_path("scaffold/templates", __dir__)
     class_option :definition, type: :string, desc: "Fields definition file name"
     class_option :nesting, type: :string, desc: "Parent class, options: #{VALID_NESTING_OPTIONS.join(', ')} (none is default)"
+    class_option :copy, type: :boolean, default: false,
+      desc: "Add bulk copy-from-another-project support (see app/controllers/concerns/copyable_resource.rb) - " \
+        "only supported for --nesting=discipline"
 
     def validate_nesting
       # $stderr.puts "DEBUG (GENERATOR): options[:nesting]: #{options[:nesting].inspect} (#{options[:nesting].class})"
@@ -20,7 +23,7 @@ module ProjectAssistant
       else
         @nesting = :none
       end
-      
+
       if errors.any?
         # $stderr.puts "DEBUG (GENERATOR): nesting errors: #{errors.inspect}"
         say_status :error, "Nesting option validation failed:", :red
@@ -31,6 +34,19 @@ module ProjectAssistant
       say_status :info, "Running generator with nesting option #{@nesting}", :green
       # $stderr.puts "DEBUG (GENERATOR): nesting: #{@nesting.inspect} (#{@nesting.class})"
       # $stderr.puts "DEBUG (GENERATOR): errors: #{@errors.inspect}"
+    end
+
+    def validate_copy
+      @copy = options[:copy]
+      return unless @copy
+
+      # CopyableResource's generic candidate-list/picker logic only knows
+      # how to resolve a source discipline's own project - :project nesting
+      # (and any other value) has no equivalent generic path yet.
+      if @nesting != :discipline
+        say_status :error, "--copy is only supported for --nesting=discipline (got #{@nesting}).", :red
+        raise Thor::Error, "Aborting generator"
+      end
     end
 
     def validate_name
@@ -183,7 +199,16 @@ module ProjectAssistant
         if content.match?(insertion_pattern)
           content.sub!(insertion_pattern) do
             # $1 is the captured indentation, $2 is the end comment line
-            "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"
+            if @copy
+              "#{$1}#{tab}resources :#{plural_name} do\n" \
+                "#{$1}#{tab}#{tab}collection do\n" \
+                "#{$1}#{tab}#{tab}#{tab}get :copy\n" \
+                "#{$1}#{tab}#{tab}#{tab}post :copy, action: :create_copies\n" \
+                "#{$1}#{tab}#{tab}end\n" \
+                "#{$1}#{tab}end\n#{$1}#{$2}"
+            else
+              "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"
+            end
           end
         else
           say_status :error, "#{routes_file.relative_path_from(Rails.root)}: Could not find routes section for #{@nesting.to_s}", :red

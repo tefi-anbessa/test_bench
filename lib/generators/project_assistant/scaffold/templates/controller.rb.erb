@@ -6,6 +6,11 @@ module <%= module_name %>
 <%- if controller_mixin.present? -%>
     include <%= controller_mixin %>
 <%- end -%>
+<%- if @copy -%>
+    include CopyableResource
+    before_action :set_parent, only: %i[index new create copy create_copies]
+    before_action :require_project!, only: %i[new create edit update copy create_copies]
+<%- end -%>
 
     # GET /resource or /resource.json
     def index
@@ -41,6 +46,18 @@ module <%= module_name %>
     def destroy
       destroy_resource
     end
+<%- if @copy -%>
+
+    # GET /disciplines/1/resources/copy
+    def copy
+      copy_resource
+    end
+
+    # POST /disciplines/1/resources/copy
+    def create_copies
+      create_copies_resource
+    end
+<%- end -%>
 
     private
 

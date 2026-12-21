@@ -169,6 +169,13 @@ th:
       copies_failed:
         one: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
         other: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
+    copyable_resource:
+      copies_created:
+        one: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+        other: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+      copies_failed:
+        one: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
+        other: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
   projects:
     selected: "เลือกโครงการ '%{code}' แล้ว"
     invalid_selection: กรุณาเลือกโครงการที่ถูกต้องเพื่อดำเนินการต่อ
