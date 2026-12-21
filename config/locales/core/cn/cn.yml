@@ -36,6 +36,8 @@ cn:
     down: 查看
     children: 下级
     import: 导入
+    copy: 复制
+    copy_tagable: 复制
     grant: 授予
     revoke: 撤销
     advance: 推进
@@ -161,6 +163,12 @@ cn:
     tagables:
       assigned_to: 位号 %{tag} 已分配给 %{resource_name} %{id}
       created_and_assigned: "%{resource_name} %{id} 已创建并分配给位号 %{tag}"
+      copies_created:
+        one: "%{count} 个 %{resource_name} 已成功复制。"
+        other: "%{count} 个 %{resource_name} 已成功复制。"
+      copies_failed:
+        one: "%{count} 个 %{resource_name} 无法复制。"
+        other: "%{count} 个 %{resource_name} 无法复制。"
   projects:
     selected: 项目“%{code}”现已选中
     invalid_selection: 请选择一个有效的项目以继续

@@ -23,6 +23,10 @@
             <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: "Electrical::Switchboard"),
                 record: Electrical::Switchboard.new) %>
           <% end %>
+          <% if @discipline.present? && policy(@discipline.tags.build(tagable_type: "Electrical::Switchboard")).copy? %>
+            <%= nav_button(action: :copy_tagable, path: copy_discipline_tagables_path(@discipline, tagable_type: "Electrical::Switchboard"),
+                record: Electrical::Switchboard.new) %>
+          <% end %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

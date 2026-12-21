@@ -50,6 +50,11 @@
                   <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline,
                       tagable_type: 'Instrument::PressureGauge'), record: @pressure_gauge) %>
                 <% end %>
+
+                <% if policy(@pressure_gauge.tag).copy? %>
+                  <%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline,
+                      tagable_type: 'Instrument::PressureGauge', copy_from_tag_id: @tag.id), record: @pressure_gauge) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@pressure_gauge.tag).restore? %>

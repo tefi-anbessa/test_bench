@@ -19,8 +19,13 @@
         <!-- New Button (Right) -->
         <div class="col-2 align-content-end">
           <% if policy(@discipline.tags.build()).new? %>
-            <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, 
-                tagable_type: 'Instrument::PressureGauge'), 
+            <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline,
+                tagable_type: 'Instrument::PressureGauge'),
+                record: Instrument::PressureGauge.new) %>
+          <% end %>
+          <% if policy(@discipline.tags.build(tagable_type: 'Instrument::PressureGauge')).copy? %>
+            <%= nav_button(action: :copy_tagable, path: copy_discipline_tagables_path(@discipline,
+                tagable_type: 'Instrument::PressureGauge'),
                 record: Instrument::PressureGauge.new) %>
           <% end %>
         </div>

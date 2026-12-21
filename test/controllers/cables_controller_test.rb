@@ -52,4 +52,20 @@ class CablesControllerTest < ActionController::TestCase
   def updated_attribute_value
     15.0
   end
+
+  # cable_type_id is scoped to one specific discipline (see
+  # Cable#cable_type_matches_discipline) - @other_resource's cable_type
+  # belongs to @other_discipline, which differs from @discipline, so this
+  # is expected to fail validation on copy, not succeed - unlike every
+  # other tagable type, none of which has a per-discipline foreign key.
+  undef :test_accredited_user_can_bulk_copy_selected_resources_from_another_project
+  def test_accredited_user_can_bulk_copy_selected_resources_from_another_project
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    assert_no_difference("#{resource_class}.count") do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    assert_match(/could not be copied/, flash[:alert])
+  end
 end

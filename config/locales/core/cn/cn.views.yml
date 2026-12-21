@@ -350,3 +350,13 @@ cn:
     show:
       title: 位置
       header: "位置：%{label}"
+  tagables:
+    copy:
+      title:            "从其他项目复制"
+      header:           "将 %{model} 复制到 %{discipline}"
+    picker:
+      help:             "选择要从中复制的项目和专业。"
+      no_projects:      "没有其他您可以访问并从中复制的项目。"
+    candidates:
+      none:             "%{discipline} 没有可复制的 %{model}。"
+      submit:           "复制所选项"

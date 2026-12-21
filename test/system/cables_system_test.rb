@@ -15,6 +15,7 @@ class CablesSystemTest < ApplicationSystemTestCase
     setup_disciplines(name: "Electrical")
     setup_accredited_users(role = :designer)
     setup_tags
+    setup_cross_project_accredited_user
     setup_model_specific_data
   end
 
@@ -28,6 +29,11 @@ class CablesSystemTest < ApplicationSystemTestCase
     @cable_type = create(:electrical_cable_type, discipline: @discipline)
     @resource = create(:cable, cable_type: @cable_type, tag: @tag)
     @resource2 = create(:cable, cable_type: @cable_type, tag: @tag2)
+    # cable_type is scoped to one specific discipline (see
+    # Cable#cable_type_matches_discipline) - @other_tag needs its own
+    # resource with a cable_type that actually belongs to @other_discipline.
+    @other_cable_type = create(:electrical_cable_type, discipline: @other_discipline)
+    @other_resource = create(:cable, cable_type: @other_cable_type, tag: @other_tag)
     # List fields that should appear in index.
     @index_fields = %w[ route_length ]
 
@@ -58,6 +64,27 @@ class CablesSystemTest < ApplicationSystemTestCase
 
   def fill_in_model_specific_fields
     find("select[name='cable[cable_type_id]'] option[value='#{@cable_type.id}']").select_option
+  end
+
+  # cable_type_id is scoped to one specific discipline (see
+  # Cable#cable_type_matches_discipline), so a copy carrying it across
+  # disciplines can't produce a valid cable_type_id in the destination -
+  # unlike every other tagable type (none has a per-discipline foreign
+  # key), this is expected to fail validation, not succeed.
+  def test_accredited_user_can_bulk_copy_from_another_project
+    sign_in @accredited_user_both_projects
+    ApplicationController.any_instance.stubs(:current_project).returns(@project)
+    visit discipline_tagable_resources_path(@discipline)
+
+    find("a[href='#{copy_discipline_tagables_path(@discipline, tagable_type: resource_name)}']").click
+    click_link @other_discipline.long_label
+    assert_text @other_tag.long_label
+
+    check "tag_ids_#{@other_tag.id}"
+    assert_no_difference("#{resource_class}.count") do
+      click_button I18n.t('tagables.candidates.submit')
+    end
+    assert_text(/could not be copied/)
   end
 
   test "accredited user assign from and to" do

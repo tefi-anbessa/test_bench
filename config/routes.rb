@@ -167,6 +167,8 @@ Rails.application.routes.draw do
         collection do
           get :import
           post :import, action: :create_import
+          get :copy
+          post :copy, action: :create_copies
         end
       end
     end

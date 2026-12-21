@@ -36,6 +36,8 @@ km:
     down: បង្ហាញ
     children: កូន
     import: នាំចូល
+    copy: ចម្លង
+    copy_tagable: ចម្លង
     grant: ផ្តល់
     revoke: ដកហូត
     advance: ឆ្ពោះទៅមុខ
@@ -161,6 +163,12 @@ km:
     tagables:
       assigned_to: ស្លាក %{tag} ត្រូវបានផ្តល់ទៅ %{resource_name} %{id}
       created_and_assigned: "%{resource_name} %{id} ត្រូវបានបង្កើត និងផ្តល់ទៅស្លាក %{tag}"
+      copies_created:
+        one: "%{resource_name} %{count} ត្រូវបានចម្លងដោយជោគជ័យ។"
+        other: "%{resource_name} %{count} ត្រូវបានចម្លងដោយជោគជ័យ។"
+      copies_failed:
+        one: "%{resource_name} %{count} មិនអាចចម្លងបានទេ។"
+        other: "%{resource_name} %{count} មិនអាចចម្លងបានទេ។"
   projects:
     selected: គម្រោង '%{code}' ត្រូវបានជ្រើសរើស
     invalid_selection: សូមជ្រើសរើសគម្រោងដែលត្រឹមត្រូវដើម្បីបន្ត

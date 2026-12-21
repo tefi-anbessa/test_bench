@@ -363,3 +363,13 @@ km:
     show:
       title: បន្ទុក %{tag}
       header: 'បន្ទុក: %{tag}'
+  tagables:
+    copy:
+      title: ចម្លងពីគម្រោងផ្សេង
+      header: ចម្លង %{model} ទៅ %{discipline}
+    picker:
+      help: ជ្រើសរើសគម្រោង និងជំនាញដើម្បីចម្លងពី។
+      no_projects: មិនមានគម្រោងផ្សេងទៀតដែលអ្នកមានសិទ្ធិចូលប្រើដើម្បីចម្លងពីនោះទេ។
+    candidates:
+      none: '%{discipline} មិនមាន %{model} សម្រាប់ចម្លងទេ។'
+      submit: ចម្លងដែលបានជ្រើសរើស

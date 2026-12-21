@@ -28,6 +28,10 @@
               <%= nav_button(action: :import, path: import_discipline_tagables_path(@discipline, tagable_type: "Electrical::Motor"),
                   record: Electrical::Motor.new) %>
             <% end %>
+            <% if policy(@discipline.tags.build(tagable_type: "Electrical::Motor")).copy? %>
+              <%= nav_button(action: :copy_tagable, path: copy_discipline_tagables_path(@discipline, tagable_type: "Electrical::Motor"),
+                  record: Electrical::Motor.new) %>
+            <% end %>
           <% end %>
         </div>
       </div> <!-- end of row -->

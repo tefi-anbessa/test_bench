@@ -26,6 +26,10 @@ module NavigationHelper
       bs_color: "primary",
       bs_icon: "file-earmark-arrow-up"
     },
+    copy_tagable: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
     link: {
       bs_color: "primary",
       bs_icon: "link"
@@ -147,6 +151,9 @@ module NavigationHelper
       case action
       when :new
         [I18n.t("actions.new"),
+        record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
+      when :copy_tagable
+        [I18n.t("actions.copy"),
         record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
       when :advance, :reject
         I18n.t("actions.#{action}")

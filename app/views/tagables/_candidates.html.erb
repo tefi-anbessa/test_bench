@@ -1,0 +1,38 @@
+<div class="mb-3">
+  <%= link_to t("actions.cancel"), copy_discipline_tagables_path(@discipline, tagable_type: @type), class: "btn btn-sm btn-outline-secondary" %>
+</div>
+
+<% if @candidates.empty? %>
+  <p><%= t('.none', discipline: @source_discipline.long_label, model: model_name) %></p>
+<% else %>
+  <%= form_with url: copy_discipline_tagables_path(@discipline, tagable_type: @type), method: :post, local: true do %>
+    <%= hidden_field_tag :source_discipline_id, @source_discipline.id %>
+    <%= table_responsive do %>
+      <table class="table table-condensed table-striped table-hoverable table-bordered">
+        <thead>
+          <tr>
+            <th></th>
+            <th><%= model_name %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @candidates.each do |tag| %>
+            <tr>
+              <td>
+                <%= check_box_tag "tag_ids[]", tag.id, false,
+                      id: "tag_ids_#{tag.id}", class: "form-check-input" %>
+              </td>
+              <td>
+                <label for="tag_ids_<%= tag.id %>"><%= tag.long_label %></label>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+    <div class="d-flex justify-content-end gap-2">
+      <%= link_to t("actions.cancel"), discipline_tagables_path(@discipline, tagable_type: @type), class: "btn btn-warning" %>
+      <%= submit_tag t('.submit'), class: "btn btn-primary" %>
+    </div>
+  <% end %>
+<% end %>

@@ -50,6 +50,11 @@
                   <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::SocketCct"),
                     record: Electrical::SocketCct.new) %>
                 <% end %>
+
+                <% if policy(@socket_cct.tag).copy? %>
+                  <%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::SocketCct", copy_from_tag_id: @tag.id),
+                    record: @socket_cct) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@socket_cct.tag).restore? %>

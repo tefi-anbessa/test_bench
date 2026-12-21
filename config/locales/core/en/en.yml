@@ -40,6 +40,8 @@ en:
     down:         "Show"
     children:     "Children"
     import:       "Import"
+    copy:         "Copy"
+    copy_tagable: "Copy"
     grant:        "Grant"
     revoke:       "Revoke"
     advance:      "Advance"
@@ -177,6 +179,12 @@ en:
     tagables:
       assigned_to: "Tag %{tag} has been assigned to %{resource_name} %{id}"
       created_and_assigned: "%{resource_name} %{id} has been created and assigned to tag %{tag}"
+      copies_created:
+        one: "%{count} %{resource_name} was copied."
+        other: "%{count} %{resource_name} were copied."
+      copies_failed:
+        one: "%{count} %{resource_name} could not be copied."
+        other: "%{count} %{resource_name} could not be copied."
 
   # Resource specific messages
   projects:

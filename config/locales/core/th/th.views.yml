@@ -350,3 +350,13 @@ th:
     show:
       title: ตำแหน่งที่ตั้ง
       header: 'ตำแหน่งที่ตั้ง: %{label}'
+  tagables:
+    copy:
+      title:            "คัดลอกจากโครงการอื่น"
+      header:           "คัดลอก %{model} ไปยัง %{discipline}"
+    picker:
+      help:             "เลือกโครงการและสาขางานที่จะคัดลอกจาก"
+      no_projects:      "ไม่มีโครงการอื่นที่คุณสามารถเข้าถึงเพื่อคัดลอกได้"
+    candidates:
+      none:             "%{discipline} ไม่มี %{model} ให้คัดลอก"
+      submit:           "คัดลอกรายการที่เลือก"

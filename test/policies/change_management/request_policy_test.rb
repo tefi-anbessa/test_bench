@@ -21,6 +21,11 @@ module ChangeManagement
       assert policy(@team_member, @project, @new_resource).new?
     end
 
+    undef :test_copy_denies_users_without_required_role_on_current_project
+    test 'copy denies users without required role on current project' do
+      assert policy(@team_member, @project, @new_resource).copy?
+    end
+
     undef :test_create_denies_any_user_without_accreditation_to_create_resource_on_current_project
     test "create denies any user without accreditation to create resource on current project" do
       assert policy(@team_member, @project, @new_resource).create?
