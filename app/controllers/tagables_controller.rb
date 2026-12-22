@@ -118,7 +118,7 @@ class TagablesController < ApplicationController
         return
       end
       @tag.tagable = @tagable
-      if @tag.save
+      if save_past_dud_keys(@tag) { @tag.tagable = @tagable }
         message = @parent.is_a?(Tag) ?
           t('flash.tagables.assigned_to', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label) :
           t('flash.tagables.created_and_assigned', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label)
@@ -346,7 +346,18 @@ class TagablesController < ApplicationController
         new_tagable = @resource_class.new(tagable_attrs_for_copy(source_tag.tagable))
         if new_tag.valid? && new_tagable.valid?
           new_tag.tagable = new_tagable
-          new_tag.save ? successes += 1 : failures += 1
+          begin
+            save_past_dud_keys(new_tag) { new_tag.tagable = new_tagable } ? successes += 1 : failures += 1
+          rescue ActiveRecord::RecordNotUnique => e
+            # One row's DB-level collision shouldn't abort the whole
+            # batch - count it as a failure and keep going, the same as
+            # an ordinary validation failure a few lines up.
+            Rails.logger.error(
+              "Bulk copy giving up on #{@resource_class.name} after repeated " \
+              "DB-level collisions - #{describe_record_not_unique(e)}"
+            )
+            failures += 1
+          end
         else
           failures += 1
         end

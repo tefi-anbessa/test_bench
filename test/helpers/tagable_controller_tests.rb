@@ -237,6 +237,37 @@ module TagableControllerTests
     assert_equal @other_discipline, @other_tag.discipline
   end
 
+  # See ApplicationController#save_past_dud_keys - a DB-level unique
+  # violation on one selected row shouldn't abort the whole batch, or
+  # need retrying by hand, any more than #create's single-resource path
+  # does (see the same-named test on CablesControllerTest, the one
+  # tagable type that undefs this - Cable's own cross-discipline
+  # cable_type validation fails before the save step this exercises).
+  def test_bulk_copy_retries_past_a_dud_tagable_id_automatically
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    @other_tag.update_columns(prefix: "ZZ")
+    orphan_tagable_id = resource_class.maximum(:id).to_i + 1
+    Tag.insert({ discipline_id: @discipline.id, prefix: "OR", serial: 9999, suffix: "",
+      service: "orphan", stage: 1, tagable_type: tagable_type, tagable_id: orphan_tagable_id,
+      created_at: Time.current, updated_at: Time.current })
+    ActiveRecord::Base.connection.execute(
+      "SELECT setval('#{resource_class.table_name}_id_seq', #{orphan_tagable_id - 1}, true)"
+    )
+
+    retry_limit = ApplicationController::RECORD_NOT_UNIQUE_RETRY_LIMIT
+    expected_log = "Retrying save after a DB-level unique-constraint collision " \
+      "(attempt 1/#{retry_limit}) - colliding key: (tagable_type, tagable_id) = (#{tagable_type}, #{orphan_tagable_id})"
+    assert_logs(expected_log, :warn) do
+      assert_difference("#{resource_class}.count", 1) do
+        post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+          source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+      end
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    created = resource_class.order(:id).last
+    assert_not_equal orphan_tagable_id, created.id
+  end
+
   def test_bulk_copy_reports_a_tag_number_collision_as_a_failure_rather_than_renaming_it
     sign_in_and_set_project(@accredited_user_both_projects, @project)
     # @other_tag keeps its fixture-default "AA" prefix/serial, which @tag
