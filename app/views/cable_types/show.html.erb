@@ -51,6 +51,10 @@
                 <% if policy(@cable_type).new? %>
                   <%= nav_button(action: :new, path: new_discipline_cable_type_path(@discipline), record: @cable_type) %>
                 <% end %>
+
+                <% if policy(@cable_type).copy? %>
+                  <%= nav_button(action: :copy, path: new_discipline_cable_type_path(@discipline, copy_from_id: @cable_type.id), record: @cable_type) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@cable_type).restore? %>

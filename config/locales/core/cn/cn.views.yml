@@ -110,6 +110,9 @@ cn:
     index:
       title: 电缆类型
       header: 电缆类型
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title: 编辑电缆类型
       header: "编辑电缆类型 %{label}"
@@ -243,6 +246,9 @@ cn:
     index:
       title: 文档类型
       header: "%{scope_text} 的文档类型列表"
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title: 编辑文档类型
       header: "编辑文档类型：%{label}"
@@ -339,6 +345,9 @@ cn:
     form:
       clone_workflow_link: 这些都不合适？克隆此里程碑的标准工作流
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title: 位置
       header: "%{scope_text} 的位置清单"

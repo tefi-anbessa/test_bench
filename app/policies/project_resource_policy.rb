@@ -52,6 +52,15 @@ class ProjectResourcePolicy < ApplicationPolicy
       record.project == current_project
   end
 
+  # Spreadsheet import (see Importable/Import::Base). Unlike
+  # DisciplineResourcePolicy#import?, there's no discipline involved at
+  # all to be ambiguous about - a project-nested model's import is always
+  # project-wide, so this is exactly new?'s own bar.
+  def import?
+    return false if user.nil?
+    user_is_accredited?(record) && record.project == current_project
+  end
+
   def edit?
     # Protect against url injection
     return false if user.nil?

@@ -7,6 +7,16 @@ module Instrument
     include IngressProtected
 
   # === Constants ===
+    # See app/services/import/instrument/pressure_gauges.rb#permitted_attributes
+    # - :accessories is deliberately excluded (jsonb, not expressible as a
+    # flat CSV cell).
+    IMPORTABLE_ATTRIBUTES = %i[
+      measurement_type pressure_unit range_min range_max fluid_phase process_fluid
+      accuracy_class dial_size connection_type connection_size case_material
+      wetted_material movement_type liquid_filled fill_fluid ingress_protection
+      safety_pattern notes
+    ].freeze
+
     # enum declarations
     enum :measurement_type, Constants.enums.measurement_type.to_h, prefix: true
     enum :pressure_unit, Constants.enums.pressure_unit.to_h, prefix: true

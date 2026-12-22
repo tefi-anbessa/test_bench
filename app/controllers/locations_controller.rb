@@ -2,6 +2,18 @@
   class LocationsController < ApplicationController
     include NestedResourcesController
     include Versionable
+    include Importable
+
+    # import/create_import need the same @project resolution as new/create,
+    # and set_swatch for the import view - neither is in
+    # NestedResourcesController's own before_action lists. Distinctly-named
+    # wrappers, not a second bare `before_action :set_parent`/
+    # `:require_project!` - see CableTypesController's own comment on why
+    # that would silently replace the concern's own registration instead of
+    # adding to it.
+    before_action :set_parent_for_import, only: %i[import create_import]
+    before_action :require_project_for_import!, only: %i[import create_import]
+    before_action :set_swatch, only: %i[import create_import]
 
     # GET /resource or /resource.json
     def index
@@ -40,6 +52,14 @@
 
     private
 
+      def set_parent_for_import
+        set_parent
+      end
+
+      def require_project_for_import!
+        require_project!
+      end
+
       def versioned_record
         @resource
       end
@@ -61,7 +81,17 @@
 
       def resource_params
         params.require(:location)
-        .permit(:name, :description, :exposure, :exposure_notes, :corrosivity, 
+        .permit(:name, :description, :exposure, :exposure_notes, :corrosivity,
           :corrosivity_notes, :parent_id)
+      end
+
+      # === Importable concern hooks (see app/controllers/concerns/importable.rb) ===
+
+      def importer_key
+        "locations"
+      end
+
+      def authorize_import!
+        authorize new_resource_probe, :import?
       end
   end

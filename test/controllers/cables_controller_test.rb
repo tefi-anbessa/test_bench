@@ -178,4 +178,33 @@ class CablesControllerTest < ActionController::TestCase
     assert_response :success
     assert_nil assigns(resource_class.model_name.element).cable_type_id
   end
+
+  # from/to are optional polymorphic references to another specific
+  # tagable instance, not a catalog entry - Copyable excludes them from
+  # Cable::IMPORTABLE_ATTRIBUTES (see app/models/cable.rb) so they never
+  # get blindly copied across a project boundary, unlike cable_type_id
+  # above, which IS resolved to a destination equivalent.
+  test "single copy leaves from/to unset rather than pointing at the source project's own tagable" do
+    @other_resource.update_columns(from_type: "Cable", from_id: @resource.id, to_type: "Cable", to_id: @resource.id)
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @other_tag.id }
+    assert_response :success
+    new_cable = assigns(resource_class.model_name.element)
+    assert_nil new_cable.from_id
+    assert_nil new_cable.to_id
+  end
+
+  test "bulk copy leaves from/to unset rather than pointing at the source project's own tagable" do
+    @other_resource.update_columns(from_type: "Cable", from_id: @resource.id, to_type: "Cable", to_id: @resource.id)
+    @other_tag.update_columns(prefix: "ZZ")
+    matching_destination_cable_type(@other_resource.cable_type)
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    assert_difference("Cable.count", 1) do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    created = Cable.order(:id).last
+    assert_nil created.from_id
+    assert_nil created.to_id
+  end
 end

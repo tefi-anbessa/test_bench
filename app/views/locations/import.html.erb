@@ -1,0 +1,5 @@
+<% provide(:title, t(".title")) %>
+<%= render "import/upload_form",
+      header: t(".header", project: @project.long_label),
+      url: import_project_locations_path(@project),
+      cancel_url: project_locations_path(@project) %>

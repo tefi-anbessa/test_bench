@@ -2,6 +2,9 @@
 th:
   instrument:
     temperature_gauges:
+      import:
+        title:              "Import Temperature gauges"
+        header:             "Import Temperature gauges into %{discipline}"
       index:
         title:            "Temperature gauges"
         header:           "Temperature gauges Schedule for %{scope_text}"
@@ -15,6 +18,9 @@ th:
         title:            "Temperature gauge"
         header:           "Temperature gauge: %{label}"
     pressure_transmitters:
+      import:
+        title:              "Import Pressure transmitters"
+        header:             "Import Pressure transmitters into %{discipline}"
       index:
         title:            "ทรานสมิตเตอร์ความดัน"
         header:           "ตารางทรานสมิตเตอร์ความดันสำหรับ %{scope_text}"
@@ -29,6 +35,9 @@ th:
         header:           "ทรานสมิตเตอร์ความดัน: %{label}"
 
     pressure_gauges:
+      import:
+        title:              "Import Pressure gauges"
+        header:             "Import Pressure gauges into %{discipline}"
       index:
         title:            "เกจวัดความดัน"
         header:           "ตารางเกจวัดความดันสำหรับ %{scope_text}"

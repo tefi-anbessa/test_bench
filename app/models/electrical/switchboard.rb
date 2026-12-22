@@ -10,6 +10,11 @@ module Electrical
 
     # === Constants ===
     enum :voltage_rating, Constants.cable.voltage_rating.to_h
+    # Mirrors Electrical::SwitchboardExtension#tagable_params - see
+    # app/services/import/electrical/switchboards.rb.
+    IMPORTABLE_ATTRIBUTES = %i[ingress_protection voltage_rating busbar_rating busbar_fault_rating
+      busbar_fault_duration cable_entry incomer_protection metering
+      neutral_bar_connections earth_bar_connections notes].freeze
 
     # === Gem macros ===
 

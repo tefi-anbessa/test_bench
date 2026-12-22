@@ -110,6 +110,9 @@ km:
     index:
       title: ប្រភេទកាប៊ែល
       header: ប្រភេទកាប៊ែល
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title: កែសម្រួលប្រភេទកាប៊ែល
       header: កែសម្រួលប្រភេទកាប៊ែល
@@ -243,6 +246,9 @@ km:
     index:
       title: ប្រភេទឯកសារ
       header: បញ្ជីប្រភេទឯកសារសម្រាប់ %{scope_text}
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title: កែសម្រួលប្រភេទឯកសារ
       header: 'កែសម្រួលប្រភេទឯកសារ: %{label}'
@@ -339,6 +345,9 @@ km:
     form:
       clone_workflow_link: គ្មានមួយណាដែលសមទេ? ចម្លងលំហូរការងារស្តង់ដារសម្រាប់ចំណុចសំខាន់នេះ
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title: ទីតាំង
       header: បញ្ជីទីតាំងសម្រាប់ %{scope_text}

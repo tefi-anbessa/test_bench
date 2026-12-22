@@ -7,6 +7,15 @@ module Instrument
     include IngressProtected
 
   # === Constants ===
+    # See app/services/import/instrument/temperature_gauges.rb#permitted_attributes
+    # - :accessories is deliberately excluded (jsonb, not expressible as a
+    # flat CSV cell).
+    IMPORTABLE_ATTRIBUTES = %i[
+      sensor_type temperature_unit range_min range_max stem_length stem_type
+      dial_size connection_type connection_size case_material wetted_material
+      ingress_protection notes
+    ].freeze
+
     # enum declarations
     enum :sensor_type, Constants.enums.sensor_type.to_h, prefix: true
     enum :temperature_unit, Constants.enums.temperature_unit.to_h, prefix: true
@@ -71,7 +80,9 @@ module Instrument
     private
 
     def self.ransackable_attributes(auth_object = nil)
-      ["sensor_type", "temperature_unit", "stem_length", "stem_type", "dial_size", "connection_type", "connection_size", "case_material", "wetted_material", "ingress_protection", "accessories", "notes", "created_at", "updated_at"]
+      ["sensor_type", "temperature_unit", "stem_length", "stem_type", "dial_size", 
+        "connection_type", "connection_size", "case_material", "wetted_material", 
+        "ingress_protection", "accessories", "notes", "created_at", "updated_at"]
     end
 
     def self.ransackable_associations(auth_object = nil)

@@ -9,7 +9,7 @@
       <div class="d-flex flex-wrap gap-2 ms-3">
         <% project.disciplines.each do |discipline| %>
           <%= link_to discipline.long_label,
-                helpers.public_send("copy_discipline_#{@resource_class.model_name.route_key}_path", @parent, source_discipline_id: discipline.id),
+                public_send("copy_discipline_#{@resource_class.model_name.route_key}_path", @parent, source_discipline_id: discipline.id),
                 class: "btn btn-outline-primary btn-sm" %>
         <% end %>
       </div>

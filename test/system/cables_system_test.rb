@@ -76,7 +76,7 @@ class CablesSystemTest < ApplicationSystemTestCase
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
     visit discipline_tagable_resources_path(@discipline)
 
-    find("a[href='#{copy_discipline_tagables_path(@discipline, tagable_type: resource_name)}']").click
+    click_tagable_link(copy_discipline_tagables_path(@discipline, tagable_type: resource_name))
     click_link @other_discipline.long_label
     assert_text @other_tag.long_label
 

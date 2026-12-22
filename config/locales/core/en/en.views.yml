@@ -110,6 +110,9 @@ en:
     index:
       title:            "Cable Types"
       header:           "Catalog of Cable Types for %{scope_text}"
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title:            "Edit Cable Type"
       header:           "Edit Cable Type %{label}"
@@ -243,6 +246,9 @@ en:
     index:
       title:            "Document types"
       header:           "Document types list for %{scope_text}"
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title:            "Edit Document Type"
       header:           "Edit Document Type: %{label}"
@@ -339,6 +345,9 @@ en:
     form:
       clone_workflow_link: "None of these fit? Clone the standard workflow for this milestone"
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title:            "Locations"
       header:           "List of locations for %{scope_text}"

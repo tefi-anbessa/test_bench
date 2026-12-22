@@ -8,6 +8,20 @@ class Location < ApplicationRecord
   # === Constants ===
     # Fixed single nesting - see NestedResourcesController#nesting.
     NESTED_SCOPES = %i[project].freeze
+    # Doubles as Import::Base's own permitted_attributes (see
+    # app/services/import/locations.rb) and Copyable.attributes_for_copy's
+    # whitelist - :project_id is included for import's sake (every row
+    # needs it set by Import::Locations#resolve_foreign_keys to survive
+    # the permitted_attributes slice), but single-copy always excludes it
+    # anyway via NestedResourcesController#copy_from_source_resource's own
+    # exclude_fk, the same way DocType's discipline_id does. :parent_id is
+    # deliberately excluded - resolving a parent location by name on
+    # import needs case-by-case judgement (ordering within the file,
+    # ambiguous duplicate names, etc.), so an imported location is always
+    # flat/root for now; parent assignment stays a manual follow-up edit.
+    IMPORTABLE_ATTRIBUTES = %i[
+      project_id name description exposure exposure_notes corrosivity corrosivity_notes
+    ].freeze
     # enum declarations
     enum :exposure, Constants.location.exposure.to_h, prefix: true
     enum :corrosivity, Constants.location.corrosivity.to_h, prefix: true

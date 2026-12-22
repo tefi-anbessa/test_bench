@@ -7,6 +7,18 @@ class Cable < ApplicationRecord
   include Exportable
 
   # === Constants ===
+  # Doubles as Copyable.attributes_for_copy's whitelist (see
+  # app/models/concerns/copyable.rb) and, once a real Import::Cables
+  # exists, Import::Base's own permitted_attributes - from_id/from_type/
+  # to_id/to_type are deliberately excluded: they're optional polymorphic
+  # references to a specific tagable instance in the *source* project, with
+  # no "equivalent in the destination" to resolve (see #from/#to below) -
+  # carrying them across blindly would point a copy at the wrong project's
+  # record instead of leaving it unset.
+  IMPORTABLE_ATTRIBUTES = %i[
+    cable_type_id route_length vertical_allowance termination_allowance
+    start_mark end_mark notes
+  ].freeze
 
   # === Gem macros ===
 

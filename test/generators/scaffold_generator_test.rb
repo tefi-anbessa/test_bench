@@ -315,7 +315,9 @@ enums:
       end
 
       assert_file File.join(destination_root, "test", "controllers", @folder, "#{@plural_name}_import_test.rb") do |content|
-        assert_includes content, "setup_controller_test"
+        assert_includes content, "include TestSetupHelpers"
+        refute_includes content, "include ControllerTestHelper"
+        assert_includes content, "setup_accredited_users"
       end
 
       assert_file File.join(destination_root, "test", "system", @folder, "#{@plural_name}_import_system_test.rb") do |content|
@@ -338,6 +340,11 @@ enums:
         refute_includes content, "CopyableResource"
         assert_includes content, "before_action :set_parent, only: %i[index new create import create_import]"
         refute_includes content, "def copy\n"
+        # authorize_import! must actually run a Pundit check for :project
+        # nesting too - @discipline is always nil there, so the old
+        # @discipline.present? guard silently no-op'd, letting any
+        # authenticated user reach import/create_import unauthorized.
+        assert_includes content, "authorize new_resource_probe, :import?"
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|

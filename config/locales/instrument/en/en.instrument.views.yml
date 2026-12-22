@@ -2,6 +2,9 @@
 en:
   instrument:
     temperature_gauges:
+      import:
+        title:              "Import Temperature gauges"
+        header:             "Import Temperature gauges into %{discipline}"
       index:
         title:            "Temperature gauges"
         header:           "Temperature gauges Schedule for %{scope_text}"
@@ -15,6 +18,9 @@ en:
         title:            "Temperature gauge"
         header:           "Temperature gauge: %{label}"
     pressure_transmitters:
+      import:
+        title:              "Import Pressure transmitters"
+        header:             "Import Pressure transmitters into %{discipline}"
       index:
         title:            "Pressure transmitters"
         header:           "Pressure transmitters Schedule for %{scope_text}"
@@ -28,6 +34,9 @@ en:
         title:            "Pressure transmitter"
         header:           "Pressure transmitter: %{label}"
     pressure_gauges:
+      import:
+        title:              "Import Pressure gauges"
+        header:             "Import Pressure gauges into %{discipline}"
       index:
         title:            "Pressure gauges"
         header:           "Pressure gauges Schedule for %{scope_text}"

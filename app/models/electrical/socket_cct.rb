@@ -8,6 +8,9 @@ module Electrical
 
     # === Constants ===
     enum :socket_type, Constants.electrical.socket_cct.socket_type.to_h
+    # Mirrors Electrical::SocketCctExtension#tagable_params - see
+    # app/services/import/electrical/socket_ccts.rb.
+    IMPORTABLE_ATTRIBUTES = %i[socket_type quantity notes].freeze
 
     # === Gem macros ===
 

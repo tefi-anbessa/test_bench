@@ -1,6 +1,9 @@
 th:
   electrical:
     switchboards:
+      import:
+        title:              "Import Switchboards"
+        header:             "Import Switchboards into %{discipline}"
       index:
         title:            "สวิตช์บอร์ด"
         header:           "ตารางสวิตช์บอร์ด"
@@ -43,6 +46,9 @@ th:
         header:           "มอเตอร์ %{label}"
 
     socket_ccts:
+      import:
+        title:              "Import Socket Circuits"
+        header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "วงจรเต้ารับ"
         header:           "ตารางวงจรเต้ารับ"
@@ -57,6 +63,9 @@ th:
         header:           "วงจรเต้ารับ %{label}"
 
     light_ccts:
+      import:
+        title:              "Import Light Circuits"
+        header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "วงจรแสงสว่าง"
         header:           "ตารางวงจรแสงสว่าง"
@@ -85,6 +94,9 @@ th:
         header:           "โหลด: %{label}"
 
     heaters:
+      import:
+        title:              "Import Heaters"
+        header:             "Import Heaters into %{discipline}"
       index:
         title:            "ฮีตเตอร์"
         header:           "ตารางฮีตเตอร์"

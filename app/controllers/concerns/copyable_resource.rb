@@ -5,11 +5,12 @@
 # (the show page's "Copy" button/copy_from_id) is driven by
 # NestedResourcesController#after_build_hook, reachable by any nested
 # resource whose own controller doesn't override that hook without
-# calling super (CableType/ChangeManagement::Order/Proposal's own
-# hand-written controllers currently don't, so single-copy is a no-op for
-# them - see those controllers' own after_build_hook) - this concern only
-# adds the bulk, from-project method, still opt-in via --import (bulk
-# half only supported for --nesting=discipline - see ScaffoldGenerator).
+# calling super. CableType's own hand-written controller calls super (see
+# its own after_build_hook); ChangeManagement::Order/Proposal's don't, so
+# single-copy is a deliberate no-op for them - see those controllers' own
+# after_build_hook - this concern only adds the bulk, from-project
+# method, still opt-in via --import (bulk half only supported for
+# --nesting=discipline - see ScaffoldGenerator).
 #
 # Unlike TagablesController's own copy support, there's no Tag layer here -
 # #copy_resource/#create_copies_resource work directly on resource_class
@@ -83,6 +84,7 @@ module CopyableResource
         authorize source, :copy_from?
         new_resource = @parent.public_send(resource_class.model_name.plural)
           .build(Copyable.attributes_for_copy(source, exclude_fk: "discipline_id"))
+        after_bulk_copy_build_hook(new_resource, source)
         new_resource.assign_attributes(Copyable.resolve_catalog_references(source, @parent))
         if new_resource.valid?
           new_resource.save ? successes += 1 : failures += 1
@@ -91,5 +93,16 @@ module CopyableResource
         end
       end
       [successes, failures]
+    end
+
+    # Override for model-specific fixups after a bulk-copy row is built
+    # but before catalog-reference resolution/validation - e.g.
+    # CableType's own delegated_type detail, which
+    # Copyable.attributes_for_copy's blind column copy would otherwise
+    # silently repoint at the SOURCE's own persisted detail row, the same
+    # bug CableTypesController#after_build_hook's own comment documents
+    # for single-copy (confirmed here the same way - empirically, via a
+    # failing assumption in a real test, not a hunch). Default: no-op.
+    def after_bulk_copy_build_hook(new_resource, source)
     end
 end

@@ -2,14 +2,14 @@ en:
   activerecord:
     models:
       instrument/temperature_gauge:
-        one: "Temperature gauge"
-        other: "Temperature gauges"
+        one: "Temperature Gauge"
+        other: "Temperature Gauges"
       instrument/pressure_transmitter:
-        one: "Pressure transmitter"
-        other: "Pressure transmitters"
+        one: "Pressure Transmitter"
+        other: "Pressure Transmitters"
       instrument/pressure_gauge:
-        one: "Pressure gauge"
-        other: "Pressure gauges"
+        one: "Pressure Gauge"
+        other: "Pressure Gauges"
       instrument/cable_type_detail:
         one: "Instrument Cable Details"
         other: "Instrument Cable Details"
@@ -21,10 +21,10 @@ en:
         range_max: "Range max"
         stem_length: "Stem length"
         stem_lengths:
-          mm50: "Mm50"
-          mm100: "Mm100"
-          mm150: "Mm150"
-          mm200: "Mm200"
+          mm50: "50mm"
+          mm100: "100mm"
+          mm150: "150mm"
+          mm200: "200mm"
           other: "Other"
         stem_type: "Stem type"
         stem_types:

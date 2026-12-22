@@ -2,6 +2,22 @@
 class DocTypesController < ApplicationController
   include NestedResourcesController
   include Versionable
+  include Importable
+  include CopyableResource
+
+  # import/create_import/copy/create_copies need the same @discipline/
+  # @project resolution as index/new/create, and set_swatch for their own
+  # views - distinctly-named wrappers, not a second before_action under
+  # the bare set_parent/require_project! symbols, which would silently
+  # replace (not merge with) NestedResourcesController's own registration
+  # for index/new/create/edit/update - see CableTypesController's own
+  # comment on this (confirmed empirically via the actual callback chain)
+  # and TagsController's pre-existing set_parent_for_import/
+  # require_project_for_import! wrappers, the same fix already proven out
+  # there.
+  before_action :set_parent_for_import_and_copy, only: %i[import create_import copy create_copies]
+  before_action :require_project_for_import_and_copy!, only: %i[import create_import copy create_copies]
+  before_action :set_swatch, only: %i[import create_import copy create_copies]
 
   # GET /discipline/:discipline_id/doc_types or GET /project/:project_id/doc_types
   # Can't use the generic index_resource - DocTypePolicy#index? needs the
@@ -55,7 +71,25 @@ class DocTypesController < ApplicationController
     destroy_resource
   end
 
+  # GET /disciplines/1/doc_types/copy
+  def copy
+    copy_resource
+  end
+
+  # POST /disciplines/1/doc_types/copy
+  def create_copies
+    create_copies_resource
+  end
+
   private
+
+    def set_parent_for_import_and_copy
+      set_parent
+    end
+
+    def require_project_for_import_and_copy!
+      require_project!
+    end
 
     def versioned_record
       @resource
@@ -65,24 +99,26 @@ class DocTypesController < ApplicationController
       scope.includes(discipline: :project)
     end
 
-    # DocType has a copy_from facility to allow selecting any other
-    # existing doc_type as a template - template values are the base,
-    # explicitly submitted values take priority. Does not cater for enum
-    # checking.
     def resource_params
-      permitted = params.require(:doc_type).permit(:code, :name, :description, :compliance_strategy_id, :storage_type).to_h
-      if params[:copy_from].present? && (template = DocType.find_by(id: params[:copy_from]))
-        template.attributes.slice(*permitted.keys).merge(permitted)
-      else
-        permitted
-      end
+      params.require(:doc_type).permit(:code, :name, :description, :compliance_strategy_id, :storage_type)
     end
 
     def setup_additional_form_data
-      @copy_from_selector = DocType
-        .select(:code, :name)
-        .distinct
-        .order(:code, :name)
       @compliance_strategies = policy_scope(ComplianceStrategy).order(:code)
+    end
+
+    # === Importable concern hooks (see app/controllers/concerns/importable.rb) ===
+
+    def importer_key
+      "doc_types"
+    end
+
+    # Import is only ever reachable discipline-nested (see
+    # .claude/plans/backload-copy-import.md's Part 2 correction) - @discipline
+    # is always present here, unlike the scaffold generator's own shared
+    # template (which also covers a :project-nesting case this model
+    # doesn't have, hence its `if @discipline.present?` guard).
+    def authorize_import!
+      authorize new_resource_probe, :import?
     end
 end

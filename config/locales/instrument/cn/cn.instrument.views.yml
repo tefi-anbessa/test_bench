@@ -2,6 +2,9 @@
 cn:
   instrument:
     temperature_gauges:
+      import:
+        title:              "Import Temperature gauges"
+        header:             "Import Temperature gauges into %{discipline}"
       index:
         title:            "Temperature gauges"
         header:           "Temperature gauges Schedule for %{scope_text}"
@@ -15,6 +18,9 @@ cn:
         title:            "Temperature gauge"
         header:           "Temperature gauge: %{label}"
     pressure_transmitters:
+      import:
+        title:              "Import Pressure transmitters"
+        header:             "Import Pressure transmitters into %{discipline}"
       index:
         title:            "压力变送器"
         header:           "%{scope_text} 的压力变送器清单"
@@ -28,6 +34,9 @@ cn:
         title:            "压力变送器"
         header:           "压力变送器：%{label}"
     pressure_gauges:
+      import:
+        title:              "Import Pressure gauges"
+        header:             "Import Pressure gauges into %{discipline}"
       index:
         title:            "压力表"
         header:           "%{scope_text} 的压力表清单"

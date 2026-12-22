@@ -110,6 +110,9 @@ th:
     index:
       title: ประเภทสายไฟ
       header: ประเภทสายไฟ
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title: แก้ไขประเภทสายไฟ
       header: แก้ไขประเภทสายไฟ %{label}
@@ -243,6 +246,9 @@ th:
     index:
       title: ประเภทเอกสาร
       header: "รายการประเภทเอกสารสำหรับ %{scope_text}"
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title: แก้ไขประเภทเอกสาร
       header: 'แก้ไขประเภทเอกสาร: %{label}'
@@ -339,6 +345,9 @@ th:
     form:
       clone_workflow_link: ไม่มีตัวเลือกใดที่เหมาะสม? โคลนเวิร์กโฟลว์มาตรฐานสำหรับเหตุการณ์สำคัญนี้
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title: ตำแหน่งที่ตั้ง
       header: "ตารางตำแหน่งที่ตั้งสำหรับ %{scope_text}"

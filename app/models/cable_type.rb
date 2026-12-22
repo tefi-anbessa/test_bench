@@ -22,6 +22,21 @@ class CableType < ApplicationRecord
   # parent param of their own to resolve from (see NestedResourcesController#nesting).
   NESTED_SCOPES = %i[discipline project].freeze
 
+  # Doubles as Import::Base's own permitted_attributes (see
+  # app/services/import/cable_types.rb) and Copyable.attributes_for_copy's
+  # whitelist (see app/models/concerns/copyable.rb) - one list for
+  # "attributes safe to carry across a boundary." :detail is deliberately
+  # excluded (see import/cable_types.rb's own header comment) -
+  # environment_protection/applicable_standard are real, copy-worthy
+  # fields but jsonb, so no CSV column_definitions entry ever populates
+  # them on import; they just stay unset on import rows, same as :detail.
+  IMPORTABLE_ATTRIBUTES = %i[
+    discipline_id primary_role conductor_material groups construction csa
+    insulation bedding armour sheath bedding_od overall_od
+    temperature_rating voltage_rating fire_protection notes
+    environment_protection applicable_standard
+  ].freeze
+
   # prefix: true avoids an enum method clash - both primary_role and
   # voltage_rating have an "other" option, which would otherwise both try
   # to define the same bare #other? method.

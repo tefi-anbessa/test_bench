@@ -38,6 +38,25 @@ class DocTypesControllerTest < ActionController::TestCase
     File.write("/private/tmp/claude-501/s/827491718964/scratchpad/doc_types_index.html", @response.body)
   end
 
+  # Single-copy tests - see NestedResourcesController#copy_from_source_resource.
+  # Replaces the old bespoke copy_from template-select field (removed from
+  # _form.html.erb/resource_params) with the generic mechanism every other
+  # nested resource's own "Copy" button now uses.
+  def test_accredited_user_can_prefill_new_form_by_copying_a_doc_type_in_the_same_discipline
+    sign_in_and_set_project @accredited_user, @project
+    get :new, params: new_params.merge(copy_from_id: @resource.id)
+    assert_response :success
+    copied = assigns(:doc_type)
+    assert_equal @resource.name, copied.name
+    assert_equal @resource.compliance_strategy_id, copied.compliance_strategy_id
+  end
+
+  def test_accredited_user_cannot_copy_from_a_doc_type_in_another_project
+    sign_in_and_set_project @accredited_user, @project
+    get :new, params: new_params.merge(copy_from_id: @other_resource.id)
+    assert_forbidden
+  end
+
   private
 
     # Set the expected params for a valid create

@@ -158,7 +158,7 @@ module NavigationHelper
     label ||=
       case action
       when :new
-        verb_and_model_label(I18n.t("actions.new"), record)
+        I18n.t("actions.new")
       when :copy_tagable, :copy, :copy_bulk
         verb_and_model_label(I18n.t("actions.copy"), record)
       when :advance, :reject
@@ -199,6 +199,8 @@ module NavigationHelper
         verb_and_model_label(I18n.t("actions.new"), record)
       when :copy_tagable, :copy, :copy_bulk
         verb_and_model_label(I18n.t("actions.copy"), record)
+      when :import
+        verb_and_model_label(I18n.t("actions.import"), record)
       when :index, :index_discipline, :index_project
         [record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.other") : '', I18n.t("actions.index")].join(" ")
       when :index_link
@@ -258,7 +260,7 @@ module NavigationHelper
 
     config = ACTION_CONFIG[:import]
     label = I18n.t("actions.import")
-    help_text = record.present? ? [label, record.try(:label)].compact.join(" ") : label
+    help_text = verb_and_model_label(label, record)
     content_tag(:div, class: "dropdown d-inline-block") do
       safe_join([
         content_tag(:button, type: "button",

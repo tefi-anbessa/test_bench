@@ -4,15 +4,23 @@
 # how this is used. Not an ActiveSupport::Concern - called directly as
 # Copyable.attributes_for_copy, never included into a model.
 #
-# Deliberately excludes only the primary key, timestamps, and the one
-# structural foreign key (if any) that ties the source to its own current
-# containment - every other attribute, including ones a uniqueness
-# validation might reject, is copied as-is and left to the destination's
-# own normal validation on save, rather than guessed at here.
+# When source's class defines IMPORTABLE_ATTRIBUTES (the same whitelist
+# Import::Base's own permitted_attributes uses - see e.g. CableType),
+# that's used as the copy whitelist too, one source of truth for "which
+# attributes are safe to carry across a boundary" rather than a second,
+# separately-maintained list. A class with no such constant falls back to
+# the primary key/timestamps/exclude_fk blacklist below - every other
+# attribute, including ones a uniqueness validation might reject, is
+# copied as-is and left to the destination's own normal validation on
+# save, rather than guessed at here.
 module Copyable
   def self.attributes_for_copy(source, exclude_fk: nil)
     excluded = %w[id created_at updated_at] + [exclude_fk].compact.map(&:to_s)
-    source.attributes.except(*excluded)
+    if source.class.const_defined?(:IMPORTABLE_ATTRIBUTES)
+      source.attributes.slice(*source.class::IMPORTABLE_ATTRIBUTES.map(&:to_s)).except(*excluded)
+    else
+      source.attributes.except(*excluded)
+    end
   end
 
   # A copyable record can also hold a *catalog-reference* FK - a

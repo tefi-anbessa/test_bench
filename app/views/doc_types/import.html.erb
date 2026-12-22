@@ -1,0 +1,5 @@
+<% provide(:title, t(".title")) %>
+<%= render "import/upload_form",
+      header: t(".header", discipline: @discipline.long_label),
+      url: import_discipline_doc_types_path(@discipline),
+      cancel_url: discipline_doc_types_path(@discipline) %>

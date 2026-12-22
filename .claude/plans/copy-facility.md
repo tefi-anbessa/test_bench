@@ -332,18 +332,44 @@ both ways to do it. (If a model's from-project method genuinely can't
 work - e.g. Document's structural exclusion - that needs a one-off
 override that drops just that menu item, not a second flag.)
 
-This conditional lives in a new small helper (e.g. `import_button` in
-`app/helpers/navigation_helper.rb`, or inline in the index template's
-existing "New Button (Right)" block - whichever reads cleaner once both
-methods exist to test against), used by: the tagable generator template
-`index.html.erb` (B3) and every real tagable view already listing a
-New/Import button pair at the index header, the scaffold generator's
-`index.html.erb` template (C3), and `import_generator.rb`'s own
-`inject_index_view_button` injection point (A4) - since both methods now
-ride the same `--import` flag, that injection point renders the
-two-item dropdown directly whenever the from-project method (Part C2)
-is also present, with no need to detect and merge two independently
-added buttons.
+This conditional lives in a new small helper, `import_button` in
+`app/helpers/navigation_helper.rb` (built, and this part genuinely is
+done - it gracefully degrades to a plain single button when only one of
+`import_path:`/`copy_path:` is given, so it's safe to use even for a
+model that only ever gets one method). It's meant to be used by: the
+tagable generator template `index.html.erb` (B3), every real tagable
+view already listing a New/Import button pair at the index header, the
+scaffold generator's `index.html.erb` template (C3), and
+`import_generator.rb`'s own `inject_index_view_button` injection point
+(A4).
+
+**Status: done, all 9.** Caught mid-session that a prior "tagables are
+fully covered" claim was false - based on a grep that matched
+`nav_button(action: :copy_tagable, ...)` as a false positive for `:copy`,
+never actually checking which views called `import_button` versus the
+old separate buttons. At that point only `electrical/motors/index.html.erb`
+had it (the first/example conversion); the other 8 real tagable index
+views (`cables`, `electrical/heaters`, `electrical/light_ccts`,
+`electrical/socket_ccts`, `electrical/switchboards`,
+`instrument/pressure_gauges`, `instrument/pressure_transmitters`,
+`instrument/temperature_gauges`) still called
+`nav_button(action: :copy_tagable, ...)` directly, with no import button
+at all. All 8 have now been converted to `import_button(import_path:,
+copy_path:, record:)`, matching Motor's own call exactly. One real bug
+surfaced and fixed along the way: `cables_system_test.rb`'s own
+hand-written override of `test_accredited_user_can_bulk_copy_from_another_project`
+clicked the "From project" link directly via `find("a[href='...']").click`,
+which breaks once that link moves inside a collapsed Bootstrap dropdown -
+fixed to use the shared `click_tagable_link` helper instead (same one
+the shared `TagableSystemTests` module already used). All 9 models'
+controller + system tests re-run individually and pass.
+
+`app/views/tags/index.html.erb` (the generic, cross-type tag listing)
+deliberately stays on the old plain `nav_button(action: :import, ...)` -
+`TagsController` never includes `CopyableResource`, there's no
+`copy_path` for it to pair with, so `import_button` would render
+byte-for-byte the same plain button. Not a gap, just confirmed rather
+than assumed.
 
 ## Part B - Tagables (automatic, both single + bulk)
 
@@ -445,6 +471,8 @@ New actions on `TagablesController`:
   above, with "From project" as its second item, gated by
   `policy(@discipline.tags.build).copy?`, linking to the new
   `copy_discipline_tagables_path(@discipline, tagable_type: @type)`.
+  **Status: done, all 9 real tagable views - see the status note under
+  "UI - Import entry point" above.**
 - New `copy.html.erb`/`_copy_picker.html.erb`/checkbox-enabled listing
   views under each tagable's own view directory - or, since every tagable
   shares `TagablesController`, a single generic
@@ -458,16 +486,22 @@ New actions on `TagablesController`:
 
 ### B4. Tests
 
-New `test_copy_single`/`test_copy_bulk`-style macros in
-`test/helpers/model_test_macros.rb` or a new
-`test/helpers/tagable_system_tests.rb` addition (mirroring how
-`test_ransackable_search` etc. are already shared there), covering: same-
-project single copy pre-fills the form; cross-project single copy is
-rejected without `copy_from?`; bulk copy creates the selected records
-under the current discipline with fresh tags; a copy that fails
-uniqueness validation shows the normal form error, not a crash. Wire into
-each of the existing tagable model/system test files (same 5+ files
-touched for ingress protection, plus others as time permits).
+Done, under different names than originally sketched here (correcting
+the stale `test_copy_single`/`test_copy_bulk` placeholder names below -
+searching for those literal names finds nothing): shared copy/bulk-copy
+test coverage lives in `test/helpers/tagable_controller_tests.rb`
+(`TagableControllerTests` - e.g. `test_accredited_user_can_prefill_new_form_by_copying_a_resource_in_the_same_project`,
+`test_accredited_user_cannot_copy_from_a_resource_in_another_project`,
+`test_copy_picker_lists_other_projects_but_not_the_current_one`,
+`test_accredited_user_can_bulk_copy_selected_resources_from_another_project`,
+`test_bulk_copy_retries_past_a_dud_tagable_id_automatically`) and
+`test/helpers/tagable_system_tests.rb` (`TagableSystemTests` -
+`test_accredited_user_can_navigate_to_copy_form_from_show`,
+`test_accredited_user_can_bulk_copy_from_another_project`). Confirmed
+included in all 9 real tagable models' own `*_controller_test.rb` and
+`*_system_test.rb` files (`Cable`, `Electrical::Switchboard`/`SocketCct`/
+`Heater`/`Motor`/`LightCct`, `Instrument::PressureTransmitter`/
+`PressureGauge`/`TemperatureGauge`).
 
 ## Part C - Generic for scaffold-generated resources
 

@@ -80,6 +80,10 @@ Rails.application.routes.draw do
         end
       end
       resources :locations, shallow: true do
+        collection do
+          get :import
+          post :import, action: :create_import
+        end
         member do
           get  'versions/:version_id',         action: :show_version,    as: :version
           post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
@@ -122,12 +126,24 @@ Rails.application.routes.draw do
         end
       end # document nested routes
       resources :doc_types do
+        collection do
+          get :import
+          post :import, action: :create_import
+          get :copy
+          post :copy, action: :create_copies
+        end
         member do
           get  'versions/:version_id',         action: :show_version,    as: :version
           post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
         end
       end
       resources :cable_types do
+        collection do
+          get :import
+          post :import, action: :create_import
+          get :copy
+          post :copy, action: :create_copies
+        end
         member do
           get  'versions/:version_id',         action: :show_version,    as: :version
           post 'versions/:version_id/restore', action: :restore_version, as: :restore_version

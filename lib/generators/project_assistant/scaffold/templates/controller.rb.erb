@@ -94,7 +94,7 @@ module <%= module_name %>
       end
 
       def authorize_import!
-        authorize @discipline.<%= discipline_association_name %>.build, :import? if @discipline.present?
+        authorize new_resource_probe, :import?
       end
 <%- end -%>
   end

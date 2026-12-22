@@ -17,15 +17,18 @@
           <h5><%= t('.header', scope_text: scope_text) %></h5>
         </div>
 
-        <!-- New Button (Right) -->
+        <!-- New / Import Buttons (Right) -->
         <div class="col-2 text-end">
-          <% if @discipline.present? && policy(@discipline.tags.build()).new? %>
-            <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: "Electrical::Heater"),
-                record: Electrical::Heater.new, label: t("actions.new")) %>
-          <% end %>
-          <% if @discipline.present? && policy(@discipline.tags.build(tagable_type: "Electrical::Heater")).copy? %>
-            <%= nav_button(action: :copy_tagable, path: copy_discipline_tagables_path(@discipline, tagable_type: "Electrical::Heater"),
-                record: Electrical::Heater.new, label: t("actions.copy")) %>
+          <% if @discipline.present? %>
+            <% if policy(@discipline.tags.build()).new? %>
+              <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: "Electrical::Heater"),
+                  record: Electrical::Heater.new, label: t("actions.new")) %>
+            <% end %>
+            <% tagable_policy = policy(@discipline.tags.build(tagable_type: "Electrical::Heater")) %>
+            <%= import_button(
+                  import_path: (import_discipline_tagables_path(@discipline, tagable_type: "Electrical::Heater") if tagable_policy.import?),
+                  copy_path: (copy_discipline_tagables_path(@discipline, tagable_type: "Electrical::Heater") if tagable_policy.copy?),
+                  record: Electrical::Heater.new) %>
           <% end %>
         </div>
       </div> <!-- end of row -->

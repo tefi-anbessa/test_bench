@@ -1,6 +1,9 @@
 km:
   electrical:
     switchboards:
+      import:
+        title:              "Import Switchboards"
+        header:             "Import Switchboards into %{discipline}"
       index:
         title:            "បន្ទះចែកចរន្ត"
         header:           "បញ្ជីបន្ទះចែកចរន្ត"
@@ -43,6 +46,9 @@ km:
         header:           "ម៉ូទ័រ %{label}"
 
     socket_ccts:
+      import:
+        title:              "Import Socket Circuits"
+        header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "សៀគ្វីរន្ធដោត"
         header:           "បញ្ជីសៀគ្វីរន្ធដោត"
@@ -57,6 +63,9 @@ km:
         header:           "សៀគ្វីរន្ធដោត %{label}"
 
     light_ccts:
+      import:
+        title:              "Import Light Circuits"
+        header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "សៀគ្វីភ្លើង"
         header:           "បញ្ជីសៀគ្វីភ្លើង"
@@ -85,6 +94,9 @@ km:
         header:           "បន្ទុក: %{label}"
 
     heaters:
+      import:
+        title:              "Import Heaters"
+        header:             "Import Heaters into %{discipline}"
       index:
         title:            "ឧបករណ៍កំដៅ"
         header:           "បញ្ជីឧបករណ៍កំដៅ"

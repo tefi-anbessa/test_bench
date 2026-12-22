@@ -333,6 +333,11 @@ module NestedResourcesController
     # same way Document's own new/create already deviate from the generic
     # NestedResourcesController path - they'd need their own hand-written
     # override, same as any other model-specific after_build_hook logic.
+    # Returns the resolved source record (or nil, if copy_from_id wasn't
+    # present/applicable) - an including controller's own after_build_hook
+    # override can use this return value for further model-specific
+    # copying of its own (e.g. CableTypesController's detail attributes),
+    # without re-fetching/re-authorizing the source a second time.
     def copy_from_source_resource(resource)
       return unless params[:copy_from_id].present?
       exclude_fk = "#{nesting}_id"
@@ -347,6 +352,7 @@ module NestedResourcesController
         destination_discipline = @parent.is_a?(Discipline) ? @parent : resource.discipline
         resource.assign_attributes(Copyable.resolve_catalog_references(source, destination_discipline)) if destination_discipline
       end
+      source
     end
 
     # A :project-nested resource's own direct discipline_id column is
