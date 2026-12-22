@@ -288,6 +288,10 @@ class TagablesController < ApplicationController
       raise ApplicationController::ConflictError, :out_of_scope if source_tag.tagable.nil?
       authorize source_tag, :copy_from?
       @tagable.assign_attributes(Copyable.attributes_for_copy(source_tag.tagable))
+      # Re-resolves any catalog-reference FK (e.g. Cable#cable_type_id)
+      # against @discipline's own catalog rather than leaving the source
+      # discipline's id in place - see Copyable.resolve_catalog_references.
+      @tagable.assign_attributes(Copyable.resolve_catalog_references(source_tag.tagable, @discipline))
     end
 
     # #copy's project/discipline picker step - every project other than the
@@ -372,9 +376,12 @@ class TagablesController < ApplicationController
     # foreign key (e.g. Cable#cable_type_id) against the right discipline
     # without it. CableExtension#tagable_params already supplies this for
     # the ordinary create path; bulk copy builds the tagable directly, so
-    # it needs to do the same.
+    # it needs to do the same. Copyable.resolve_catalog_references
+    # separately re-resolves the FK itself against @discipline's own
+    # catalog, rather than leaving the source discipline's id in place.
     def tagable_attrs_for_copy(source_tagable)
       attrs = Copyable.attributes_for_copy(source_tagable)
+      attrs.merge!(Copyable.resolve_catalog_references(source_tagable, @discipline))
       attrs[:creation_discipline] = @discipline if @resource_class.method_defined?(:creation_discipline=)
       attrs
     end

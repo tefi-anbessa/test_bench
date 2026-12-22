@@ -242,6 +242,40 @@ module NavigationHelper
     [verb, record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
   end
 
+  # Index-page Import entry point - see .claude/plans/copy-facility.md's
+  # "UI - Import entry point". Import (from a file) and bulk copy (from
+  # another project) are functionally distinct (separate controllers/
+  # actions/routes/policies - this helper doesn't change that), but a
+  # model with both available shows one "Import" button, not two -
+  # choosing between them is a dropdown, not a second button. A model
+  # with only one of the two methods wired up still gets the plain
+  # single button it always has (no one-item dropdown); nil/nil renders
+  # nothing, the same as either policy failing today.
+  def import_button(import_path: nil, copy_path: nil, record: nil)
+    return nav_button(action: :import, path: import_path, record: record) if import_path && copy_path.nil?
+    return nav_button(action: :copy_tagable, path: copy_path, record: record, label: I18n.t("actions.copy")) if copy_path && import_path.nil?
+    return nil if import_path.nil? && copy_path.nil?
+
+    config = ACTION_CONFIG[:import]
+    label = I18n.t("actions.import")
+    help_text = record.present? ? [label, record.try(:label)].compact.join(" ") : label
+    content_tag(:div, class: "dropdown d-inline-block") do
+      safe_join([
+        content_tag(:button, type: "button",
+          class: "mb-1 btn btn-sm btn-outline-#{config[:bs_color]} dropdown-toggle",
+          data: { bs_toggle: "dropdown" },
+          aria: { expanded: "false", label: help_text },
+          title: help_text) { button_face(config[:bs_icon], label, false) },
+        content_tag(:ul, class: "dropdown-menu dropdown-menu-end") do
+          safe_join([
+            content_tag(:li, link_to(I18n.t("actions.import_from_file"), import_path, class: "dropdown-item")),
+            content_tag(:li, link_to(I18n.t("actions.import_from_project"), copy_path, class: "dropdown-item"))
+          ])
+        end
+      ])
+    end
+  end
+
   def nav_button_html(action:, path:, label:, help_text:,
                       bs_color:, bs_icon:, icon_only:, bs_size:, icon_link: true)
     disabled = path.nil?

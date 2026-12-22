@@ -233,7 +233,7 @@ module TagableSystemTests
     visit discipline_tagable_resources_path(@discipline)
     assert_current_path discipline_tagable_resources_path(@discipline)
 
-    find("a[href='#{copy_discipline_tagables_path(@discipline, tagable_type: resource_name)}']").click
+    click_tagable_link(copy_discipline_tagables_path(@discipline, tagable_type: resource_name))
     assert_current_path copy_discipline_tagables_path(@discipline, tagable_type: resource_name)
     assert_text @other_project.label
 
@@ -384,6 +384,19 @@ module TagableSystemTests
   end
 
   private
+
+    # Clicks a link by href, opening its dropdown toggle first if it's
+    # currently hidden inside one (e.g. the merged Import dropdown a
+    # model with both import? and copy? gets - see
+    # NavigationHelper#import_button). A model with only one of the two
+    # methods still renders a plain, directly-clickable link, so this
+    # stays a no-op for every tagable type except the ones that actually
+    # have both.
+    def click_tagable_link(href)
+      link = find("a[href='#{href}']", visible: :all)
+      link.ancestor(".dropdown").find(".dropdown-toggle").click unless link.visible?
+      link.click
+    end
 
     # Assertions
     # This assertion is specific to tagable indexes

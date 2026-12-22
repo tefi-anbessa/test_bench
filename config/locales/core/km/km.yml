@@ -36,6 +36,8 @@ km:
     down: បង្ហាញ
     children: កូន
     import: នាំចូល
+    import_from_file: ពីឯកសារ
+    import_from_project: ពីគម្រោង
     copy: ចម្លង
     copy_tagable: ចម្លង
     grant: ផ្តល់

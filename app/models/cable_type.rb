@@ -67,6 +67,23 @@ class CableType < ApplicationRecord
     :custodian
   end
 
+  # :code is a per-discipline generated sequence (see #generate_code) and
+  # :spec_summary is derived from the other spec fields - neither is part
+  # of a cable type's real identity. :detail_id is the delegated_type
+  # backing column (see the delegated_type declaration above) - always
+  # differs row to row, so comparing it raw could never match two
+  # genuinely-equivalent types; :detail_type is kept (Electrical vs
+  # Instrument is real identity), but the detail record's own fields
+  # (e.g. an Electrical::CableTypeDetail's neutral_csa/earth_csa) aren't
+  # compared at all - a known limitation of matching on this class's own
+  # columns only, not worth chasing until real usage shows it matters.
+  # Copyable.find_catalog_match (see app/models/concerns/copyable.rb)
+  # excludes all three when matching a copied Cable's cable_type against
+  # the destination discipline's own catalog.
+  def self.copy_match_excluded_attributes
+    %w[code spec_summary detail_id]
+  end
+
   # === Class methods - Queries ===
   def self.navigator_order_sql
     "cable_types.code ASC"

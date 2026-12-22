@@ -37,4 +37,73 @@ class CopyableTest < ActiveSupport::TestCase
 
     assert attrs.key?("project_id")
   end
+
+  test "catalog_references_for detects a belongs_to whose target is its own discipline-scoped catalog" do
+    refs = Copyable.catalog_references_for(Cable)
+
+    assert_includes refs.map(&:name), :cable_type
+  end
+
+  test "catalog_references_for excludes polymorphic associations" do
+    refs = Copyable.catalog_references_for(Cable)
+
+    refute_includes refs.map(&:name), :from
+    refute_includes refs.map(&:name), :to
+  end
+
+  test "find_catalog_match finds an equivalent catalog row in the destination discipline" do
+    source_discipline = create(:project).disciplines.find_by(code: "E")
+    destination_discipline = create(:project).disciplines.find_by(code: "E")
+    source_type = create(:electrical_cable_type, discipline: source_discipline, notes: "shared spec")
+    destination_type = create(:electrical_cable_type, discipline: destination_discipline, notes: "shared spec")
+
+    match = Copyable.find_catalog_match(source_type, destination_discipline)
+
+    assert_equal destination_type, match
+  end
+
+  test "find_catalog_match returns nil when no equivalent exists yet" do
+    source_discipline = create(:project).disciplines.find_by(code: "E")
+    destination_discipline = create(:project).disciplines.find_by(code: "E")
+    source_type = create(:electrical_cable_type, discipline: source_discipline)
+
+    assert_nil Copyable.find_catalog_match(source_type, destination_discipline)
+  end
+
+  test "find_catalog_match ignores CableType's own generated code and spec_summary" do
+    source_discipline = create(:project).disciplines.find_by(code: "E")
+    destination_discipline = create(:project).disciplines.find_by(code: "E")
+    source_type = create(:electrical_cable_type, discipline: source_discipline, notes: "shared spec")
+    destination_type = create(:electrical_cable_type, discipline: destination_discipline, notes: "shared spec")
+    # Both disciplines' first cable type generates the same "PD-001" code
+    # independently (see CableType#generate_code) - force a mismatch here
+    # so the test actually proves :code is excluded, not just coincidence.
+    destination_type.update_column(:code, "PD-999")
+
+    refute_equal source_type.code, destination_type.code
+    assert_equal destination_type, Copyable.find_catalog_match(source_type, destination_discipline)
+  end
+
+  test "resolve_catalog_references maps the foreign key to the matched id" do
+    source_discipline = create(:project).disciplines.find_by(code: "E")
+    destination_discipline = create(:project).disciplines.find_by(code: "E")
+    source_type = create(:electrical_cable_type, discipline: source_discipline, notes: "shared spec")
+    destination_type = create(:electrical_cable_type, discipline: destination_discipline, notes: "shared spec")
+    cable = create(:cable, cable_type: source_type)
+
+    resolved = Copyable.resolve_catalog_references(cable, destination_discipline)
+
+    assert_equal destination_type.id, resolved["cable_type_id"]
+  end
+
+  test "resolve_catalog_references maps the foreign key to nil when no equivalent exists" do
+    source_discipline = create(:project).disciplines.find_by(code: "E")
+    destination_discipline = create(:project).disciplines.find_by(code: "E")
+    source_type = create(:electrical_cable_type, discipline: source_discipline)
+    cable = create(:cable, cable_type: source_type)
+
+    resolved = Copyable.resolve_catalog_references(cable, destination_discipline)
+
+    assert_nil resolved["cable_type_id"]
+  end
 end

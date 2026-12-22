@@ -36,6 +36,8 @@ th:
     down: แสดง
     children: รายการย่อย
     import: นำเข้า
+    import_from_file: จากไฟล์
+    import_from_project: จากโครงการ
     copy: คัดลอก
     copy_tagable: คัดลอก
     grant: ให้สิทธิ์

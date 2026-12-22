@@ -112,12 +112,19 @@ class CablesControllerTest < ActionController::TestCase
   end
 
   # cable_type_id is scoped to one specific discipline (see
-  # Cable#cable_type_matches_discipline) - @other_resource's cable_type
-  # belongs to @other_discipline, which differs from @discipline, so this
-  # is expected to fail validation on copy, not succeed - unlike every
-  # other tagable type, none of which has a per-discipline foreign key.
-  # Same reason for undefing test_bulk_copy_retries_past_a_dud_tagable_id_
-  # automatically below - it never reaches the save step this exercises.
+  # Cable#cable_type_matches_discipline) - unlike every other tagable
+  # type, none of which has a per-discipline foreign key.
+  # Copyable.resolve_catalog_references (app/models/concerns/copyable.rb)
+  # re-resolves it against an equivalent cable type in @discipline's own
+  # catalog, by spec match, rather than carrying the source id across -
+  # see the two "...when one exists"/"...when none exists" test pairs
+  # below for the two outcomes that leaves. @other_resource's cable_type
+  # (fixture default spec, random Faker notes) has no such equivalent in
+  # @discipline by default, so this redefinition of the shared "bulk copy
+  # succeeds" test still expects failure - it's exercising the "no
+  # equivalent" branch specifically, not a leftover gap. Same reason for
+  # undefing test_bulk_copy_retries_past_a_dud_tagable_id_automatically
+  # below - it never reaches the save step this exercises.
   undef :test_accredited_user_can_bulk_copy_selected_resources_from_another_project
   undef :test_bulk_copy_retries_past_a_dud_tagable_id_automatically
   def test_accredited_user_can_bulk_copy_selected_resources_from_another_project
@@ -128,5 +135,47 @@ class CablesControllerTest < ActionController::TestCase
     end
     assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
     assert_match(/could not be copied/, flash[:alert])
+  end
+
+  # Builds a cable type in @discipline with the exact same spec as
+  # @other_resource's own (minus the generated/derived columns Copyable
+  # excludes - see CableType.copy_match_excluded_attributes) - the "an
+  # equivalent already exists" case the test above deliberately isn't.
+  def matching_destination_cable_type(source_cable_type)
+    create(:electrical_cable_type, discipline: @discipline, notes: source_cable_type.notes,
+      primary_role: source_cable_type.primary_role, groups: source_cable_type.groups,
+      construction: source_cable_type.construction, conductor_material: source_cable_type.conductor_material,
+      csa: source_cable_type.csa, insulation: source_cable_type.insulation, bedding: source_cable_type.bedding,
+      armour: source_cable_type.armour, sheath: source_cable_type.sheath,
+      temperature_rating: source_cable_type.temperature_rating, voltage_rating: source_cable_type.voltage_rating,
+      fire_protection: source_cable_type.fire_protection, bedding_od: source_cable_type.bedding_od,
+      overall_od: source_cable_type.overall_od)
+  end
+
+  test "bulk copy resolves cable_type to its equivalent in the destination discipline when one exists" do
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    @other_tag.update_columns(prefix: "ZZ")
+    matching_type = matching_destination_cable_type(@other_resource.cable_type)
+    assert_difference("Cable.count", 1) do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    assert_equal matching_type, Cable.order(:id).last.cable_type
+  end
+
+  test "single copy resolves cable_type to its equivalent in the destination discipline when one exists" do
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    matching_type = matching_destination_cable_type(@other_resource.cable_type)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @other_tag.id }
+    assert_response :success
+    assert_equal matching_type.id, assigns(resource_class.model_name.element).cable_type_id
+  end
+
+  test "single copy leaves cable_type unset when no equivalent exists in the destination discipline" do
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @other_tag.id }
+    assert_response :success
+    assert_nil assigns(resource_class.model_name.element).cable_type_id
   end
 end

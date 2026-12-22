@@ -40,6 +40,8 @@ en:
     down:         "Show"
     children:     "Children"
     import:       "Import"
+    import_from_file: "From File"
+    import_from_project: "From Project"
     copy:         "Copy"
     copy_tagable: "Copy"
     grant:        "Grant"

@@ -36,6 +36,8 @@ cn:
     down: 查看
     children: 下级
     import: 导入
+    import_from_file: 从文件
+    import_from_project: 从项目
     copy: 复制
     copy_tagable: 复制
     grant: 授予
