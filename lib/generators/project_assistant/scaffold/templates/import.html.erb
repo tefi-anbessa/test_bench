@@ -1,0 +1,5 @@
+<%% provide(:title, t(".title")) %>
+<%%= render "import/upload_form",
+      header: t(".header", <%= @nesting %>: @<%= @nesting %>.<%= @nesting == :project ? "label" : "long_label" %>),
+      url: <%= import_index_path(@nesting) %>,
+      cancel_url: <%= index_path(@nesting) %> %>

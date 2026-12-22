@@ -2,7 +2,6 @@ th:
   attributes:
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
-    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:

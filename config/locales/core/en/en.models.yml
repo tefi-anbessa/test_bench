@@ -8,7 +8,6 @@ en:
   attributes:
     ingress_protection: "Ingress Protection"
     voltage_rating: "Voltage Rating"
-    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:

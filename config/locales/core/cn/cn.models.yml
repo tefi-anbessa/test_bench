@@ -2,7 +2,6 @@ cn:
   attributes:
     ingress_protection: "防护等级"
     voltage_rating: "电压等级"
-    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:

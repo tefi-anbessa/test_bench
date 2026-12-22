@@ -510,61 +510,100 @@ never by a generator option. `Document` stays excluded per its own
 documented special case (no direct discipline/project column) until it
 gets its own override.
 
-### C2. `Copyable` controller concern (the from-project import method)
+### C2. `CopyableResource` controller concern (the from-project import method)
 
-New `app/controllers/concerns/copyable.rb`, mixed into a model's own
-generated controller whenever `--import` is enabled (mirrors
-`Importable`'s shape exactly - plain actions, host controller's own
-`before_action`s resolve `@parent`/`@project`) - the from-project half
-of Import, alongside the existing `Importable` concern's from-file
-half. Single copy (C1) needs no concern and no opt-in at all - it's
-unconditional and lives in the shared base controller instead:
+Reused the pre-existing `app/controllers/concerns/copyable_resource.rb`
+rather than writing a new concern - it already had this exact shape
+(mirrors `Importable`'s own: plain actions, host controller's own
+`before_action`s resolve `@parent`/`@project`), just bundled together
+with single copy's own logic. Trimmed to the from-project method only -
+single copy's `after_build_hook`/`copy_from_source_resource` moved out
+into `NestedResourcesController` itself (C1), unconditional. The
+remaining `copy_resource`/`create_copies_resource`/
+`setup_copy_picker`/`setup_copy_candidates`/`copy_selected_resources`
+now also call `Copyable.resolve_catalog_references(source, @parent)`
+before saving, matching A3's resolve-or-nil-and-let-validation-fail
+behavior (`@parent` is always the destination Discipline here - this
+method is discipline-nesting only, see C3).
 
-```ruby
-module Copyable
-  extend ActiveSupport::Concern
+### C3. `ScaffoldGenerator`'s `--import` flag was actually newly built, not reused
 
-  def copy
-    if params[:source_project_id].blank?
-      setup_copy_source_picker
-    else
-      setup_copy_candidates
-    end
-  end
+The original premise here was wrong: no scaffold-time `--import` flag
+existed before this session at all - only `--copy` (bulk-copy only,
+discipline-nesting only) and the separate retrofit generator
+`project_assistant:import` (from-file only). Confirmed by grep before
+writing any code, and corrected with the user rather than silently
+assumed.
 
-  def create_copies
-    ...
-  end
-end
-```
+What was actually built: `lib/generators/project_assistant/scaffold_generator.rb`'s
+`class_option :copy` was renamed to `class_option :import`, with two
+derived ivars set by `#validate_import`/`#validate_import_fields`:
 
-Structurally the same three concerns as B2's tagable version, just
-addressed at `@parent.public_send(resource_class.model_name.plural).build`
-instead of `@tag.build_tagable`, and excluding the resource's own
-structural FK (resolved via `resource_class.column_names & %w[discipline_id project_id]`)
-from `Copyable.attributes_for_copy` - plus the same
-`Copyable.resolve_catalog_references(source, @discipline)` merge B2 and
-C1 both use, so a scaffold model with a Cable-shaped catalog FK gets the
-same resolve-or-nil-and-let-validation-fail behavior with no extra work
-per model.
+- `@from_file_import` - true whenever `--import` is given at all.
+  Restricted to `--nesting=project`/`--nesting=discipline` (any other
+  nesting aborts the generator - no established import pattern for
+  `:tag`/`:document`/`:issue`/`:none`/tagable, even in the retrofit
+  generator this half is modeled on). For `--nesting=project`, also
+  requires an explicit `discipline:references` field in the field list
+  (checked after `#resolve_fields`, since it needs `@association_fields`) -
+  the generated importer always resolves/authorizes against a
+  discipline, even for a project-wide import, and a `:project`-nested
+  model has no discipline association otherwise. For `--nesting=discipline`
+  this is automatic (the nesting's own `belongs_to :discipline` already
+  provides it).
+- `@bulk_copy` - true only when `@from_file_import && @nesting == :discipline`
+  (`CopyableResource`'s own candidate-list/picker logic is discipline-only).
 
-### C3. The existing `--import` flag now also gates the from-project method
+From-file import at scaffold time needed its own column-stub derivation
+(`ScaffoldHelper#column_stub`/`#non_discipline_fks`/`#required_headers`/
+etc.), since `ImportHelper#import_column_stub_for` reflects on
+`model_class.columns` - a live DB table that doesn't exist yet at
+scaffold-generation time (no migration has run). Derived from
+`@attribute_fields`/`@association_fields` instead, in-memory - same
+shape, same exclusions. The generated `app/services/import/#{import_key}.rb`
+itself (`resolve_discipline!`/`column_definitions`/`authorize!`) needed
+no scaffold-specific version at all - it's already nesting-generic -
+but ended up **duplicated** as `scaffold/templates/import_service.rb.erb`
+rather than shared via Thor `source_paths` pointing at
+`ImportGenerator.source_root`: that approach was tried first and
+silently shadowed `ScaffoldGenerator`'s own `system_test.rb.erb`/
+`controller_test.rb.erb` templates, since both generators happen to
+have templates with those exact filenames - confirmed the hard way via
+a real test failure (asserted content from the wrong generator's
+template) before reverting to a plain duplicate.
 
-No new flag, and no `--copy`/`--bulk-copy` option at all.
-`lib/generators/project_assistant/scaffold_generator.rb` keeps its
-existing `class_option :import, type: :boolean, default: false`
-unchanged - it already gates the from-file `Importable` concern/routes/
-views, and now also gates the from-project `Copyable` concern/routes/
-index-dropdown-item from Part C2, via the same `@import` ivar. Enabling
-import enables both methods together, which is the point - to a
-model's maintainer, "should this model support Import" is one decision,
-not two. Templates (`controller.rb.erb`, `policy.rb.erb`, routes
-insertion, `index.html.erb`) that already have `<%- if @import -%>`
-blocks for the from-file method get matching blocks for the
-from-project method, reusing the same ivar - no new ivar needed on
-`scaffold_helper.rb`. `show.html.erb`'s single-copy button and
-`controller.rb.erb`'s single-copy handling are unconditional regardless
-(C1) - not part of `--import` at all.
+Also built: `IMPORTABLE_ATTRIBUTES` written directly into the model
+(scaffold generation already knows every field's label/requiredness up
+front, unlike the retrofit generator, which only ever prints a manual-
+TODO suggestion since it has to intersect against a live controller's
+permit list after the fact - confirmed with the user rather than
+assumed); starter service/controller/system tests for the import flow,
+mirroring retrofit's own `create_fixture_and_tests` step but adapted to
+scaffold's own single (not dual project+discipline) nesting and its own
+`ControllerTestHelper`/`SystemTestHelpers` setup conventions rather than
+retrofit's separate `TestSetupHelpers` usage.
+
+The from-file and from-project methods share one UI entry point via the
+`import_button` helper (built earlier this session for tagables),
+naturally merging into a dropdown when both apply (`--nesting=discipline`)
+and falling back to a plain button when only one does
+(`--nesting=project`). `show.html.erb`'s single-copy button and
+`NestedResourcesController`'s single-copy handling are unconditional
+regardless (C1) - not part of `--import` at all.
+
+**Known, deliberately out-of-scope gap surfaced during this work**: a
+`--nesting=discipline` scaffold model has no automatic `has_many` added
+to `Discipline` for it (unlike `--nesting=project`'s own
+`#edit_project_model_file`, which does add one to `Project`) - meaning
+`NestedResourcesController#new_resource`/`#create_resource`'s
+`@parent.public_send(resource_class.model_name.plural).build` would
+fail for any `--nesting=discipline` model generated by this tool today,
+import or not. Pre-existing, not introduced by this session's work
+(confirmed via grep) - `CableType`, the only real `:discipline`-nested
+model in the app, is hand-written, not scaffold-generated, so this
+gap has apparently never been hit for a genuine scaffold-generated
+model. Flagged here rather than silently fixed or silently ignored;
+out of scope for this plan.
 
 ### C4. Retrofitting the from-project method onto an already-scaffolded model - deliberately skipped
 
@@ -588,16 +627,26 @@ to justify it.
 
 ## Part D - Docs
 
-Update `docs/GENERATORS.md`'s existing `--import` documentation to note
-it now also brings in the from-project import method (not just the
-from-file wizard) - no new flag - and add a note that single copy (Part
-C1) is unconditional/always generated, needing no flag at all. No
+`docs/GENERATORS.md` had no prior `--import`/`--copy` documentation at
+all - done (not an update to pre-existing text): added a new "#### Import
+Option" subsection under the scaffold generator's "### Specification",
+documenting the `--import` flag's full scope - both methods (from-file
+wizard and from-project bulk copy), the nesting restriction (`project`/
+`discipline` only), the `discipline:references` field requirement for
+`--nesting=project`, the generated files, the `IMPORTABLE_ATTRIBUTES`
+auto-write behavior, and the non-discipline-FK exclusion. Single copy
+(Part C1) needed no mention there since it's unconditional/always
+generated, with no flag at all - it's documented instead via the show
+page's own existing behavior, nothing generator-specific to say. No
 retrofit-generator section needed - Part C4 was deliberately skipped.
-Update `docs/ROLES_AND_PERMISSIONS.md`'s already-written `#copy`
-paragraph to name the actual two methods (`copy?`/`copy_from?`) once
-built - **requires the developer's explicit permission before this
-specific edit**, per CLAUDE.md's protected-docs rule; ask at that point
-rather than assuming it's covered by having discussed the feature.
+
+Done, with the developer's explicit permission for this specific edit
+per CLAUDE.md's protected-docs rule (asked for and given separately from
+having discussed/implemented the feature): updated
+`docs/ROLES_AND_PERMISSIONS.md`'s already-written `#copy` paragraph to
+name the actual two methods - `copy?` (destination side) and
+`copy_from?` (source side) - matching the real implementations in
+`DisciplineResourcePolicy`/`ProjectResourcePolicy`.
 
 ## Verification
 
@@ -622,7 +671,13 @@ rather than assuming it's covered by having discussed the feature.
 1. `bin/rails test test/generators/scaffold_generator_test.rb` (coverage
    that `--import` now also generates the from-project method, plus
    coverage that single copy is generated unconditionally with no flag
-   at all). No `copy_generator_test.rb` - Part C4 (retrofit generator)
-   was deliberately skipped.
+   at all) - done, 49/49 passing, including assertions that the
+   from-file method's own auxiliary files (`import.html.erb`, the CSV
+   fixture, and the three generated `import_*_test.rb`/
+   `import_system_test.rb` starter tests) actually get created, for both
+   `:discipline` and `:project` nesting, with nesting-appropriate content
+   (e.g. `:project`'s controller test uses `setup_projects_and_users`,
+   never `setup_controller_test`). No `copy_generator_test.rb` - Part C4
+   (retrofit generator) was deliberately skipped.
 1. `bin/rails zeitwerk:check` after adding the new `Copyable`
    concern/model files.

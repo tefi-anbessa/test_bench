@@ -172,10 +172,10 @@ module ProjectAssistant
         end
 
         # Single-copy pre-fill link from a record's own show page (see
-        # CopyableResource#copy_from_source_resource) - only generated when
-        # @copy is set, which ScaffoldGenerator#validate_copy already
-        # restricts to :discipline nesting, so no :tagable/:none case is
-        # needed here (unlike new_path/new_build above).
+        # NestedResourcesController#copy_from_source_resource) - rendered
+        # unconditionally for :project/:discipline nesting (see
+        # views/show.html.erb), so no :tagable/:none case is needed here
+        # (unlike new_path/new_build above).
         def copy_from_path(nesting)
           "new_#{nesting}_#{singular_table_name}_path(@#{nesting}, copy_from_id: @#{singular_name}.id)"
         end
@@ -183,6 +183,98 @@ module ProjectAssistant
         # Bulk-copy entry point link from the index page.
         def copy_index_path(nesting)
           "copy_#{nesting}_#{table_name}_path(@#{nesting})"
+        end
+
+        # From-file import entry point link from the index page - only
+        # generated when @from_file_import is set, which
+        # ScaffoldGenerator#validate_import restricts to :project/:discipline
+        # nesting (matching ImportGenerator's own supported route contexts).
+        def import_index_path(nesting)
+          "import_#{nesting}_#{table_name}_path(@#{nesting})"
+        end
+
+        # Matches ProjectAssistant::Shared::ImportHelper's own
+        # import_key_for(model_class)/import_route_key_for(model_class) -
+        # computed from the class/table name directly, since model_class
+        # doesn't exist yet at scaffold-generation time (no live reflection
+        # possible). table_name is already the fully-qualified, namespaced,
+        # underscored form (e.g. "electrical_motors"), matching
+        # model_name.route_key for every model in this app's own naming
+        # convention - confirmed via #index_path/#copy_index_path already
+        # relying on the same assumption.
+        def import_key
+          class_name.underscore.pluralize
+        end
+
+        def import_route_key
+          table_name
+        end
+
+        # The has_many association on Discipline this model's own
+        # discipline association resolves through, for the generated
+        # importer's #authorize! (see import/templates/service.rb.erb).
+        # Always table_name, by this app's own has_many-naming convention
+        # (confirmed against every existing discipline has_many, e.g.
+        # Discipline#cable_types) - ScaffoldGenerator doesn't add this
+        # has_many to discipline.rb itself (a pre-existing gap, not
+        # introduced here - see Discipline's own model file), so this is
+        # only correct once that association is added by hand.
+        def discipline_association_name
+          table_name
+        end
+
+        def policy_class_name
+          "::#{class_name}Policy"
+        end
+
+        def model_namespaced?
+          @namespaced
+        end
+
+        # In-memory equivalent of ImportHelper#import_column_stub_for -
+        # that method reflects on model_class.columns, which don't exist
+        # yet at scaffold-generation time (no migration has run). Derived
+        # from @attribute_fields instead (association/FK fields are never
+        # part of a plain column_definitions stub - see
+        # ImportHelper#import_column_stub_for's own exclusion).
+        def column_stub
+          @attribute_fields.map { |f| { key: f[:name].to_sym, label: f[:name].humanize, required: f[:options][:required] == true } }
+        end
+
+        # In-memory equivalent of ImportHelper#import_non_discipline_fks_for -
+        # every association field's own FK column, flagged as a manual TODO
+        # the same way retrofit's own importer leaves them (see
+        # import/templates/service.rb.erb's own REVIEW REQUIRED comment).
+        def non_discipline_fks
+          @association_fields.map { |f| "#{f[:name]}_id" }
+        end
+
+        def required_column_stub
+          column_stub.select { |c| c[:required] }.presence || column_stub
+        end
+
+        def required_headers
+          required_column_stub.map { |c| c[:label] }
+        end
+
+        # No live model_class to check a LengthValidator against (see
+        # ImportGenerator#required_values) - every sample value is just a
+        # plain placeholder string.
+        def required_values
+          required_column_stub.map { "Sample value" }
+        end
+
+        def required_mapping
+          required_headers.zip(required_column_stub.map { |c| c[:key].to_s }).to_h
+        end
+
+        # Fully-qualified plural class name, e.g. "Electrical::Motors" -
+        # same reasoning as ImportGenerator's own method of this name (see
+        # its own comment): reused verbatim by the shared import test
+        # templates (source_paths-reused from ImportGenerator, not
+        # duplicated - see ScaffoldGenerator.source_paths).
+        def full_plural_class_name
+          class_name.pluralize
         end
 
         def policy_resource_class
@@ -614,8 +706,7 @@ module ProjectAssistant
         # that field as its own shared enum instead (two separate
         # Constants.enums entries with identical keys) - human_enum_name
         # has no path to a value set filed under a different name, and
-        # enum_translation_key's own translated-value lookups would break
-        # exactly as :shared being an alias once did.
+        # enum_translation_key's own translated-value lookups would break.
         def shared_enum_name(field)
           field[:name].to_sym if field[:options][:shared]
         end
@@ -676,7 +767,11 @@ module ProjectAssistant
           match = content.match(/^([ \t]*)attributes:[ \t]*\n/)
           return false unless match
           block_end = block_end_offset(content, after_index: match.end(0), indent: match[1])
-          content[match.end(0)...block_end].match?(/^[ \t]+#{Regexp.escape(name.to_s)}:[ \t]*\n/)
+          # Unlike shared_enum_defined?'s own keys (block headers with
+          # nothing else on the line), a shared label line carries an
+          # inline string value (e.g. `ingress_protection: "..."`), so the
+          # match can't anchor to end-of-line right after the colon.
+          content[match.end(0)...block_end].match?(/^[ \t]+#{Regexp.escape(name.to_s)}:/)
         end
 
         # Memoized for the same reason as new_shared_enum_fields - computed
@@ -1209,6 +1304,17 @@ module ProjectAssistant
                 "      show:\n" +
                 "        title:            \"#{human_name}\"\n" +
                 "        header:           \"#{human_name}: %{label}\"\n"
+
+              if @from_file_import
+                import_values = import_locale_values_for(human_name_plural: human_name.pluralize)
+                # Scaffold's own nesting is a single fixed symbol (unlike
+                # ImportGenerator's dual project+discipline retrofit), so
+                # only one header string is ever needed here.
+                import_header = @nesting == :project ? import_values[:header_project] : import_values[:header_discipline]
+                views_section += tab*2 + "import:\n" +
+                  "        title:            \"#{import_values[:title]}\"\n" +
+                  "        header:           \"#{import_header}\"\n"
+              end
 
               if @namespaced
                 module_key = class_path.last

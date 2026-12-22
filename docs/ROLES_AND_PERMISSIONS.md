@@ -134,7 +134,7 @@ The application RBAC system uses the [pundit gem](https://github.com/varvet/pund
   - Content modification actions (#new/#create and #edit/#update) are usually available only to users with the required role scoped to the current project.
 - This application extends most resource controllers to include the non-standard actions #import and #copy. Policies should always provide a method for every action in the associated controller.
   - The #import action requires a content modification role in the current project.
-  - The #copy action requires a content modification role in the current project, where the object will be created, and a show role in the source object, which may be in another project where the user has a role.
+  - The #copy action is split into two policy methods: `copy?`, the destination side, requires a content modification role in the current project, where the object will be created - the same check as #import. `copy_from?`, the source side, requires a show role in the source object, which may be in another project where the user has a role (the one deliberate exception to the current project boundary described below).
 - Models that have role assignments attached (Project, Discipline) are delegated by the Roles controller to manage granting and revoking of their instance linked roles. Their policies require the additional `grant_role?` and `revoke_role?` methods.
 
 #### Destroy Action Rules

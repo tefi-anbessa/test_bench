@@ -1,10 +1,15 @@
 # Mixed into a discipline-nested model's own generated controller (see
-# NestedResourcesController) to add single-copy pre-fill and bulk
-# copy-from-another-project entry points - mirrors Importable's shape
-# (plain actions, host controller's own before_actions/@parent resolve the
-# rest). Project-nested resources aren't supported yet - see
-# ScaffoldGenerator/CopyGenerator, which refuse --copy for any nesting
-# other than :discipline.
+# NestedResourcesController) to add the bulk copy-from-another-project
+# entry point - mirrors Importable's shape (plain actions, host
+# controller's own before_actions/@parent resolve the rest). Single-copy
+# (the show page's "Copy" button/copy_from_id) is driven by
+# NestedResourcesController#after_build_hook, reachable by any nested
+# resource whose own controller doesn't override that hook without
+# calling super (CableType/ChangeManagement::Order/Proposal's own
+# hand-written controllers currently don't, so single-copy is a no-op for
+# them - see those controllers' own after_build_hook) - this concern only
+# adds the bulk, from-project method, still opt-in via --import (bulk
+# half only supported for --nesting=discipline - see ScaffoldGenerator).
 #
 # Unlike TagablesController's own copy support, there's no Tag layer here -
 # #copy_resource/#create_copies_resource work directly on resource_class
@@ -45,28 +50,6 @@ module CopyableResource
 
   private
 
-    # #new_resource (NestedResourcesController) calls after_build_hook right
-    # after building @resource, which is also the hook a model's own
-    # controller already uses for model-specific setup (e.g. CableType's
-    # detail-building) - included AFTER NestedResourcesController (and
-    # after any model-specific override) in the host controller, so this
-    # reaches both via `super` rather than replacing either.
-    def after_build_hook(resource)
-      super
-      copy_from_source_resource(resource)
-    end
-
-    # #new_resource's optional copy_from_id param - pulls an existing
-    # resource's attributes into the new one as a starting point.
-    def copy_from_source_resource(resource)
-      return unless params[:copy_from_id].present?
-      source = policy_scope(resource_class).find_by(id: params[:copy_from_id]) ||
-        resource_class.find_by(id: params[:copy_from_id])
-      raise ApplicationController::ConflictError, :out_of_scope if source.nil?
-      authorize source, :copy_from?
-      resource.assign_attributes(Copyable.attributes_for_copy(source, exclude_fk: "discipline_id"))
-    end
-
     # #copy_resource's project/discipline picker step - every project other
     # than the destination's own, same reasoning as TagablesController's
     # own #setup_copy_picker.
@@ -100,6 +83,7 @@ module CopyableResource
         authorize source, :copy_from?
         new_resource = @parent.public_send(resource_class.model_name.plural)
           .build(Copyable.attributes_for_copy(source, exclude_fk: "discipline_id"))
+        new_resource.assign_attributes(Copyable.resolve_catalog_references(source, @parent))
         if new_resource.valid?
           new_resource.save ? successes += 1 : failures += 1
         else

@@ -1,0 +1,39 @@
+require "application_system_test_case"
+require "helpers/system_test_helpers"
+
+# Starter system test - stops at the review screen rather than asserting a
+# full commit, since a full commit may still need any non-discipline foreign
+# key flagged in app/services/import/<%= import_key %>.rb to be resolved
+# first (see that file's own comments). Extend once that's been reviewed.
+<%- if @namespaced -%>
+module <%= module_name %>
+<%- end -%>
+  class <%= model_class_name.pluralize %>ImportSystemTest < ApplicationSystemTestCase
+    include Devise::Test::IntegrationHelpers
+    include Warden::Test::Helpers
+    include SystemTestHelpers
+
+    setup do
+      setup_common_data
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
+      setup_accredited_users
+    end
+
+    test "uploading and mapping a<%= @nesting == :project ? " project-wide" : " discipline-scoped" %> <%= import_key %> import reaches review" do
+      sign_in @accredited_user
+      ApplicationController.any_instance.stubs(:current_project).returns(@project)
+
+      visit <%= @nesting == :project ? "import_project_#{import_route_key}_path(@project)" : "import_discipline_#{import_route_key}_path(@discipline)" %>
+      attach_file "file", Rails.root.join("test/fixtures/files/import/<%= import_route_key %>.csv")
+      click_button I18n.t("import.upload_form.submit")
+
+      assert_current_path %r{/import/batches/\d+}
+      assert_selector "select[name='column_mapping[<%= required_headers.first %>]']"
+      click_button I18n.t("import.batches.mapping.submit")
+
+      assert_text I18n.t("import.batches.review.all_valid", count: 1)
+    end
+  end
+<%- if @namespaced -%>
+end
+<%- end -%>

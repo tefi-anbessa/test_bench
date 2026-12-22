@@ -312,9 +312,60 @@ module NestedResourcesController
     # Override for setup that must happen right after a new resource is
     # built, before authorize/assign_attributes - e.g. CableType building
     # its discipline-specific detail subtype so detail_attributes in
-    # resource_params has something to apply to.
+    # resource_params has something to apply to. An override MUST call
+    # `super` to keep #copy_from_source_resource below (the generic "Copy"
+    # button's copy_from_id handling) working - see CopyableResource's own
+    # comment on this same convention.
     def after_build_hook(resource)
-      # Override in subclass for model-specific logic
+      copy_from_source_resource(resource)
+    end
+
+    # #new_resource's optional copy_from_id param - pulls an existing
+    # resource's attributes into the new one as a starting point for the
+    # generic, unconditional "Copy" button (every DisciplineResourcePolicy/
+    # ProjectResourcePolicy-based resource gets this for free, no generator
+    # flag needed - see .claude/plans/copy-facility.md Part C1). Only
+    # applies when resource_class has a literal "#{nesting}_id" column -
+    # the FK representing its own structural containment under the current
+    # request's nesting. Resources with no such column (:tag/:document/
+    # :issue/:none nesting, or an indirect association like Document's own
+    # doc_type_id) are left out of this generic mechanism entirely, the
+    # same way Document's own new/create already deviate from the generic
+    # NestedResourcesController path - they'd need their own hand-written
+    # override, same as any other model-specific after_build_hook logic.
+    def copy_from_source_resource(resource)
+      return unless params[:copy_from_id].present?
+      exclude_fk = "#{nesting}_id"
+      return unless resource_class.column_names.include?(exclude_fk)
+      source = policy_scope(resource_class).find_by(id: params[:copy_from_id]) ||
+        resource_class.find_by(id: params[:copy_from_id])
+      raise ApplicationController::ConflictError, :out_of_scope if source.nil?
+      authorize source, :copy_from?
+      resource.assign_attributes(Copyable.attributes_for_copy(source, exclude_fk: exclude_fk))
+      resolve_cross_project_discipline(resource, source) if nesting == :project && resource_class.column_names.include?("discipline_id")
+      if resource.respond_to?(:discipline) && Copyable.catalog_references_for(resource_class).any?
+        destination_discipline = @parent.is_a?(Discipline) ? @parent : resource.discipline
+        resource.assign_attributes(Copyable.resolve_catalog_references(source, destination_discipline)) if destination_discipline
+      end
+    end
+
+    # A :project-nested resource's own direct discipline_id column is
+    # distinct from the project_id structural FK already excluded above -
+    # attributes_for_copy would otherwise carry it across verbatim,
+    # leaving it pointing at the SOURCE project's discipline. Re-resolved
+    # here against the destination project (@parent) by the same code/
+    # name match already used for cross-project discipline resolution
+    # elsewhere (see app/services/import/tags.rb#resolve_discipline).
+    # Deliberately resolves to nil - not a guess - when no equivalent
+    # discipline exists in the destination project, the same "let
+    # validation speak for itself" decision Copyable.resolve_catalog_references
+    # already makes for catalog references.
+    def resolve_cross_project_discipline(resource, source)
+      source_discipline = source.discipline
+      return unless source_discipline
+      destination_discipline = @parent.disciplines.find_by(code: source_discipline.code) ||
+        @parent.disciplines.find_by(name: source_discipline.name)
+      resource.discipline_id = destination_discipline&.id
     end
 
     # A representative unsaved instance for the one-probe-per-page

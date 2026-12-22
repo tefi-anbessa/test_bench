@@ -39,6 +39,10 @@ Let the AI tool consult whatever persistent memory it maintains rather than re-d
 
 1. Claude Code reads [CLAUDE.md](../CLAUDE.md) automatically at the start of every session, which in turn points it at this document, `docs/DOCUMENTATION_PREFERENCES.md`, `docs/TESTING.md`, and `docs/ROLES_AND_PERMISSIONS.md`.
 
+#### OpenAI Codex
+
+1. Not used directly in windsurf to date. It has been used outside the app for internet reviews and general research.
+
 ### Documentation Maintenance
 
 - These guidelines and requirements evolve over time.
@@ -53,13 +57,13 @@ The application has a core structure encompassing Users and the associated acces
 
 #### Projects
 
-Projects are the top level resource of this application. They contain all the information resources needed to execute the project. Projects are "ring-fenced" for security, so users are always working on their current project. Refer to [ROLES_AND_PERMISSIONS](ROLES_AND_PERMISSIONS.md) for details on how the RBAC system implements this security model.
+Projects are the top level resource of this application. They "own" all the information resources needed to execute the project. Projects are "ring-fenced" for security, so users are almost always working on their current project. Refer to [ROLES_AND_PERMISSIONS](ROLES_AND_PERMISSIONS.md) for details on how the RBAC system implements this security model.
 
 #### Disciplines and Modules
 
 Disciplines are used to group engineering objects, and associate them to functional requirements. Each project has disciplines which can be selected from a core set including instrument, electrical, mechanical, etc. Core disciplines have associated modules, which provide the persisted data and code for discipline specific elements. Projects may add bespoke disciplines for grouping, but these will have no linked module for functionality.
 
-Modules keep the app's file structure manageable.
+Modules keep the app's file structure manageable. As well as engineering disciplines, they are used for namespacing and organization of shared functionality.
 
 #### Tags
 
@@ -75,7 +79,7 @@ Documents are used to manage and control the issue of information on a project. 
 
 Each discipline has its own set of document types. A document must have a document type, which determines the discipline to which it belongs.
 
-Documents can be generated from the application database, or stored in a content delivery network from files uploaded by users.
+Documents can either be generated from the application database, or stored in a content delivery network from files uploaded by users.
 
 Documents are provided with revision control for compliance with quality control standards. The issues model interfaces between the document model, the document type, and the workflow system. A document can have many issues. The document type assigns it to a compliance strategy, which is based on criticality. Each compliance strategy has a series of "milestones" or stages through which the document is expected to pass, until it is released for its ultimate purpose. Each milestone is assigned a workflow for checking and approval appropriate at that stage. Documents can be reissued, which starts the strategy over again. Refer to the workflow documentation for more details.
 
