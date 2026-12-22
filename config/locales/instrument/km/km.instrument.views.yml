@@ -1,6 +1,19 @@
 # instrument views translations for km
 km:
   instrument:
+    temperature_gauges:
+      index:
+        title:            "Temperature gauges"
+        header:           "Temperature gauges Schedule for %{scope_text}"
+      edit:
+        title:            "Edit Temperature gauge"
+        header:           "Edit Temperature gauge: %{label}"
+      new:
+        title:            "New Temperature gauge"
+        header:           "New Temperature gauge in %{scope_text}"
+      show:
+        title:            "Temperature gauge"
+        header:           "Temperature gauge: %{label}"
     pressure_transmitters:
       index:
         title:            "ឧបករណ៍បញ្ជូនសម្ពាធ"

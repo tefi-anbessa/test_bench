@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_13_090100) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_21_035532) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -419,6 +419,25 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_13_090100) do
     t.integer "case_material"
     t.integer "wetted_material"
     t.integer "movement_type"
+    t.string "ingress_protection"
+    t.jsonb "accessories"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "instrument_temperature_gauges", force: :cascade do |t|
+    t.integer "sensor_type", null: false
+    t.integer "temperature_unit"
+    t.float "range_min", null: false
+    t.float "range_max", null: false
+    t.integer "stem_length"
+    t.integer "stem_type"
+    t.integer "dial_size"
+    t.integer "connection_type"
+    t.integer "connection_size"
+    t.integer "case_material"
+    t.integer "wetted_material"
     t.string "ingress_protection"
     t.jsonb "accessories"
     t.text "notes"

@@ -48,6 +48,11 @@
               <%% if policy(@<%= singular_name %>.tag).new? %>
                 <%%= nav_button(action: :new, path: <%= new_path(:tagable) %>, record: <%= new_build(:tagable) %>) %>
               <%% end %>
+
+              <%% if policy(@<%= singular_name %>.tag).copy? %>
+                <%%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline,
+                    tagable_type: '<%= class_name %>', copy_from_tag_id: @tag.id), record: @<%= singular_name %>) %>
+              <%% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
         </div> <!-- end col-auto -->

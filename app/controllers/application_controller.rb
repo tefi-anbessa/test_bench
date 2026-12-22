@@ -19,7 +19,15 @@ class ApplicationController < ActionController::Base
   # Custom error handling for trapped bad requests
   class ConflictError < StandardError; end
   rescue_from ConflictError, with: :handle_conflict
-  
+
+  # A DB-level unique constraint caught something no model-level
+  # validation was positioned to catch first - stale/orphaned data from
+  # outside normal app flow (a migration, a console script), or a race
+  # between two near-simultaneous requests. Either way the user gets the
+  # same safe, generic conflict page as ConflictError - never the raw
+  # exception message, which can name another record's/project's data.
+  rescue_from ActiveRecord::RecordNotUnique, with: :handle_record_not_unique
+
   rescue_from Pundit::NotAuthorizedError do |exception|
     @exception = exception
     Rails.logger.warn(
@@ -217,8 +225,32 @@ class ApplicationController < ActionController::Base
           render 'errors/conflict', status: :conflict
         end
         format.json do
-          render json: { error: error_message || I18n.t('errors.conflict.header') }, 
+          render json: { error: error_message || I18n.t('errors.conflict.header') },
                 status: :conflict
+        end
+      end
+    end
+
+    def handle_record_not_unique(exception)
+      # Logged (not shown) - the real message names the table/constraint/
+      # key involved, which may belong to a different record or project
+      # than the one the current user is working in.
+      Rails.logger.error(
+        "ActiveRecord::RecordNotUnique raised - " \
+        "Message: #{exception.message}, " \
+        "Controller: #{controller_name}, " \
+        "Action: #{action_name}, " \
+        "User: #{current_user&.id}"
+      )
+
+      error_message = I18n.t('errors.conflict.record_not_unique')
+      respond_to do |format|
+        format.html do
+          flash[:alert] = error_message
+          render 'errors/conflict', status: :conflict
+        end
+        format.json do
+          render json: { error: error_message }, status: :conflict
         end
       end
     end

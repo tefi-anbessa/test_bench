@@ -2,6 +2,7 @@ km:
   attributes:
     ingress_protection: "ការការពារការជ្រៀតចូល"
     voltage_rating: "កម្រិតវ៉ុល"
+    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:
@@ -135,6 +136,18 @@ km:
           profibus: Profibus
           foundation_fieldbus: Foundation Fieldbus
           other: ផ្សេងទៀត
+        sensor_type:
+          bimetallic: "Bimetallic"
+          gas_filled: "Gas filled"
+          liquid_filled: "Liquid filled"
+          thermocouple: "Thermocouple"
+          rtd: "Rtd"
+          other: "Other"
+        temperature_unit:
+          celsius: "Celsius"
+          fahrenheit: "Fahrenheit"
+          kelvin: "Kelvin"
+          other: "Other"
       location:
         name: ឈ្មោះ
         description: ការពិពណ៌នា

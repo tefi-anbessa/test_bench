@@ -48,7 +48,7 @@ cn:
     conflict:
       title: 冲突
       header: 检测到冲突
-      subheader: 此操作无法完成
+      subheader: 此操作无法完成。请重试。如果问题仍然存在，请联系支持人员。
       reason: "原因："
       resource: 资源
       user: 用户
@@ -68,6 +68,7 @@ cn:
       already_assigned: 此项目已分配给另一个对象
       missing_param: 请求缺少必需的参数
       invalid_type: 无效类型
+      record_not_unique: 此记录与现有数据冲突
   projects:
     index:
       title: 项目

@@ -453,14 +453,13 @@ module ProjectAssistant
                     @valid = false
                     next
                   end
-                  unless value.to_s.match?(IDENTIFIER_REGEX)
-                    errors << "#{name} option #{key}: #{value} must be a valid ruby identifier - the name of " \
-                      "the shared enum to reuse or define under Constants.enums."
-                    # clear flag
+                  value, error = coerce(value, :boolean)
+                  if error
+                    errors << "#{name} option #{key}: #{error}"
                     @valid = false
                     next
                   end
-                  options[key] = value.to_sym
+                  options[key] = value
 
                 when :shared_label
                   value, error = coerce(value, :boolean)
@@ -607,10 +606,18 @@ module ProjectAssistant
           value == true || value.is_a?(Array)
         end
 
-        # The shared enum name a :shared option names, or nil for an
-        # ordinary (non-shared) field.
+        # The field's own name, if :shared marks it as a shared enum, or nil
+        # for an ordinary (non-shared) field. :shared is a boolean, not an
+        # alias - a shared enum always lives under its field's own name
+        # (Constants.enums.<field_name>), never a different one. Giving the
+        # same value set a second, differently-named field means defining
+        # that field as its own shared enum instead (two separate
+        # Constants.enums entries with identical keys) - human_enum_name
+        # has no path to a value set filed under a different name, and
+        # enum_translation_key's own translated-value lookups would break
+        # exactly as :shared being an alias once did.
         def shared_enum_name(field)
-          field[:options][:shared]
+          field[:name].to_sym if field[:options][:shared]
         end
 
         # Whether Constants.enums.<name> already exists - i.e. whether a
@@ -1508,8 +1515,13 @@ module ProjectAssistant
           assert_includes content, "nav_button(action: :new, path: #{new_path(nesting)}, record: #{new_build(nesting)}"
           @searchable_fields.each do |field|
             assert_includes content, "f.search_field :#{field[:name]}_cont"
-            # i18n key uses "/" not "." between module and model - previously untested
-            assert_includes content, "placeholder: t(\"activerecord.attributes.#{i18n_model_scope}.#{field[:name]}\")"
+            # human_attribute_name, not a raw t() call with a literal
+            # per-model key - a shared_label field (e.g. :ip) never gets a
+            # per-model key at all, and human_attribute_name is the one
+            # lookup that correctly falls back to its shared top-level key
+            # (see ScaffoldHelper#shared_label?) while still resolving a
+            # normal field's own per-model key the same as before.
+            assert_includes content, "placeholder: #{@class_name}.human_attribute_name(:#{field[:name]})"
           end
           header = File.join(*@class_path, @plural_name, "header")
           assert_includes content, "render '#{header}'"

@@ -48,7 +48,7 @@ en:
     conflict:
       title:        "Conflict"
       header:       "Conflict Detected"
-      subheader:    "This action cannot be completed"
+      subheader:    "This action could not be completed. Please try again. If the problem persists, please contact support."
       reason:       "Reason:"
       resource:     "Resource"
       user:         "User"
@@ -68,6 +68,7 @@ en:
       already_assigned: "This item is already assigned to another object"
       missing_param: "The request is missing a required parameter"
       invalid_type: "Invalid type"
+      record_not_unique: "This record conflicts with existing data"
   projects:
     index:
       title:            "Projects"

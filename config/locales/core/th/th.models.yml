@@ -2,6 +2,7 @@ th:
   attributes:
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
+    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:
@@ -135,6 +136,18 @@ th:
           profibus: Profibus
           foundation_fieldbus: Foundation Fieldbus
           other: อื่นๆ
+        sensor_type:
+          bimetallic: "Bimetallic"
+          gas_filled: "Gas filled"
+          liquid_filled: "Liquid filled"
+          thermocouple: "Thermocouple"
+          rtd: "Rtd"
+          other: "Other"
+        temperature_unit:
+          celsius: "Celsius"
+          fahrenheit: "Fahrenheit"
+          kelvin: "Kelvin"
+          other: "Other"
       location:
         name: ชื่อ
         description: รายละเอียด

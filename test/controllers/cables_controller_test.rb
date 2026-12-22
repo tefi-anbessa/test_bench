@@ -58,6 +58,29 @@ class CablesControllerTest < ActionController::TestCase
   # belongs to @other_discipline, which differs from @discipline, so this
   # is expected to fail validation on copy, not succeed - unlike every
   # other tagable type, none of which has a per-discipline foreign key.
+  # A DB-level unique violation (index_tags_on_tagable_unique) can still
+  # happen even though no normal creation path leaves an orphan today -
+  # see ApplicationController#handle_record_not_unique. Reproduces the
+  # condition directly (an orphaned tag, plus a sequence primed to
+  # reissue its tagable_id) rather than depending on any particular
+  # database's history.
+  test "a DB-level tagable_id collision renders the conflict page, not a 500" do
+    sign_in_and_set_project(@accredited_user, @project)
+    orphan_tagable_id = Cable.maximum(:id).to_i + 1
+    Tag.insert({ discipline_id: @discipline.id, prefix: "OR", serial: 9999, suffix: "",
+      service: "orphan", stage: 1, tagable_type: "Cable", tagable_id: orphan_tagable_id,
+      created_at: Time.current, updated_at: Time.current })
+    ActiveRecord::Base.connection.execute(
+      "SELECT setval('cables_id_seq', #{orphan_tagable_id - 1}, true)"
+    )
+
+    assert_no_difference("Cable.count") do
+      post :create, params: params_with_new_tag
+    end
+    assert_response :conflict
+    assert_match I18n.t('errors.conflict.record_not_unique'), flash[:alert]
+  end
+
   undef :test_accredited_user_can_bulk_copy_selected_resources_from_another_project
   def test_accredited_user_can_bulk_copy_selected_resources_from_another_project
     sign_in_and_set_project(@accredited_user_both_projects, @project)

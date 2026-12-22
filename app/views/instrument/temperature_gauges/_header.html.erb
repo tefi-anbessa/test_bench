@@ -1,0 +1,22 @@
+<thead>
+  <% unless current_project %>
+    <th><%= sort_link(@q, 'tag_discipline_project_code', t('activerecord.models.project.one')) %></th>
+  <% end %>
+  <th><%= sort_link(@q, :tag_stage) %></th>
+  <th><%= sort_link(@q, :tag) %></th>
+  <th><%= sort_link(@q, :sensor_type) %></th>
+  <th><%= sort_link(@q, :temperature_unit) %></th>
+  <th><%= sort_link(@q, :range_min) %></th>
+  <th><%= sort_link(@q, :range_max) %></th>
+  <th><%= sort_link(@q, :stem_length) %></th>
+  <th><%= sort_link(@q, :stem_type) %></th>
+  <th><%= sort_link(@q, :dial_size) %></th>
+  <th><%= sort_link(@q, :connection_type) %></th>
+  <th><%= sort_link(@q, :connection_size) %></th>
+  <th><%= sort_link(@q, :case_material) %></th>
+  <th><%= sort_link(@q, :wetted_material) %></th>
+  <th><%= sort_link(@q, :ingress_protection) %></th>
+  <th><%= sort_link(@q, :accessories) %></th>
+  <th><%= sort_link(@q, :notes) %></th>
+  <th width="150px"><%= t('table.links')%></th>
+</thead>

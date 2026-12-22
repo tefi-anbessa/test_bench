@@ -7,6 +7,7 @@ exportable:
   - Cable
   - Location
   # Instrument
+  - Instrument::TemperatureGauge
   - Instrument::PressureTransmitter
   - Instrument::PressureGauge
   # Electrical

@@ -1022,21 +1022,22 @@ enums:
       constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
       @class_name = @model_class_name
       name_setup_for_test
-      run_generator [@class_name, "name:string:required", "level:enum:shared=existing_shared", "--nesting=none"]
+      # :shared is a boolean, not an alias - reusing an existing shared enum
+      # means naming the field after it, not inventing a different name.
+      run_generator [@class_name, "name:string:required", "existing_shared:enum:shared", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :level, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
       end
       # Nothing added under enums.existing_shared itself - it already has
       # everything this field needs.
       content = File.read(constants_file)
       assert_equal 1, content.scan(/^\s+existing_shared:\n/).size
       assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, content)
-      refute_match(/level:\n\s+foo/, content)
 
       activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Level", activerecord.dig("attributes", @singular_name, "level")
-      refute activerecord.dig("attributes", @singular_name, "levels")
+      assert_equal "Existing shared", activerecord.dig("attributes", @singular_name, "existing_shared")
+      refute activerecord.dig("attributes", @singular_name, "existing_shareds")
     end
 
     test "defines a new shared enum from a new model - issue #21" do
@@ -1044,17 +1045,17 @@ enums:
       constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
       @class_name = @model_class_name
       name_setup_for_test
-      run_generator [@class_name, "name:string:required", "flavor:enum_translated:shared=brand_new_shared:keys=alpha,beta", "--nesting=none"]
+      run_generator [@class_name, "name:string:required", "brand_new_shared:enum_translated:shared:keys=alpha,beta", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :flavor, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
       end
       # Defined under the top-level enums: key, not this model's own.
       assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
 
       activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Flavor", activerecord.dig("attributes", @singular_name, "flavor")
-      refute activerecord.dig("attributes", @singular_name, "flavors")
+      assert_equal "Brand new shared", activerecord.dig("attributes", @singular_name, "brand_new_shared")
+      refute activerecord.dig("attributes", @singular_name, "brand_new_shareds")
       assert_equal "Alpha", activerecord.dig("attributes", "enums", "brand_new_shared", "alpha")
     end
 

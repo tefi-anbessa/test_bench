@@ -402,7 +402,6 @@ class TagablesController < ApplicationController
     def setup_form
       instance_variable_set(resource_var_name, @tagable)
       set_swatch
-      @parents = @tag.prospective_parents(policy_scope(Tag)).order(:discipline_id, :full_tag)
       @schema = @discipline.schema_for_form.with_indifferent_access
       # prefix parts is a hash from parsing the tag prefix against the schema type for the tag's discipline.
       # Used in the prefix build sub form. Nil means prefix is not conforming (may be new tag...)
@@ -460,7 +459,8 @@ class TagablesController < ApplicationController
               :serial,
               :suffix,
               :service,
-              :location,
+              :location_id,
+              :parent_id,
               :notes
             )
     end

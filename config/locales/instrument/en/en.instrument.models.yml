@@ -1,6 +1,9 @@
 en:
   activerecord:
     models:
+      instrument/temperature_gauge:
+        one: "Temperature gauge"
+        other: "Temperature gauges"
       instrument/pressure_transmitter:
         one: "Pressure transmitter"
         other: "Pressure transmitters"
@@ -11,6 +14,31 @@ en:
         one: "Instrument Cable Details"
         other: "Instrument Cable Details"
     attributes:
+      instrument/temperature_gauge:
+        sensor_type: "Sensor type"
+        temperature_unit: "Temperature unit"
+        range_min: "Range min"
+        range_max: "Range max"
+        stem_length: "Stem length"
+        stem_lengths:
+          mm50: "Mm50"
+          mm100: "Mm100"
+          mm150: "Mm150"
+          mm200: "Mm200"
+          other: "Other"
+        stem_type: "Stem type"
+        stem_types:
+          straight: "Straight"
+          angled_45: "Angled 45"
+          angled_90: "Angled 90"
+          other: "Other"
+        dial_size: "Dial size"
+        connection_type: "Connection type"
+        connection_size: "Connection size"
+        case_material: "Case material"
+        wetted_material: "Wetted material"
+        accessories: "Accessories"
+        notes: "Notes"
       instrument/cable_type_detail:
         individual_screen: "Individual screen"
         overall_screen: "Overall screen"

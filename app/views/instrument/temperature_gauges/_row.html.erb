@@ -1,0 +1,32 @@
+<tr scope="row">
+  <% unless current_project %>
+    <td><%= row.tag.discipline.project.code %></td>
+  <% end %>
+  <td><%= index_attribute(row.tag, :stage, type: :integer) %></td>
+  <td><%= index_link(action: :show_tag, record: row.tag) %></td>
+  <td><%= index_attribute(row, :sensor_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :temperature_unit, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :range_min, type: :float, precision: 6) %></td>
+  <td><%= index_attribute(row, :range_max, type: :float, precision: 6) %></td>
+  <td><%= index_attribute(row, :stem_length, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :stem_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :dial_size, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :connection_type, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :connection_size, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :case_material, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :wetted_material, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :ingress_protection, type: :ip) %></td>
+  <td><%= index_attribute(row, :accessories, type: :jsonb) %></td>
+  <td><%= index_attribute(row, :notes, type: :text) %></td>
+  <td>
+    <% if can_show %>
+      <%= nav_button(action: :show_tagable, record: row, icon_only: true) %>
+    <% end %>
+    <% if can_edit %>
+      <%= nav_button(action: :edit_tagable, record: row, icon_only: true) %>
+    <% end %>
+    <% if can_delete %>
+      <%= nav_button(action: :delete_tagable, record: row, icon_only: true) %>
+    <% end %>
+  </td>
+</tr>

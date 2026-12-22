@@ -46,7 +46,7 @@
                 <%%= render 'shared/error_messages', object: f.object %>
 
 <%- @fields.each do |field| -%>
-  <%- options = field[:options].except(:index, :uniq, :unique, :valid, :keys) -%>
+  <%- options = field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared, :shared_label) -%>
   <%- opts = options.map { |k, v| "#{k}: #{v.inspect}" }.join(", ") -%>
   <%- case field[:type] -%>
     <%- when :string -%>

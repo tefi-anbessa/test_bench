@@ -2,6 +2,7 @@ cn:
   attributes:
     ingress_protection: "防护等级"
     voltage_rating: "电压等级"
+    ingress_protection: "Ingress Protection"
   activerecord:
     models:
       location:
@@ -135,6 +136,18 @@ cn:
           profibus: Profibus
           foundation_fieldbus: Foundation Fieldbus
           other: 其他
+        sensor_type:
+          bimetallic: "Bimetallic"
+          gas_filled: "Gas filled"
+          liquid_filled: "Liquid filled"
+          thermocouple: "Thermocouple"
+          rtd: "Rtd"
+          other: "Other"
+        temperature_unit:
+          celsius: "Celsius"
+          fahrenheit: "Fahrenheit"
+          kelvin: "Kelvin"
+          other: "Other"
       location:
         name: 名称
         description: 描述
