@@ -95,18 +95,46 @@ module Electrical
     # === Private methods ===
     def self.ransackable_attributes(auth_object = nil)
       ["label", "long_label", "phase", "device", "poles", "curve", "rating", "elcb", "contactor",
-        "notes", "created_at", "updated_at"]
+        "notes", "created_at", "updated_at", "feeder_full_tag", "demand_full_tag"]
     end
 
     def self.ransackable_associations(auth_object = nil)
       [ "switchboard", "electrical_demand", "feeder" ]
     end
 
-    # Ransacker for long_label method  
+    # Ransacker for long_label method
     ransacker :long_label do |parent|
       parent.table.project(
         parent.table[:electrical_switchboard_id]
       )
+    end
+
+    # #feeder is a Cable (has_one, as: :from) - a real tagable, one hop
+    # away via its own tag (see Tagable). #demand is one hop further
+    # still: through the same feeder Cable's #to, to an Electrical::Demand,
+    # which has no tag of its own and borrows one from its demandable
+    # (see Electrical::Demand#tag) - the same indirection Cable's own
+    # #from/#to ransackers resolve (see Cable.full_tag_ransacker_sql),
+    # just approached from the circuit's end of the same feeder cable.
+    ransacker :feeder_full_tag do
+      Arel.sql(<<~SQL.squish)
+        (
+          SELECT tags.full_tag FROM cables
+          INNER JOIN tags ON tags.tagable_type = 'Cable' AND tags.tagable_id = cables.id
+          WHERE cables.from_type = 'Electrical::Circuit' AND cables.from_id = electrical_circuits.id
+        )
+      SQL
+    end
+
+    ransacker :demand_full_tag do
+      Arel.sql(<<~SQL.squish)
+        (
+          SELECT tags.full_tag FROM cables
+          INNER JOIN electrical_demands ON electrical_demands.id = cables.to_id AND cables.to_type = 'Electrical::Demand'
+          INNER JOIN tags ON tags.tagable_type = electrical_demands.demandable_type AND tags.tagable_id = electrical_demands.demandable_id
+          WHERE cables.from_type = 'Electrical::Circuit' AND cables.from_id = electrical_circuits.id
+        )
+      SQL
     end
   end
 end

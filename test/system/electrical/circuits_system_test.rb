@@ -21,7 +21,7 @@ module Electrical
         prefix: 'EX', serial: '1', suffix: "i", service: 'TEST SWITCHBOARD 1',
         tagable_type: "Electrical::Switchboard")
       @switchboard1 = create(:electrical_switchboard, :with_circuits, tag: @swbd1_tag,
-                        ingress_protection: "IP44", voltage_rating: 3, busbar_rating: "100A", 
+                        ingress_protection: "44", voltage_rating: 3, busbar_rating: "100A",
                         busbar_fault_rating: "200A", busbar_fault_duration: "1s",
                         cable_entry: "Top", incomer_protection: "Isolator 3P", metering: "Metering 3P",
                         neutral_bar_connections: "Neutral Bar Connections 3P", earth_bar_connections: "Earth Bar Connections 3P",

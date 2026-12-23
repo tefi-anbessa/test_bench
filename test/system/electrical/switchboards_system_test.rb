@@ -27,12 +27,15 @@ module Electrical
       # The generator will include test for sort link header for each column, 
       # and try to find an appropriate value field for the type.
       @index_fields = [:ingress_protection, :voltage_rating,
-          :busbar_rating, :busbar_fault_rating, :busbar_fault_duration]
+          :busbar_rating, :busbar_fault_rating, :busbar_fault_duration,
+          :cable_entry, :incomer_protection, :metering,
+          :neutral_bar_connections, :earth_bar_connections]
 
       # List index fields that should have ransack search capability.
       # The generator will only test for "contains" fields (_cont).
       # Don't include numeric or date fields, add model specific tests for these later in this file.
-      @search_fields = [:voltage_rating, :busbar_rating, :incomer_protection, :metering, :notes]
+      @search_fields = [:voltage_rating, :busbar_rating, :cable_entry, :incomer_protection, :metering,
+          :neutral_bar_connections, :earth_bar_connections, :notes]
 
       # List all fields that should appear in show (usually all)
       @show_fields = [:ingress_protection, :voltage_rating,

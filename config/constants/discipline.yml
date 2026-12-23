@@ -17,7 +17,7 @@
 #     for the discipline.name.<code> translation default.
 #   module: The Ruby module backing this discipline's content (e.g.
 #     tagable equipment models), or null if none exists yet.
-#   prefix_schema: Schema for tag/document numbering.
+#   prefix_schema: Schema for tag numbering.
 #   sort_order: Display order in UI (lower numbers first).
 
 disciplines:

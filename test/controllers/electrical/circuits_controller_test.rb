@@ -236,7 +236,50 @@ module Electrical
         electrical_circuit: { demand_id: other_motor_demand.id })
       assert_conflict
     end
-    
+
+    # feeder_full_tag/demand_full_tag are ransackers (see
+    # Electrical::Circuit's own full_tag ransacker comments) that resolve
+    # the feeder cable's own tag, and that cable's :to demand's borrowed
+    # tag, through raw SQL subqueries - not a normal Ransack association
+    # traversal. These prove the ransackers actually resolve real tag
+    # values at the DB level, not just that the sort_link renders
+    # (issue #29/#41).
+    test "index sorts circuits by the full tag of their feeder and demand" do
+      sign_in_and_set_project @accredited_user, @project
+      new_serial = (@switchboard.circuits.maximum(:serial) || 0) + 1
+      other_circuit = create(:electrical_circuit, switchboard: @switchboard, serial: new_serial)
+      @cable2.update(from: other_circuit, to: @motor_demand)
+      # @cable1 (feeder for @circuit) is tagged EC1001, @cable2 (feeder for
+      # other_circuit) is tagged EC1002 - @circuit sorts first ascending.
+      get :index, params: index_params.merge(q: { s: "feeder_full_tag asc" })
+      assert_response :success
+      ids = assigns(:circuits).map(&:id)
+      assert_operator ids.index(@circuit.id), :<, ids.index(other_circuit.id)
+
+      # @switchboard2_demand (demand for @circuit, via @switchboard2) is
+      # tagged EX1003, @motor_demand (demand for other_circuit, via
+      # @motor) is tagged EX1004 - @circuit sorts first ascending.
+      get :index, params: index_params.merge(q: { s: "demand_full_tag asc" })
+      assert_response :success
+      ids = assigns(:circuits).map(&:id)
+      assert_operator ids.index(@circuit.id), :<, ids.index(other_circuit.id)
+    end
+
+    test "index searches circuits by the full tag of their feeder and demand" do
+      sign_in_and_set_project @accredited_user, @project
+      new_serial = (@switchboard.circuits.maximum(:serial) || 0) + 1
+      other_circuit = create(:electrical_circuit, switchboard: @switchboard, serial: new_serial)
+      @cable2.update(from: other_circuit, to: @motor_demand)
+
+      get :index, params: index_params.merge(q: { feeder_full_tag_cont: @cable_tag1.full_tag })
+      assert_response :success
+      assert_equal [@circuit.id], assigns(:circuits).map(&:id)
+
+      get :index, params: index_params.merge(q: { demand_full_tag_cont: @switchboard2_tag.full_tag })
+      assert_response :success
+      assert_equal [@circuit.id], assigns(:circuits).map(&:id)
+    end
+
     private
 
       # Circuit is nested under its switchboard, not under the generic

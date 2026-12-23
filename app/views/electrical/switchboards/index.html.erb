@@ -47,12 +47,21 @@
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
                 placeholder: Electrical::Switchboard.human_attribute_name(:ingress_protection) %>
+          <%= f.search_field :cable_entry_cont,
+                class: "search_field",
+                placeholder: t('activerecord.attributes.electrical/switchboard.cable_entry') %>
           <%= f.search_field :incomer_protection_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.incomer_protection') %>
           <%= f.search_field :metering_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.metering') %>
+          <%= f.search_field :neutral_bar_connections_cont,
+                class: "search_field",
+                placeholder: t('activerecord.attributes.electrical/switchboard.neutral_bar_connections') %>
+          <%= f.search_field :earth_bar_connections_cont,
+                class: "search_field",
+                placeholder: t('activerecord.attributes.electrical/switchboard.earth_bar_connections') %>
           <%= f.search_field :notes_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.notes') %>
