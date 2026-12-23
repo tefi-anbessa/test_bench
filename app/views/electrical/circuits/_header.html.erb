@@ -9,8 +9,8 @@
     <th scope="col"><%= sort_link(@q, :curve) %></th>
     <th scope="col"><%= sort_link(@q, :elcb) %></th>
     <th scope="col"><%= sort_link(@q, :contactor) %></th>
-    <th scope="col"><%= sort_link(@q, :feeder) %></th>
-    <th scope="col"><%= sort_link(@q, :demand) %></th>
+    <th scope="col"><%= sort_link(@q, :feeder_full_tag, t('activerecord.attributes.electrical/circuit.feeder')) %></th>
+    <th scope="col"><%= sort_link(@q, :demand_full_tag, t('activerecord.attributes.electrical/circuit.demand')) %></th>
     <th scope="col" width="150px"><%= t('table.links')%></th>
   </tr>
 </thead>

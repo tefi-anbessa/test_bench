@@ -207,4 +207,39 @@ class CablesControllerTest < ActionController::TestCase
     assert_nil created.from_id
     assert_nil created.to_id
   end
+
+  # from/to are polymorphic (Electrical::Circuit or Electrical::Demand -
+  # see Cable#safe_connection_types), and neither target has a tag one
+  # hop away - see Cable.full_tag_ransacker_sql's own comment. These
+  # prove the from_full_tag/to_full_tag ransackers actually resolve real
+  # tag values at the DB level for both branches, not just that the
+  # sort_link/search_field elements render (issue #29/#41).
+  test "index sorts cables by the full tag of their from/to association" do
+    switchboard = create(:electrical_switchboard, :with_circuits, circuits_count: 1,
+      tag: create(:tag, :unique_tag, prefix: "AB", discipline: @discipline))
+    circuit = switchboard.circuits.first
+    motor = create(:electrical_motor, tag: create(:tag, :unique_tag, prefix: "ZZ", discipline: @discipline))
+    demand = create(:electrical_demand, demandable: motor)
+
+    cable_via_circuit = create(:cable, discipline: @discipline, from: circuit)
+    cable_via_demand = create(:cable, discipline: @discipline, from: demand)
+
+    sign_in_and_set_project(@accredited_user, @project)
+    get :index, params: { discipline_id: @discipline.id, tagable_type: tagable_type, q: { s: "from_full_tag asc" } }
+    assert_response :success
+    ids = assigns(:cables).map(&:id)
+    assert_operator ids.index(cable_via_circuit.id), :<, ids.index(cable_via_demand.id)
+  end
+
+  test "index searches cables by the full tag of their from/to association" do
+    switchboard = create(:electrical_switchboard, :with_circuits, circuits_count: 1,
+      tag: create(:tag, :unique_tag, prefix: "AB", discipline: @discipline))
+    circuit = switchboard.circuits.first
+    cable_via_circuit = create(:cable, discipline: @discipline, from: circuit)
+
+    sign_in_and_set_project(@accredited_user, @project)
+    get :index, params: { discipline_id: @discipline.id, tagable_type: tagable_type, q: { from_full_tag_cont: "AB" } }
+    assert_response :success
+    assert_equal [cable_via_circuit.id], assigns(:cables).map(&:id)
+  end
 end

@@ -10,6 +10,11 @@
   <th scope="col"><%= sort_link(@q, :busbar_rating) %></th>
   <th scope="col"><%= sort_link(@q, :busbar_fault_rating) %></th>
   <th scope="col"><%= sort_link(@q, :busbar_fault_duration) %></th>
+  <th scope="col"><%= sort_link(@q, :cable_entry) %></th>
+  <th scope="col"><%= t('activerecord.attributes.electrical/switchboard.incomer_protection') %></th>
+  <th scope="col"><%= t('activerecord.attributes.electrical/switchboard.metering') %></th>
+  <th scope="col"><%= t('activerecord.attributes.electrical/switchboard.neutral_bar_connections') %></th>
+  <th scope="col"><%= t('activerecord.attributes.electrical/switchboard.earth_bar_connections') %></th>
   <th scope="col"><%= t("activerecord.models.electrical/demand.one") %></th>
   <th scope="col"><%= t("activerecord.attributes.electrical/switchboard.circuits") %></th>
   <th scope="col" width="150px"><%= t('table.links')%></th>

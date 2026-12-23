@@ -120,10 +120,45 @@ class Cable < ApplicationRecord
 
     def self.ransackable_attributes(auth_object = nil)
       ["route_length", "vertical_allowance", "termination_allowance",
-        "start_mark", "end_mark", "notes", "created_at", "updated_at"]
+        "start_mark", "end_mark", "notes", "created_at", "updated_at",
+        "from_full_tag", "to_full_tag"]
     end
 
     def self.ransackable_associations(auth_object = nil)
       ["tag", "tag_discipline", "tag_discipline_project", "cable_type", "from", "to"]
     end
+
+    # #from/#to are polymorphic (Electrical::Circuit or Electrical::Demand
+    # - see #safe_connection_types), and neither target has a tag one hop
+    # away the way every other tagable does: a Circuit has none at all
+    # (its identity is its switchboard's tag + circuit number - see
+    # Electrical::Circuit#long_label), and a Demand borrows its tag from
+    # its demandable (#tag is a derived lookup, not a real association -
+    # see Electrical::Demand#tag). So sorting/searching by "the associated
+    # full tag" needs a two-branch, two-hop correlated subquery, not a
+    # normal Ransack association traversal - mirrors
+    # Electrical::Demand#with_tags's own raw-SQL polymorphic join,
+    # extended one hop further for each branch (via the circuit's
+    # switchboard, or the demand's demandable).
+    def self.full_tag_ransacker_sql(column_prefix)
+      Arel.sql(<<~SQL.squish)
+        CASE cables.#{column_prefix}_type
+          WHEN 'Electrical::Circuit' THEN (
+            SELECT tags.full_tag FROM electrical_circuits
+            INNER JOIN electrical_switchboards ON electrical_switchboards.id = electrical_circuits.electrical_switchboard_id
+            INNER JOIN tags ON tags.tagable_type = 'Electrical::Switchboard' AND tags.tagable_id = electrical_switchboards.id
+            WHERE electrical_circuits.id = cables.#{column_prefix}_id
+          )
+          WHEN 'Electrical::Demand' THEN (
+            SELECT tags.full_tag FROM electrical_demands
+            INNER JOIN tags ON tags.tagable_type = electrical_demands.demandable_type AND tags.tagable_id = electrical_demands.demandable_id
+            WHERE electrical_demands.id = cables.#{column_prefix}_id
+          )
+        END
+      SQL
+    end
+    private_class_method :full_tag_ransacker_sql
+
+    ransacker(:from_full_tag) { full_tag_ransacker_sql("from") }
+    ransacker(:to_full_tag) { full_tag_ransacker_sql("to") }
 end

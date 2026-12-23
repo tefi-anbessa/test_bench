@@ -10,6 +10,11 @@
   <td><%= index_attribute(row, :busbar_rating, type: :float, units: "A") %></td>
   <td><%= index_attribute(row, :busbar_fault_rating, type: :float, units: "A") %></td>
   <td><%= index_attribute(row, :busbar_fault_duration, type: :float, units: "s") %></td>
+  <td><%= index_attribute(row, :cable_entry) %></td>
+  <td><%= index_attribute(row, :incomer_protection, type: :text) %></td>
+  <td><%= index_attribute(row, :metering, type: :text) %></td>
+  <td><%= index_attribute(row, :neutral_bar_connections, type: :text) %></td>
+  <td><%= index_attribute(row, :earth_bar_connections, type: :text) %></td>
   <td>
     <%= render 'electrical/demands/index_link', row: row %>
   </td>
