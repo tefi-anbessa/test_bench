@@ -636,6 +636,27 @@ module ProjectAssistant
         end
 
         def coerce(value, type)
+          # A jsonb field's valid: is already the structured value to store,
+          # not text describing it, so it's kept as-is - Hash, Array, or a
+          # bare scalar - rather than flattened by #to_s below (which would
+          # otherwise replace a Hash/Array with its own #inspect text, or a
+          # scalar like 42 with the string "42"). It still has to actually
+          # serialize to JSON, so dud input (e.g. a NaN/Infinity Float) is
+          # rejected rather than silently passed through.
+          if type == :jsonb
+            # NaN/Infinity don't raise from #to_json - ActiveSupport's Float
+            # JSON encoding silently turns them into null instead - so they
+            # need their own check rather than relying on the rescue below.
+            return [value, "Invalid jsonb value: #{value.inspect}"] if value.is_a?(Float) && !value.finite?
+
+            begin
+              value.to_json
+            rescue StandardError, SystemStackError
+              return [value, "Invalid jsonb value: #{value.inspect}"]
+            end
+            return [value, nil]
+          end
+
           str = value.to_s
 
           coerced =

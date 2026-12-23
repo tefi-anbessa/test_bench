@@ -1,0 +1,44 @@
+unit_type:
+  type: enum_translated
+  required: true
+  keys: [split, multi_split, ducted, package, vrf_vrv, window, portable, other]
+  valid: split
+cooling_capacity_kw:
+  type: float
+  precision: 1
+  step: 0.1
+  units: kW
+  required: true
+  valid: 7.1
+heating_capacity_kw:
+  type: float
+  precision: 1
+  step: 0.1
+  units: kW
+  valid: 8.0
+refrigerant_type:
+  type: enum_translated
+  keys: [r410a, r32, r134a, r407c, other]
+  valid: r32
+compressor_type:
+  type: enum_translated
+  keys: [scroll, rotary, reciprocating, inverter, other]
+  valid: inverter
+energy_efficiency_ratio:
+  type: float
+  precision: 2
+  step: 0.01
+  units: "W/W"
+  valid: 3.5
+ingress_protection:
+  type: ip
+additional_data:
+  shared_label: true
+  type: jsonb
+  valid:
+    noise_level_dba: 42
+    sound_pressure_outdoor_dba: 54
+    refrigerant_charge_kg: 2.4
+    defrost_type: reverse_cycle
+notes:
+  type: text

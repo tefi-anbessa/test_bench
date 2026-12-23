@@ -1,8 +1,11 @@
 equipment_type:
   type: string
   required: true
-  valid: UPS
-data:
+  valid: "UPS"
+ingress_protection:
+  type: ip
+additional_data:
+  shared_label: true
   type: jsonb
   valid:
     power_rating_kva: 10

@@ -1,2 +1,50 @@
-electrical_generator:
-  
+generator_type:
+  type: enum_translated
+  required: true
+  keys: [diesel, petrol, gas, dual_fuel, other]
+  valid: diesel
+rated_power_kva:
+  type: float
+  precision: 1
+  step: 0.1
+  units: kVA
+  required: true
+  valid: 250.0
+rated_power_kw:
+  type: float
+  precision: 1
+  step: 0.1
+  units: kW
+  valid: 200.0
+rated_voltage:
+  type: float
+  precision: 0
+  step: 1
+  units: V
+  valid: 400
+phases:
+  type: enum_translated
+  keys: [single, three]
+  valid: three
+starting_type:
+  type: enum_translated
+  keys: [electric, manual, automatic]
+  valid: automatic
+fuel_tank_capacity:
+  type: float
+  precision: 0
+  step: 1
+  units: L
+  valid: 500
+ingress_protection:
+  type: ip
+additional_data:
+  shared_label: true
+  type: jsonb
+  valid:
+    alternator_type: brushless
+    control_panel: AMF
+    noise_level_dba: 75
+    battery_voltage: 24
+notes:
+  type: text
