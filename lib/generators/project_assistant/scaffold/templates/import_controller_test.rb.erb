@@ -1,0 +1,85 @@
+# frozen_string_literal: true
+require "helpers/test_setup_helpers"
+
+# Standalone import-only controller test - deliberately not merged into the
+# model's own <%= model_class_name.pluralize %>ControllerTest (which owns its
+# own hand-tuned setup for ordinary CRUD actions); see
+# app/controllers/concerns/importable.rb for the two actions under test.
+# Includes TestSetupHelpers directly, not ControllerTestHelper - that
+# concern's own generic CRUD tests (test_admin_can_destroy etc.) would also
+# get pulled in and fail, since its #resource_class derivation assumes every
+# including class is named "...ControllerTest", which this one (named
+# "...ImportTest") is not.
+<%- if @namespaced -%>
+module <%= module_name %>
+<%- end -%>
+  class <%= model_class_name.pluralize %>ImportTest < ActionController::TestCase
+    tests <%= model_class_name.pluralize %>Controller
+    include Devise::Test::ControllerHelpers
+    include TestSetupHelpers
+
+    setup do
+      @nesting = <%= @nesting.inspect %>
+      setup_projects_and_users
+      setup_disciplines(name: <%= discipline_name_for_setup %>)
+<%- if @nesting == :project -%>
+      # TODO: grant whatever role(s) this resource's own policy requires on
+      # the discipline the import form uses - same gap as the model's own
+      # ControllerTest setup (see its own comment) - :project nesting has
+      # no single role convention the way discipline-nested resources do.
+<%- end -%>
+      setup_accredited_users
+      @request.env["devise.mapping"] = Devise.mappings[:user]
+    end
+
+    def csv_upload
+      fixture_file_upload(Rails.root.join("test/fixtures/files/import/<%= import_route_key %>.csv"), "text/csv")
+    end
+
+<%- if @nesting == :discipline -%>
+    test "accredited user can reach the discipline-scoped import form" do
+      sign_in_and_set_project(@accredited_user, @project)
+      get :import, params: { discipline_id: @discipline.id }
+      assert_response :success
+    end
+
+    test "team member without a role on the discipline cannot reach the import form" do
+      sign_in_and_set_project(@team_member, @project)
+      get :import, params: { discipline_id: @discipline.id }
+      assert_response :forbidden
+    end
+
+    test "uploading a valid file creates a batch and redirects to it" do
+      sign_in_and_set_project(@accredited_user, @project)
+      assert_difference("Import::Batch.count", 1) do
+        post :create_import, params: { discipline_id: @discipline.id, file: csv_upload }
+      end
+      batch = Import::Batch.last
+      assert_equal @accredited_user, batch.user
+      assert_equal @discipline, batch.discipline
+      assert_equal "<%= import_key %>", batch.importer_key
+      assert_redirected_to import_batch_path(batch)
+    end
+<%- else -%>
+    test "accredited user can reach the project-wide import form" do
+      sign_in_and_set_project(@accredited_user, @project)
+      get :import, params: { project_id: @project.id }
+      assert_response :success
+    end
+
+    test "project-wide upload creates a batch with no discipline set" do
+      sign_in_and_set_project(@accredited_user, @project)
+      assert_difference("Import::Batch.count", 1) do
+        post :create_import, params: { project_id: @project.id, file: csv_upload }
+      end
+      batch = Import::Batch.last
+      assert_equal @accredited_user, batch.user
+      assert_nil batch.discipline
+      assert_equal "<%= import_key %>", batch.importer_key
+      assert_redirected_to import_batch_path(batch)
+    end
+<%- end -%>
+  end
+<%- if @namespaced -%>
+end
+<%- end -%>

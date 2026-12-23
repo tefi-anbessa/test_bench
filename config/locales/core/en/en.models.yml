@@ -141,6 +141,18 @@ en:
           profibus: "Profibus"
           foundation_fieldbus: "Foundation Fieldbus"
           other: "Other"
+        sensor_type:
+          bimetallic: "Bimetallic"
+          gas_filled: "Gas filled"
+          liquid_filled: "Liquid filled"
+          thermocouple: "Thermocouple"
+          rtd: "Rtd"
+          other: "Other"
+        temperature_unit:
+          celsius: "Celsius"
+          fahrenheit: "Fahrenheit"
+          kelvin: "Kelvin"
+          other: "Other"
       location:
         name: "Name"
         description: "Description"

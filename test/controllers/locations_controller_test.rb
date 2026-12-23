@@ -22,6 +22,22 @@ require "helpers/controller_test_helper"
       @other_resource = create(:location, project: @other_project)
     end
 
+    # Single-copy tests - see NestedResourcesController#copy_from_source_resource.
+    test "accredited user can prefill new form by copying a location in the same project" do
+      sign_in_and_set_project @accredited_user, @project
+      get :new, params: new_params.merge(copy_from_id: @resource.id)
+      assert_response :success
+      copied = assigns(:location)
+      assert_equal @resource.name, copied.name
+      assert_equal @resource.exposure, copied.exposure
+    end
+
+    test "accredited user cannot copy from a location in another project" do
+      sign_in_and_set_project @accredited_user, @project
+      get :new, params: new_params.merge(copy_from_id: @other_resource.id)
+      assert_forbidden
+    end
+
     private
 
       # Set the expected params for a valid resource

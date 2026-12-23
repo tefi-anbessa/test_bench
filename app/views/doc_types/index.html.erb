@@ -25,10 +25,17 @@
           <h5><%= t('.header', scope_text: scope_text) %></h5>
         </div>
 
-        <!-- New Button (Right) -->
-        <div class="col-2 align-content-end">
-          <% if @discipline.present? && policy(@discipline.doc_types.build()).new? %>
-            <%= nav_button(action: :new, path: new_discipline_doc_type_path(@discipline), record: DocType.new) %>
+        <!-- New / Import / Copy Buttons (Right) -->
+        <div class="col-2 align-content-end d-flex gap-1 justify-content-end">
+          <% if @discipline.present? %>
+            <% if policy(@discipline.doc_types.build()).new? %>
+              <%= nav_button(action: :new, path: new_discipline_doc_type_path(@discipline), record: DocType.new) %>
+            <% end %>
+            <% doc_type_policy = policy(@discipline.doc_types.build()) %>
+            <%= import_button(
+                  import_path: (import_discipline_doc_types_path(@discipline) if doc_type_policy.import?),
+                  copy_path: (copy_discipline_doc_types_path(@discipline) if doc_type_policy.copy?),
+                  record: DocType.new) %>
           <% end %>
         </div>
       </div> <!-- end of row -->

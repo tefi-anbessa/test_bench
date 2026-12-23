@@ -1,0 +1,22 @@
+<p class="text-muted"><%= t('.help') %></p>
+
+<% if @source_projects.empty? %>
+  <p><%= t('.no_projects') %></p>
+<% else %>
+  <% @source_projects.each do |project| %>
+    <div class="mb-3">
+      <h6><%= project.label %></h6>
+      <div class="d-flex flex-wrap gap-2 ms-3">
+        <% project.disciplines.each do |discipline| %>
+          <%= link_to discipline.long_label,
+                copy_discipline_tagables_path(@discipline, tagable_type: @type, source_discipline_id: discipline.id),
+                class: "btn btn-outline-primary btn-sm" %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
+
+<div class="d-flex justify-content-end">
+  <%= link_to t("actions.cancel"), discipline_tagables_path(@discipline, tagable_type: @type), class: "btn btn-warning" %>
+</div>

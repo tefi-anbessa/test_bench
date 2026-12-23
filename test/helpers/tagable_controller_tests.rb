@@ -17,6 +17,14 @@ module TagableControllerTests
     # # Set up an unassigned tag for new and create tests
     setup_tags
     setup_tagable_resources
+    # Bulk copy's source project/destination discipline are independent -
+    # @accredited_user only has a role on @discipline (see
+    # setup_accredited_users), which is enough for single-copy's same-
+    # project tests but not for exercising a successful cross-project bulk
+    # copy, which needs a role on both ends at once.
+    @accredited_user_both_projects = create(:user)
+    @accredited_user_both_projects.grant(:designer, @discipline)
+    @accredited_user_both_projects.grant(:designer, @other_discipline)
     # Set a class name that is not the current resource class for testing type check
     @wrong_tagable_type = resource_class.name == "Electrical::Switchboard" ?
      "Electrical::Motor" : 
@@ -147,6 +155,149 @@ module TagableControllerTests
     sign_in_and_set_project(@accredited_user, @project)
     get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type }
     assert_response :success
+  end
+
+  # Copy Tests - see TagablesController#copy_from_source_tagable, called
+  # from #new's optional copy_from_tag_id param.
+  # Checks update_attribute_name specifically (not every attribute) -
+  # some models default other fields in their own setup_additional_form_data
+  # hook (e.g. Cable#from_type/#to_type), which legitimately overrides a
+  # blank copied value after the copy itself already ran correctly.
+  def test_accredited_user_can_prefill_new_form_by_copying_a_resource_in_the_same_project
+    sign_in_and_set_project(@accredited_user, @project)
+    @resource.update!(update_attribute_name => updated_attribute_value)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @tag.id }
+    assert_response :success
+    copied = assigns(resource_class.model_name.element)
+    assert_equal updated_attribute_value, copied.public_send(update_attribute_name)
+  end
+
+  def test_accredited_user_cannot_copy_from_a_resource_in_another_project
+    sign_in_and_set_project(@accredited_user, @project)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @other_tag.id }
+    assert_forbidden
+  end
+
+  def test_copy_from_tag_id_is_rejected_when_its_type_does_not_match_the_new_form
+    sign_in_and_set_project(@accredited_user, @project)
+    # update_columns bypasses Tag's own discipline/module validation - @wrong_tagable_type
+    # is always an Electrical type (see setup_tagables_controller_test) and would fail
+    # that validation outright for a non-Electrical discipline, same reason
+    # test_cannot_create_for_tag_with_non_tagable_type uses update_columns too.
+    @tag.update_columns(tagable_type: @wrong_tagable_type)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @tag.id }
+    assert_conflict
+  end
+
+  def test_team_member_cannot_access_new_form_even_with_a_valid_copy_from_tag_id
+    sign_in_and_set_project(@team_member, @project)
+    get :new, params: { discipline_id: @discipline.id, tagable_type: tagable_type, copy_from_tag_id: @tag.id }
+    assert_response :forbidden
+  end
+
+  # Bulk Copy Tests - see TagablesController#copy/#create_copies.
+  def test_copy_picker_lists_other_projects_but_not_the_current_one
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    get :copy, params: { discipline_id: @discipline.id, tagable_type: tagable_type }
+    assert_response :success
+    assert_includes assigns(:source_projects), @other_project
+    refute_includes assigns(:source_projects), @project
+  end
+
+  def test_copy_candidates_lists_tags_of_the_chosen_source_discipline
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    get :copy, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+      source_discipline_id: @other_discipline.id }
+    assert_response :success
+    assert_includes assigns(:candidates), @other_tag
+  end
+
+  def test_copy_candidates_is_forbidden_without_a_role_on_the_source_project
+    sign_in_and_set_project(@accredited_user, @project)
+    get :copy, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+      source_discipline_id: @other_discipline.id }
+    assert_forbidden
+  end
+
+  def test_accredited_user_can_bulk_copy_selected_resources_from_another_project
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    # Bulk copy carries the source tag's own prefix/serial/suffix over
+    # unchanged (see TagablesController#copy_selected_tagables) - give
+    # @other_tag a prefix @discipline's own fixture tags don't already use
+    # (they're all "AA", see the :unique_tag factory trait), so this test
+    # exercises a clean copy rather than the tag-number-collision case.
+    @other_tag.update_columns(prefix: "ZZ")
+    assert_difference("#{resource_class}.count", 1) do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    # A fresh tag is created in @discipline - the source tag itself is untouched.
+    @other_tag.reload
+    assert_equal @other_discipline, @other_tag.discipline
+  end
+
+  # See ApplicationController#save_past_dud_keys - a DB-level unique
+  # violation on one selected row shouldn't abort the whole batch, or
+  # need retrying by hand, any more than #create's single-resource path
+  # does (see the same-named test on CablesControllerTest, the one
+  # tagable type that undefs this - Cable's own cross-discipline
+  # cable_type validation fails before the save step this exercises).
+  def test_bulk_copy_retries_past_a_dud_tagable_id_automatically
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    @other_tag.update_columns(prefix: "ZZ")
+    orphan_tagable_id = resource_class.maximum(:id).to_i + 1
+    Tag.insert({ discipline_id: @discipline.id, prefix: "OR", serial: 9999, suffix: "",
+      service: "orphan", stage: 1, tagable_type: tagable_type, tagable_id: orphan_tagable_id,
+      created_at: Time.current, updated_at: Time.current })
+    ActiveRecord::Base.connection.execute(
+      "SELECT setval('#{resource_class.table_name}_id_seq', #{orphan_tagable_id - 1}, true)"
+    )
+
+    retry_limit = ApplicationController::RECORD_NOT_UNIQUE_RETRY_LIMIT
+    expected_log = "Retrying save after a DB-level unique-constraint collision " \
+      "(attempt 1/#{retry_limit}) - colliding key: (tagable_type, tagable_id) = (#{tagable_type}, #{orphan_tagable_id})"
+    assert_logs(expected_log, :warn) do
+      assert_difference("#{resource_class}.count", 1) do
+        post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+          source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+      end
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    created = resource_class.order(:id).last
+    assert_not_equal orphan_tagable_id, created.id
+  end
+
+  def test_bulk_copy_reports_a_tag_number_collision_as_a_failure_rather_than_renaming_it
+    sign_in_and_set_project(@accredited_user_both_projects, @project)
+    # @other_tag keeps its fixture-default "AA" prefix/serial, which @tag
+    # (in @discipline) already uses - same tag number in two disciplines
+    # is exactly the collision #copy_selected_tagables leaves for
+    # validation to catch, rather than silently renumbering it.
+    assert_no_difference("#{resource_class}.count") do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_redirected_to discipline_tagables_path(@discipline, tagable_type: tagable_type)
+    assert_match(/could not be copied/, flash[:alert])
+  end
+
+  def test_team_member_cannot_bulk_copy
+    sign_in_and_set_project(@team_member, @project)
+    assert_no_difference("#{resource_class}.count") do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_response :forbidden
+  end
+
+  def test_bulk_copy_is_forbidden_without_a_role_on_the_source_project
+    sign_in_and_set_project(@accredited_user, @project)
+    assert_no_difference("#{resource_class}.count") do
+      post :create_copies, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+        source_discipline_id: @other_discipline.id, tag_ids: [@other_tag.id] }
+    end
+    assert_forbidden
   end
 
   # Create Action Tests - Success Cases

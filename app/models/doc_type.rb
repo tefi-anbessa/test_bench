@@ -5,6 +5,8 @@ class DocType < ApplicationRecord
   include PaperTrailHistory
 
   # === Constants ===
+  # See app/services/import/doc_types.rb#permitted_attributes.
+  IMPORTABLE_ATTRIBUTES = %i[discipline_id code name description storage_type compliance_strategy_id].freeze
   enum :storage_type, Constants.doc_type.storage_type.to_h, prefix: true
   # Index can be reached scoped to either parent - discipline is this
   # record's own true, direct parent; project is a broader, index-only

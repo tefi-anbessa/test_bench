@@ -50,6 +50,11 @@
                   <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::LightCct"),
                     record: Electrical::LightCct.new) %>
                 <% end %>
+
+                <% if policy(@light_cct.tag).copy? %>
+                  <%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline.id, tagable_type: "Electrical::LightCct", copy_from_tag_id: @tag.id),
+                    record: @light_cct) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@light_cct.tag).restore? %>

@@ -49,6 +49,10 @@
                 <% if policy(@location).new? %>
                   <%= nav_button(action: :new, path: new_project_location_path(@project), record: @location) %>
                 <% end %>
+
+                <% if policy(@location).copy? %>
+                  <%= nav_button(action: :copy, path: new_project_location_path(@project, copy_from_id: @location.id), record: @location) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@location).restore? %>

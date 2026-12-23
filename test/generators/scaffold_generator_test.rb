@@ -241,6 +241,156 @@ enums:
       end
     end
 
+    test "generator rejects --import for unsupported nesting or a --nesting=project model with no discipline field" do
+      (@nesting_options - [:project, :discipline]).each do |nesting|
+        generator = ProjectAssistant::ScaffoldGenerator.new(
+          [@class_name, "name:string"],
+          { nesting: nesting.to_s, import: true },
+          destination_root: destination_root
+        )
+        assert_raises(Thor::Error) do
+          generator.invoke_all
+        end
+      end
+
+      generator = ProjectAssistant::ScaffoldGenerator.new(
+        [@class_name, "name:string"],
+        { nesting: "project", import: true },
+        destination_root: destination_root
+      )
+      assert_raises(Thor::Error) do
+        generator.invoke_all
+      end
+    end
+
+    test "--import wires controller, routes, views and import service for discipline and project nesting" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline", "--import"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_includes content, "include Importable"
+        assert_includes content, "include CopyableResource"
+        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import copy create_copies]"
+        assert_includes content, "before_action :require_project!, only: %i[new create edit update import create_import copy create_copies]"
+        assert_includes content, "def copy\n      copy_resource\n    end"
+        assert_includes content, "def create_copies\n      create_copies_resource\n    end"
+        assert_includes content, "def importer_key"
+        assert_includes content, "\"existing_module/new_models\""
+        assert_includes content, "def authorize_import!"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        assert_match(/resources :#{@plural_name} do\s*collection do\s*get :import\s*post :import, action: :create_import\s*get :copy\s*post :copy, action: :create_copies\s*end\s*end/, content)
+      end
+
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code blob parent_id owner_id].freeze"
+      end
+
+      assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
+        assert_includes content, "class NewModels < Base"
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
+        assert_includes content, "policy(@#{@singular_name}).copy?"
+        assert_includes content, "nav_button(action: :copy, path: new_discipline_#{@singular_table_name}_path(@discipline, copy_from_id: @#{@singular_name}.id), record: @#{@singular_name})"
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
+        assert_includes content, "import_button("
+        assert_includes content, "import_discipline_#{@table_name}_path(@discipline) if policy(@discipline.#{@table_name}.build).import?"
+        assert_includes content, "copy_discipline_#{@table_name}_path(@discipline) if policy(@discipline.#{@table_name}.build).copy?"
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "import.html.erb") do |content|
+        assert_includes content, "import/upload_form"
+      end
+
+      assert_file File.join(destination_root, "test", "fixtures", "files", "import", "#{@table_name}.csv")
+
+      assert_file File.join(destination_root, "test", "services", "import", "existing_module", "new_models_test.rb") do |content|
+        assert_includes content, "NewModelsTest < ActiveSupport::TestCase"
+      end
+
+      assert_file File.join(destination_root, "test", "controllers", @folder, "#{@plural_name}_import_test.rb") do |content|
+        assert_includes content, "include TestSetupHelpers"
+        refute_includes content, "include ControllerTestHelper"
+        assert_includes content, "setup_accredited_users"
+      end
+
+      assert_file File.join(destination_root, "test", "system", @folder, "#{@plural_name}_import_system_test.rb") do |content|
+        assert_includes content, "include SystemTestHelpers"
+      end
+
+      # --nesting=project wires the from-file method only, never bulk copy -
+      # CopyableResource's own candidate-list/picker logic only knows how
+      # to resolve a source discipline's own project.
+      original_class_name = @class_name
+      @class_name = original_class_name + "Project"
+      name_setup_for_test
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "discipline:references:required", "--nesting=project", "--import"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_includes content, "include Importable"
+        refute_includes content, "CopyableResource"
+        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import]"
+        refute_includes content, "def copy\n"
+        # authorize_import! must actually run a Pundit check for :project
+        # nesting too - @discipline is always nil there, so the old
+        # @discipline.present? guard silently no-op'd, letting any
+        # authenticated user reach import/create_import unauthorized.
+        assert_includes content, "authorize new_resource_probe, :import?"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        route_block = content[/resources :#{@plural_name} do.*?\n(?:[ \t]*end\n){2}/m]
+        assert route_block, "Expected a routes block for #{@plural_name}"
+        assert_match(/get :import\s*post :import, action: :create_import/, route_block)
+        refute_match(/action: :create_copies/, route_block)
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
+        assert_includes content, "import_button("
+        assert_includes content, "import_project_#{@table_name}_path(@project) if policy(@project.#{@table_name}.build).import?"
+      end
+
+      assert_file File.join(destination_root, "test", "controllers", @folder, "#{@plural_name}_import_test.rb") do |content|
+        assert_includes content, "setup_projects_and_users"
+        refute_includes content, "setup_controller_test"
+      end
+
+      assert_file File.join(destination_root, "test", "system", @folder, "#{@plural_name}_import_system_test.rb") do |content|
+        assert_includes content, "import_project_#{@table_name}_path(@project)"
+      end
+      @class_name = original_class_name
+      name_setup_for_test
+    end
+
+    test "--import is omitted entirely without the flag" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        refute_includes content, "CopyableResource"
+        refute_includes content, "Importable"
+        refute_includes content, "def copy"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        refute_includes content, "action: :create_copies"
+        refute_includes content, "action: :create_import"
+      end
+
+      refute File.exist?(File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb"))
+    end
+
     test "validates invalid field names" do
       invalid_args = ["123invalid:string", "invalid-name:string", "invalid name:string"]
       generator = ProjectAssistant::ScaffoldGenerator.new(
@@ -965,21 +1115,22 @@ enums:
       constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
       @class_name = @model_class_name
       name_setup_for_test
-      run_generator [@class_name, "name:string:required", "level:enum:shared=existing_shared", "--nesting=none"]
+      # :shared is a boolean, not an alias - reusing an existing shared enum
+      # means naming the field after it, not inventing a different name.
+      run_generator [@class_name, "name:string:required", "existing_shared:enum:shared", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :level, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
       end
       # Nothing added under enums.existing_shared itself - it already has
       # everything this field needs.
       content = File.read(constants_file)
       assert_equal 1, content.scan(/^\s+existing_shared:\n/).size
       assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, content)
-      refute_match(/level:\n\s+foo/, content)
 
       activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Level", activerecord.dig("attributes", @singular_name, "level")
-      refute activerecord.dig("attributes", @singular_name, "levels")
+      assert_equal "Existing shared", activerecord.dig("attributes", @singular_name, "existing_shared")
+      refute activerecord.dig("attributes", @singular_name, "existing_shareds")
     end
 
     test "defines a new shared enum from a new model - issue #21" do
@@ -987,17 +1138,17 @@ enums:
       constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
       @class_name = @model_class_name
       name_setup_for_test
-      run_generator [@class_name, "name:string:required", "flavor:enum_translated:shared=brand_new_shared:keys=alpha,beta", "--nesting=none"]
+      run_generator [@class_name, "name:string:required", "brand_new_shared:enum_translated:shared:keys=alpha,beta", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :flavor, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
       end
       # Defined under the top-level enums: key, not this model's own.
       assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
 
       activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Flavor", activerecord.dig("attributes", @singular_name, "flavor")
-      refute activerecord.dig("attributes", @singular_name, "flavors")
+      assert_equal "Brand new shared", activerecord.dig("attributes", @singular_name, "brand_new_shared")
+      refute activerecord.dig("attributes", @singular_name, "brand_new_shareds")
       assert_equal "Alpha", activerecord.dig("attributes", "enums", "brand_new_shared", "alpha")
     end
 

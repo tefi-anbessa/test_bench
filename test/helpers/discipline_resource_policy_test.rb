@@ -239,6 +239,69 @@ module DisciplineResourcePolicyTest
       refute policy(@accredited_user, nil).import?
     end
 
+    # Copy tests - see DisciplineResourcePolicy#copy?/#copy_from?. #copy?
+    # is the destination side and shares #import?'s own check, so it's
+    # exercised the same two ways (instance, class).
+    test 'copy allows admins and accredited users on current project, called with a discipline-scoped instance' do
+      assert policy(@admin, @project, @new_resource).copy?
+      assert policy(@app_owner, @project, @new_resource).copy?
+      assert policy(@project_admin, @project, @new_resource).copy?
+      assert policy(@accredited_user, @project, @new_resource).copy?
+    end
+
+    test 'copy denies users without required role, called with a discipline-scoped instance' do
+      refute policy(@team_member, @project, @new_resource).copy?
+      refute policy(@regular_user, @project, @new_resource).copy?
+      refute policy(nil, @project, @new_resource).copy?
+    end
+
+    test 'copy allows admins and accredited users on current project, called with the class (project-wide, no discipline known yet)' do
+      assert policy(@admin, @project).copy?
+      assert policy(@app_owner, @project).copy?
+      assert policy(@project_admin, @project).copy?
+      assert policy(@accredited_user, @project).copy?
+    end
+
+    test 'copy denies users without a required role anywhere on the project, called with the class' do
+      refute policy(@team_member, @project).copy?
+      refute policy(@regular_user, @project).copy?
+      refute policy(nil, @project).copy?
+    end
+
+    test 'copy denies with nil current project regardless of role, called with the class' do
+      refute policy(@admin, nil).copy?
+      refute policy(@accredited_user, nil).copy?
+    end
+
+    # #copy_from? is the source side - the one deliberate exception to
+    # every other method's record.project == current_project ring-fence.
+    test 'copy_from allows a user with a role on the record own project, even though current_project differs' do
+      assert policy(@accredited_user_other_project, @project, @other_resource).copy_from?
+      assert policy(@team_member_other_project, @project, @other_resource).copy_from?
+    end
+
+    test 'copy_from allows global admins regardless of which project the record belongs to' do
+      assert policy(@admin, @project, @other_resource).copy_from?
+      assert policy(@app_owner, @project, @other_resource).copy_from?
+      assert policy(@admin, @project, @resource).copy_from?
+    end
+
+    test 'copy_from does not require current_project to be set at all, unlike every other action' do
+      assert policy(@accredited_user_other_project, nil, @other_resource).copy_from?
+      assert policy(@admin, nil, @resource).copy_from?
+    end
+
+    test 'copy_from denies a user with no role at all on the record own project' do
+      refute policy(@regular_user, @project, @other_resource).copy_from?
+      refute policy(@regular_user, @project, @resource).copy_from?
+      refute policy(nil, @project, @other_resource).copy_from?
+    end
+
+    test 'copy_from denies when called with the class instead of a resolved record' do
+      refute policy(@admin, @project).copy_from?
+      refute policy(@accredited_user, @project).copy_from?
+    end
+
     # Create Tests
     test 'create allows admins and accredited users to create resource on the current project' do
       assert policy(@admin, @project, @new_resource).create?

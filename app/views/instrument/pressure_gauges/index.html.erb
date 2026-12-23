@@ -16,13 +16,18 @@
           <h5><%= t('.header', scope_text: scope_text) %></h5>
         </div>
 
-        <!-- New Button (Right) -->
+        <!-- New / Import Buttons (Right) -->
         <div class="col-2 align-content-end">
           <% if policy(@discipline.tags.build()).new? %>
-            <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, 
-                tagable_type: 'Instrument::PressureGauge'), 
-                record: Instrument::PressureGauge.new) %>
+            <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline,
+                tagable_type: 'Instrument::PressureGauge'),
+                record: Instrument::PressureGauge.new, label: t("actions.new")) %>
           <% end %>
+          <% tagable_policy = policy(@discipline.tags.build(tagable_type: 'Instrument::PressureGauge')) %>
+          <%= import_button(
+                import_path: (import_discipline_tagables_path(@discipline, tagable_type: 'Instrument::PressureGauge') if tagable_policy.import?),
+                copy_path: (copy_discipline_tagables_path(@discipline, tagable_type: 'Instrument::PressureGauge') if tagable_policy.copy?),
+                record: Instrument::PressureGauge.new) %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

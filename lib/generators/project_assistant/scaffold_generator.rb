@@ -1,13 +1,19 @@
 require "rails/generators/named_base"
 require_relative 'shared/scaffold_helper'
+require_relative 'shared/import_helper'
 
 module ProjectAssistant
   class ScaffoldGenerator < Rails::Generators::NamedBase
     include Rails::Generators::ResourceHelpers
     include ProjectAssistant::Shared::ScaffoldHelper
+    include ProjectAssistant::Shared::ImportHelper
     source_root File.expand_path("scaffold/templates", __dir__)
     class_option :definition, type: :string, desc: "Fields definition file name"
     class_option :nesting, type: :string, desc: "Parent class, options: #{VALID_NESTING_OPTIONS.join(', ')} (none is default)"
+    class_option :import, type: :boolean, default: false,
+      desc: "Add spreadsheet import (from file) and, for --nesting=discipline, bulk copy-from-another-project " \
+        "support too (see app/controllers/concerns/importable.rb and copyable_resource.rb) - the from-file " \
+        "method needs --nesting=project or --nesting=discipline; the from-project method needs --nesting=discipline"
 
     def validate_nesting
       # $stderr.puts "DEBUG (GENERATOR): options[:nesting]: #{options[:nesting].inspect} (#{options[:nesting].class})"
@@ -20,7 +26,7 @@ module ProjectAssistant
       else
         @nesting = :none
       end
-      
+
       if errors.any?
         # $stderr.puts "DEBUG (GENERATOR): nesting errors: #{errors.inspect}"
         say_status :error, "Nesting option validation failed:", :red
@@ -33,6 +39,35 @@ module ProjectAssistant
       # $stderr.puts "DEBUG (GENERATOR): errors: #{@errors.inspect}"
     end
 
+    # Early (nesting-only) half of --import validation - the discipline-field
+    # check below needs @association_fields, which doesn't exist until
+    # #resolve_fields has run, so it's split into #validate_import_fields.
+    def validate_import
+      @import = options[:import]
+      return unless @import
+
+      # The from-file method needs a project/discipline route context to
+      # mount on - matches ImportGenerator's own supported --nesting values
+      # exactly (no established import pattern for :tag/:document/:issue/
+      # :none/:tagable, even in that retrofit generator). The from-project
+      # (bulk copy) method is narrower still - CopyableResource's own
+      # candidate-list/picker logic only knows how to resolve a source
+      # discipline's own project.
+      unless @nesting.in?(%i[project discipline])
+        say_status :error, "--import is only supported for --nesting=project or --nesting=discipline (got #{@nesting}).", :red
+        raise Thor::Error, "Aborting generator"
+      end
+      @bulk_copy = @nesting == :discipline
+      @from_file_import = true
+    end
+
+    # Late (field-dependent) half of --import validation, run right after
+    # #resolve_fields sets @association_fields. A :project-nested model has
+    # no discipline association unless one is added explicitly as a
+    # :references/:belongs_to field - ImportGenerator's own
+    # #validate_discipline_association requires this too, for every
+    # nesting it retrofits, since the generated importer always resolves
+    # and authorizes against a discipline.
     def validate_name
       # $stderr.puts "DEBUG (Generator): args #{args}"
       @namespaced = class_path.any?
@@ -109,6 +144,18 @@ module ProjectAssistant
       # $stderr.puts "DEBUG: GENERATOR: fields: #{@fields} \nnesting: #{@nesting}\nenum_fields: #{@enum_fields}"
     end
 
+    def validate_import_fields
+      return unless @import
+      return unless @nesting == :project
+
+      unless @association_fields.any? { |f| f[:name] == "discipline" }
+        say_status :error, "--import on a --nesting=project model also needs a discipline:references field " \
+          "(e.g. discipline:references:required) - the generated importer always resolves and authorizes " \
+          "against a discipline, even for a project-wide import.", :red
+        raise Thor::Error, "Aborting generator"
+      end
+    end
+
     def create_model_file
       # Ransack 4.x requires these as strings - a symbol silently matches
       # nothing in its whitelist check, so the condition is dropped instead
@@ -118,6 +165,13 @@ module ProjectAssistant
       if @nesting.in?(%i[project discipline tag])
         @ransack_associations += [@nesting.to_s]
       end
+      # Unlike ImportGenerator's own retrofit (which only ever prints this
+      # as a manual-TODO suggestion - it has to intersect against a live
+      # controller's existing strong params after the fact), scaffold
+      # generation already knows every field's own label/requiredness up
+      # front, so there's nothing to review here - write it directly.
+      @importable_attributes = (["discipline_id"] + @attribute_fields.map { |f| f[:name] } +
+        @association_fields.map { |f| "#{f[:name]}_id" }).uniq if @from_file_import
       template "model.rb.erb", File.join('app', 'models', "#{file_path}.rb")
     end
     
@@ -168,7 +222,26 @@ module ProjectAssistant
     def create_system_test_file
       template "system_test.rb.erb", File.join('test', 'system', "#{controller_file_path}_system_test.rb")
     end
-    
+
+    def create_import_service_file
+      return unless @from_file_import
+      template "import_service.rb.erb", File.join('app', 'services', 'import', "#{import_key}.rb")
+    end
+
+    def create_import_view_file
+      return unless @from_file_import
+      template "import.html.erb", File.join('app', 'views', controller_file_path, 'import.html.erb')
+    end
+
+    def create_import_fixture_and_tests
+      return unless @from_file_import
+      create_file File.join('test', 'fixtures', 'files', 'import', "#{import_route_key}.csv"),
+        "#{required_headers.join(',')}\n#{required_values.join(',')}\n"
+      template "import_service_test.rb.erb", File.join('test', 'services', 'import', "#{import_key}_test.rb")
+      template "import_controller_test.rb.erb", File.join('test', 'controllers', "#{controller_file_path}_import_test.rb")
+      template "import_system_test.rb.erb", File.join('test', 'system', "#{controller_file_path}_import_system_test.rb")
+    end
+
     def edit_routes_file
       # Update config/routes.rb
       tab = "  "
@@ -183,7 +256,18 @@ module ProjectAssistant
         if content.match?(insertion_pattern)
           content.sub!(insertion_pattern) do
             # $1 is the captured indentation, $2 is the end comment line
-            "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"
+            collection_lines = []
+            collection_lines += ["get :import", "post :import, action: :create_import"] if @from_file_import
+            collection_lines += ["get :copy", "post :copy, action: :create_copies"] if @bulk_copy
+            if collection_lines.any?
+              "#{$1}#{tab}resources :#{plural_name} do\n" \
+                "#{$1}#{tab}#{tab}collection do\n" \
+                "#{collection_lines.map { |l| "#{$1}#{tab}#{tab}#{tab}#{l}\n" }.join}" \
+                "#{$1}#{tab}#{tab}end\n" \
+                "#{$1}#{tab}end\n#{$1}#{$2}"
+            else
+              "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"
+            end
           end
         else
           say_status :error, "#{routes_file.relative_path_from(Rails.root)}: Could not find routes section for #{@nesting.to_s}", :red

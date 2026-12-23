@@ -203,6 +203,88 @@ module ProjectResourcePolicyTest
       refute policy(nil, @project, @new_resource).new?
     end
 
+    # Copy tests - see ProjectResourcePolicy#copy?/#copy_from?. #copy? is
+    # the destination side and shares #new?'s own check.
+    test 'copy allows admins and accredited users on current project to create a copy' do
+      assert policy(@admin, @project, @new_resource).copy?
+      assert policy(@app_owner, @project, @new_resource).copy?
+      assert policy(@project_admin, @project, @new_resource).copy?
+      assert policy(@accredited_user, @project, @new_resource).copy?
+    end
+
+    test 'copy denies admins and accredited users with nil current project' do
+      refute policy(@admin, nil, @new_resource).copy?
+      refute policy(@app_owner, nil, @new_resource).copy?
+      refute policy(@project_admin, nil, @new_resource).copy?
+      refute policy(@accredited_user, nil, @new_resource).copy?
+    end
+
+    test 'copy denies users without required role on current project' do
+      refute policy(@team_member, @project, @new_resource).copy?
+    end
+
+    test 'copy denies users without project roles' do
+      refute policy(@team_member_other_project, @project, @new_resource).copy?
+      refute policy(@regular_user, @project, @new_resource).copy?
+      refute policy(nil, @project, @new_resource).copy?
+    end
+
+    # Import tests - see ProjectResourcePolicy#import?, which shares
+    # #new?/#copy?'s own check (no discipline involved to be ambiguous
+    # about, unlike DisciplineResourcePolicy#import?).
+    test 'import allows admins and accredited users on current project to reach the import form' do
+      assert policy(@admin, @project, @new_resource).import?
+      assert policy(@app_owner, @project, @new_resource).import?
+      assert policy(@project_admin, @project, @new_resource).import?
+      assert policy(@accredited_user, @project, @new_resource).import?
+    end
+
+    test 'import denies admins and accredited users with nil current project' do
+      refute policy(@admin, nil, @new_resource).import?
+      refute policy(@app_owner, nil, @new_resource).import?
+      refute policy(@project_admin, nil, @new_resource).import?
+      refute policy(@accredited_user, nil, @new_resource).import?
+    end
+
+    test 'import denies users without required role on current project' do
+      refute policy(@team_member, @project, @new_resource).import?
+    end
+
+    test 'import denies users without project roles' do
+      refute policy(@team_member_other_project, @project, @new_resource).import?
+      refute policy(@regular_user, @project, @new_resource).import?
+      refute policy(nil, @project, @new_resource).import?
+    end
+
+    # #copy_from? is the source side - the one deliberate exception to
+    # every other method's record.project == current_project ring-fence.
+    test 'copy_from allows a user with a role on the record own project, even though current_project differs' do
+      assert policy(@accredited_user_other_project, @project, @other_resource).copy_from?
+      assert policy(@team_member_other_project, @project, @other_resource).copy_from?
+    end
+
+    test 'copy_from allows global admins regardless of which project the record belongs to' do
+      assert policy(@admin, @project, @other_resource).copy_from?
+      assert policy(@app_owner, @project, @other_resource).copy_from?
+      assert policy(@admin, @project, @resource).copy_from?
+    end
+
+    test 'copy_from does not require current_project to be set at all, unlike every other action' do
+      assert policy(@accredited_user_other_project, nil, @other_resource).copy_from?
+      assert policy(@admin, nil, @resource).copy_from?
+    end
+
+    test 'copy_from denies a user with no role at all on the record own project' do
+      refute policy(@regular_user, @project, @other_resource).copy_from?
+      refute policy(@regular_user, @project, @resource).copy_from?
+      refute policy(nil, @project, @other_resource).copy_from?
+    end
+
+    test 'copy_from denies when called with the class instead of a resolved record' do
+      refute policy(@admin, @project).copy_from?
+      refute policy(@accredited_user, @project).copy_from?
+    end
+
     # Create Tests
     test 'create allows admins and accredited users to create resource on the current project' do
       assert policy(@admin, @project, @new_resource).create?

@@ -12,12 +12,14 @@
 require "rails/generators/named_base"
 require_relative "shared/scaffold_helper"
 require_relative "shared/import_helper"
+require_relative "shared/generator_injection_helper"
 
 module ProjectAssistant
   class ImportGenerator < Rails::Generators::NamedBase
     include Rails::Generators::ResourceHelpers
     include ProjectAssistant::Shared::ScaffoldHelper
     include ProjectAssistant::Shared::ImportHelper
+    include ProjectAssistant::Shared::GeneratorInjectionHelper
     source_root File.expand_path("import/templates", __dir__)
 
     # The fixture/system test's shared placeholder tag reference for
@@ -119,7 +121,7 @@ module ProjectAssistant
           errors << "Could not find the #{context} nested routes section in config/routes.rb"
           next
         end
-        _, matched = rewrite_routes_section(section, import_route_key)
+        _, matched = rewrite_routes_section(section, import_route_key, import_route_block)
         errors << "config/routes.rb: no recognized `resources :#{import_route_key}` shape found in the " \
           "#{context} nested routes section - add it by hand" unless matched
       end
@@ -172,7 +174,7 @@ module ProjectAssistant
 
         fresh_lines = []
         %w[require_project! set_discipline set_swatch].each do |method|
-          content, extended = extend_before_action(content, method)
+          content, extended = extend_before_action(content, method, %w[import create_import])
           fresh_lines << "before_action :#{method}, only: %i[import create_import]\n" unless extended
         end
         unless fresh_lines.empty?
@@ -213,7 +215,7 @@ module ProjectAssistant
       content = File.read(routes_path)
       route_contexts.each do |ctx|
         section = routes_section(content, ctx)
-        rewritten, matched = rewrite_routes_section(section, import_route_key)
+        rewritten, matched = rewrite_routes_section(section, import_route_key, import_route_block)
         next unless matched
         content = content.sub(section) { rewritten }
       end
@@ -344,6 +346,9 @@ module ProjectAssistant
     def discipline_fk = import_model_discipline_reflection_for(model_class)&.foreign_key&.to_sym || :discipline_id
     def import_key = import_key_for(model_class)
     def import_route_key = import_route_key_for(model_class)
+    # The collection-route sub-block rewrite_routes_section inserts - see
+    # ProjectAssistant::Shared::GeneratorInjectionHelper.
+    def import_route_block = ["collection do", "  get :import", "  post :import, action: :create_import", "end"]
     # Fully-qualified plural class name, e.g. "Electrical::Motors" or
     # "Documents" - confirmed directly that ActiveSupport's #pluralize
     # correctly pluralizes only the last segment of a namespaced string, so
@@ -419,91 +424,10 @@ module ProjectAssistant
       end
     end
 
-    def routes_section(content_or_context, context = nil)
-      # Called either as routes_section(full_content, context) or
-      # routes_section(context) (reads the file itself) - see call sites.
-      content, ctx = context ? [content_or_context, context] : [File.read(routes_path), content_or_context]
-      case ctx
-      when "project"
-        content[/^\s*resources :projects do\b.*?^\s*end # project nested routes\s*$/m]
-      when "discipline"
-        content[/^\s*resources :disciplines, shallow: true, only: \[\] do\b.*?^\s*end # discipline nested routes\s*$/m]
-      end
-    end
-
-    # Rewrites the first recognized `resources :<plural>` shape found within
-    # section_text into one with the import collection routes added.
-    # Returns [rewritten_text, true] on success, [section_text, false] if no
-    # recognized shape was found (see routes recognizer in the plan doc).
-    def rewrite_routes_section(section_text, plural)
-      plural_pattern = Regexp.escape(plural.to_s)
-      import_block = ["collection do", "  get :import", "  post :import, action: :create_import", "end"]
-
-      # Shape: resources :plural[, opts] do ... end (already has a block)
-      block_pattern = /^(?<indent>[ \t]*)resources :#{plural_pattern}\b(?<opts>[^\n]*?)\s+do[ \t]*\n/
-      if (m = section_text.match(block_pattern))
-        insertion = import_block.map { |line| "#{m[:indent]}  #{line}\n" }.join
-        rewritten = section_text.sub(block_pattern) { "#{m[:indent]}resources :#{plural}#{m[:opts]} do\n#{insertion}" }
-        return [rewritten, true]
-      end
-
-      # Shape: bare/combined resources line, no block.
-      line_pattern = /^(?<indent>[ \t]*)resources (?<before>(?::\w+,\s*)*):#{plural_pattern}(?<after>(?:,\s*:\w+)*)(?<only>,\s*only:\s*\[[^\]]*\])?[ \t]*\n/
-      m = section_text.match(line_pattern)
-      return [section_text, false] unless m
-
-      others = "#{m[:before]}#{m[:after]}".split(",").map(&:strip).reject(&:empty?)
-      lines = []
-      lines << "#{m[:indent]}resources #{others.join(', ')}#{m[:only]}\n" if others.any?
-      lines << "#{m[:indent]}resources :#{plural}#{m[:only]} do\n"
-      import_block.each { |line| lines << "#{m[:indent]}  #{line}\n" }
-      lines << "#{m[:indent]}end\n"
-      [section_text.sub(line_pattern) { lines.join }, true]
-    end
-
-    def pad_lines(text, prefix)
-      text.lines.map { |l| l.strip.empty? ? l : "#{prefix}#{l}" }.join
-    end
-
-    # Extends an existing `before_action :method, only: [...]` (or `%i[...]`)
-    # line's action list to also cover :import/:create_import, in place -
-    # never adds a second before_action for the same method name (see the
-    # comment in #inject_controller for why that silently doesn't work). If
-    # the method has no :only clause at all, it already runs for every
-    # action, import included - left untouched. Returns
-    # [new_content, true] if an existing registration was found (extended or
-    # already-covered), or [content, false] if the method isn't registered
-    # at all, so the caller knows to add a fresh line for it.
-    def extend_before_action(content, method)
-      # No \b after the escaped method name: for a bang method like
-      # require_project!, the character before \b (!) and the one after
-      # (usually a comma) are both non-word characters, so \b never matches
-      # there at all - confirmed directly. The escaped name is already
-      # unambiguous without it.
-      pattern = /^([ \t]*)before_action :#{Regexp.escape(method)}(?=[,\s])([^\n]*)\n/
-      m = content.match(pattern)
-      return [content, false] unless m
-
-      indent, rest = m[1], m[2]
-      new_rest =
-        if rest =~ /only:\s*%i\[([^\]]*)\]/
-          items = ($1.split(/\s+/).reject(&:empty?) + %w[import create_import]).uniq
-          rest.sub(/only:\s*%i\[[^\]]*\]/, "only: %i[#{items.join(' ')}]")
-        elsif rest =~ /only:\s*\[([^\]]*)\]/
-          items = ($1.split(",").map(&:strip).reject(&:empty?) + [":import", ":create_import"]).uniq
-          rest.sub(/only:\s*\[[^\]]*\]/, "only: [#{items.join(', ')}]")
-        end
-
-      return [content, true] if new_rest.nil? # no :only clause - already covers every action
-
-      [content.sub(pattern) { "#{indent}before_action :#{method}#{new_rest}\n" }, true]
-    end
-
-    def abort_with(errors)
-      return if errors.empty?
-      say_status :error, "Validation failed:", :red
-      errors.each { |e| say_status :error, "  - #{e}", :red }
-      raise Thor::Error, "Aborting generator"
-    end
+    # routes_section/rewrite_routes_section/pad_lines/extend_before_action/
+    # abort_with all now live in
+    # ProjectAssistant::Shared::GeneratorInjectionHelper, included above -
+    # shared with CopyGenerator, which needs the exact same regex-injection
+    # machinery.
   end
 end

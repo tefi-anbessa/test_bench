@@ -1,0 +1,58 @@
+sensor_type:
+  type: enum_translated
+  shared: true
+  keys: [bimetallic, gas_filled, liquid_filled, thermocouple, rtd, other]
+  required: true
+temperature_unit:
+  type: enum_translated
+  shared: true
+  keys: [celsius, fahrenheit, kelvin, other]
+  valid: celsius
+range_min:
+  type: float
+  precision: 6
+  step: 1
+  required: true
+  valid: 0
+range_max:
+  type: float
+  precision: 6
+  step: 1
+  required: true
+  valid: 100
+stem_length:
+  type: enum_translated
+  keys: [mm50, mm100, mm150, mm200, other]
+  valid: mm100
+stem_type:
+  type: enum_translated
+  keys: [straight, angled_45, angled_90, other]
+  valid: straight
+dial_size:
+  type: enum_translated
+  shared: true
+  valid: mm100
+connection_type:
+  type: enum_translated
+  shared: true
+  valid: npt
+connection_size:
+  type: enum_translated
+  shared: true
+  valid: in_1_2
+case_material:
+  type: enum_translated
+  shared: true
+  valid: stainless_steel
+wetted_material:
+  type: enum_translated
+  shared: true
+  valid: ss316
+ingress_protection:
+  type: ip
+  valid: 65
+accessories:
+  type: jsonb
+  valid: "Thermowell: Required"
+notes:
+  type: text

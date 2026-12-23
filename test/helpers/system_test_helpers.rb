@@ -245,6 +245,13 @@ module SystemTestHelpers
           raise ArgumentError, "assert_tagable_nav_button(:new, ...) expects a Tag or Discipline, got #{record.class}"
         end
         label = [I18n.t("actions.#{action}"), resource_class.model_name.human].join(' ')
+      when :copy_tagable
+        if record.is_a?(Tag)
+          path ||= new_discipline_tagable_path(record.discipline, tagable_type: tagable_type || resource_name, copy_from_tag_id: record.id)
+        else
+          raise ArgumentError, "assert_tagable_nav_button(:copy_tagable, ...) expects a Tag, got #{record.class}"
+        end
+        label = [I18n.t("actions.copy"), resource_class.model_name.human].join(' ')
       when :edit
         path ||= edit_tag_tagable_path(record.tag)
       else

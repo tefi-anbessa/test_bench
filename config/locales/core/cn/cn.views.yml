@@ -48,7 +48,7 @@ cn:
     conflict:
       title: 冲突
       header: 检测到冲突
-      subheader: 此操作无法完成
+      subheader: 此操作无法完成。请重试。如果问题仍然存在，请联系支持人员。
       reason: "原因："
       resource: 资源
       user: 用户
@@ -68,6 +68,7 @@ cn:
       already_assigned: 此项目已分配给另一个对象
       missing_param: 请求缺少必需的参数
       invalid_type: 无效类型
+      record_not_unique: 此记录与现有数据冲突
   projects:
     index:
       title: 项目
@@ -109,6 +110,9 @@ cn:
     index:
       title: 电缆类型
       header: 电缆类型
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title: 编辑电缆类型
       header: "编辑电缆类型 %{label}"
@@ -242,6 +246,9 @@ cn:
     index:
       title: 文档类型
       header: "%{scope_text} 的文档类型列表"
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title: 编辑文档类型
       header: "编辑文档类型：%{label}"
@@ -338,6 +345,9 @@ cn:
     form:
       clone_workflow_link: 这些都不合适？克隆此里程碑的标准工作流
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title: 位置
       header: "%{scope_text} 的位置清单"
@@ -350,3 +360,23 @@ cn:
     show:
       title: 位置
       header: "位置：%{label}"
+  tagables:
+    copy:
+      title:            "从其他项目复制"
+      header:           "将 %{model} 复制到 %{discipline}"
+    picker:
+      help:             "选择要从中复制的项目和专业。"
+      no_projects:      "没有其他您可以访问并从中复制的项目。"
+    candidates:
+      none:             "%{discipline} 没有可复制的 %{model}。"
+      submit:           "复制所选项"
+  copyable_resource:
+    copy:
+      title:            "从其他项目复制"
+      header:           "将 %{model} 复制到 %{discipline}"
+    picker:
+      help:             "选择要从中复制的项目和专业。"
+      no_projects:      "没有其他您可以访问并从中复制的项目。"
+    candidates:
+      none:             "%{discipline} 没有可复制的 %{model}。"
+      submit:           "复制所选项"

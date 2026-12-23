@@ -462,7 +462,7 @@ module ProjectAssistant
               "                <% collection = options_from_collection_for_select(@#{field_name.pluralize}, :id, :label, #{singular_name}.#{field_name}_id) %>\n" \
               "                <%= form_field(f, :#{field_name}_id, type: :select, collection: collection) %>\n"
           else
-            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys)
+            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared, :shared_label)
             opts_text = opts.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")
             type_kwarg =
               # @field[:type], not @classification_type - see
@@ -574,7 +574,7 @@ module ProjectAssistant
           anchor = /^[ \t]*<%=\s*f\.button nil, class: "btn btn-outline-primary.*\n/
           line = "          <%= f.search_field :#{field_name}_cont,\n" \
             "                class: \"search_field\",\n" \
-            "                placeholder: t(\"activerecord.attributes.#{i18n_model_scope}.#{field_name}\") %>\n"
+            "                placeholder: #{class_name}.human_attribute_name(:#{field_name}) %>\n"
           tp(
             key: :view_index_search, path: path,
             locate: ->(c) { c.match?(anchor) },

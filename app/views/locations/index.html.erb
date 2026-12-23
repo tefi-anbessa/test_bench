@@ -15,11 +15,15 @@
           <h5 class="mb-0"><%= t('.header', scope_text: [t('activerecord.models.project.one'), @project.label].join(': ')) %></h5>
         </div>
 
-        <!-- New Button (Right) -->
-        <div class="col-2 align-content-end">
+        <!-- New / Import Buttons (Right) -->
+        <div class="col-2 text-end d-flex gap-1 justify-content-end">
           <% if policy(@project.locations.build).new? %>
             <%= nav_button(action: :new, path: new_project_location_path(@project), record: @project.locations.build) %>
           <% end %>
+          <% location_policy = policy(@project.locations.build) %>
+          <%= import_button(
+                import_path: (import_project_locations_path(@project) if location_policy.import?),
+                record: Location.new) %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

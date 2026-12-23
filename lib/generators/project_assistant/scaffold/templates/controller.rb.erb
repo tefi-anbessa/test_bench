@@ -6,6 +6,16 @@ module <%= module_name %>
 <%- if controller_mixin.present? -%>
     include <%= controller_mixin %>
 <%- end -%>
+<%- if @from_file_import -%>
+    include Importable
+<%- end -%>
+<%- if @bulk_copy -%>
+    include CopyableResource
+<%- end -%>
+<%- if @from_file_import || @bulk_copy -%>
+    before_action :set_parent, only: %i[index new create<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
+    before_action :require_project!, only: %i[new create edit update<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
+<%- end -%>
 
     # GET /resource or /resource.json
     def index
@@ -41,6 +51,18 @@ module <%= module_name %>
     def destroy
       destroy_resource
     end
+<%- if @bulk_copy -%>
+
+    # GET /disciplines/1/resources/copy
+    def copy
+      copy_resource
+    end
+
+    # POST /disciplines/1/resources/copy
+    def create_copies
+      create_copies_resource
+    end
+<%- end -%>
 
     private
 
@@ -63,6 +85,18 @@ module <%= module_name %>
         params.require(:<%= singular_table_name %>)
         .permit(<%= @params %>)
       end
+<%- if @from_file_import -%>
+
+      # === Importable concern hooks (see app/controllers/concerns/importable.rb) ===
+
+      def importer_key
+        "<%= import_key %>"
+      end
+
+      def authorize_import!
+        authorize new_resource_probe, :import?
+      end
+<%- end -%>
   end
 <%- if @namespaced -%>
 end

@@ -38,6 +38,39 @@ class CableTypesControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  # Single-copy tests - see NestedResourcesController#copy_from_source_resource
+  # and CableTypesController#after_build_hook's own detail-copying override.
+  test "accredited user can prefill new form by copying a cable type in the same discipline" do
+    sign_in_and_set_project @accredited_user, @project
+    get :new, params: new_params.merge(copy_from_id: @resource.id)
+    assert_response :success
+    copied = assigns(:cable_type)
+    assert_equal @resource.conductor_material, copied.conductor_material
+    assert_equal @resource.detail.neutral_csa, copied.detail.neutral_csa
+  end
+
+  test "accredited user cannot copy from a cable type in another project" do
+    sign_in_and_set_project @accredited_user, @project
+    get :new, params: new_params.merge(copy_from_id: @other_resource.id)
+    assert_forbidden
+  end
+
+  # Electrical::CableTypeDetail's own neutral_csa/earth_csa have no
+  # equivalent on Instrument::CableTypeDetail - copying from a mismatched
+  # discipline module must leave the destination's own blank detail alone,
+  # not guess at a mapping (same "don't guess" principle
+  # Copyable.find_catalog_match uses).
+  test "copying from a cable type of a different discipline module leaves the new detail blank" do
+    sign_in_and_set_project @accredited_user, @project
+    instrument_discipline = @project.disciplines.find_by(code: "J")
+    instrument_source = create(:instrument_cable_type, discipline: instrument_discipline)
+    get :new, params: new_params.merge(copy_from_id: instrument_source.id)
+    assert_response :success
+    copied = assigns(:cable_type)
+    assert_instance_of Electrical::CableTypeDetail, copied.detail
+    assert_nil copied.detail.neutral_csa
+  end
+
   private
 
     # Set the expected params for a valid resource create

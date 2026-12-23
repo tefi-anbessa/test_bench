@@ -1,0 +1,29 @@
+<!-- Temperature gauge collapsible card -->
+<!-- Expecting 'object', 'context' and 'id' variables, passed from the shared/_association partial. -->
+<!-- The card uses the context name in the header and the id for the block (for testing). -->
+<% temperature_gauge = object %>
+<% context ||= temperature_gauge.model_name.human %>
+<%= render 'components/collapsible', id: "#{id}_#{temperature_gauge.id}_details",
+  title: [context, temperature_gauge.long_label].join(': '),
+  expanded: false,
+  header_class: 'py-1' do %>
+
+    <div class="container-fluid">
+      <%= nav_link(action: :show, record: temperature_gauge) %>
+      <%= show_attribute(temperature_gauge, :sensor_type, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :temperature_unit, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :range_min, type: :float, precision: 6) %>
+      <%= show_attribute(temperature_gauge, :range_max, type: :float, precision: 6) %>
+      <%= show_attribute(temperature_gauge, :stem_length, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :stem_type, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :dial_size, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :connection_type, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :connection_size, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :case_material, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :wetted_material, type: :enum_translated) %>
+      <%= show_attribute(temperature_gauge, :ingress_protection, type: :ip) %>
+      <%= show_attribute(temperature_gauge, :accessories, type: :jsonb) %>
+      <%= show_attribute(temperature_gauge, :notes, type: :text) %>
+
+    </div> <!-- end container-fluid -->
+<% end %>

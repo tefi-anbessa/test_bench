@@ -193,6 +193,18 @@ enums:
     "XLPE": 1  # Cross-linked Polyethylene
     "EPR": 2   # Ethylene Propylene Rubber
     "PUR": 3   # Polyurethane
+  sensor_type:
+    bimetallic: 0
+    gas_filled: 1
+    liquid_filled: 2
+    thermocouple: 3
+    rtd: 4
+    other: 5
+  temperature_unit:
+    celsius: 0
+    fahrenheit: 1
+    kelvin: 2
+    other: 3
 location:
   exposure:
     other: 0

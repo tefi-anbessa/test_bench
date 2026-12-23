@@ -10,7 +10,7 @@ class TagablesController < ApplicationController
     # set_type aren't before_actions elsewhere in this controller (index/new/
     # create call them directly instead), so these are dedicated
     # registrations, not extensions of an existing one.
-    before_action :set_discipline, :set_type, :set_swatch, only: [:import, :create_import]
+    before_action :set_discipline, :set_type, :set_swatch, only: [:import, :create_import, :copy, :create_copies]
 
     # Main abstracted methods
     # GET /index - abstracted index action with proper authorization
@@ -65,11 +65,12 @@ class TagablesController < ApplicationController
     # GET    (/:locale)/disciplines/:discipline_id/tagable/new
     def new
       # set_variables_from_params looks for a tag_id in the params.
-      # If a valid tag id is found with a valid tagable_type, the action builds a new tagable on the existing tag for the form, using the tag's tagable_type. 
+      # If a valid tag id is found with a valid tagable_type, the action builds a new tagable on the existing tag for the form, using the tag's tagable_type.
       # If no tag_id in params, discipline_id and tagable_type are required, and set_form_parent builds a new tag on the discipline.
       set_variables_from_params
       authorize @tag
       @tagable = @tag.build_tagable
+      copy_from_source_tagable if params[:copy_from_tag_id].present?
       # From resource class, extend the controller with model specific requirements
       extend_tagable
       setup_form
@@ -117,7 +118,7 @@ class TagablesController < ApplicationController
         return
       end
       @tag.tagable = @tagable
-      if @tag.save
+      if save_past_dud_keys(@tag) { @tag.tagable = @tagable }
         message = @parent.is_a?(Tag) ?
           t('flash.tagables.assigned_to', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label) :
           t('flash.tagables.created_and_assigned', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label)
@@ -170,6 +171,33 @@ class TagablesController < ApplicationController
         failed_to_save
         return
       end
+    end
+
+    # GET /copy - bulk copy from another project. With no source_discipline_id
+    # param, renders a project/discipline picker; with one, renders the
+    # candidate list (every tag of @type in that discipline) with checkboxes.
+    def copy
+      authorize @discipline.tags.build(tagable_type: @type), :copy?
+      if params[:source_discipline_id].present?
+        setup_copy_candidates
+      else
+        setup_copy_picker
+      end
+      render template: "tagables/copy"
+    end
+
+    # POST /copy - create a fresh tag + tagable in @discipline for each
+    # selected source tag, copying the source tagable's attributes.
+    def create_copies
+      authorize @discipline.tags.build(tagable_type: @type), :copy?
+      source_discipline = Discipline.find_by(id: params[:source_discipline_id])
+      raise ApplicationController::ConflictError, :out_of_scope if source_discipline.nil?
+      successes, failures = copy_selected_tagables(source_discipline)
+      flash[:success] = [t('flash.tagables.copies_created', count: successes,
+        resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}", count: successes))] if successes > 0
+      flash[:alert] = t('flash.tagables.copies_failed', count: failures,
+        resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}", count: failures)) if failures > 0
+      redirect_to discipline_tagables_path(@discipline, tagable_type: @type)
     end
 
     # DELETE /:id - abstracted destroy action
@@ -246,6 +274,118 @@ class TagablesController < ApplicationController
       raise ApplicationController::ConflictError, :invalid_type unless @tag.tagable_type.in?(Tag.safe_tagable_types)
     end
 
+    # #new's optional copy_from_tag_id param - pulls an existing
+    # tagable's attributes into @tagable as a starting point.
+    # policy_scope(Tag) alone won't find a cross-project source - falls
+    # back to a plain Tag.find_by since #copy_from? itself re-validates
+    # access, the same way #import?'s own class-branch already reasons
+    # about access outside the normal scope.
+    def copy_from_source_tagable
+      source_tag = policy_scope(Tag).find_by(id: params[:copy_from_tag_id]) ||
+        Tag.find_by(id: params[:copy_from_tag_id])
+      raise ApplicationController::ConflictError, :out_of_scope if source_tag.nil?
+      raise ApplicationController::ConflictError, :tagable_type_mismatch unless source_tag.tagable_type == @type
+      raise ApplicationController::ConflictError, :out_of_scope if source_tag.tagable.nil?
+      authorize source_tag, :copy_from?
+      @tagable.assign_attributes(Copyable.attributes_for_copy(source_tag.tagable))
+      # Re-resolves any catalog-reference FK (e.g. Cable#cable_type_id)
+      # against @discipline's own catalog rather than leaving the source
+      # discipline's id in place - see Copyable.resolve_catalog_references.
+      @tagable.assign_attributes(Copyable.resolve_catalog_references(source_tag.tagable, @discipline))
+    end
+
+    # #copy's project/discipline picker step - every project other than the
+    # destination's own, since copying from a discipline within the SAME
+    # project has no reason to use the bulk flow (the single-copy button on
+    # each record's own show page already covers that).
+    def setup_copy_picker
+      @source_projects = policy_scope(Project).where.not(id: @discipline.project_id)
+    end
+
+    # #copy's candidate-list step. policy_scope(Tag) can't reach a foreign
+    # project's tags (it's always current_project-scoped - see
+    # DisciplineResourcePolicy::Scope), so this queries directly once
+    # #copy_from? has authorized browsing the chosen source discipline at
+    # all - same coarse, once-per-discipline check #index already uses for
+    # its own row permissions (see ApplicationController#permissions_by_group),
+    # since #copy_from? depends only on the source discipline's project, not
+    # on any individual tag.
+    def setup_copy_candidates
+      @source_discipline = Discipline.find_by(id: params[:source_discipline_id])
+      raise ApplicationController::ConflictError, :out_of_scope if @source_discipline.nil?
+      authorize @source_discipline.tags.build(tagable_type: @type), :copy_from?
+      @candidates = Tag.where(discipline: @source_discipline, tagable_type: @type).where.not(tagable_id: nil)
+    end
+
+    # #create_copies's per-row commit. Builds a fresh tag on @discipline for
+    # each selected source tag. Unlike single-copy (where the user still
+    # fills in the new tag's own fields by hand on the form), bulk copy has
+    # no per-row form step, so there's no other source for a tag number -
+    # prefix/serial/suffix carry over as-is, same tag number as the
+    # source, in a new discipline/project. A collision with an existing tag
+    # there is exactly the kind of validation error the single-copy
+    # unique-field decision already accepted living with, not a new
+    # mechanism. location_id/parent_id are left unset instead of copied -
+    # both are structural within a project, so a source project's row ids
+    # would be meaningless (or wrong) in the destination.
+    # Re-authorizes each source tag individually (not just the discipline
+    # once, the way #copy above does for rendering the list) as a defence
+    # against a tampered id list.
+    def copy_selected_tagables(source_discipline)
+      successes = 0
+      failures = 0
+      Array(params[:tag_ids]).each do |source_tag_id|
+        source_tag = Tag.find_by(id: source_tag_id, discipline: source_discipline, tagable_type: @type)
+        next if source_tag.nil? || source_tag.tagable.nil?
+        authorize source_tag, :copy_from?
+        new_tag = @discipline.tags.build(
+          tagable_type: @type,
+          prefix: source_tag.prefix,
+          serial: source_tag.serial,
+          suffix: source_tag.suffix,
+          stage: source_tag.stage,
+          service: source_tag.service,
+          notes: source_tag.notes
+        )
+        new_tagable = @resource_class.new(tagable_attrs_for_copy(source_tag.tagable))
+        if new_tag.valid? && new_tagable.valid?
+          new_tag.tagable = new_tagable
+          begin
+            save_past_dud_keys(new_tag) { new_tag.tagable = new_tagable } ? successes += 1 : failures += 1
+          rescue ActiveRecord::RecordNotUnique => e
+            # One row's DB-level collision shouldn't abort the whole
+            # batch - count it as a failure and keep going, the same as
+            # an ordinary validation failure a few lines up.
+            Rails.logger.error(
+              "Bulk copy giving up on #{@resource_class.name} after repeated " \
+              "DB-level collisions - #{describe_record_not_unique(e)}"
+            )
+            failures += 1
+          end
+        else
+          failures += 1
+        end
+      end
+      [successes, failures]
+    end
+
+    # Some tagable types (e.g. Cable) resolve their own #discipline
+    # indirectly, through an association that isn't set until the record
+    # is actually attached to a tag (see Cable#creation_discipline) - a
+    # bare, not-yet-attached instance can't validate a discipline-scoped
+    # foreign key (e.g. Cable#cable_type_id) against the right discipline
+    # without it. CableExtension#tagable_params already supplies this for
+    # the ordinary create path; bulk copy builds the tagable directly, so
+    # it needs to do the same. Copyable.resolve_catalog_references
+    # separately re-resolves the FK itself against @discipline's own
+    # catalog, rather than leaving the source discipline's id in place.
+    def tagable_attrs_for_copy(source_tagable)
+      attrs = Copyable.attributes_for_copy(source_tagable)
+      attrs.merge!(Copyable.resolve_catalog_references(source_tagable, @discipline))
+      attrs[:creation_discipline] = @discipline if @resource_class.method_defined?(:creation_discipline=)
+      attrs
+    end
+
     def set_discipline
       raise ApplicationController::ConflictError, :missing_param unless params[:discipline_id].present?
       @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])
@@ -280,7 +420,6 @@ class TagablesController < ApplicationController
     def setup_form
       instance_variable_set(resource_var_name, @tagable)
       set_swatch
-      @parents = @tag.prospective_parents(policy_scope(Tag)).order(:discipline_id, :full_tag)
       @schema = @discipline.schema_for_form.with_indifferent_access
       # prefix parts is a hash from parsing the tag prefix against the schema type for the tag's discipline.
       # Used in the prefix build sub form. Nil means prefix is not conforming (may be new tag...)
@@ -338,7 +477,8 @@ class TagablesController < ApplicationController
               :serial,
               :suffix,
               :service,
-              :location,
+              :location_id,
+              :parent_id,
               :notes
             )
     end

@@ -39,6 +39,10 @@ Let the AI tool consult whatever persistent memory it maintains rather than re-d
 
 1. Claude Code reads [CLAUDE.md](../CLAUDE.md) automatically at the start of every session, which in turn points it at this document, `docs/DOCUMENTATION_PREFERENCES.md`, `docs/TESTING.md`, and `docs/ROLES_AND_PERMISSIONS.md`.
 
+#### OpenAI Codex
+
+1. Not used directly in windsurf to date. It has been used outside the app for internet reviews and general research.
+
 ### Documentation Maintenance
 
 - These guidelines and requirements evolve over time.
@@ -53,13 +57,13 @@ The application has a core structure encompassing Users and the associated acces
 
 #### Projects
 
-Projects are the top level resource of this application. They contain all the information resources needed to execute the project. Projects are "ring-fenced" for security, so users are always working on their current project. Refer to [ROLES_AND_PERMISSIONS](ROLES_AND_PERMISSIONS.md) for details on how the RBAC system implements this security model.
+Projects are the top level resource of this application. They "own" all the information resources needed to execute the project. Projects are "ring-fenced" for security, so users are almost always working on their current project. Refer to [ROLES_AND_PERMISSIONS](ROLES_AND_PERMISSIONS.md) for details on how the RBAC system implements this security model.
 
 #### Disciplines and Modules
 
 Disciplines are used to group engineering objects, and associate them to functional requirements. Each project has disciplines which can be selected from a core set including instrument, electrical, mechanical, etc. Core disciplines have associated modules, which provide the persisted data and code for discipline specific elements. Projects may add bespoke disciplines for grouping, but these will have no linked module for functionality.
 
-Modules keep the app's file structure manageable.
+Modules keep the app's file structure manageable. As well as engineering disciplines, they are used for namespacing and organization of shared functionality.
 
 #### Tags
 
@@ -75,7 +79,7 @@ Documents are used to manage and control the issue of information on a project. 
 
 Each discipline has its own set of document types. A document must have a document type, which determines the discipline to which it belongs.
 
-Documents can be generated from the application database, or stored in a content delivery network from files uploaded by users.
+Documents can either be generated from the application database, or stored in a content delivery network from files uploaded by users.
 
 Documents are provided with revision control for compliance with quality control standards. The issues model interfaces between the document model, the document type, and the workflow system. A document can have many issues. The document type assigns it to a compliance strategy, which is based on criticality. Each compliance strategy has a series of "milestones" or stages through which the document is expected to pass, until it is released for its ultimate purpose. Each milestone is assigned a workflow for checking and approval appropriate at that stage. Documents can be reissued, which starts the strategy over again. Refer to the workflow documentation for more details.
 
@@ -101,7 +105,7 @@ Workflows are used two ways in the application: a Document's Issues each progres
 
 #### Import
 
-Bulk import of spreadsheet data (CSV, Excel `.xlsx`/`.xlsm`, OpenDocument `.ods`) is provided by a generic framework, not a one-off feature per model. It is optional - only add it to a model where bulk loading is a real user need.
+Two paths are available for import of data to a project: from a spreadsheet or from another project (provided the user has access to both projects). Import of spreadsheet data (CSV, Excel `.xlsx`/`.xlsm`, OpenDocument `.ods`) is provided by a generic framework. Spreadsheet import is provided for all tagables, but is optional for other models- only add it to a model where bulk loading is a real user need. The module caters for CSV, Excel `.xlsx`/`.xlsm`, and OpenDocument `.ods`.
 
 - `Import::Base` is the abstract superclass every importable model's plugin extends. It provides the shared wizard mechanics: spreadsheet reading (via `Import::SpreadsheetReader`, any supported format), column-mapping suggestion, dry-run row building/validation, and deferred/self-referential reference resolution (e.g. a Tag's own parent reference).
 - `Import::Committer` performs the actual commit once a batch has been reviewed, inside a transaction. A generic `InvalidRowsError` rescue means an unexpected per-row save failure surfaces as a friendly re-render rather than a raw 500 - see Error Handling below.
@@ -146,7 +150,7 @@ Ruby on Rails implements the Model View Controller (MVC) pattern for data driven
 - In this application, models correspond to database tables. For example, there is a tags table holding the data for the class Tag.
 - Every tagable type has its own model.
 - Model classes include all logic pertaining to the object.
-- Model classes include custom validations where required. Custom validations must include i18n translation of custom error messages.
+- Model classes include custom validations where required. Custom validations must include i18n translation of any custom error messages.
 - All resource models have a label method, which is used to present a human readable, non language specific identifier, preferably unique, for the model. This can be simply a reference to another attribute, or a combination of attributes. It will be used in views as a card header, link id, etc.
 - All resources have a long label method, which includes a parent identifier as well as the instance identifier. This will be used for view headers.
 
@@ -154,16 +158,20 @@ Ruby on Rails implements the Model View Controller (MVC) pattern for data driven
 
 CRUD operations refer to the four basic functions of persistent storage in computer programming: Create, Read, Update, and Delete. These operations are essential for managing data in databases and applications, allowing users to add, retrieve, modify, and remove data as needed. Rails controllers implement these operations as actions within the controller class. There are seven standard actions that are typically all implemented in a controller: #index, #show, #new, #create, #edit, #update, and #destroy. Create functionality is achieved using #new to present a form view to the user, and #create to process the form submission. Read functionality is achieved using #index to list all instances, and #show to display a single instance. Update functionality is achieved using #edit to present a form view to the user, and #update to process the form submission. Delete functionality is achieved using #destroy to remove an instance.
 
-This application supports additional controller actions beyond the standard CRUD operations.
-
-1. An import facility provides for bulk import of data from a spreadsheet. Its controller actions are abstracted, implemented in the Importable concern, and individual controllers don't need any actions.
-1. Copy facility allows copying an existing record to seed a new record with the same data.
-
 - Controller classes include logic for performing CRUD operations on the object.
   - Controllers are responsible for controlling access, by implementing the RBAC system.
   - Controllers are responsible for setting variables for the views, including select options that are derived from data.
   - Controllers are responsible for carrying out content modification actions.
   - Controllers are responsible for providing the user with feedback via an appropriate flash message after every operation that modifies content.
+
+This application supports additional controller actions beyond the standard CRUD operations.
+
+1. An import facility provides for import of data from a spreadsheet, or from another project.
+
+   - The spreadsheet import controller actions are abstracted, implemented in the Importable concern, and individual controllers don't need any actions.
+   - The import from other project (bulk copy) is implemented in the CopyableResource concern; unlike Importable, individual controllers still define their own `copy`/`create_copies` actions, which just delegate to it.
+
+1. Copy facility allows copying an existing record to seed a new record with the same data.
 
 #### Views
 
@@ -196,15 +204,15 @@ In addition, a card partial should be provided for collapsible view on pages whe
 - Navigation buttons for index and show views shall include "return" index or show links to the higher level views, located to the left of the header.
 - Navigation buttons for show views shall also include previous and next buttons, located left and right of the header.
 - Index views shall also include new "action" button to the right of the header, conditional on user permissions.
-- Where a model supports bulk import (see the Import section below), an Import "action" button should be included alongside the new button, also conditional on user permissions. This is optional - only importable models need it.
-- Show views shall also include edit, delete, and new "action" buttons to the right of the header, conditional on user permissions.
+- Where a model supports import (see the Import section below), an import "action" button shall be included alongside the new button, also conditional on user permissions. If the user has permission for both import types (spreadsheet and project copy), the import button shall be a dropdown menu with the two options.
+- Show views shall include edit, delete, new and copy "action" buttons to the right of the header, conditional on user permissions.
 - Title and header shall be translated using a `views.yml` file in the locales structure, see [INTERNATIONALIZATION](../config/locales/INTERNATIONALIZATION.md).
 - Views should not include complex logical processing.
 - Views should use the helpers in [view_helper.rb](../app/helpers/view_helper.rb) and [navigation_helper.rb](../app/helpers/navigation_helper.rb). These helpers standardise the presentation of attributes and links in show and form views. Read the code to know what arguments are expected.
   - Show views can display most attribute types using `show_attribute`.
   - Forms can present most field types using `form_field`.
-  - The helpers ensure that attributes labels are translated consistently.
-  - The :enum_translated type ensures translation of enum options when translations are available.
+  - The helpers ensure that attribute labels are translated consistently.
+  - The :enum_translated type ensures translation of enum options when translations are appropriate.
 - Show views should use the shared partials [_association](../app/views/shared/_association.html.erb) and [_children](../app/views/shared/_children.html.erb) to include collapsible cards with associated data when applicable.
 - Conditionals should be controlled by pundit policy calls where applicable.
 - Conditionals may also use presence or otherwise of variables set in the controller.
@@ -221,8 +229,7 @@ In addition, a card partial should be provided for collapsible view on pages whe
 - Use bootstrap card format wherever applicable, for consistent appearance.
 - Make use of the reusable collapsible card (with js controller) for ancilliary information relevant to the form but not for modification. e.g. Cable form includes a collapsible card showing details of the cable type.
 - Selector fields should use bootstrap dropdowns for most cases, where the selection list is short and static. The form_field helper provides three options for selector fields: :select, :enum, and :enum_translated.
-- Enhanced dropdowns (type-ahead search, remote/server-driven search, long option lists) should be used when the selection options are data driven and could be numerous. Use [Tom Select](https://tom-select.js.org/) via the generic Stimulus controller [tom_select_controller.js](../app/javascript/controllers/tom_select_controller.js). Read the controller's own header comment for the full `data-tom-select-*` attribute API.
-  - Only used on the tag form's parent field so far (issue #50) - a pilot before rolling the pattern out to other dropdowns, not yet a blanket replacement for plain `<select>`s.
+- Enhanced dropdowns (type-ahead search, remote/server-driven search, long option lists) should be used when the selection options are data driven and could be numerous. Use the form_field helper with :tom_select type. This invokes [Tom Select](https://tom-select.js.org/) and the generic Stimulus controller [tom_select_controller.js](../app/javascript/controllers/tom_select_controller.js). Read the controller's own header comment for the full `data-tom-select-*` attribute API.
   - Tom Select's own CSS is built for form controls (border, background, fixed sizing) - avoid using it outside a form context (e.g. a navbar) without expecting to override that styling.
 
 ##### Icons
@@ -232,31 +239,37 @@ In addition, a card partial should be provided for collapsible view on pages whe
 - Icons have been copied to app/assets/icons.
 - If a new icon is required, search in <https://icons.getbootstrap.com>, find the name and use it. (The website doesn't include sorting facilities so it is not easy to find by function unless the name corresponds to the function. AI can help.)
 - The helper method bs_icon(name) in app/helpers/bootstrap_icon_helper.rb is used to further simplify icon usage.
-- Bootstrap icon usage is now mostly encapsulated in the helper methods in [view_helper](../app/helpers/view_helper.rb) and [navigation_helper](../app/helpers/navigation_helper.rb). The following is retained for use outside these helpers:
+- Bootstrap icon usage is now mostly encapsulated in the helper methods in [view_helper](../app/helpers/view_helper.rb) and [navigation_helper](../app/helpers/navigation_helper.rb). The following guidance is retained for use outside these helpers:
   - Typical usage is:
   `<%= f.submit((yield(:button_text)), class: 'btn btn-primary') do %>
             <%== bs_icon('save') %>
           <% end %>`
   - Important: The double equals is used to prevent html escaping of the icon.
-  - Be consistent in icon usage. Preferred icons and colours are:
+  - Be consistent in icon usage. Icons and colours used by the helpers are:
     - "list-columns-reverse" class "-info" for index views
     - "box-arrow-in-left" class "-secondary" for link to previous object same class
     - "box-arrow-in-right" class "-secondary" for link to next object same class
-    - "box-arrow-down-right" class "-info" for link to child object
-    - "box-arrow-up-left" class "-info" for link to parent object
-    - "folder" class "-info" for link to project object
-    - "layers" class "-info" for link to discipline object
+    - "box-arrow-in-down-right" class "-info" for link to child object
+    - "box-arrow-in-up-left" class "-info" for link to parent object
+    - "layers" class "-info" for link to project object
+    - "collection" class "-info" for link to discipline object
     - "tag" class "-info" for link to tag object or index
     - "file" class "-info" for link to document object or index
     - "eye" class "-info" for link to view other objects
     - "link" class "-primary" for link to open a form for a new child object
-    - "plus" class "-primary" for new buttons to open a form
+    - "plus-square-fill" class "-primary" for new buttons to open a form
     - "file-earmark-arrow-up" class "-primary" for import buttons
-    - "pencil" class "-warning" for edit buttons to open a form
+    - "pencil-square" class "-warning" for edit buttons to open a form
     - "trash" class "-danger" for delete buttons to delete the object
     - "search" class "-primary" for search buttons on views
     - "x-square" class "-warning" for Discard Changes buttons on forms
     - "save" class "-primary" for save (create or update) buttons on forms
+    - "files" class "-primary" for copy buttons, single or bulk (see CopyableResource)
+    - "diagram-3-fill" class "-info" for children views
+    - "arrow-counterclockwise" class "-success" for restore buttons
+    - "arrow-right-circle-fill" class "-success" for advance/approve buttons on workflow transitions
+    - "x-circle-fill" class "-warning" for reject buttons on workflow transitions
+    - "x-circle" class "-secondary" for clear (search filter) buttons
 - Flag icons are used to assist with locale/language selection.
   - The gem rails-icons is used with the library 'flags' to provide the icons.
 

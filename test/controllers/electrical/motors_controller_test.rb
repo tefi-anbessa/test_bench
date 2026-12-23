@@ -26,7 +26,7 @@ module Electrical
         motor_type: :induction,
         frame_size: '132',
         poles: 2,
-        ingress_protection: 'IP54',
+        ingress_protection: '54',
         speed_rated: 1750.0,
         notes: 'Test motor'
       }

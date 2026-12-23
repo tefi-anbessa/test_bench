@@ -36,6 +36,10 @@ th:
     down: แสดง
     children: รายการย่อย
     import: นำเข้า
+    import_from_file: จากไฟล์
+    import_from_project: จากโครงการ
+    copy: คัดลอก
+    copy_tagable: คัดลอก
     grant: ให้สิทธิ์
     revoke: เพิกถอนสิทธิ์
     advance: ดำเนินการต่อ
@@ -161,6 +165,19 @@ th:
     tagables:
       assigned_to: "แท็ก %{tag} ถูกกำหนดให้กับ %{resource_name} %{id} แล้ว"
       created_and_assigned: "%{resource_name} %{id} ถูกสร้างและกำหนดให้กับแท็ก %{tag} แล้ว"
+      copies_created:
+        one: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+        other: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+      copies_failed:
+        one: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
+        other: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
+    copyable_resource:
+      copies_created:
+        one: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+        other: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
+      copies_failed:
+        one: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
+        other: "ไม่สามารถคัดลอก %{resource_name} จำนวน %{count} รายการได้"
   projects:
     selected: "เลือกโครงการ '%{code}' แล้ว"
     invalid_selection: กรุณาเลือกโครงการที่ถูกต้องเพื่อดำเนินการต่อ

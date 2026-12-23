@@ -1,4 +1,11 @@
 class ApplicationController < ActionController::Base
+  # How many times #save_past_dud_keys retries a save past a DB-level
+  # unique-constraint collision (see its own comment) before giving up.
+  # Tunable via ENV, same as RAILS_LOG_LEVEL in config/environments/
+  # production.rb, since a bad migration can leave an unknown number of
+  # colliding ids behind and the right number isn't knowable in advance.
+  RECORD_NOT_UNIQUE_RETRY_LIMIT = ENV.fetch("RECORD_NOT_UNIQUE_RETRY_LIMIT", 20).to_i
+
   include Pundit::Authorization
   include Pagy::Backend
   include CurrentProjectConcern
@@ -19,7 +26,15 @@ class ApplicationController < ActionController::Base
   # Custom error handling for trapped bad requests
   class ConflictError < StandardError; end
   rescue_from ConflictError, with: :handle_conflict
-  
+
+  # A DB-level unique constraint caught something no model-level
+  # validation was positioned to catch first - stale/orphaned data from
+  # outside normal app flow (a migration, a console script), or a race
+  # between two near-simultaneous requests. Either way the user gets the
+  # same safe, generic conflict page as ConflictError - never the raw
+  # exception message, which can name another record's/project's data.
+  rescue_from ActiveRecord::RecordNotUnique, with: :handle_record_not_unique
+
   rescue_from Pundit::NotAuthorizedError do |exception|
     @exception = exception
     Rails.logger.warn(
@@ -217,9 +232,76 @@ class ApplicationController < ActionController::Base
           render 'errors/conflict', status: :conflict
         end
         format.json do
-          render json: { error: error_message || I18n.t('errors.conflict.header') }, 
+          render json: { error: error_message || I18n.t('errors.conflict.header') },
                 status: :conflict
         end
       end
+    end
+
+    def handle_record_not_unique(exception)
+      # Logged (not shown) - the real message names the table/constraint/
+      # key involved, which may belong to a different record or project
+      # than the one the current user is working in.
+      Rails.logger.error(
+        "ActiveRecord::RecordNotUnique raised - " \
+        "#{describe_record_not_unique(exception)}, " \
+        "Controller: #{controller_name}, " \
+        "Action: #{action_name}, " \
+        "User: #{current_user&.id}"
+      )
+
+      error_message = I18n.t('errors.conflict.record_not_unique')
+      respond_to do |format|
+        format.html do
+          flash[:alert] = error_message
+          render 'errors/conflict', status: :conflict
+        end
+        format.json do
+          render json: { error: error_message }, status: :conflict
+        end
+      end
+    end
+
+    # Retries record.save past a DB-level unique-constraint collision
+    # against a stale/orphaned row (see handle_record_not_unique's own
+    # comment) up to `limit` times before giving up and re-raising for
+    # the caller (or the blanket rescue_from above) to handle. Each
+    # colliding attempt still permanently consumes one value from the
+    # underlying DB sequence (Postgres doesn't roll that part back), so
+    # as long as the dud id range is finite - always true, it's bounded
+    # by history - this is guaranteed to clear it eventually; `limit`
+    # only caps how long a single request keeps retrying if something
+    # else is actually wrong.
+    #
+    # A block, if given, runs before every retry - needed for a record
+    # like Tag, where the rolled-back transaction resets the *autosaved*
+    # association's own state (e.g. a delegated tagable's id) but not
+    # the saved record's own cached foreign key pointing at it; the
+    # caller re-assigns the association (e.g. `tag.tagable = tagable`)
+    # to resync it from the now-correctly-reset associated object.
+    def save_past_dud_keys(record, limit: RECORD_NOT_UNIQUE_RETRY_LIMIT)
+      retries = 0
+      begin
+        record.save
+      rescue ActiveRecord::RecordNotUnique => e
+        raise if retries >= limit
+        retries += 1
+        Rails.logger.warn(
+          "Retrying save after a DB-level unique-constraint collision " \
+          "(attempt #{retries}/#{limit}) - #{describe_record_not_unique(e)}"
+        )
+        yield if block_given?
+        retry
+      end
+    end
+
+    # PG's own error text is the only place the actual colliding key
+    # lives - ActiveRecord doesn't parse it into anything structured -
+    # so this pulls it out for a readable log line instead of dumping
+    # the raw driver message (which also has a misleading-sounding
+    # "Caused by" double-wrapping from PG::UniqueViolation).
+    def describe_record_not_unique(exception)
+      match = exception.message.match(/Key \((?<columns>.+?)\)=\((?<values>.+?)\) already exists/)
+      match ? "colliding key: (#{match[:columns]}) = (#{match[:values]})" : "Message: #{exception.message}"
     end
 end

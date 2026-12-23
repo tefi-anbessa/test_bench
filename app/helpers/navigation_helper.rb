@@ -26,6 +26,18 @@ module NavigationHelper
       bs_color: "primary",
       bs_icon: "file-earmark-arrow-up"
     },
+    copy_tagable: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
+    copy: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
+    copy_bulk: {
+      bs_color: "primary",
+      bs_icon: "files"
+    },
     link: {
       bs_color: "primary",
       bs_icon: "link"
@@ -125,7 +137,7 @@ module NavigationHelper
   # icon alone rather than the standard .btn line-height box. Set false
   # to keep the plain .btn box model instead, for visual alignment with
   # a sibling <button> (e.g. a search submit button) of the same size.
-  def nav_button(action:, path: nil, record: nil, icon_only: false, icon_link: true, label: nil)
+  def nav_button(action:, path: nil, record: nil, icon_only: false, icon_link: true, label: nil, help_text: nil)
     config = ACTION_CONFIG[action] || {}
 
     path ||=
@@ -146,8 +158,9 @@ module NavigationHelper
     label ||=
       case action
       when :new
-        [I18n.t("actions.new"),
-        record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
+        I18n.t("actions.new")
+      when :copy_tagable, :copy, :copy_bulk
+        verb_and_model_label(I18n.t("actions.copy"), record)
       when :advance, :reject
         I18n.t("actions.#{action}")
       when :link
@@ -180,8 +193,14 @@ module NavigationHelper
         record.label
       end
 
-    help_text =
+    help_text ||=
       case action
+      when :new
+        verb_and_model_label(I18n.t("actions.new"), record)
+      when :copy_tagable, :copy, :copy_bulk
+        verb_and_model_label(I18n.t("actions.copy"), record)
+      when :import
+        verb_and_model_label(I18n.t("actions.import"), record)
       when :index, :index_discipline, :index_project
         [record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.other") : '', I18n.t("actions.index")].join(" ")
       when :index_link
@@ -214,6 +233,49 @@ module NavigationHelper
       icon_link: icon_link,
       bs_size: "sm"
     )
+  end
+
+  # Shared by :new and :copy_tagable/:copy/:copy_bulk's own label and
+  # help_text defaults, so a caller overriding one (e.g. a shorter label
+  # for a header button with no room to spare) doesn't also shrink the
+  # other - help_text keeps the full "<verb> <model>" wording regardless
+  # of what the visible label ends up being.
+  def verb_and_model_label(verb, record)
+    [verb, record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.one") : ''].join(" ")
+  end
+
+  # Index-page Import entry point - see .claude/plans/copy-facility.md's
+  # "UI - Import entry point". Import (from a file) and bulk copy (from
+  # another project) are functionally distinct (separate controllers/
+  # actions/routes/policies - this helper doesn't change that), but a
+  # model with both available shows one "Import" button, not two -
+  # choosing between them is a dropdown, not a second button. A model
+  # with only one of the two methods wired up still gets the plain
+  # single button it always has (no one-item dropdown); nil/nil renders
+  # nothing, the same as either policy failing today.
+  def import_button(import_path: nil, copy_path: nil, record: nil)
+    return nav_button(action: :import, path: import_path, record: record) if import_path && copy_path.nil?
+    return nav_button(action: :copy_tagable, path: copy_path, record: record, label: I18n.t("actions.copy")) if copy_path && import_path.nil?
+    return nil if import_path.nil? && copy_path.nil?
+
+    config = ACTION_CONFIG[:import]
+    label = I18n.t("actions.import")
+    help_text = verb_and_model_label(label, record)
+    content_tag(:div, class: "dropdown d-inline-block") do
+      safe_join([
+        content_tag(:button, type: "button",
+          class: "mb-1 btn btn-sm btn-outline-#{config[:bs_color]} dropdown-toggle",
+          data: { bs_toggle: "dropdown" },
+          aria: { expanded: "false", label: help_text },
+          title: help_text) { button_face(config[:bs_icon], label, false) },
+        content_tag(:ul, class: "dropdown-menu dropdown-menu-end") do
+          safe_join([
+            content_tag(:li, link_to(I18n.t("actions.import_from_file"), import_path, class: "dropdown-item")),
+            content_tag(:li, link_to(I18n.t("actions.import_from_project"), copy_path, class: "dropdown-item"))
+          ])
+        end
+      ])
+    end
   end
 
   def nav_button_html(action:, path:, label:, help_text:,

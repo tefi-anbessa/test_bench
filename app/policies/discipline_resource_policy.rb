@@ -84,13 +84,31 @@ class DisciplineResourcePolicy < ApplicationPolicy
   # Import::Base#dry_run_rows.
   def import?
     return false if user.nil?
-    if record.is_a?(ApplicationRecord)
-      user_is_accredited?(record) && record.project == current_project
-    else
-      return false if current_project.nil?
-      return true if user.is_admin? || user.is_app_owner?
-      Discipline.where(project_id: current_project.id).any? { |discipline| user_is_accredited?(record.new(discipline: discipline)) }
-    end
+    accredited_in_current_project?
+  end
+
+  # #copy's destination side: can the user create a copy of this type in
+  # current_project right now. Same question #import? asks, so it shares
+  # the same check - see #accredited_in_current_project?. The source side
+  # (is this specific record even available to copy from) is #copy_from?
+  # below.
+  def copy?
+    return false if user.nil?
+    accredited_in_current_project?
+  end
+
+  # #copy's source side - lets a user pull an existing record from ANY
+  # project they hold a role on (not just current_project) as the
+  # starting point for a new one, per docs/ROLES_AND_PERMISSIONS.md's
+  # #copy convention. Deliberately does NOT require record.project ==
+  # current_project - that's the one constraint this action exists to
+  # cross. Reaching copy_from? at all says nothing about whether the
+  # destination side is authorized - that's #copy? above, checked
+  # separately once a specific record is picked to copy into
+  # current_project.
+  def copy_from?
+    return false if user.nil?
+    record.is_a?(ApplicationRecord) && user_has_project_role?(record.project)
   end
 
   def destroy?
@@ -102,6 +120,25 @@ class DisciplineResourcePolicy < ApplicationPolicy
   end
 
   private
+
+    # Shared by #import? and #copy? - both ask the same destination-side
+    # question: can the user create a record of this type in
+    # current_project right now. Works whether called with a specific
+    # (possibly unsaved) instance, or with the bare class when no
+    # discipline has been chosen yet (e.g. a project-wide entry point) -
+    # in the latter case, true if accredited on *any* discipline in
+    # current_project, reusing user_is_accredited? itself so a
+    # subclass's own override of it (e.g. DocTypePolicy) is honoured
+    # here too, not bypassed.
+    def accredited_in_current_project?
+      if record.is_a?(ApplicationRecord)
+        user_is_accredited?(record) && record.project == current_project
+      else
+        return false if current_project.nil?
+        return true if user.is_admin? || user.is_app_owner?
+        Discipline.where(project_id: current_project.id).any? { |discipline| user_is_accredited?(record.new(discipline: discipline)) }
+      end
+    end
 
     # This method returns true when the user has permission for content modification actions.
     # record must respond to :discipline method

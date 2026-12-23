@@ -1,6 +1,9 @@
 en:
   electrical:
     switchboards:
+      import:
+        title:              "Import Switchboards"
+        header:             "Import Switchboards into %{discipline}"
       index:
         title:            "Switchboards"
         header:           "Switchboards List for %{scope_text}"
@@ -47,6 +50,9 @@ en:
         header:           "Motor %{label}"
 
     socket_ccts:
+      import:
+        title:              "Import Socket Circuits"
+        header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "Socket Circuits"
         header:           "Socket Circuits Schedule for %{scope_text}"
@@ -61,6 +67,9 @@ en:
         header:           "Socket Circuit %{label}"
 
     light_ccts:
+      import:
+        title:              "Import Light Circuits"
+        header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "Light Circuits"
         header:           "Light Circuits Schedule for %{scope_text}"
@@ -90,6 +99,9 @@ en:
         downstream_analysis: "Downstream Load Analysis"
 
     heaters:
+      import:
+        title:              "Import Heaters"
+        header:             "Import Heaters into %{discipline}"
       index:
         title:            "Heaters"
         header:           "Heaters Schedule for %{scope_text}"

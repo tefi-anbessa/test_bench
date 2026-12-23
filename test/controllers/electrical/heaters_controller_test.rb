@@ -26,7 +26,7 @@ module Electrical
       {
         heater_type: 'cast_in',
         application: 'annealing_heat_treating',
-        ingress_protection: 'IP54',
+        ingress_protection: '54',
         sheath_temperature_max: 450.0,
         power_density_min: 50.0,
         power_density_max: 200.0,

@@ -31,5 +31,30 @@ module Import
       GC.start
       assert_equal ["Tag Number", "Stage"], importer.headers
     end
+
+    # Regression test for a real bug: an enum column's setter raises
+    # ArgumentError immediately on assignment for a value matching no
+    # key - without #build_and_validate_record!'s own rescue, this
+    # crashed the whole dry run instead of becoming one row's normal,
+    # actionable resolution error.
+    test "an enum value matching no key becomes a per-row resolution error, not a crash" do
+      project = create(:project)
+      electrical = project.disciplines.find_by!(name: "Electrical")
+      user = create(:user)
+      user.grant(:designer, electrical)
+      pundit_user = ApplicationPolicy::UserContext.new(user, project)
+      tag = create(:tag, :unique_tag, discipline: electrical, prefix: "MTR", serial: 1, suffix: "",
+        tagable_type: "Electrical::Motor")
+      batch = create(:import_batch,
+        user: user, project: project, discipline: electrical,
+        original_filename: "motors.csv",
+        file_data: "Tag,Motor Type,Frame Size\n#{tag.full_tag},not_a_real_type,100\n",
+        column_mapping: { "Tag" => "full_tag", "Motor Type" => "motor_type", "Frame Size" => "frame_size" })
+
+      rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: pundit_user)
+
+      refute rows.first.valid?
+      assert_match "not_a_real_type", rows.first.error_messages.join
+    end
   end
 end

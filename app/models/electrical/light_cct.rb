@@ -8,6 +8,9 @@ module Electrical
 
     # === Constants ===
     enum :light_fitting_type, Constants.electrical.light_cct.light_fitting_type.to_h
+    # Mirrors Electrical::LightCctExtension#tagable_params - see
+    # app/services/import/electrical/light_ccts.rb.
+    IMPORTABLE_ATTRIBUTES = %i[light_fitting_type quantity notes].freeze
 
     # === Gem macros ===
 

@@ -4,6 +4,7 @@ tagable:
   # Core (shared by more than one discipline's module - see Discipline#accepts_tagable_type?)
   - Cable
   # Instrument
+  - Instrument::TemperatureGauge
   - Instrument::PressureTransmitter
   - Instrument::PressureGauge
   # Change

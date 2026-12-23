@@ -2,3 +2,15 @@ instrument:
   name: Instrumentation
   pressure_gauge: {}
   pressure_transmitter: {}
+  temperature_gauge:
+    stem_length:
+      mm50: 0
+      mm100: 1
+      mm150: 2
+      mm200: 3
+      other: 4
+    stem_type:
+      straight: 0
+      angled_45: 1
+      angled_90: 2
+      other: 3

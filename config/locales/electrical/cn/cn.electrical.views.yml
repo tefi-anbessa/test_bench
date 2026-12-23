@@ -1,6 +1,9 @@
 cn:
   electrical:
     switchboards:
+      import:
+        title:              "Import Switchboards"
+        header:             "Import Switchboards into %{discipline}"
       index:
         title:            "配电柜"
         header:           "配电柜清单"
@@ -43,6 +46,9 @@ cn:
         header:           "电机 %{label}"
 
     socket_ccts:
+      import:
+        title:              "Import Socket Circuits"
+        header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "插座回路"
         header:           "插座回路清单"
@@ -57,6 +63,9 @@ cn:
         header:           "插座回路 %{label}"
 
     light_ccts:
+      import:
+        title:              "Import Light Circuits"
+        header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "照明回路"
         header:           "照明回路清单"
@@ -85,6 +94,9 @@ cn:
         header:           "负荷：%{label}"
 
     heaters:
+      import:
+        title:              "Import Heaters"
+        header:             "Import Heaters into %{discipline}"
       index:
         title:            "加热器"
         header:           "加热器清单"

@@ -11,6 +11,18 @@ module TagableSystemTests
     setup_accredited_users(role = :designer)
     setup_tags
     setup_tagable_resources
+    setup_cross_project_accredited_user
+  end
+
+  # Bulk copy's source project/destination discipline are independent -
+  # @accredited_user only has a role on @discipline, which isn't enough to
+  # exercise a cross-project bulk copy. Called separately (not folded into
+  # setup_common_tagable_data above) by test classes - e.g. CablesSystemTest -
+  # that build their own setup instead of calling that method.
+  def setup_cross_project_accredited_user
+    @accredited_user_both_projects = create(:user)
+    @accredited_user_both_projects.grant(:designer, @discipline)
+    @accredited_user_both_projects.grant(:designer, @other_discipline)
   end
 
   # Tests
@@ -195,6 +207,47 @@ module TagableSystemTests
     new_resource_form_assertions
   end
 
+  def test_accredited_user_can_navigate_to_copy_form_from_show
+    sign_in @accredited_user
+    # Mock current_project for this test
+    ApplicationController.any_instance.stubs(:current_project).returns(@project)
+    visit tag_tagable_path(@tag)
+    assert_current_path tag_tagable_path(@tag)
+
+    assert_tagable_nav_button(:copy_tagable, @tag)
+    find("a[href='#{new_discipline_tagable_path(@discipline, tagable_type: resource_name, copy_from_tag_id: @tag.id)}']").click
+    assert_current_path new_discipline_tagable_path(@discipline, tagable_type: resource_name, copy_from_tag_id: @tag.id)
+    assert_text I18n.t("#{view_key}.new.header", scope_text: @discipline.long_label)
+  end
+
+  def test_accredited_user_can_bulk_copy_from_another_project
+    # @other_tag keeps its fixture-default "AA" prefix, which @tag (in
+    # @discipline) already uses - give it a prefix @discipline's fixture
+    # tags don't use, so this exercises a clean copy, not a tag-number
+    # collision (see TagablesController#copy_selected_tagables).
+    @other_tag.update_columns(prefix: "ZZ")
+    @other_tag.reload
+    sign_in @accredited_user_both_projects
+    # Mock current_project for this test
+    ApplicationController.any_instance.stubs(:current_project).returns(@project)
+    visit discipline_tagable_resources_path(@discipline)
+    assert_current_path discipline_tagable_resources_path(@discipline)
+
+    click_tagable_link(copy_discipline_tagables_path(@discipline, tagable_type: resource_name))
+    assert_current_path copy_discipline_tagables_path(@discipline, tagable_type: resource_name)
+    assert_text @other_project.label
+
+    click_link @other_discipline.long_label
+    assert_current_path copy_discipline_tagables_path(@discipline, tagable_type: resource_name, source_discipline_id: @other_discipline.id)
+    assert_text @other_tag.long_label
+
+    check "tag_ids_#{@other_tag.id}"
+    assert_difference("#{resource_class}.count", 1) do
+      click_button I18n.t('tagables.candidates.submit')
+      assert_current_path discipline_tagable_resources_path(@discipline)
+    end
+  end
+
   def test_accredited_user_create_new_tag_and_resource_from_index
     sign_in @accredited_user
     # Mock current_project for this test
@@ -331,6 +384,19 @@ module TagableSystemTests
   end
 
   private
+
+    # Clicks a link by href, opening its dropdown toggle first if it's
+    # currently hidden inside one (e.g. the merged Import dropdown a
+    # model with both import? and copy? gets - see
+    # NavigationHelper#import_button). A model with only one of the two
+    # methods still renders a plain, directly-clickable link, so this
+    # stays a no-op for every tagable type except the ones that actually
+    # have both.
+    def click_tagable_link(href)
+      link = find("a[href='#{href}']", visible: :all)
+      link.ancestor(".dropdown").find(".dropdown-toggle").click unless link.visible?
+      link.click
+    end
 
     # Assertions
     # This assertion is specific to tagable indexes

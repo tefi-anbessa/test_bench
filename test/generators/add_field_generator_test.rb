@@ -146,8 +146,10 @@ module ProjectAssistant
     end
 
     test "adds an enum field reusing an existing shared enum - issue #21" do
-      run_add_field("new_level:enum:shared=existing_shared")
-      assert_added_to_model(/enum :new_level, Constants\.enums\.existing_shared\.to_h, prefix: true\n/)
+      # :shared is a boolean, not an alias - reusing an existing shared enum
+      # means naming the field after it, not inventing a different name.
+      run_add_field("existing_shared:enum:shared")
+      assert_added_to_model(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true\n/)
       # Nothing new under Constants.enums.existing_shared itself - it
       # already has everything this field needs. assert_equal, not just a
       # presence match, so a stray duplicate "existing_shared:" block
@@ -155,28 +157,32 @@ module ProjectAssistant
       # loudly instead of slipping past a loose substring check.
       assert_equal 1, constants_content.scan(/^\s+existing_shared:\n/).size
       assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, constants_content)
-      refute_match(/new_level:/, constants_content)
       # The field's own label is still added here, but not an enum-values
       # block - those translations already exist under
       # activerecord.attributes.enums.existing_shared.
       locale = locale_content("en")
-      assert_match(/new_level: "New level"/i, locale)
-      refute_match(/new_levels:/, locale)
+      assert_match(/existing_shared: "Existing shared"/i, locale)
+      refute_match(/existing_shareds:/, locale)
     end
 
     test "defines a new shared enum the first time it's used - issue #21" do
-      run_add_field("new_flavor:enum_translated:shared=brand_new_shared:keys=alpha,beta")
-      assert_added_to_model(/enum :new_flavor, Constants\.enums\.brand_new_shared\.to_h, prefix: true\n/)
-      # Defined under the top-level enums: key, not this model's own.
+      run_add_field("brand_new_shared:enum_translated:shared:keys=alpha,beta")
+      assert_added_to_model(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true\n/)
+      # Defined under the top-level enums: key, not this model's own -
+      # exactly once, not duplicated into both places.
       assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, constants_content)
-      refute_match(/new_flavor:\n\s+alpha/, constants_content)
+      assert_equal 1, constants_content.scan(/^\s+brand_new_shared:\n/).size
       locale = locale_content("en")
-      assert_match(/new_flavor: "New flavor"/i, locale)
+      assert_match(/brand_new_shared: "Brand new shared"/i, locale)
       assert_match(/brand_new_shared:\n\s+alpha: "Alpha"\n\s+beta: "Beta"\n/, locale)
     end
 
-    test "rejects a shared= value that isn't a valid identifier" do
-      assert_raises(Thor::Error) { run_add_field("new_level:enum:shared=not a valid name") }
+    test "rejects shared on a field type other than enum/enum_translated" do
+      assert_raises(Thor::Error) { run_add_field("new_label:string:shared") }
+    end
+
+    test "rejects a non-boolean shared value" do
+      assert_raises(Thor::Error) { run_add_field("new_level:enum:shared=maybe") }
     end
 
     test "adds an optional reference field, including the migration's add_reference" do

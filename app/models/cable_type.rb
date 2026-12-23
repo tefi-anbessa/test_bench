@@ -22,6 +22,21 @@ class CableType < ApplicationRecord
   # parent param of their own to resolve from (see NestedResourcesController#nesting).
   NESTED_SCOPES = %i[discipline project].freeze
 
+  # Doubles as Import::Base's own permitted_attributes (see
+  # app/services/import/cable_types.rb) and Copyable.attributes_for_copy's
+  # whitelist (see app/models/concerns/copyable.rb) - one list for
+  # "attributes safe to carry across a boundary." :detail is deliberately
+  # excluded (see import/cable_types.rb's own header comment) -
+  # environment_protection/applicable_standard are real, copy-worthy
+  # fields but jsonb, so no CSV column_definitions entry ever populates
+  # them on import; they just stay unset on import rows, same as :detail.
+  IMPORTABLE_ATTRIBUTES = %i[
+    discipline_id primary_role conductor_material groups construction csa
+    insulation bedding armour sheath bedding_od overall_od
+    temperature_rating voltage_rating fire_protection notes
+    environment_protection applicable_standard
+  ].freeze
+
   # prefix: true avoids an enum method clash - both primary_role and
   # voltage_rating have an "other" option, which would otherwise both try
   # to define the same bare #other? method.
@@ -65,6 +80,23 @@ class CableType < ApplicationRecord
   # the discipline's usual :designer role, same reasoning as DocType.
   def self.required_role
     :custodian
+  end
+
+  # :code is a per-discipline generated sequence (see #generate_code) and
+  # :spec_summary is derived from the other spec fields - neither is part
+  # of a cable type's real identity. :detail_id is the delegated_type
+  # backing column (see the delegated_type declaration above) - always
+  # differs row to row, so comparing it raw could never match two
+  # genuinely-equivalent types; :detail_type is kept (Electrical vs
+  # Instrument is real identity), but the detail record's own fields
+  # (e.g. an Electrical::CableTypeDetail's neutral_csa/earth_csa) aren't
+  # compared at all - a known limitation of matching on this class's own
+  # columns only, not worth chasing until real usage shows it matters.
+  # Copyable.find_catalog_match (see app/models/concerns/copyable.rb)
+  # excludes all three when matching a copied Cable's cable_type against
+  # the destination discipline's own catalog.
+  def self.copy_match_excluded_attributes
+    %w[code spec_summary detail_id]
   end
 
   # === Class methods - Queries ===

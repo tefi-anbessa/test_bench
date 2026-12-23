@@ -84,11 +84,19 @@
                 placeholder: t('activerecord.help.tag.notes') %>
       </div>
 
-      <!-- Parent Tag -->
+      <!-- Parent Tag - Tom Select-enhanced remote search, same as
+           tags/_form.html.erb (see
+           app/javascript/controllers/tom_select_controller.js and
+           TagsController#parent_search). -->
       <div class="row">
-        <%= tag_f.collection_select :parent_id, @parents, :id, :full_tag,
-              { include_blank: t("form.none") },
-              { class: 'form-select' } %>
+        <%= form_field(tag_f, :parent_id, type: :tom_select,
+              label_cols: 3, control_cols: 9,
+              include_blank: t("form.none"),
+              url: parent_search_discipline_tags_path(@discipline),
+              initial_option: tag.parent && [tag.parent.long_label, tag.parent_id],
+              label_field: "long_label",
+              display_fields: ["long_label", "service"],
+              params: { tag_id: tag.persisted? ? tag.id : "" }) %>
       </div>
 
       <!-- Tagable Type -->

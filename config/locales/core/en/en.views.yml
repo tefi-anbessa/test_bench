@@ -48,7 +48,7 @@ en:
     conflict:
       title:        "Conflict"
       header:       "Conflict Detected"
-      subheader:    "This action cannot be completed"
+      subheader:    "This action could not be completed. Please try again. If the problem persists, please contact support."
       reason:       "Reason:"
       resource:     "Resource"
       user:         "User"
@@ -68,6 +68,7 @@ en:
       already_assigned: "This item is already assigned to another object"
       missing_param: "The request is missing a required parameter"
       invalid_type: "Invalid type"
+      record_not_unique: "This record conflicts with existing data"
   projects:
     index:
       title:            "Projects"
@@ -109,6 +110,9 @@ en:
     index:
       title:            "Cable Types"
       header:           "Catalog of Cable Types for %{scope_text}"
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title:            "Edit Cable Type"
       header:           "Edit Cable Type %{label}"
@@ -242,6 +246,9 @@ en:
     index:
       title:            "Document types"
       header:           "Document types list for %{scope_text}"
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title:            "Edit Document Type"
       header:           "Edit Document Type: %{label}"
@@ -338,6 +345,9 @@ en:
     form:
       clone_workflow_link: "None of these fit? Clone the standard workflow for this milestone"
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title:            "Locations"
       header:           "List of locations for %{scope_text}"
@@ -350,3 +360,23 @@ en:
     show:
       title:            "Location"
       header:           "Location: %{label}"
+  tagables:
+    copy:
+      title:            "Copy from Another Project"
+      header:           "Copy %{model} into %{discipline}"
+    picker:
+      help:             "Choose a project and discipline to copy from."
+      no_projects:      "There are no other projects you have access to copy from."
+    candidates:
+      none:             "%{discipline} has no %{model} to copy."
+      submit:           "Copy Selected"
+  copyable_resource:
+    copy:
+      title:            "Copy from Another Project"
+      header:           "Copy %{model} into %{discipline}"
+    picker:
+      help:             "Choose a project and discipline to copy from."
+      no_projects:      "There are no other projects you have access to copy from."
+    candidates:
+      none:             "%{discipline} has no %{model} to copy."
+      submit:           "Copy Selected"

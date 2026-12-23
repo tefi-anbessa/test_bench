@@ -53,6 +53,10 @@
                 <% if @discipline && policy(@discipline.doc_types.build()).new? %>
                   <%= nav_button(action: :new, path: new_discipline_doc_type_path(@discipline), record: @doc_type) %>
                 <% end %>
+
+                <% if policy(@doc_type).copy? %>
+                  <%= nav_button(action: :copy, path: new_discipline_doc_type_path(@discipline, copy_from_id: @doc_type.id), record: @doc_type) %>
+                <% end %>
               <% end %>
 
               <% if @historical_version && policy(@doc_type).restore? %>

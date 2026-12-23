@@ -13,6 +13,10 @@ module Electrical
     enum :application, Constants.electrical.heater.application.to_h
     enum :sheath_material, Constants.electrical.heater.sheath_material.to_h, prefix: true
     enum :insulation_material, Constants.electrical.heater.insulation_material.to_h, prefix: true
+    # Mirrors Electrical::HeaterExtension#tagable_params - see
+    # app/services/import/electrical/heaters.rb.
+    IMPORTABLE_ATTRIBUTES = %i[heater_type application ingress_protection sheath_temperature_max
+      power_density_min power_density_max sheath_material insulation_material notes].freeze
 
     # === Gem macros ===
 

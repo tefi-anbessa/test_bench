@@ -84,6 +84,15 @@ module Import
     # "Tag Number" column into prefix/serial/suffix. Default: no-op.
     def post_process_attributes(attrs) = attrs
 
+    # Override when a record needs something set beyond its own permitted
+    # attributes before validation - e.g. CableType's polymorphic detail
+    # (see Import::CableTypes), a presence-validated association with no
+    # column of its own in #permitted_attributes, which must be built
+    # (even left blank) the same way CableTypesController#after_build_hook
+    # already does for the manual "new" form. Default: a plain build from
+    # the row's own permitted attributes.
+    def build_record(attributes) = model_class.new(attributes)
+
     # Called by Import::Committer immediately after a row's own record is
     # saved, inside the same transaction - for anything an importer needs to
     # do to an already-persisted, non-batch record as a result (e.g. a
@@ -219,8 +228,15 @@ module Import
     def build_and_validate_record!(row)
       return if row.resolution_errors.any? # see Import::Row - no point layering generic validation errors on top
 
-      row.record = model_class.new(row.attributes.slice(*permitted_attributes))
+      row.record = build_record(row.attributes.slice(*permitted_attributes))
       row.record.valid?
+    rescue ArgumentError => e
+      # An enum column's setter raises ArgumentError immediately on
+      # assignment for a value matching no key, rather than failing
+      # #valid? like every other validation - without this, one bad
+      # enum cell would crash the whole dry run instead of becoming a
+      # normal, per-row resolution error.
+      row.add_resolution_error(e.message)
     end
   end
 end

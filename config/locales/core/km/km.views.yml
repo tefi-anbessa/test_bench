@@ -48,7 +48,7 @@ km:
     conflict:
       title: ជម្លោះ
       header: បានរកឃើញជម្លោះ
-      subheader: សកម្មភាពនេះមិនអាចបញ្ចប់បានទេ
+      subheader: សកម្មភាពនេះមិនអាចបញ្ចប់បានទេ។ សូមព្យាយាមម្តងទៀត។ ប្រសិនបើបញ្ហានៅតែកើតមាន សូមទាក់ទងផ្នែកគាំទ្រ។
       reason: 'មូលហេតុ:'
       resource: ធនធាន
       user: អ្នកប្រើប្រាស់
@@ -68,6 +68,7 @@ km:
       already_assigned: ធាតុនេះត្រូវបានផ្តល់ទៅឱ្យវត្ថុផ្សេងរួចហើយ
       missing_param: សំណើខ្វះប៉ារ៉ាម៉ែត្រដែលត្រូវការ
       invalid_type: ប្រភេទមិនត្រឹមត្រូវ
+      record_not_unique: កំណត់ត្រានេះមានជម្លោះជាមួយទិន្នន័យដែលមានស្រាប់
   projects:
     index:
       title: គម្រោង
@@ -109,6 +110,9 @@ km:
     index:
       title: ប្រភេទកាប៊ែល
       header: ប្រភេទកាប៊ែល
+    import:
+      title:            "Import Cable Types"
+      header:           "Import Cable Types into %{discipline}"
     edit:
       title: កែសម្រួលប្រភេទកាប៊ែល
       header: កែសម្រួលប្រភេទកាប៊ែល
@@ -242,6 +246,9 @@ km:
     index:
       title: ប្រភេទឯកសារ
       header: បញ្ជីប្រភេទឯកសារសម្រាប់ %{scope_text}
+    import:
+      title:            "Import Document Types"
+      header:           "Import Document Types into %{discipline}"
     edit:
       title: កែសម្រួលប្រភេទឯកសារ
       header: 'កែសម្រួលប្រភេទឯកសារ: %{label}'
@@ -338,6 +345,9 @@ km:
     form:
       clone_workflow_link: គ្មានមួយណាដែលសមទេ? ចម្លងលំហូរការងារស្តង់ដារសម្រាប់ចំណុចសំខាន់នេះ
   locations:
+    import:
+      title:            "Import Locations"
+      header:           "Import Locations into %{project}"
     index:
       title: ទីតាំង
       header: បញ្ជីទីតាំងសម្រាប់ %{scope_text}
@@ -363,3 +373,23 @@ km:
     show:
       title: បន្ទុក %{tag}
       header: 'បន្ទុក: %{tag}'
+  tagables:
+    copy:
+      title: ចម្លងពីគម្រោងផ្សេង
+      header: ចម្លង %{model} ទៅ %{discipline}
+    picker:
+      help: ជ្រើសរើសគម្រោង និងជំនាញដើម្បីចម្លងពី។
+      no_projects: មិនមានគម្រោងផ្សេងទៀតដែលអ្នកមានសិទ្ធិចូលប្រើដើម្បីចម្លងពីនោះទេ។
+    candidates:
+      none: '%{discipline} មិនមាន %{model} សម្រាប់ចម្លងទេ។'
+      submit: ចម្លងដែលបានជ្រើសរើស
+  copyable_resource:
+    copy:
+      title: ចម្លងពីគម្រោងផ្សេង
+      header: ចម្លង %{model} ទៅ %{discipline}
+    picker:
+      help: ជ្រើសរើសគម្រោង និងជំនាញដើម្បីចម្លងពី។
+      no_projects: មិនមានគម្រោងផ្សេងទៀតដែលអ្នកមានសិទ្ធិចូលប្រើដើម្បីចម្លងពីនោះទេ។
+    candidates:
+      none: '%{discipline} មិនមាន %{model} សម្រាប់ចម្លងទេ។'
+      submit: ចម្លងដែលបានជ្រើសរើស
