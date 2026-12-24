@@ -33,8 +33,12 @@ module ProjectAssistant
       RUBY
       File.write(File.join(destination_root, "config", "constants", "core.yml"), "nr: \"Not Required\"\n")
       %w[en km th cn].each do |locale|
+        # A top-level attributes: key (a sibling of activerecord:, matching
+        # the real config/locales/core/en/en.models.yml) is required by
+        # ScaffoldHelper#insert_shared_label_translations and this file's
+        # own shared-field removal touchpoints.
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml"),
-          "#{locale}:\n  activerecord:\n    models:\n    attributes:\n")
+          "#{locale}:\n  attributes:\n  activerecord:\n    models:\n    attributes:\n")
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.views.yml"), "#{locale}:\n")
       end
       File.write(File.join(destination_root, "config", "application.rb"), <<~RUBY)
@@ -133,32 +137,64 @@ module ProjectAssistant
       assert_match(/plain_field: "Plain field"/i, locale_content("en")) # sibling survives
     end
 
-    test "removing a field whose enum is shared never touches the shared enums: block - issue #21" do
-      # Hand-extend the live model/table and the generated model file with
-      # a field whose enum is shared (Constants.enums.shared_level) -
-      # add_field never writes such a field under the model's own
-      # constants key at all (see field_addition_helper.rb), so removal
-      # must find nothing there and, critically, must not fall through to
-      # an unscoped match elsewhere in the file - deliberately naming the
-      # field the same as the shared enum itself here, matching the real
-      # pressure_unit case (same name on both sides) this was found from.
-      File.write(File.join(destination_root, "config", "constants", "core.yml"),
-        "nr: \"Not Required\"\nenums:\n  shared_level:\n    low: 0\n    high: 1\n")
+    test "removing the last reference to a shared enum also removes its shared constants and translations" do
+      # deliberately naming the field the same as the shared enum itself
+      # here, matching the real pressure_unit case (same name on both
+      # sides) issue #21 was found from.
+      hand_extend_with_shared_level_field
+      run_remove_field("shared_level", force: true)
 
-      ActiveRecord::Base.connection.add_column(TABLE_NAME, :shared_level, :integer)
-      Object.const_get(CLASS_NAME).enum(:shared_level, { low: 0, high: 1 }, prefix: true)
-      Object.const_get(CLASS_NAME).reset_column_information
+      assert_removed_from_model(/enum :shared_level, Constants\.enums\.shared_level\.to_h, prefix: true\n/)
+      refute_match(/enums:\n\s+shared_level:/, constants_content)
+      %w[en km th cn].each do |locale|
+        content = locale_content(locale)
+        refute_match(/shared_level: "Shared level"/i, content) # top-level label
+        refute_match(/shared_level:\n\s+low: "Low"/i, content) # enum-values block
+      end
+    end
 
-      model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
-      File.write(model_path, File.read(model_path).sub(
-        "# enum declarations\n",
-        "# enum declarations\n    enum :shared_level, Constants.enums.shared_level.to_h, prefix: true\n"
-      ))
+    test "removing a field whose shared enum is still declared elsewhere leaves it untouched" do
+      hand_extend_with_shared_level_field
+      # A second model's own generated file still declares the same
+      # shared enum - add_field never writes such a field under a
+      # model's own constants key at all (see field_addition_helper.rb),
+      # so this is purely a textual marker (see
+      # FieldRemovalHelper#other_model_shares_enum?), not a live class.
+      File.write(File.join(destination_root, "app", "models", "other_gizmo.rb"), <<~RUBY)
+        class OtherGizmo < ApplicationRecord
+          enum :shared_level, Constants.enums.shared_level.to_h, prefix: true
+        end
+      RUBY
 
       run_remove_field("shared_level", force: true)
+
       assert_removed_from_model(/enum :shared_level, Constants\.enums\.shared_level\.to_h, prefix: true\n/)
-      # The shared definition itself must survive completely untouched.
       assert_match(/enums:\n\s+shared_level:\n\s+low: 0\n\s+high: 1\n/, constants_content)
+      assert_match(/shared_level: "Shared level"/i, locale_content("en"))
+      assert_match(/shared_level:\n\s+low: "Low"/i, locale_content("en"))
+    end
+
+    test "removing the last reference to a plain shared field also removes its shared label" do
+      hand_extend_with_shared_widget_count_field
+      run_remove_field("shared_widget_count", force: true)
+
+      %w[en km th cn].each do |locale|
+        refute_match(/shared_widget_count: "Shared widget count"/i, locale_content(locale))
+      end
+    end
+
+    test "removing a field whose plain shared label is still used by another live model leaves it untouched" do
+      hand_extend_with_shared_widget_count_field
+      ActiveRecord::Base.connection.create_table(:other_gizmos) { |t| t.integer :shared_widget_count }
+      Object.const_set("OtherGizmo", Class.new(ApplicationRecord) { self.table_name = "other_gizmos" })
+
+      begin
+        run_remove_field("shared_widget_count", force: true)
+        assert_match(/shared_widget_count: "Shared widget count"/i, locale_content("en"))
+      ensure
+        Object.send(:remove_const, "OtherGizmo") if Object.const_defined?("OtherGizmo")
+        ActiveRecord::Base.connection.drop_table(:other_gizmos, if_exists: true)
+      end
     end
 
     test "removes a reference field, including the migration's remove_reference" do
@@ -272,6 +308,57 @@ module ProjectAssistant
       # its own Thor::Error assertions).
       def run_remove_field(field, force: false)
         RemoveFieldGenerator.new([CLASS_NAME, field], { force: force }, destination_root: destination_root).invoke_all
+      end
+
+      # Hand-extends the live model/table, the generated model file, and
+      # the shared constants/locale files with a field whose enum is
+      # shared (Constants.enums.shared_level) - add_field never writes
+      # such a field under a model's own constants/locale key at all (see
+      # field_addition_helper.rb), so this mirrors exactly what a real
+      # shared enum/label actually looks like once in place, for the two
+      # "last reference" tests below.
+      def hand_extend_with_shared_level_field
+        File.write(File.join(destination_root, "config", "constants", "core.yml"),
+          "nr: \"Not Required\"\nenums:\n  shared_level:\n    low: 0\n    high: 1\n")
+
+        %w[en km th cn].each do |locale|
+          locale_file = File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml")
+          content = File.read(locale_file)
+          content = content.sub("  attributes:\n", "  attributes:\n    shared_level: \"Shared level\"\n")
+          content = content.sub(
+            "    attributes:\n      remove_field_test_gizmo:\n",
+            "    attributes:\n      enums:\n        shared_level:\n          low: \"Low\"\n          high: \"High\"\n      remove_field_test_gizmo:\n"
+          )
+          File.write(locale_file, content)
+        end
+
+        ActiveRecord::Base.connection.add_column(TABLE_NAME, :shared_level, :integer)
+        Object.const_get(CLASS_NAME).enum(:shared_level, { low: 0, high: 1 }, prefix: true)
+        Object.const_get(CLASS_NAME).reset_column_information
+
+        model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
+        File.write(model_path, File.read(model_path).sub(
+          "# enum declarations\n",
+          "# enum declarations\n    enum :shared_level, Constants.enums.shared_level.to_h, prefix: true\n"
+        ))
+      end
+
+      # Hand-extends the live model/table and the shared locale files with
+      # a plain (non-enum) field whose label is shared (see
+      # ScaffoldHelper#shared_label?) - unlike a shared enum, this leaves
+      # no trace in the model's own generated file at all, so there's
+      # nothing to hand-edit there; only the live column and the shared
+      # top-level label matter (see FieldRemovalHelper#shared_label_field?).
+      def hand_extend_with_shared_widget_count_field
+        %w[en km th cn].each do |locale|
+          locale_file = File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml")
+          content = File.read(locale_file)
+          content = content.sub("  attributes:\n", "  attributes:\n    shared_widget_count: \"Shared widget count\"\n")
+          File.write(locale_file, content)
+        end
+
+        ActiveRecord::Base.connection.add_column(TABLE_NAME, :shared_widget_count, :integer)
+        Object.const_get(CLASS_NAME).reset_column_information
       end
 
       def build_live_table_and_model

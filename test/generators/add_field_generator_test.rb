@@ -32,8 +32,13 @@ module ProjectAssistant
       File.write(File.join(destination_root, "config", "constants", "core.yml"),
         "nr: \"Not Required\"\nenums:\n  existing_shared:\n    foo: 0\n    bar: 1\n")
       %w[en km th cn].each do |locale|
+        # Genuine top-level attributes: key (sibling of activerecord:),
+        # required by ScaffoldHelper#shared_label_defined?/
+        # #insert_shared_label_translations - without it, the bare
+        # "attributes:" match would land on the nested
+        # activerecord.attributes: key instead.
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml"),
-          "#{locale}:\n  activerecord:\n    models:\n    attributes:\n      enums:\n        existing_shared:\n          foo: \"Foo\"\n          bar: \"Bar\"\n")
+          "#{locale}:\n  attributes:\n  activerecord:\n    models:\n    attributes:\n      enums:\n        existing_shared:\n          foo: \"Foo\"\n          bar: \"Bar\"\n")
         File.write(File.join(destination_root, "config", "locales", "core", locale, "#{locale}.views.yml"), "#{locale}:\n")
       end
       File.write(File.join(destination_root, "config", "application.rb"), <<~RUBY)
@@ -177,8 +182,28 @@ module ProjectAssistant
       assert_match(/brand_new_shared:\n\s+alpha: "Alpha"\n\s+beta: "Beta"\n/, locale)
     end
 
-    test "rejects shared on a field type other than enum/enum_translated" do
-      assert_raises(Thor::Error) { run_add_field("new_label:string:shared") }
+    test "accepts shared on a field type other than enum/enum_translated" do
+      # :shared is valid for any type (see ScaffoldHelper#shared_label?) -
+      # for a non-enum field it only means the label, written to the
+      # core locale file's top-level attributes: key instead of a
+      # per-model one.
+      run_add_field("new_label:string:shared")
+      assert_added_to_model(/"new_label"/) # ransackable_attributes
+
+      core_content = locale_content("en")
+      assert_match(/^  attributes:\n\s+new_label: "New label"/, core_content)
+      refute_match(/add_field_test_gizmo:\n\s+new_label:/i, core_content) # not a per-model entry
+    end
+
+    test "reuses an existing shared label instead of redefining it" do
+      %w[en km th cn].each do |locale|
+        locale_file = File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml")
+        File.write(locale_file, File.read(locale_file).sub("  attributes:\n", "  attributes:\n    new_label: \"New label\"\n"))
+      end
+
+      run_add_field("new_label:string:shared")
+
+      assert_equal 1, locale_content("en").scan(/new_label: "New label"/).size
     end
 
     test "rejects a non-boolean shared value" do
