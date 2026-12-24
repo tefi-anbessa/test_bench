@@ -63,10 +63,15 @@ enums:
         YAML
 
       # Create clean core models locale file, with one pre-existing entry,
-      # for a non-namespaced model's insert_translations to edit.
+      # for a non-namespaced model's insert_translations to edit. The
+      # top-level attributes: key (a sibling of activerecord:, matching
+      # the real config/locales/core/en/en.models.yml) is required by
+      # insert_shared_label_translations - see the ingress_protection:ip
+      # field pattern in test/generators/tagable_generator_test.rb.
       FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
       File.write(File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml'), <<~YAML)
         en:
+          attributes:
           activerecord:
             models:
               existing_core_model:
@@ -1128,9 +1133,11 @@ enums:
       assert_equal 1, content.scan(/^\s+existing_shared:\n/).size
       assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, content)
 
-      activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Existing shared", activerecord.dig("attributes", @singular_name, "existing_shared")
-      refute activerecord.dig("attributes", @singular_name, "existing_shareds")
+      root = YAML.load_file(core_models_file)["en"]
+      # The field's own label is shared right along with its value set -
+      # not written under this model's own activerecord.attributes at all.
+      assert_equal "Existing shared", root.dig("attributes", "existing_shared")
+      refute root.dig("activerecord", "attributes", @singular_name, "existing_shared")
     end
 
     test "defines a new shared enum from a new model - issue #21" do
@@ -1146,10 +1153,10 @@ enums:
       # Defined under the top-level enums: key, not this model's own.
       assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
 
-      activerecord = YAML.load_file(core_models_file)["en"]["activerecord"]
-      assert_equal "Brand new shared", activerecord.dig("attributes", @singular_name, "brand_new_shared")
-      refute activerecord.dig("attributes", @singular_name, "brand_new_shareds")
-      assert_equal "Alpha", activerecord.dig("attributes", "enums", "brand_new_shared", "alpha")
+      root = YAML.load_file(core_models_file)["en"]
+      assert_equal "Brand new shared", root.dig("attributes", "brand_new_shared")
+      refute root.dig("activerecord", "attributes", @singular_name, "brand_new_shared")
+      assert_equal "Alpha", root.dig("activerecord", "attributes", "enums", "brand_new_shared", "alpha")
     end
 
     private

@@ -462,7 +462,7 @@ module ProjectAssistant
               "                <% collection = options_from_collection_for_select(@#{field_name.pluralize}, :id, :label, #{singular_name}.#{field_name}_id) %>\n" \
               "                <%= form_field(f, :#{field_name}_id, type: :select, collection: collection) %>\n"
           else
-            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared, :shared_label)
+            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared)
             opts_text = opts.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")
             type_kwarg =
               # @field[:type], not @classification_type - see
@@ -863,22 +863,58 @@ module ProjectAssistant
           content.match(/^([ \t]*)#{Regexp.escape(i18n_model_scope)}:[ \t]*\n/, attrs.end(0))
         end
 
+        # Always core, regardless of @namespaced - a shared label lives
+        # alongside shared enums in the core locale file even when the
+        # field itself belongs to a namespaced model (see ScaffoldHelper's
+        # own shared_label_defined?/insert_shared_label_translations).
+        def shared_label_core_models_file(locale)
+          Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
+        end
+
+        # The top-level attributes: key always precedes activerecord: in a
+        # core models.yml, so the bare first match is unambiguous - same
+        # regex ScaffoldHelper#shared_label_defined? and
+        # #insert_shared_label_translations already rely on.
+        def shared_label_attributes_match(content)
+          content.match(/^([ \t]*)attributes:[ \t]*\n/)
+        end
+
         def locale_touchpoints
           Locale.full_locales.flat_map do |locale|
             path = locale_model_file(locale)
             tab = "  "
 
-            points = [tp(
-              key: :"locale_#{locale}_attribute_label", path: path,
-              locate: ->(c) { !!locale_attributes_model_match(c) },
-              insert: ->(c) {
-                m = locale_attributes_model_match(c)
-                next c unless m
-                block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-                field_line = "#{m[1]}#{tab}#{field_name}: \"#{field_name.humanize}\"\n"
-                c[0...block_end] + field_line + c[block_end..]
-              }
-            )]
+            points = []
+
+            if shared_label?(@field)
+              unless shared_label_defined?(@field[:name])
+                shared_path = shared_label_core_models_file(locale)
+                points << tp(
+                  key: :"locale_#{locale}_shared_label", path: shared_path,
+                  locate: ->(c) { !!shared_label_attributes_match(c) },
+                  insert: ->(c) {
+                    m = shared_label_attributes_match(c)
+                    next c unless m
+                    block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+                    label = @field[:type] == :ip ? "Ingress Protection" : field_name.humanize
+                    field_line = "#{m[1]}#{tab}#{field_name}: \"#{label}\"\n"
+                    c[0...block_end] + field_line + c[block_end..]
+                  }
+                )
+              end
+            else
+              points << tp(
+                key: :"locale_#{locale}_attribute_label", path: path,
+                locate: ->(c) { !!locale_attributes_model_match(c) },
+                insert: ->(c) {
+                  m = locale_attributes_model_match(c)
+                  next c unless m
+                  block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+                  field_line = "#{m[1]}#{tab}#{field_name}: \"#{field_name.humanize}\"\n"
+                  c[0...block_end] + field_line + c[block_end..]
+                }
+              )
+            end
 
             shared_name = shared_enum_name(@field)
             if @field[:type] == :enum_translated && !(shared_name && shared_enum_defined?(shared_name))

@@ -28,7 +28,7 @@ module ProjectAssistant
       VALID_NESTING_OPTIONS = %i[project discipline tag document issue none].freeze
 
       # Options can be added, but you will have to write the generator and test code to implement them.
-      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared_label].freeze
+      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared].freeze
       # required will add a validation to the model and a null: false in the migration.
       # index will add an index to the migration.
       # uniq or unique will add a unique index to the migration. Its value
@@ -41,10 +41,14 @@ module ProjectAssistant
       # precision and scale will provide those options to decimal and float types
       # units and si (boolean) will be used in presentation of decimal or float numbers.
       # step, max and min will be used in number fields for forms.
-      # shared_label marks a field's own attribute label as shared across
-      # every model that has it, instead of duplicated per model - see
-      # ScaffoldHelper#shared_label? and app/models/concerns/ingress_protected.rb
-      # for the first field type (:ip) that uses this.
+      # shared marks a field as reused across models rather than defined
+      # fresh each time - what exactly gets shared is dispatched by type
+      # (see ScaffoldHelper#shared_enum_name/#shared_label?): for :enum/
+      # :enum_translated it dedupes the value set (Constants.enums.<name>)
+      # and the field's own attribute label together; for every other type
+      # there's no value set to dedupe, so it dedupes just the label. An
+      # :ip field always has its label shared regardless of this option -
+      # see app/models/concerns/ingress_protected.rb.
 
       # These types (remaining after the subtraction) will include a searchable field in the index view.
       # You can tweak the list as required before generation, leave it as you found it.
@@ -539,21 +543,9 @@ module ProjectAssistant
                   options[key] = key_list
 
                 when :shared
-                  unless %i[enum enum_translated].include?(type)
-                    errors << "#{name}: #{key} is not a valid option for #{type}."
-                    # clear flag
-                    @valid = false
-                    next
-                  end
-                  value, error = coerce(value, :boolean)
-                  if error
-                    errors << "#{name} option #{key}: #{error}"
-                    @valid = false
-                    next
-                  end
-                  options[key] = value
-
-                when :shared_label
+                  # Valid for every field type - what it actually shares is
+                  # dispatched by type elsewhere (shared_enum_name,
+                  # shared_label?), not gated here.
                   value, error = coerce(value, :boolean)
                   if error
                     errors << "#{name} option #{key}: #{error}"
@@ -708,7 +700,7 @@ module ProjectAssistant
         # has no path to a value set filed under a different name, and
         # enum_translation_key's own translated-value lookups would break.
         def shared_enum_name(field)
-          field[:name].to_sym if field[:options][:shared]
+          field[:name].to_sym if field[:options][:shared] && field[:type].in?(%i[enum enum_translated])
         end
 
         # Whether Constants.enums.<name> already exists - i.e. whether a
@@ -735,15 +727,20 @@ module ProjectAssistant
         # already resolves (see app/models/concerns/ingress_protected.rb)
         # - rather than a per-model entry. An :ip field is always shared
         # this way (ingress_protection never has a legitimate
-        # model-specific label); any other field type opts in with
-        # shared_label: true.
+        # model-specific label); any other field opts in with shared: true
+        # - for an :enum/:enum_translated field that's the same option
+        # that shares its value set (see shared_enum_name), since the
+        # label text is always just the field's own name humanized, so a
+        # shared enum's label was always going to be identical across
+        # every model that reuses it - there's nothing a separate option
+        # would actually let you choose differently.
         def shared_label?(field)
-          field[:type] == :ip || field[:options][:shared_label]
+          field[:type] == :ip || field[:options][:shared]
         end
 
         # Fields whose label is written into this model's own locale
         # section as normal (see insert_translations) - i.e. every field
-        # except the shared_label ones.
+        # except the shared-label ones.
         def own_label_fields
           @fields.reject { |field| shared_label?(field) }
         end
@@ -1239,15 +1236,14 @@ module ProjectAssistant
                 tab*4 + "other: \"#{human_name.pluralize}\"\n"
               attributes_section = tab*3 + "#{i18n_model_scope}:\n"
 
-              # A :shared field's own label always belongs to this model
-              # (it's not shared, only the enum's value set is) - only the
-              # pluralized enum-values sub-block is skipped here, either
-              # because it already exists under enums: (reusing), or
-              # because it's being written there for the first time
-              # instead (see shared_enum_translations_section below). A
-              # shared_label field (see shared_label?) is different - its
-              # own label is skipped here too, going to
-              # insert_shared_label_translations below instead.
+              # own_label_fields already excludes every shared-label field
+              # (see shared_label?) - an :enum/:enum_translated field's own
+              # label is shared right along with its value set once
+              # shared: true is set (see shared_enum_name), going to
+              # insert_shared_label_translations below instead of here.
+              # For an unshared enum_translated field, the pluralized
+              # enum-values sub-block below is still written per-model as
+              # normal.
               own_label_fields.each do |field|
                 attributes_section += tab*4 + "#{field[:name]}: \"#{field[:name].humanize}\"\n"
                 if field[:type] == :enum_translated && !shared_enum_name(field)
@@ -1260,15 +1256,24 @@ module ProjectAssistant
 
               model_insertion_regex = /models:[ \t]*(\{\})?\n/
               attributes_insertion_regex = /attributes:[ \t]*(\{\})?\n/
-              if content.match?(model_insertion_regex)
-                content.sub!(model_insertion_regex) { "models:\n#{model_section}" }
-              else
+              model_match = content.match(model_insertion_regex)
+              unless model_match
                 say_status :error, "#{translation_file.relative_path_from(Rails.root)}: Models key not found", :red
                 return
               end
 
-              if content.match?(attributes_insertion_regex)
-                content.sub!(attributes_insertion_regex) { "attributes:\n#{attributes_section}" }
+              # attributes: appears twice whenever this locale file also
+              # carries the top-level shared-label block (see
+              # shared_label?), which always comes before activerecord: -
+              # searched only after where models: was found, since the
+              # per-model attributes: key is its sibling, always
+              # following it under activerecord:. Mutated before models:
+              # below, since its match position is later in the string
+              # and so isn't disturbed by that earlier substitution.
+              attributes_match = content.match(attributes_insertion_regex, model_match.end(0))
+              if attributes_match
+                content[attributes_match.begin(0)...attributes_match.end(0)] = "attributes:\n#{attributes_section}"
+                content.sub!(model_insertion_regex) { "models:\n#{model_section}" }
                 File.write(translation_file, content) unless options[:pretend]
                 say_status :update, "#{translation_file.relative_path_from(Rails.root)}: Added #{class_name} translations", :green
               else

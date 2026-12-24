@@ -99,7 +99,157 @@ module ProjectAssistant
           end
         end
 
+        # === Shared-field discovery (see ScaffoldHelper#shared_label?/
+        # #shared_enum_name) - whether this field's enum value-set/label
+        # is the shared one, and whether this removal would be the last
+        # reference to it anywhere in the app, in which case the shared
+        # entry itself (not just this model's own reference to it) should
+        # come out too rather than being left behind as dead data.
+
+        # Whether field_name's enum is the shared Constants.enums.<name>
+        # one rather than this model's own - read from the model's own
+        # generated source text, the one place that actually distinguishes
+        # the two forms (see ScaffoldHelper#enum_constant_path);
+        # defined_enums alone can't tell a shared value hash apart from a
+        # coincidentally identical bespoke one.
+        def shared_enum_field?
+          return false unless @is_enum
+          File.exist?(model_path) &&
+            File.read(model_path).match?(/enum :#{Regexp.escape(field_name)}, Constants\.enums\.#{Regexp.escape(field_name)}\.to_h/)
+        end
+
+        # Whether any OTHER model in the app still declares this same
+        # shared enum - scanned as text, same reasoning as
+        # shared_enum_field?, excluding only the model whose own
+        # declaration is being removed by this very run (still present in
+        # its file at this point - nothing has been written yet).
+        def other_model_shares_enum?
+          pattern = /Constants\.enums\.#{Regexp.escape(field_name)}\.to_h/
+          this_file = File.expand_path(model_path)
+          Dir.glob(File.join(destination_root, "app", "models", "**", "*.rb")).any? do |path|
+            next false if File.expand_path(path) == this_file
+            File.read(path).match?(pattern)
+          end
+        end
+
+        # Whether field_name's own label is the shared top-level one (see
+        # ScaffoldHelper#shared_label?) rather than a per-model entry. A
+        # plain shared field leaves no trace of its own in model.rb (unlike
+        # a shared enum's literal Constants.enums.<name> reference), so the
+        # one place that distinguishes it is whether this model's own
+        # locale entry for it exists at all - absent, while the shared
+        # top-level key exists, means this model relies on the shared one.
+        # Governed by shared_enum_field? instead when this field is an
+        # enum - shared: true dedupes an enum's label right along with its
+        # value set (see ScaffoldHelper#shared_label?), so the two must
+        # always agree on which model(s) still reference it.
+        def shared_label_field?
+          return false if shared_enum_field?
+          en_file = locale_model_file(:en)
+          return false unless File.exist?(en_file)
+          content = File.read(en_file)
+          !own_label_exists?(content) && shared_label_defined?(field_name)
+        end
+
+        def own_label_exists?(content)
+          m = locale_attributes_model_match(content)
+          return false unless m
+          block_end = block_end_offset(content, after_index: m.end(0), indent: m[1])
+          content[m.end(0)...block_end].match?(/^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*".*?"\n/)
+        end
+
+        # Whether any OTHER live model still has a column with this exact
+        # name - the only usable signal for a plain shared label's "still
+        # referenced elsewhere" question, since (per shared_label_field?)
+        # it leaves no file-based trace distinguishing it from an ordinary
+        # column that merely happens to share the name. A coincidentally
+        # identical but genuinely unrelated column on another model would
+        # be indistinguishable from this and treated the same way -
+        # matching this codebase's own convention that a field name shared
+        # via shared: true is always shared wherever it recurs (see
+        # docs/GENERATORS.md's :shared entry; voltage_rating on Cable and
+        # Electrical::Switchboard). Eager-loads first so this isn't a false
+        # negative just because some other model hasn't been referenced
+        # yet in this process.
+        def other_model_has_column?
+          Rails.application.eager_load!
+          ActiveRecord::Base.descendants.any? do |klass|
+            # Name, not object identity - a reloaded/anonymous class from
+            # an earlier incarnation of this same model (e.g. a dynamically
+            # redefined test class still lingering in descendants,
+            # uncollected, with its own stale column cache) must be
+            # excluded too, or it reads as a distinct "other" model.
+            next false if klass == @model_class || klass.name == @model_class.name || klass.abstract_class?
+            next false unless klass.table_exists?
+            klass.column_names.include?(field_name)
+          rescue StandardError
+            false
+          end
+        end
+
+        # activerecord.attributes.enums: in a core locale models.yml,
+        # anchored past activerecord:'s own attributes: block specifically.
+        # The same file may also carry a top-level attributes: key for
+        # shared labels (see ScaffoldHelper#shared_label?), which always
+        # comes first - an unanchored search for "attributes:" alone would
+        # find that one instead (see insert_translations' fix for this
+        # same ambiguity, in scaffold_helper.rb).
+        def locale_enums_match(content)
+          activerecord = content.match(/^([ \t]*)activerecord:[ \t]*\n/)
+          return nil unless activerecord
+          attrs = content.match(/^([ \t]*)attributes:[ \t]*\n/, activerecord.end(0))
+          return nil unless attrs
+          content.match(/^([ \t]*)enums:[ \t]*\n/, attrs.end(0))
+        end
+
+        # A shared resource (enums:/top-level attributes:) always lives in
+        # the core locale/constants files, never a namespaced model's own -
+        # unlike locale_model_file/constants_path, which branch on
+        # @namespaced for a field's own (non-shared) content.
+        def core_locale_model_file(locale)
+          Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
+        end
+
+        def core_constants_path
+          Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
+        end
+
         # === Shared removal primitives
+
+        # Whether a named child block exists directly under a parent key
+        # found by parent_finder (a content -> MatchData/nil callable,
+        # since some parents - see locale_enums_match - need more than a
+        # single anchored regex to find reliably).
+        def shared_sub_block_present?(content, child_key_regex, parent_finder:)
+          parent_match = parent_finder.call(content)
+          return false unless parent_match
+          parent_indent = parent_match[1] || ""
+          block_end = block_end_offset(content, after_index: parent_match.end(0), indent: parent_indent)
+          content[parent_match.end(0)...block_end].match?(child_key_regex)
+        end
+
+        # Removes a named child block nested directly under a parent key
+        # (found the same way as shared_sub_block_present?), leaving the
+        # parent key's own line in place even if now empty - bare "key:\n",
+        # never collapsed to "key: {}". shared_enum_defined?/
+        # insert_new_shared_enum_translations/locale_enums_match all search
+        # for exactly that bare form when a later run needs to add a new
+        # shared enum, so collapsing it here would break that - unlike
+        # remove_nested_yaml_block's per-model key, whose {} collapse
+        # matches ScaffoldGenerator's own insertion shape instead.
+        def remove_shared_sub_block(content, child_key_regex, parent_finder:)
+          parent_match = parent_finder.call(content)
+          return content unless parent_match
+          parent_indent = parent_match[1] || ""
+          parent_block_start = parent_match.end(0)
+          parent_block_end = block_end_offset(content, after_index: parent_block_start, indent: parent_indent)
+
+          child_match = content.match(child_key_regex, parent_block_start)
+          return content unless child_match && child_match.begin(0) < parent_block_end
+
+          child_block_end = block_end_offset(content, after_index: child_match.end(0), indent: child_match[1])
+          content[0...child_match.begin(0)] + content[child_block_end..]
+        end
 
         # Deletes a single whole line matched by line_regex (which must
         # itself match through to, and including, the line's trailing
@@ -704,27 +854,47 @@ module ProjectAssistant
 
         def constants_touchpoints
           return [] unless @is_enum
-          path = constants_path
-          model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*\n/
-          field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*\n/
-          [tp(
-            key: :constants_enum_block, path: path,
-            # Scoped to the model's own key block, not a bare search of the
-            # whole file - a field whose enum is shared (see issue #21,
-            # Constants.enums.<name>) is never written under the model's
-            # own key at all, so an unscoped search could otherwise match
-            # a same-named key elsewhere in the file instead (the shared
-            # enums: block itself, or another model's identically-named
-            # field) and wrongly report/remove that instead of correctly
-            # finding nothing here.
-            locate: ->(c) {
-              m = c.match(model_key_regex)
-              next false unless m
-              block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-              c[m.end(0)...block_end].match?(field_key_regex)
-            },
-            remove: ->(c) { remove_nested_yaml_block(c, model_key_regex, field_key_regex, singular_name) }
-          )]
+
+          if shared_enum_field?
+            # Never written under the model's own key at all (see
+            # shared_enum_field?) - nothing to look for there, so that
+            # touchpoint isn't included at all (matching this registry's
+            # own "entries aren't included when they wouldn't apply"
+            # philosophy). The shared enums: block itself only comes out
+            # when this was the last model still declaring it - otherwise
+            # other models still resolve Constants.enums.#{field_name}
+            # against it.
+            return [] if other_model_shares_enum?
+            enum_key_regex = /^([ \t]+)#{Regexp.escape(field_name)}:[ \t]*\n/
+            enums_finder = ->(c) { c.match(/^enums:[ \t]*\n/) }
+            [tp(
+              key: :constants_shared_enum_block, path: core_constants_path,
+              locate: ->(c) { shared_sub_block_present?(c, enum_key_regex, parent_finder: enums_finder) },
+              remove: ->(c) { remove_shared_sub_block(c, enum_key_regex, parent_finder: enums_finder) }
+            )]
+          else
+            path = constants_path
+            model_key_regex = /^([ \t]*)#{Regexp.escape(singular_name)}:[ \t]*\n/
+            field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*\n/
+            [tp(
+              key: :constants_enum_block, path: path,
+              # Scoped to the model's own key block, not a bare search of the
+              # whole file - a field whose enum is shared (see issue #21,
+              # Constants.enums.<name>) is never written under the model's
+              # own key at all, so an unscoped search could otherwise match
+              # a same-named key elsewhere in the file instead (the shared
+              # enums: block itself, or another model's identically-named
+              # field) and wrongly report/remove that instead of correctly
+              # finding nothing here.
+              locate: ->(c) {
+                m = c.match(model_key_regex)
+                next false unless m
+                block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
+                c[m.end(0)...block_end].match?(field_key_regex)
+              },
+              remove: ->(c) { remove_nested_yaml_block(c, model_key_regex, field_key_regex, singular_name) }
+            )]
+          end
         end
 
         # Removes the field's own sub-block, found within the model's own
@@ -786,12 +956,17 @@ module ProjectAssistant
             path = locale_model_file(locale)
             field_key_regex = /^([ \t]*)#{Regexp.escape(field_name)}:[ \t]*".*?"\n/
 
-            # A shared_label field (:ip today - see ScaffoldHelper#shared_label?)
-            # never gets a per-model label line in the first place - its
-            # label lives in the top-level attributes: key instead, shared
-            # with every other model that has the same field, so it must
-            # not be touched just because this one model's field is being
-            # removed. Optional for exactly that case.
+            # A shared field (see ScaffoldHelper#shared_label?: :ip, or
+            # shared: true on any type) never gets a per-model label line
+            # in the first place - its label lives in the top-level
+            # attributes: key instead, shared with every other model that
+            # has the same field, so it must not be touched just because
+            # this one model's field is being removed (see the dedicated
+            # touchpoint below for that, only for the last reference).
+            # Always optional - not finding one here is never itself a
+            # problem, whether that's because the label was shared or the
+            # file was hand-edited since generation (in which case there's
+            # equally nothing here to remove).
             points = [tp(
               key: :"locale_#{locale}_attribute_label", path: path,
               locate: ->(c) {
@@ -807,7 +982,7 @@ module ProjectAssistant
                 block = c[m.end(0)...block_end]
                 c[0...m.end(0)] + remove_whole_line(block, field_key_regex) + c[block_end..]
               },
-              optional: @is_ip
+              optional: true
             )]
 
             # enum_translated's sibling pluralized block - discovered by
@@ -835,6 +1010,46 @@ module ProjectAssistant
               },
               optional: true
             )
+
+            # The shared enum's own value translations
+            # (activerecord.attributes.enums.<name>) - only when this was
+            # the last model declaring the shared enum (see
+            # shared_enum_field?/other_model_shares_enum?); otherwise
+            # other models still resolve human_enum_name against it.
+            # Always the core locale file, even for a namespaced model -
+            # see core_locale_model_file.
+            if shared_enum_field? && !other_model_shares_enum?
+              enum_key_regex = /^([ \t]+)#{Regexp.escape(field_name)}:[ \t]*\n/
+              enums_finder = ->(c) { locale_enums_match(c) }
+              points << tp(
+                key: :"locale_#{locale}_shared_enum_values", path: core_locale_model_file(locale),
+                locate: ->(c) { shared_sub_block_present?(c, enum_key_regex, parent_finder: enums_finder) },
+                remove: ->(c) { remove_shared_sub_block(c, enum_key_regex, parent_finder: enums_finder) }
+              )
+            end
+
+            # The shared field-name label itself (top-level
+            # attributes.<name>) - covers both a shared enum/
+            # enum_translated field (shared: true dedupes the label right
+            # along with the value set, so the two must agree on "last
+            # reference") and a plain shared field (no enum involved,
+            # which needs a different "still used elsewhere" signal - see
+            # shared_label_field?/other_model_has_column?).
+            last_shared_label_reference =
+              if shared_enum_field?
+                !other_model_shares_enum?
+              else
+                shared_label_field? && !other_model_has_column?
+              end
+            if last_shared_label_reference
+              label_key_regex = /^([ \t]+)#{Regexp.escape(field_name)}:[ \t]*".*?"\n/
+              attributes_finder = ->(c) { c.match(/^([ \t]*)attributes:[ \t]*\n/) }
+              points << tp(
+                key: :"locale_#{locale}_shared_label", path: core_locale_model_file(locale),
+                locate: ->(c) { shared_sub_block_present?(c, label_key_regex, parent_finder: attributes_finder) },
+                remove: ->(c) { remove_shared_sub_block(c, label_key_regex, parent_finder: attributes_finder) }
+              )
+            end
 
             points
           end
