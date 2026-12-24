@@ -1396,7 +1396,7 @@ module ProjectAssistant
 
           # Check for constants
           @enum_fields.each do |f|
-            assert_includes content, "enum :#{f[:name]}, Constants.#{@i18n_scope}.#{f[:name]}.to_h"
+            assert_includes content, "enum :#{f[:name]}, Constants.#{enum_constant_path(f, @i18n_scope)}.to_h"
           end
 
           # Check for gem macros

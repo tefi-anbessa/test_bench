@@ -28,11 +28,11 @@ The tag model provides the following functionality:
 * Discipline related functionality includes:
   * Specify the schema of the tag prefixes in the discipline.
   * Specify the schema for document type codes.
-  * Specify the colour swatch for forms and tables.
+  * Specify the colour swatch for forms and tables, to provide users with a visual clue to their present work area.
   * Specifiy required roles for the RBAC system.
 * Ideally, only standard disciplines would be required. These are defined in the constants system, which are copied when setting up a project.
 * However, it is possible to create custom disciplines, as required, and these can be copied from standard disciplines.
-* [HOLD FOR UPDATE Discipline names are one of the very few parts of the application where translation of the application generated user facing text is not presently provided. This is because translation would be required for the database content, not the configuration. Until a content translation solution is implemented, custom disciplines are one option for projects to provide translated discipline names which can link back to core discipline functionality by their module connection.]
+* Discipline names are translated using the i18n locales system. This requires fixed keys, so only the standard disciplines have translated names.
 
 ### Tagables
 

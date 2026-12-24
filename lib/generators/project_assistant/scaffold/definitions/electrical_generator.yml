@@ -10,6 +10,10 @@ excitation_type:
   type: enum_translated
   keys: [other, wound_field, permanent_magnet, induction]
   valid: wound_field
+avr:
+  type: jsonb
+  valid: 
+    location: internal
 enclosure:
   type: enum_translated
   keys: [other, open, totally_enclosed_fan_cooled, totally_enclosed_naf, explosion_proof, restricted_ventilated]
@@ -30,14 +34,48 @@ rotation:
   shared: true
   type: enum_translated
   keys: [cw, ccw, bidirectional]
-poles:
+pole_count:
   type: integer
   shared: true
 rated_speed:
   type: float
   shared: true
+coupling:
+  type: jsonb
+  valid:
+    type: flexible
+bearing_type:
+  type: jsonb
+  valid:
+    de: journal
+    nde: journal
+insulation_class:
+  type: enum_translated
+  keys: [other, a, b, f, h, c]
+  valid: f
+temperature_rise:
+  type: float
+  valid: 80.0
+temperature_instruments:
+  type: jsonb
+  valid:
+    winding: rtd
+    bearing: rtd
+space_heating:
+  type: jsonb
+  valid:
+    anti_condensation_heater: required
+cooling_code:
+  type: enum_translated
+  shared: true
+  keys: [other, ic01, ic02, ic06, ic11, ic410, ic411, ic416, ic418, ic611, ic81w]
+  valid: ic411
+cooling:
+  type: jsonb
+  valid:
+    method: air cooled
 additional_data:
-  shared_label: true
+  shared: true
   type: jsonb
   valid:
     alternator_type: brushless

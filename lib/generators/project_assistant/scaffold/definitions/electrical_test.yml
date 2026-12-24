@@ -39,6 +39,14 @@ flex_field:
 code:
   type: string
   uniq: [parent, owner]
+shared_rating:
+  type: enum_translated
+  shared: true
+  keys: [low, high]
+  valid: low
+shared_note:
+  type: string
+  shared: true
 blob:
   type: binary
 parent:
