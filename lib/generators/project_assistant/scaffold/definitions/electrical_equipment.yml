@@ -4,8 +4,9 @@ equipment_type:
   valid: "UPS"
 ingress_protection:
   type: ip
+  valid: "00"
 additional_data:
-  shared_label: true
+  shared: true
   type: jsonb
   valid:
     power_rating_kva: 10

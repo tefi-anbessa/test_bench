@@ -1,50 +1,47 @@
-generator_type:
+alternator_type:
   type: enum_translated
-  required: true
-  keys: [diesel, petrol, gas, dual_fuel, other]
-  valid: diesel
-rated_power_kva:
-  type: float
-  precision: 1
-  step: 0.1
-  units: kVA
-  required: true
-  valid: 250.0
-rated_power_kw:
-  type: float
-  precision: 1
-  step: 0.1
-  units: kW
-  valid: 200.0
-rated_voltage:
-  type: float
-  precision: 0
-  step: 1
-  units: V
-  valid: 400
-phases:
+  keys: [other, synchronous, asynchronous]
+  valid: synchronous
+electromagnetic_configuration:
   type: enum_translated
-  keys: [single, three]
-  valid: three
-starting_type:
+  keys: [other, rotating_field, rotating_armature, induction, permanent_magnet]
+  valid: rotating_field
+excitation_type:
   type: enum_translated
-  keys: [electric, manual, automatic]
-  valid: automatic
-fuel_tank_capacity:
-  type: float
-  precision: 0
-  step: 1
-  units: L
-  valid: 500
+  keys: [other, wound_field, permanent_magnet, induction]
+  valid: wound_field
+enclosure:
+  type: enum_translated
+  keys: [other, open, totally_enclosed_fan_cooled, totally_enclosed_naf, explosion_proof, restricted_ventilated]
+  valid: open
 ingress_protection:
   type: ip
+  valid: "00"
+frame_size_standard:
+  shared: true
+  type: enum_translated
+  keys: [other, iec_60072, nema_mg1, jis, gb]
+  valid: iec
+frame_size:
+  type: enum_translated
+  shared: true
+  valid: "100"
+rotation:
+  shared: true
+  type: enum_translated
+  keys: [cw, ccw, bidirectional]
+poles:
+  type: integer
+  shared: true
+rated_speed:
+  type: float
+  shared: true
 additional_data:
   shared_label: true
   type: jsonb
   valid:
     alternator_type: brushless
-    control_panel: AMF
-    noise_level_dba: 75
-    battery_voltage: 24
+    excitation_type: AVR
+    insulation_class: H
 notes:
   type: text
