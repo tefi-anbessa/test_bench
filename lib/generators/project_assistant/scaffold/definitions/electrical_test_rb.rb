@@ -16,6 +16,8 @@
   created: { type: :datetime },
   flex_field: { type: :jsonb },
   code: { type: :string, uniq: [:parent, :owner] },
+  shared_rating: { type: :enum_translated, shared: true, keys: %w[low high], valid: "low" },
+  shared_note: { type: :string, shared: true },
   blob: { type: :binary },
   parent: { type: :references, required: false },
   owner: { type: :belongs_to, required: true }

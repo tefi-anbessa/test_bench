@@ -8,38 +8,40 @@ The application Project Assistant (PA) provides shared functionality for all typ
 
 The tag model has the following database attributes:
 
-* tag_number: it is a compound structure of prefix, serial number, and optional suffix. This structure is not universal but very common in engineering practice.
+* tag_number: it is a compound structure of prefix, serial number, and optional suffix. The prefix generally identifies the type of element that the tag represents. This structure is not universal but very common in engineering practice.
 * service_description: a brief description of the function of the element.
 * discipline: the engineering discipline to which the tag belongs.
 * stage: the stage is a mechanism to allow grouping tags within a project. It can be used at the project's discretion. E.g. a project may use stages for different phases of construction.
-* location: the physical location field also allows grouping of tags.
+* location: the physical location field also allows grouping of tags, and links to environment information.
 
 The tag model provides the following functionality:
 
 * full_tag: the prefix, serial number and suffix are combined to form the full tag, as a virtual field within the database. This enables direct searching of tags by full tag.
 * loop_id: This is another virtual field, specifically intended for instrument tags grouping, comprising just the measured value (prefix first character) and serial number.
 * prefix_parts: this method parses the prefix into its constituent parts, based on the prefix schema defined in the discipline.
+* hierarchy: tags can be associated in a parent-child hierarchy for grouping or other purposes. Tag locations can also be associated in their own parent-child hierarchy, allowing variable granularity of location information.
 
 ### Disciplines
 
-* Disciplines are unique within a project, and provide the connection from a tag to its project.
+* Engineering disciplines connect tags to their associated engineering data.
+* Each project has its own set of disciplines, allowing some customization.
+* New projects are seeded with disciplines from standard data, with a choice of which are required.
 * Disciplines are used to group tags, documents and other elements.
-* Disciplines provide built in functionality, by linking to modules (see below).
+* Disciplines link tags to tagables, which are grouped into discipline named modules (see below).
 * Discipline related functionality includes:
   * Specify the schema of the tag prefixes in the discipline.
   * Specify the schema for document type codes.
-  * Specify the colour swatch for forms and tables.
-  * Specifiy required roles for the RBAC system.
-* Ideally, only standard disciplines would be required. These are defined in the constants system, which are copied when setting up a project.
-* However, it is possible to create custom disciplines, as required, and these can be copied from standard disciplines.
-* [HOLD FOR UPDATE Discipline names are one of the very few parts of the application where translation of the application generated user facing text is not presently provided. This is because translation would be required for the database content, not the configuration. Until a content translation solution is implemented, custom disciplines are one option for projects to provide translated discipline names which can link back to core discipline functionality by their module connection.]
+  * Specify the colour swatch for forms and tables, to provide users with a visual clue to their present work area.
+  * Specify required roles for the RBAC system.
+* Custom disciplines can be created, as required, and these can be copied from standard disciplines.
+* Discipline names are translated using the i18n locales system. This requires fixed keys, so only the standard disciplines have translated names.
 
 ### Tagables
 
 * The next level of information for tagged elements is referenced in this application as the tagable data. This is not engineering terminology, it is Rails conventional naming for delegated types (also for polymorphic associations, of which delegated types are a special case). Delegated type is a Rails database concept allowing disparate models to share common attributes.
 * A note about spelling: Many sources claim that the correct spelling is taggable, including material written by DHH himself. However, tagable is the convention rails uses for a delegated type from tag, so we have gone with that rather than override convention.
 * Different design element types will require different information. E.g. within the electrical discipline, a motor will require different information than a switchboard. Therefore, the application includes a Motor model and a Switchboard model, but those models both include tagable, so they have all the functionality of the tag model as well.
-* The tagable model can be considered as the datasheet for the element type. As such, the tagable model should incorporate all information required to specify the element for purchase, with exceptions for electrical and process modules, which have further delegated types appropriate to their needs.
+* The tagable model can be considered as the datasheet for the element type. As such, the tagable model should incorporate the information required to specify the element for purchase.
 * Electrical tagable models all require the same associated load data for analysing the network. This is stored in a demand model (it should be load but load is a core keyword in Ruby so demand has been chosen for internal representation - users should only see "load"). Demand also delegates to the tagable models as demandable, so electrical models are both tagable and demandable.
 * [TODO] Process module under construction.
 
@@ -56,7 +58,7 @@ The tag model provides the following functionality:
 * In Ruby on Rails terminology, the sub-folders become Ruby modules.
 * Each core discipline has an associated module, which is also the name of the sub-folder.
 * The module provides a "namespace" which is Rails terminology, meaning that names within the module must be unique, but can be the same as names in other modules.
-* A generator is provided for creating all the file structure and edits required for a new module.
+* A generator is provided for creating all the file structure and editing the infrastructure required for a new module.
 * Modules can be nested as sub-modules. While most of the generator code uses `class_path` and other `NamedBase` variables that cater for multi-part module names, this is not tested and will probably fail with nested modules. This is accepted as the app at this stage has no requirement for that level of complexity - sub-modules do occur in the generators code, but not in the main application structure. Any future development in this direction will require refactoring the module and scaffold generators.
 
 ### Generators
@@ -66,9 +68,9 @@ The tag model provides the following functionality:
   * Consistent file structure and naming.
   * Correct initial file content.
   * Greatly reduced development time.
-* Rails provides a number of generators for common tasks, such as creating a model, controller, or migration. These are typically very primitive, providing only bare bones of an application.
+* Rails provides a number of generators for common tasks, such as creating a model, controller, or database migration. These are typically very primitive, providing only bare bones of an application.
 * The Rails scaffold generator is more comprehensive, providing a full suite of model, migration, controller, routes, views and associated tests.
-* This application's bespoke generators build models and infrastructure that meets the application standards and requirements. 
+* This application's bespoke generators build models and infrastructure that meet the application standards and requirements.
 * The generators are namespaced in the /lib folder under the application name ProjectAssistant. This prevents generator name clashes with other gems and rails standard generators.
 * Generators comprise a sequence of instructions to create folders, create files from templates, or edit files. (They can also run migrations and all sorts of marvellous things, but the app's generators to date don't use these features.)
 * Rails provides the facility to reverse a generator's action using the rails destroy command. Some points to consider about destroy:
@@ -94,9 +96,9 @@ The tag model provides the following functionality:
 
      `git reset --hard HEAD` only touches tracked files and resets them to the exact checkpoint commit - safe, since there's no merge involved and nothing is lost as long as the checkpoint has everything you want kept. **This also means: commit everything you want to keep before running it, including edits unrelated to the current generator trial - it resets the whole repository to the checkpoint, not just the files the trial touched.**
 
-     `git clean -i` (interactive mode) lists every untracked file/directory under the given paths and lets you choose what to remove, rather than deleting blindly. Scoping it to the directories a generator actually writes to (`app/ test/ config/ db/migrate/`, adjust as needed - the module and scaffold generators create new, untracked files under `config/constants/` and `config/locales/` too, not just `app/`/`test/`) also means it physically can't touch unrelated untracked work sitting elsewhere in the repo.
+     `git clean -i` (interactive mode) lists every untracked file/directory under the given paths and lets you choose what to remove, rather than deleting blindly. Scoping it to the directories a generator actually writes to (`app/ test/ config/ db/migrate/`, adjust as needed) also means it physically can't touch unrelated untracked work sitting elsewhere in the repo.
   1. **Never run `git clean -f`/`-fd` without either `-i` or a prior `-n` dry run, and never run it unscoped (no paths) across the whole repo.** Untracked files have no git-based recovery path at all once deleted this way - not even `git fsck` can find them, since they were never staged.
-* This procedure also works for correcting bugs found in a generator itself: commit the fix, retry the generator, and reset-and-clean again if the output still isn't right - without needing `destroy` at all.
+* This procedure also works for correcting bugs found in a generator itself: clean the generator's output as above, edit the generator and associated test, commit the fixes, retry the generator. If the output still isn't right, reset-and-clean again - without needing `destroy` at all.
 
 ## MODULE GENERATOR
 
@@ -179,11 +181,13 @@ The generator itself is reasonably self documented, refer to [scaffold_generator
 
 #### Command Line
 
-The generator shall be invoked using the rails generate command. The command line must include the generator name `project_assistant:scaffold`, and the model name as a Ruby class specifier in CamelCase - either bare (e.g. `Swatch`, for a core, non-namespaced model) or module-prefixed (e.g. `ChangeManagement::Request`). A list of arguments for the fields to be created can either be provided on the command line, or read from a definition file. Definition files must be YAML or Ruby format. By using a definition file, more complex information is easier to read, check and edit than with a long unformatted command line. Saving the definition file to revision history is useful.
+The generator shall be invoked using the rails generate command. The command line must include the generator name `project_assistant:scaffold`, and the model name as a Ruby class specifier in CamelCase - either bare (e.g. `Swatch`, for a core, non-namespaced model) or module-prefixed (e.g. `ChangeManagement::Request`). 
+
+A list of arguments for the fields to be created can either be provided on the command line, or read from a definition file. Definition files must be YAML or Ruby format. By using a definition file, more complex information is easier to read, check and edit than with a long unformatted command line. Saving the definition file to revision history is useful.
 
 **Important - option order**: `--nesting` (and any other `--option`) must come **after** the field arguments on the command line, not before. When options are placed before the field list, Thor's argument parsing silently drops every field that follows - the generator runs, reports the right nesting, but produces a model with none of the requested fields, with no error at all.
 
-If a `--definition=filename` option is specified, the generator will look in folder `lib/generators/project_assistant/scaffold/definitions` for a file name as specified, with extension `.yml` or `.rb`.
+If a `--definition=filename` option is specified, the generator will look in folder `lib/generators/project_assistant/scaffold/definitions` for a file name as specified, with extension `.yml` or `.rb`. Name files as singular of the table name they will generate, this will ensure no name clashes.
 
 For a namespaced model, the module (and every level of a nested module) must already exist, with its associated folders and files in place, before running the generator - always use the module generator first to ensure that structure is ready. A non-namespaced (core) model has no such prerequisite.
 
@@ -191,10 +195,10 @@ Note on sub-modules: While most of the code uses class_path and other NamedBase 
 
 #### Nesting Options
 
-The `--nesting` option selects the model's relationship shape, and drives several generated details at once: the association added to the model, the policy/controller concern it's built against, and whether/where a route gets inserted. Valid values:
+The `--nesting` option selects the new model's relationship shape, and drives several generated details at once: the association added to the model, the policy/controller concern it's built against, and whether/where a route gets inserted. Valid values:
 
-* `none` (the default): a plain, non-nested model with no automatic association. No route nesting; the route is inserted at the top-level "Insertion point for non-nested routes" marker in `config/routes.rb`.
-* `project`: adds `belongs_to :project`. Policy is `ProjectResourcePolicy`-based; controller includes the `ProjectResourcesController` concern. Route inserted under the project-nested routes section. Example: ChangeManagement::Request and other models are project nested.
+* `none` (the default): a plain, non-nested model with no automatic association. Use only for system wide resources. No route nesting; the route is inserted at the top-level "Insertion point for non-nested routes" marker in `config/routes.rb`.
+* `project`: adds `belongs_to :project`. Policy is `ProjectResourcePolicy`-based; controller includes the `ProjectResourcesController` concern. Route inserted under the project-nested routes section. Example: ChangeManagement::Request is project nested.
 * `discipline`: adds `belongs_to :discipline`. Policy is `DisciplineResourcePolicy`-based; controller includes the `DisciplineResourcesController` concern. Route inserted under the discipline-nested routes section. This is the shape most discipline-scoped, non-tagable models use (e.g. a model like `Document`).
 * `tag` (not fully developed; will be built out when a model needs it): adds `belongs_to :tag`. Policy is `TagResourcePolicy`-based; controller includes the `TagResourcesController` concern. Route inserted under the tag-nested routes section. Use for a model that's linked to a tag but is not itself a tagable delegated type (e.g. `Electrical::Demand`).
 * `document` / `issue` (not fully developed; will be built out when a model needs them): adds `belongs_to :document` / `belongs_to :issue` respectively. Route inserted under the corresponding nested routes section. Used rarely; verify the generated routes edit landed in the right place before relying on it, as these two nesting values are less exercised than the others.
@@ -202,13 +206,20 @@ The `--nesting` option selects the model's relationship shape, and drives severa
 
 #### Import Option
 
-The `--import` flag (boolean, default false) adds spreadsheet import (from a file) and, for `--nesting=discipline` only, bulk copy-from-another-project too - the two methods a generated model's "Import" button offers, as a dropdown, once both apply. Single-record copy (a "Copy" button on the record's own show page, prefilling a new record from an existing one) is unconditional for every `--nesting=project`/`--nesting=discipline` model and needs no flag at all - see [Import Generator](#import-generator) for the underlying framework both methods build on.
+The `--import` flag (default false) adds import facilities to the model:
 
-* `--import` is only valid for `--nesting=project` or `--nesting=discipline`. Any other nesting value aborts the generator - there's no established import pattern for `:tag`/`:document`/`:issue`/`:none`/tagable models yet, even in the retrofit `project_assistant:import` generator this flag's from-file half is modeled on.
-* For `--nesting=project`, a `discipline:references` field (e.g. `discipline:references:required`) must also be present in the field list. The generated importer always resolves and authorizes each row against a discipline, even for a project-wide import - without this field there's nowhere for that discipline association to live.
-* For `--nesting=discipline`, no extra field is needed - the nesting's own `belongs_to :discipline` already provides it, and bulk copy-from-another-project is wired in too (CopyableResource's own candidate-list/picker logic only knows how to resolve a source discipline's own project, hence the narrower restriction for that half).
-* Generated/edited alongside the model's other files: `app/services/import/#{import_key}.rb` (the importer, column definitions derived from the model's own non-association fields), `app/views/#{controller_file_path}/import.html.erb`, `IMPORTABLE_ATTRIBUTES` written directly into the model (unlike the retrofit generator, which only prints this as a manual-TODO suggestion - scaffold generation already knows every field's label/requiredness up front, nothing to review), `include Importable`/`importer_key`/`authorize_import!` in the controller, `get :import`/`post :import, action: :create_import` (and, for discipline nesting, `get :copy`/`post :copy, action: :create_copies`) routes, `import:`/`title`/`header` locale keys, and starter service/controller/system tests for the import flow (`test/services/import/#{import_key}_test.rb`, `test/controllers/#{controller_file_path}_import_test.rb`, `test/system/#{controller_file_path}_import_system_test.rb`).
-* Any foreign key other than the discipline association (e.g. a `:references`/`:belongs_to` field pointing at another, also discipline-scoped catalog model) is left out of the generated importer's column definitions entirely and flagged in a comment - resolving it needs case-by-case judgement the generator can't automate.
+* Import from file: records can be imported from a spreadsheet, using the shared import wizard.
+* Import from project: for `--nesting=discipline` only, selected records can be copied from another project the user has access to.
+
+The option is only valid for `--nesting=project` or `--nesting=discipline`, and for `--nesting=project` the field list must also include a `discipline:references` field, because imported records are authorized against a discipline. Otherwise the generator shall abort.
+
+When the option is selected, the generator shall also:
+
+* create an importer for the model, mapping spreadsheet columns to the model's attribute fields. Association fields other than discipline are not mapped, and must be added by hand.
+* create the import view, and add the import button to the index view (see [Views](#views)).
+* add the import and copy actions to the controller, and their routes (see [Routes](#routes)).
+* add the import page title and header to the views translations.
+* create starter tests for the importer, the import controller actions and the import system flow, with a sample spreadsheet file.
 
 #### Fields
 
@@ -237,7 +248,7 @@ name: { type: :string, required: true }
 
 Refer to [electrical_test.rb](../lib/generators/project_assistant/scaffold/definitions/electrical_test_rb.rb) for an example of a Ruby definition file.
 
-Fields are given either on the command line or in a definition file, never both: the generator shall abort if `--definition` is given together with field arguments. Any `--nesting` option goes after the fields.
+Fields are given either on the command line or in a definition file, never both: the generator shall abort if `--definition` is given together with field arguments. Any options (such as `--nesting` or `--import`) go after the fields.
 
 * Names must be valid ruby identifiers.
 * Types implemented shall be the standard rails types, with custom additions for this generator as listed below.
@@ -249,6 +260,7 @@ Fields are given either on the command line or in a definition file, never both:
   * The generator shall respond to the `:index` flag option. This is standard rails generator format. This option shall result in an index being added in the migration.
   * The generator shall respond to the `:uniq` or `unique` flag options, instead of `:index`. This option shall result in a unique index being added in the migration.
   * The generator shall respond to the `:required` flag option. This is not standard rails generator format but is less ambiguous than the `:null` option rails uses. It shall result in a presence validation in the model, and an associated model test. IMPORTANT: The `:required` option for association types is significant. With rails, :belongs_to defaults to required, but in the generator it will be set to optional unless :required is true.
+  * The generator shall respond to the `:shared` flag option, for any field type. The field's attribute label shall be shared by all models, under the top-level `attributes.#{field[:name]}` locale key, instead of being written per model. For `:enum` and `:enum_translated` types, the enum keys shall also be shared, under `Constants.shared_enums.#{field[:name]}`, and the model's enum declaration shall reference it. If the shared label or enum already exists, it shall be reused unchanged; otherwise it shall be created, and `:keys` is then required for an enum.
 * Value options require a value. In the command line, the option and value are separated by '='. In a definition file, the syntax must conform to the selected language.
   * The generator shall respond to the :valid option for all types. The value provided must be valid for the field's type. The value will be used to default the test factory, and also in controller tests.
   * The generator shall respond to the :keys option, but only for :enum and :enum_translated field types. The value shall be an array of strings. On the command line, there must not be any spaces between elements (space is the separator between fields). The array elements shall be used as the enum keys by adding them to the Constants structure. For :enum_translated type, they shall also be added to the model translation files.
@@ -261,7 +273,7 @@ The generator shall first parse all arguments. If invalid names, types, or optio
 
 #### Folders
 
-For a namespaced model, the generator shall create the views folder:
+The generator shall create the views folder using the `controller_file_path` method from the NamedBase class, which provides the correct namespace if required:
   `app/views/#{controller_file_path}`
 
 #### Files
@@ -282,7 +294,7 @@ The generator shall create these files:
   * presence validations for any required fields
   * uniqueness validations for any unique fields
   * ransackable attributes for searching and sorting all attributes
-  * ransackable associations for any fields of type `:references`
+  * ransackable association appropriate for the nesting option, and also for any fields of type `:references`
   * `app/models/#{file_path}.rb`
 
 ##### Policy
@@ -292,7 +304,7 @@ The generator shall create these files:
 
 ##### Controller
 
-* A controller file with the standard RESTful actions deferring to the matching `*ResourcesController` concern, and safe parameters set to the defined fields:
+* A controller file with the standard RESTful actions, plus the app's additional actions, deferring to the matching `*ResourcesController` concern, and safe parameters set to the defined fields:
   * `app/controllers/#{controller_file_path}_controller.rb`
 No helper file is created.
 
@@ -307,6 +319,10 @@ No helper file is created.
   * `app/views/#{controller_file_path}/_card.html.erb`
   * `app/views/#{controller_file_path}/_header.html.erb`
   * `app/views/#{controller_file_path}/_row.html.erb`
+* With `--import`, an import view:
+  * `app/views/#{controller_file_path}/import.html.erb`
+* With `--import`, the index view shall include an import button: a dropdown for import from file or from project for `--nesting=discipline`, a single import from file button for `--nesting=project`.
+* For `--nesting=project` or `--nesting=discipline`, the show view shall include a copy button.
 
 ##### Factories
 
@@ -339,7 +355,8 @@ No helper file is created.
 
 ##### Routes
 
-* One `resources :#{plural_name}` line shall be inserted into `config/routes.rb`, at the nested-routes section matching the nesting value (e.g. `--nesting=project` inserts just before `end # discipline nested routes`), or at the "Insertion point for non-nested routes" marker for `--nesting=none`. If the model is namespaced under a module and that module has its own `namespace :#{module_name} do ... end` block already present in the target section, move the newly-inserted line into it by hand afterward for a tidier result - the generator itself always inserts flat, at the top level of the nesting section, not inside a module namespace.
+* One `resources :#{plural_name}` line shall be inserted into `config/routes.rb`, at the nested-routes section matching the nesting value (e.g. `--nesting=project` inserts just before `end # project nested routes`), or at the "Insertion point for non-nested routes" marker for `--nesting=none`. If the model is namespaced under a module and that module has its own `namespace :#{module_name} do ... end` block already present in the target section, move the newly-inserted routes into it by hand afterward for a tidier result - the generator itself always inserts flat, at the top level of the nesting section, not inside a module namespace.
+* With `--import`, the `resources` line shall be a block with collection routes `get :import` and `post :import, action: :create_import`, plus `get :copy` and `post :copy, action: :create_copies` for `--nesting=discipline`.
 * If the expected marker/section is not found, the generator shall log an error message.
 * The generator shall provide a success message if the file edit is completed.
 
@@ -347,7 +364,7 @@ No helper file is created.
 
 * The generator shall look for the file `config/constants/#{module_name}.yml` (or `config/constants/core.yml` for a non-namespaced model). If found, a key shall be appended for defining any required model constants. Primarily, these are expected to be enum key definitions.
 * If the model has no enum fields, the key shall be given an empty hash value rather than left bare (which would error on intialisation).
-* If any enum fields have been specified (either :enum or :enum_translated), the generator shall insert a key for each required field name, followed by the list of key values, each with numeric index:
+* If any enum fields (not with shared option) have been specified (either :enum or :enum_translated), the generator shall insert a key for each required field name, followed by the list of key values, each with numeric index:
 
 ```ruby
     #{field[:name]}:
@@ -358,6 +375,7 @@ No helper file is created.
 
    The generator shall issue a success message if the file edit is completed. If the file is not found, the generator shall log an error message.
 
+* For each new enum field with the `:shared` option, the generator shall insert the field name and its keys under the `shared_enums:` key of `config/constants/shared_enums.yml`, in the same format. A shared enum that already exists there shall not be modified.
 
 ##### Translations
 
@@ -379,6 +397,20 @@ No helper file is created.
               trial: "Trial"
               temporary: "Temporary"
             ...
+    ```
+
+    Fields with the `:shared` option shall not be written to the model's own section. Instead, for each new shared field, the generator shall edit `config/locales/core/#{locale}/#{locale}.models.yml`: the label shall be appended under the top-level `attributes:` key (a sibling of `activerecord:`), and for an `:enum_translated` field, the keys shall be appended under `activerecord.attributes.enums.#{field[:name]}`. Shared labels and enums that already exist (checked in the `en` file) shall not be modified. Example:
+
+    ```yml
+    en:
+      attributes:
+        voltage_rating: "Voltage rating"
+      activerecord:
+        attributes:
+          enums:
+            rotation:
+              cw: "Cw"
+              ccw: "Ccw"
     ```
 
     The help and errors sections shall not be modified, these must be done manually if required.
@@ -407,9 +439,9 @@ No helper file is created.
 
 ### Usage
 
-#### Preparation
+Usage is explained using the example used by the generator test, which covers all types and options. The generator can be run entirely from the command line, or using a definitions file. The choice is largely down to complexity of the target model. Using a definition file provides the added benefit of recording the "starting point" in git history.
 
-Usage is explained using the example used by the generator test, which covers all types and options. The generator can be run entirely from the command line, or using a definitions file. The choice is largely down to complexity of the target model1. Using a definition file provides the added benefit of recording the "starting point" in git history.
+#### Preparation
 
 1. Before running this complex generator, it is strongly recommended to commit all changes to git, so there is a safe return point if things get messy. Generators can be partly reversed with destroy action, but this does not undo the edits made (in fact destroy repeats the edits), nor does it remove migrations because they are timestamped. The safest way for recovering is to use git.
 
@@ -422,33 +454,34 @@ Usage is explained using the example used by the generator test, which covers al
       * string: use for short definitive text information, but always prefer an enum (see below) if the text should be constrained to accepted values.
       * text: use for descriptive information. The generator will not provide search or sort on text fields, though these can be added later if required.
       * integer and bigint: use integer for most applications, bigint for huge numbers. (Bigint is rails default for primary keys, but the generator handles associations separately.)
-      * float: use for floating point numbers, typically engineering attributes that may be involved in calculations and span a wide range of values. Float values exhibit round off error. The generator provides :scale and :precision, :units and :si options for float type.
+      * float: use for floating point numbers, typically engineering attributes that may be involved in calculations and span a wide range of values. Float values exhibit round off error. The generator provides :precision, :units and :si options for float type.
       * decimal: use for fixed point numbers, typically currency. Decimal values are precise to the specified precision and scale. The generator provides :scale and :precision, :units and :si options for float type.
-      * [HOLD] [Date time fields not tested as yet.]
-      * datetime:
-      * timestamp:
-      * time:
-      * date:
-      * binary: [HOLD] [Binary fields not tested as yet.]
+      * datetime: use for a point in time (date and time). Stored in UTC and converted to the application's time zone (`config.time_zone`) when read. Prefer this over timestamp.
+      * timestamp: an alias of datetime on PostgreSQL (same column type, `timestamp without time zone`, and dumped to schema.rb as `t.datetime`).
+      * time: use for a time of day only, with no date. Rails returns it as a Time on the dummy date 2000-01-01.
+      * date: use for a calendar date only, with no time.
+      * binary: use for blobs, not implemented.
       * boolean: use for switches. The form has a check box.
-      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor defaulted to tree mode.
-      * enum: use for selection options. This is not a standard rails type, it is used by the generator to create an integer field in the database, with drop down select in the form. The generator accepts an array of allowed values.
-      * enum_translated: this is as for :enum type, but also with translations for the options. The controller generated will build translated option key lists for form selectors, and the views will present translations rather than keys or database values.
-      * references: or belongs_to: use for associations. This type sets up the framework of a belongs_to association.
+      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor locked to tree mode.
+      * enum: use for selection options. This is not a standard rails type, it is used by the generator to create an integer field in the database, with drop down select in the form. The generator accepts an array of allowed keys.
+      * enum_translated: this is as for :enum type, but also with translations for the keys. The controller generated will build translated option key lists for form selectors, and the views will present translations rather than keys.
+      * references: or belongs_to: use for associations. This type sets up the framework of a belongs_to association other than the nesting option.
 
-    * Fields may also have options. Options are "flag options" or "value options". Flag options are boolean, and their presence determines the value of the boolean. Value options are of many types, but they are specified as a key/value pair. Available options are:
+    * Fields may also have options. Options are "flag options" or "value options". Flag options are boolean, and their presence determines the value of the boolean (when using command line arguments). Value options are of many types, but they are specified as a key/value pair. Available options are:
 
       * Flag options:
         * :index: use this option to implement a database index. This will greatly improve search and sort operations.
         * :uniq: or :unique: use one of these options instead of :index, if the field must be unique. It will ensure uniqueness at the database level, as well as in validation. Bare (or `=true`) means unscoped, project-wide uniqueness. A value - an association's name, or `[name1,name2]` for several (same array syntax as :keys) - scopes the uniqueness to those associations' columns instead, e.g. `unique=project` for uniqueness within a project. The association must be either another field in the same field list (a :references/:belongs_to field with that name) or the model's own --nesting value - no indirect/transitive associations (e.g. nesting: discipline does not make `unique=project` valid, even though a discipline belongs to a project); hand-edit the generated migration/model for a case like that.
         * :required: use this option for fields that must have a value set. Use carefully, as a record cannot be saved if it has a missing required field, which may degrade the user experience.
+        * :shared is available to any field type. This option is boolean (present in the CLI for true, valid boolean value in the definition file).
+          * Use it for a field that means the same thing on every model that has it (e.g. `voltage_rating`, `rotation`). Its label, and for an enum its keys, are then defined once and shared, instead of being repeated for each model.
+          * For a shared enum that already exists (listed under `enums:` in `config/constants/core.yml`), give the same field name and omit :keys, e.g. `rotation:enum_translated:shared`.
+          * For a new shared enum, :keys is required, e.g. `rotation:enum_translated:shared:keys=[cw,ccw]`.
+          * For any other type, just add the flag, e.g. `voltage_rating:float:shared`.
 
       * Value options:
         * :valid is available to all types. The value provided must match the field type.
         * :keys is only available for :enum and :enum_translated field types. The value must be an array of strings.
-        * :shared is available to any field type. The value must be a boolean (CLI: presence alone means true, e.g. `status:enum_translated:shared:keys=[...]`; a definition file must say `shared: true` explicitly - absence defaults to false). What it actually shares is dispatched by the field's own type, not a second option:
-          * For :enum and :enum_translated, it dedupes both the value set and the field's own attribute label together. A shared enum always lives under its own field's name, under `Constants.enums` (see app/models/application_record.rb#enum_translation_key and config/constants/core.yml's `enums:` key) - never a different one. `human_enum_name`'s translated-value lookup only ever checks `activerecord.attributes.enums.<field_name>.*`, with no path to a value set filed under a different name, so giving a second, differently-named field the same value set means defining it as its own separate shared enum (duplicate `Constants.enums` entry, identical keys), not reusing the first one's name. If this field's own name already exists under `enums:`, the field reuses it as-is - :keys isn't needed, and nothing else is added: not the pluralized enum-values block (already shared under `activerecord.attributes.enums.<name>`), and not a per-model attribute label either, since that's always just the field's own name humanized - identical on every model that reuses it, so there's nothing a model-specific copy would ever say differently. If the name doesn't exist yet, this field defines it for the first time instead - :keys is required in that case, and the definition goes into `enums:`/`activerecord.attributes.enums.<name>` rather than this model's own sections, along with the shared top-level attribute label (see :ip below for the same label mechanism). Converting an existing bespoke enum to shared is never done through the generator - human_enum_name's fallback (model-specific translation first, then the shared one) means old per-model translations keep resolving correctly even left in place, so there's no forced migration step; consolidate by hand once the duplication is actually found (see pressure_unit on Instrument::PressureGauge/PressureTransmitter for a worked example).
-          * For every other type, there's no value set to dedupe, so `shared: true` only shares the field's own attribute label, via a top-level `attributes.<field_name>` locale key (a sibling of `activerecord:`, not nested under it) rather than a per-model entry - the namespace `ActiveModel::Translation#human_attribute_name` already falls back to when no model-specific key exists, so no generator-specific lookup code is needed, only the locale entry. If that key already exists (in English), the field reuses it as-is - nothing is added anywhere else. If it doesn't exist yet, this field defines it for the first time instead, using the field's own humanized name as the label. A `:ip` field is always treated this way, whether or not `shared: true` is given explicitly - `ingress_protection` never has a legitimate model-specific label. It's meant for a field whose meaning is genuinely model-agnostic (see `voltage_rating`, whose previously-duplicated label on `Cable` and `Electrical::Switchboard` was consolidated onto the shared `attributes.voltage_rating` key this way; any new model, or regeneration, reusing that field should pass `shared: true` rather than reintroducing a per-model copy).
         * :precision and :scale are available for :float and :decimal types. The value must be a valid integer. They correspond to rails' options of the same name, and for :decimal types are enforced in the database.
         * :units is only available for :float and :decimal types. The value must be a string. It is appended to the value in views.
         * :si is only available for :float and :decimal types. The value must be a boolean. When true, the show views will scale the value to an engineering value between 1 and 1000, and use the scale to add the appropriate SI prefix to the units.
@@ -479,9 +512,9 @@ You can type the command directly into a terminal, but if you are building a lar
 Here is the example command line tweaked using the generator test arguments:
 
   ```bash
-  rails generate project_assistant:scaffold ChangeManagement::Request name:string:required:valid="Test_name" description:text:valid="Factory_generated_description" selector:enum:keys=["s1","s2","s3"] status:enum_translated:keys=["draft","published","archived"] sort_order:integer:index:valid=100 power:float:precision=4:units=m:si=true:valid=5.555 money:decimal:precision=5:scale=2:valid=1.55 switch:boolean birthday:date created:datetime flex_field:jsonb code:string:uniq=[parent,owner] parent:references owner:belongs_to:required=true --nesting=project
+  rails generate project_assistant:scaffold Electrical::Test name:string:required:index description:text:valid=Test selector:enum:keys=[a,b,c] status:enum_translated:keys=[alpha,bravo] sort_order:integer:index:step=10:valid=100 power:float:precision=5:scale=3:units=kJ:step=1:valid=2.2 money:decimal:units=$:precision=7:scale=2:step=.01:valid=5555.55 switch:boolean:valid=true birthday:date created:datetime flex_field:jsonb code:string:uniq=[parent,owner]:valid=AA shared_rating:enum_translated:shared:keys=[low,high]:valid=low shared_note:string:shared blob:binary parent:references:required=false owner:belongs_to:required --nesting=project
   ```
-
+  
 Note the limitations of the command line: no spaces allowed. This mainly affects string option values: you cannot have multi-word valid values. Also be sure there are no spaces in the enum value arrays. Note also the option-order requirement above: `--nesting` goes at the end, after every field argument.
 
 #### Running the Command
@@ -528,11 +561,11 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * There should be a new key for the model (request: in our example)
     * For each enum field, there should be a line with the field name as key.
     * Indented under the field name, each option key should have a unique integer value.
-    * Every enum option key becomes a class method on the model, so key names must be unique across all enums in the model. The generator adds the prefix: true option in the model definition, in order to ensure all methods are unique. 
+    * Every enum option key becomes a class method on the model, so key names must be unique across all enums in the model. The generator adds the prefix: true option in the model definition, in order to ensure all methods are unique.
       * Note this prefix only affects the class method names, it doesn't change the values that are displayed in forms or views.
     * Save the model file and the module constants file.
 
-1. Open the default locale file for models (in our example config/locales/change_management/en/en.change_management.models.yml).
+1. Open the default locale file for models (in our example `config/locales/change_management/en/en.change_management.models.yml`).
 
     * Check that the model translation and all field translations are included as expected. The translations have been defaulted using Rails' `humanize` method, but they can be edited as required.
     * For any enum_translated fields, there should be a key for the options as plural of the field name, and a line for each option. Again, the translations are defaulted using Rails' humanize method.
@@ -557,10 +590,11 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Other options are available, but not usually required. Refer to [http://api.rubyonrails.org/classes/ActiveRecord/ConnectionAdapters/SchemaStatements.html#method-i-add_column]
     * Save and close the migration file, then in a terminal, run `rails db:migrate`.
 
-1. Open the factory file (in our example test/factories/change_management/requests.rb).
+1. Open the factory file (in our example `test/factories/change_management/requests.rb`).
 
     * Check all fields are included as expected.
-    * Ensure a valid value has been provided for any required fields, as the factory setup is used in testing and tests will fail if no value is entered.
+    * Ensure a valid value has been provided for all fields, as the factory setup is used in testing and tests will fail if no value is entered.
+    * The generator warns about fields with no :valid value. Give each of them a factory default, otherwise tests comparing their values compare nil with nil.
     * Enter string values for enum keys, copied from the constants file but with string quotes added. Be sure to include a decimal point for float types. Note the factory template is a bit clever and if no valid option is provided for an enum type field, it defaults to the first key.
     * Save the factory file.
     * In the terminal, run `rails test test/factories_test.rb` and ensure there are no errors related to the present model.
@@ -570,7 +604,6 @@ Run the generator command using the --pretend option (or simply -p) first. This 
 
     * Check that validations are tested for required fields.
     * Add tests for any other validations that have been added.
-    * For electrical models, if it is a demandable type (has load information), add `test_demandable_association`.
     * Add tests for any other model functionality required.
     * Save the model test file.
     * In the terminal, run the test (in our example `rails test test/models/change_management/request_test.rb`).
@@ -603,11 +636,6 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Save the controller test file, then run the controller tests (in our example `rails test test/controllers/change_management/requests_controller_test.rb`).
     * Clear any errors before proceeding, then save and close the controller test file.
 
-1. If the model is electrical and has load information, edit the [electrical constants file](../config/constants/electrical.yml).
-
-    * Under the key `loadable:` add a new line with the new model class.
-    * Save and close the electrical constants file.
-
 1. With the controller tests working, it is time to test the model in dev.
 
     * Start (or restart) the dev server.
@@ -635,19 +663,36 @@ Congratulations! The new model is now built and tested. Deployment from dev to p
 
 ## TAGABLE GENERATOR
 
-A tagable generator builds a tagable model: a delegated-type model (`include Tagable`) that serves as the datasheet for one type of tagged element. It is split out of the scaffold generator, since tagable models differ in shape and routing enough to be generated on their own.
+A tagable generator builds a tagable model: a delegated-type model (`include Tagable`) that serves as the datasheet for one type of tagged element. It is split out of the scaffold generator, since tagable models differ in shape and routing so much that the tagable option was requiring many split logic paths in the code and templates, it was deemed preferable to provide a separate generator.
 
 ### Specification
 
 #### Command Line
 
-The command line must include the generator name `project_assistant:tagable` and the model name. The model name must be module-prefixed (e.g. `Electrical::Heater`); a core, non-namespaced tagable model is not supported. Fields are given as command line arguments, or read from a definition file, in the same format as the scaffold generator (see [File Definition of Fields](#file-definition-of-fields) and [Command Line Input of Fields](#command-line-input-of-fields)), plus one additional type available only here: `:ip`.
+The generator shall be invoked using the rails generate command. The command line must include the generator name `project_assistant:tagable` and the model name. The model name must be module-prefixed (e.g. `Electrical::Heater`); a core, non-namespaced tagable model is not supported.
 
-* The tagable generator shall implement the additional custom `:ip` type for an IEC 60529 ingress protection rating. This type is only implemented for the tagable generator; the scaffold generator has no case for it in its own templates, and shall reject a `:ip` field as a validation error rather than generate incomplete views from it. The generator shall set string type in the migration (the value is stored as the two rating digits, e.g. `"65"`). In the form, the generator shall render the shared `shared/ip_rating` partial - two selects (first/second digit) combined into the field by the `ip-rating` Stimulus controller - instead of a plain text field. The generated model includes `IngressProtected` (see `app/models/concerns/ingress_protected.rb`), which validates the stored digits are each within `Constants.ingress_protection`'s own range, and provides `#ip_rating`/`#ip_rating_description` for display. Views that display the value (index, show, card) pass `type: :ip` to `show_attribute`/`index_attribute`, which renders the decoded value (e.g. "IP65 - Dust tight, water jets") rather than the raw stored digits. Because the partial itself calls `object.ingress_protection`, not a parameterized attribute, a `:ip` field must be named `ingress_protection`; the generator shall abort otherwise. An `:ip` field's own attribute label is always shared (see `:shared` below) rather than written per-model, since `ingress_protection` never has a legitimate model-specific label.
+A list of arguments for the fields to be created can either be provided on the command line, or read from a definition file, in the same format as the scaffold generator.
 
+##### Options
 
+1. The tagable generator only accepts the --definition option. Definition files live in `lib/generators/project_assistant/scaffold/definitions`, shared with the scaffold generator.
 
-The only option is `--definition`. Definition files live in `lib/generators/project_assistant/scaffold/definitions`, shared with the scaffold generator, and are named without the extension.
+1. The other options for the scaffold generator are not relevant here. Nesting is built into tagables. Import is included for all tagables.
+
+##### Fields
+
+1. The tagable generator shall implement all fields as specified in the scaffold generator.
+
+1. The tagable generator shall also implement the additional custom `:ip` type for an IEC 60529 ingress protection rating. This type is only implemented for the tagable generator; the scaffold generator has no case for it in its own templates, and shall reject a `:ip` field as a validation error.
+
+   * The generator shall set string type in the migration.
+   * In the form, the generator shall render the shared `shared/ip_rating` partial - two selects (first/second digit) combined into the field by the `ip-rating` Stimulus controller - instead of a plain text field.
+   * The generated model shall include `IngressProtected` (see `app/models/concerns/ingress_protected.rb`), which validates the stored digits are each within `Constants.ingress_protection`'s own range, and provides `#ip_rating`/`#ip_rating_description` for display.
+   * Views that display the value (index, show, card) pass `type: :ip` to `show_attribute`/`index_attribute`, which renders the decoded value (e.g. "IP65 - Dust tight, water jets") rather than the raw stored digits.
+   * An `:ip` field must be named `ingress_protection`; the generator shall abort otherwise.
+   * An `:ip` field's own attribute label is always shared (see the `:shared` option in the scaffold generator's [Fields](#fields)).
+
+##### Example
 
 Here is an example generate command for an electrical heater:
 
@@ -655,15 +700,15 @@ Here is an example generate command for an electrical heater:
 rails generate project_assistant:tagable Electrical::Heater heater_type:enum_translated:required application:enum_translated:required ingress_protection:ip sheath_temperature_max:float:units="deg C" power_density_min:float power_density_max:float sheath_material:enum_translated insulation_material:enum_translated:keys="insulation_material_other","no_insulation","ceramic","magnesium_oxide","mica","mineral","fluoropolymer","fiberglass" notes:text
 ```
 
-The same model from a definition file:
+Here is the same example using a definition file:
 
 ```bash
 rails generate project_assistant:tagable Electrical::Heater --definition=electrical_heater
 ```
 
-For a namespaced model, the module (and every level of a nested module) must already exist. Use the module generator first.
-
 #### Files
+
+The generator shall create similar files to the scaffold generator, but from the tagable templates:
 
 * A migration: `db/migrate/#{timestamp}_create_#{table_name}.rb`
 * A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. No policy file is created.
@@ -689,8 +734,8 @@ Not created: a policy (tagable models are authorized through `TagPolicy`, via th
 
 Prepare the field list as for the scaffold generator (see [Preparation](#preparation)). In addition:
 
-1. Include a field named ingress_protection` with type `:ip` if required.
-1. Include a `notes:text` field as the last field. Every tagable model has it, and the shared tagable system tests expect it.
+1. To include ingress protection, add a field named `ingress_protection` with type `:ip`.
+1. Include a `notes:text` field. Every tagable model has it, and the shared tagable system tests expect it.
 
 #### Follow Up
 
@@ -698,10 +743,83 @@ Prepare the field list as for the scaffold generator (see [Preparation](#prepara
     * For electrical tagable models with load information (most), add `include Electrical::Demandable` directly after `include Tagable`.
     * [TODO future: similar for process module].
     * Apply the same checks as for the scaffold generator (associations, enum prefixes, validations, ransackable lists).
+
+1. Open the module constants file (in our example config/constants/change_management.yml).
+
+   * There should be a new key for the model (test: in our example)
+   * For each enum field that is not shared, there should be a line with the field name as key.
+   * Indented under the field name, each option key should have a unique integer value.
+
+1. If any new shared enum fields have been added, open the shared_enums.yml constants file, and check the new field has been inserted with the correct keys.
+
+1. Save and close the model file, the module constants file, and the shared enums file.
+
+1. Open the default locales file for the module's models (in our example, `config/locales/electrical/en/en.models.yml`).
+
+   * Complete checks as per the scaffold generator guidance.
+
+1. Open the default locales file for the module's views (in our example, `config/locales/electrical/en/en.views.yml`).
+
+   * Complete checks as per the scaffold generator guidance.
+
+1. Open the migration file (which should be the last migration created), in our example `db/migrate/20251226040639_electrical_heater.rb`.
+
+   * Complete checks as per the scaffold generator guidance.
+   * Run the migration with `rails db:migrate`, then check `db/schema.rb`.
+
+1. Open the factory file (in our example `test/factories/electrical/heaters.rb`).
+
+   * Complete checks as per the scaffold generator guidance.
+   * In the terminal, run `rails test test/factories_test.rb` and ensure there are no errors related to the present model.
+   * Close the factory file.
+
+1. Open the model test file (in our example `test/models/change_management/request_test.rb`).
+
+   * Complete checks as per the scaffold generator guidance.
+   * For electrical models, if it is a demandable type (has load information), add `test_demandable_association`.
+   * In the terminal, run the test (in our example `rails test test/models/electrical/heater_test.rb`).
+   * Clear any errors before proceeding, then close the model test file.
+
 1. Open the extension file (in our example `app/controllers/electrical/heater_extension.rb`), which is mixed into the shared `TagablesController`. There is no dedicated controller to review. Check `tagable_params`, and add any form setup or create and update behaviour to the hooks.
-1. Run the migration with `rails db:migrate`, then check `db/schema.rb`.
-1. Run the model test and the system test for the new model.
-1. In dev, the show view should have a dropdown card for the item's tag. Open it, and navigate to the tag. The tag view should have a dropdown card for the tagable model.
+
+1. Open the controller test file (in our example `test/controllers/electrical/heaters_controller_test.rb`).
+
+   * Follow the instructions as for the scaffold generator to set the required test params.
+   * Save the controller test file, then run the controller tests (in our example `rails test test/controllers/electrical/heaters_controller_test.rb`).
+   * Clear any errors before proceeding, then save and close the controller test file.
+
+1. If the model is electrical and has load information, add the required linkages to the demands model.
+
+   * Edit the [electrical constants file](../config/constants/electrical.yml) to include the new model: Under the key `loadable:` add a new line with the new model class.
+   * Save and close the electrical constants file.
+   * Edit the show view to include the load association: immediately before the tag association, add the following code:
+
+   ``` ruby
+              <!-- Demand -->
+              <%= render 'electrical/demands/show_insert', object: @heater %>
+   ```
+
+   * Edit the header partial to include the demand column: add `<th scope="col"><%= t('activerecord.models.electrical/demand.one') %></th>` to the header immediately before the `links` column.
+   * Edit the row partial to include the demand column: add `<td><%= object.demand&.name %></td>` to the row immediately before the `links` column.
+   * Save and close the view files.
+
+1. With the controller tests working, it is time to test the model in dev.
+
+    * Start (or restart) the dev server.
+    * Open a browser and navigate to local_host:3000.
+    * Sign in as admin.
+    * Navigate to an existing sandbox project.
+    * Navigate to the discipline for the new model. The new model name should appear as expected in the discipline's navigation.
+    * Navigate to the index view and check it is in order.
+    * Navigate to the new form and build a new tag with the new model.
+    * Save the tag, and you should be redirected to the show view.
+    * Throughout this process, there may have been errors raised. Log them, and build a correction process. Follow the guidance for the scaffold generator.
+
+1. When any necessary corrections are complete, open the system test file (in our example `test/system/electrical/heaters_system_test.rb`).
+
+   * Follow the guidance for the scaffold generator.
+
+Congratulations! The new model is now built and tested. Deployment from dev to production is covered elsewhere.
 
 ## IMPORT GENERATOR
 

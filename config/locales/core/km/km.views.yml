@@ -121,7 +121,7 @@ km:
       header: ប្រភេទកាប៊ែលថ្មី
     show:
       title: ប្រភេទកាប៊ែល %{id}
-      header: ប្រភេទកាប៊ែល %{id}
+      header: ប្រភេទកាប៊ែល %{label}
   cables:
     index:
       title: កាប៊ែល
@@ -133,8 +133,8 @@ km:
       title: កាប៊ែលថ្មី
       header: កាប៊ែលថ្មី
     show:
-      title: កាប៊ែល %{tag}
-      header: 'កាប៊ែល: %{tag}'
+      title: កាប៊ែល
+      header: 'កាប៊ែល: %{label}'
     header:
       cable_type: ប្រភេទកាប៊ែល
   tags:
@@ -145,11 +145,11 @@ km:
       title: ស្លាកថ្មី
       header: ស្លាកថ្មី
     show:
-      title: ស្លាក %{tag}
-      header: "%{tag}"
+      title: ស្លាក
+      header: "%{label}"
     edit:
-      title: កែសម្រួល %{tag}
-      header: "%{tag}"
+      title: កែសម្រួល
+      header: "%{label}"
     form:
       no_tagable_types: មិនទាន់មានប្រភេទឧបករណ៍សម្រាប់ជំនាញនេះនៅឡើយទេ។
     import:

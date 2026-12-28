@@ -43,7 +43,7 @@ class CableType < ApplicationRecord
   enum :primary_role, Constants.cable.primary_role.to_h, prefix: true
   enum :construction, Constants.cable.construction.to_h
   enum :conductor_material, Constants.cable.conductor_material.to_h
-  cable_insulation_material = Constants.enums.cable_insulation_material.to_h
+  cable_insulation_material = Constants.shared_enums.cable_insulation_material.to_h
   enum :insulation, cable_insulation_material, prefix: true
   enum :bedding, cable_insulation_material, prefix: true
   enum :armour, Constants.cable.armour_material.to_h, prefix: true

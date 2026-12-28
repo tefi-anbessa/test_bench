@@ -1,6 +1,9 @@
 th:
   activerecord:
     models:
+      electrical/equipment:
+        one: "Equipment"
+        other: "Equipment"
       electrical/heater:
         one: "ฮีตเตอร์"
         other: "ฮีตเตอร์"
@@ -27,6 +30,9 @@ th:
         other: "วงจรแสงสว่าง"
 
     attributes:
+      electrical/equipment:
+        equipment_type: "Equipment type"
+        notes: "Notes"
       electrical/heater:
         heater_type: "ประเภทฮีตเตอร์"
         heater_types:

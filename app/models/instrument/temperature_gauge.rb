@@ -17,15 +17,15 @@ module Instrument
     ].freeze
 
     # enum declarations
-    enum :sensor_type, Constants.enums.sensor_type.to_h, prefix: true
-    enum :temperature_unit, Constants.enums.temperature_unit.to_h, prefix: true
+    enum :sensor_type, Constants.shared_enums.sensor_type.to_h, prefix: true
+    enum :temperature_unit, Constants.shared_enums.temperature_unit.to_h, prefix: true
     enum :stem_length, Constants.instrument.temperature_gauge.stem_length.to_h, prefix: true
     enum :stem_type, Constants.instrument.temperature_gauge.stem_type.to_h, prefix: true
-    enum :dial_size, Constants.enums.dial_size.to_h, prefix: true
-    enum :connection_type, Constants.enums.connection_type.to_h, prefix: true
-    enum :connection_size, Constants.enums.connection_size.to_h, prefix: true
-    enum :case_material, Constants.enums.case_material.to_h, prefix: true
-    enum :wetted_material, Constants.enums.wetted_material.to_h, prefix: true
+    enum :dial_size, Constants.shared_enums.dial_size.to_h, prefix: true
+    enum :connection_type, Constants.shared_enums.connection_type.to_h, prefix: true
+    enum :connection_size, Constants.shared_enums.connection_size.to_h, prefix: true
+    enum :case_material, Constants.shared_enums.case_material.to_h, prefix: true
+    enum :wetted_material, Constants.shared_enums.wetted_material.to_h, prefix: true
 
   # === Gem macros ===
 

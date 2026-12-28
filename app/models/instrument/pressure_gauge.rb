@@ -18,18 +18,18 @@ module Instrument
     ].freeze
 
     # enum declarations
-    enum :measurement_type, Constants.enums.measurement_type.to_h, prefix: true
-    enum :pressure_unit, Constants.enums.pressure_unit.to_h, prefix: true
-    enum :fluid_phase, Constants.enums.fluid_phase.to_h, prefix: true
-    enum :process_fluid, Constants.enums.process_fluid.to_h, prefix: true
-    enum :accuracy_class, Constants.enums.accuracy_class.to_h, prefix: true
-    enum :dial_size, Constants.enums.dial_size.to_h, prefix: true
-    enum :connection_type, Constants.enums.connection_type.to_h, prefix: true
-    enum :connection_size, Constants.enums.connection_size.to_h, prefix: true
-    enum :case_material, Constants.enums.case_material.to_h, prefix: true
-    enum :wetted_material, Constants.enums.wetted_material.to_h, prefix: true
-    enum :movement_type, Constants.enums.movement_type.to_h, prefix: true
-    enum :fill_fluid, Constants.enums.fill_fluid.to_h, prefix: true
+    enum :measurement_type, Constants.shared_enums.measurement_type.to_h, prefix: true
+    enum :pressure_unit, Constants.shared_enums.pressure_unit.to_h, prefix: true
+    enum :fluid_phase, Constants.shared_enums.fluid_phase.to_h, prefix: true
+    enum :process_fluid, Constants.shared_enums.process_fluid.to_h, prefix: true
+    enum :accuracy_class, Constants.shared_enums.accuracy_class.to_h, prefix: true
+    enum :dial_size, Constants.shared_enums.dial_size.to_h, prefix: true
+    enum :connection_type, Constants.shared_enums.connection_type.to_h, prefix: true
+    enum :connection_size, Constants.shared_enums.connection_size.to_h, prefix: true
+    enum :case_material, Constants.shared_enums.case_material.to_h, prefix: true
+    enum :wetted_material, Constants.shared_enums.wetted_material.to_h, prefix: true
+    enum :movement_type, Constants.shared_enums.movement_type.to_h, prefix: true
+    enum :fill_fluid, Constants.shared_enums.fill_fluid.to_h, prefix: true
 
   # === Gem macros ===
 

@@ -106,7 +106,7 @@ module ProjectAssistant
         # entry itself (not just this model's own reference to it) should
         # come out too rather than being left behind as dead data.
 
-        # Whether field_name's enum is the shared Constants.enums.<name>
+        # Whether field_name's enum is the shared Constants.shared_enums.<name>
         # one rather than this model's own - read from the model's own
         # generated source text, the one place that actually distinguishes
         # the two forms (see ScaffoldHelper#enum_constant_path);
@@ -115,7 +115,7 @@ module ProjectAssistant
         def shared_enum_field?
           return false unless @is_enum
           File.exist?(model_path) &&
-            File.read(model_path).match?(/enum :#{Regexp.escape(field_name)}, Constants\.enums\.#{Regexp.escape(field_name)}\.to_h/)
+            File.read(model_path).match?(/enum :#{Regexp.escape(field_name)}, Constants\.shared_enums\.#{Regexp.escape(field_name)}\.to_h/)
         end
 
         # Whether any OTHER model in the app still declares this same
@@ -124,7 +124,7 @@ module ProjectAssistant
         # declaration is being removed by this very run (still present in
         # its file at this point - nothing has been written yet).
         def other_model_shares_enum?
-          pattern = /Constants\.enums\.#{Regexp.escape(field_name)}\.to_h/
+          pattern = /Constants\.shared_enums\.#{Regexp.escape(field_name)}\.to_h/
           this_file = File.expand_path(model_path)
           Dir.glob(File.join(destination_root, "app", "models", "**", "*.rb")).any? do |path|
             next false if File.expand_path(path) == this_file
@@ -135,7 +135,7 @@ module ProjectAssistant
         # Whether field_name's own label is the shared top-level one (see
         # ScaffoldHelper#shared_label?) rather than a per-model entry. A
         # plain shared field leaves no trace of its own in model.rb (unlike
-        # a shared enum's literal Constants.enums.<name> reference), so the
+        # a shared enum's literal Constants.shared_enums.<name> reference), so the
         # one place that distinguishes it is whether this model's own
         # locale entry for it exists at all - absent, while the shared
         # top-level key exists, means this model relies on the shared one.
@@ -202,16 +202,12 @@ module ProjectAssistant
           content.match(/^([ \t]*)enums:[ \t]*\n/, attrs.end(0))
         end
 
-        # A shared resource (enums:/top-level attributes:) always lives in
-        # the core locale/constants files, never a namespaced model's own -
-        # unlike locale_model_file/constants_path, which branch on
-        # @namespaced for a field's own (non-shared) content.
+        # A shared resource (enum key translations/top-level attributes:)
+        # always lives in the core locale files, never a namespaced model's
+        # own - unlike locale_model_file, which branches on @namespaced for
+        # a field's own (non-shared) content.
         def core_locale_model_file(locale)
           Pathname.new(File.join(destination_root, "config", "locales", "core", locale.to_s, "#{locale}.models.yml"))
-        end
-
-        def core_constants_path
-          Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
         end
 
         # === Shared removal primitives
@@ -726,7 +722,7 @@ module ProjectAssistant
           end
 
           if @is_enum
-            line_regex = /^[ \t]*test_enum_field\(:#{field_name}, prefix: true\)\n/
+            line_regex = /^[ \t]*test_enum_field\(:#{field_name}, prefix: true(, constants_path: "[\w.]+")?\)\n/
             points << tp(
               key: :model_test_enum, path: path,
               locate: ->(c) { c.match?(line_regex) },
@@ -860,15 +856,15 @@ module ProjectAssistant
             # shared_enum_field?) - nothing to look for there, so that
             # touchpoint isn't included at all (matching this registry's
             # own "entries aren't included when they wouldn't apply"
-            # philosophy). The shared enums: block itself only comes out
+            # philosophy). The shared enum's block itself only comes out
             # when this was the last model still declaring it - otherwise
-            # other models still resolve Constants.enums.#{field_name}
+            # other models still resolve Constants.shared_enums.#{field_name}
             # against it.
             return [] if other_model_shares_enum?
             enum_key_regex = /^([ \t]+)#{Regexp.escape(field_name)}:[ \t]*\n/
-            enums_finder = ->(c) { c.match(/^enums:[ \t]*\n/) }
+            enums_finder = ->(c) { c.match(/^shared_enums:[ \t]*\n/) }
             [tp(
-              key: :constants_shared_enum_block, path: core_constants_path,
+              key: :constants_shared_enum_block, path: shared_enums_constants_path,
               locate: ->(c) { shared_sub_block_present?(c, enum_key_regex, parent_finder: enums_finder) },
               remove: ->(c) { remove_shared_sub_block(c, enum_key_regex, parent_finder: enums_finder) }
             )]
@@ -880,10 +876,10 @@ module ProjectAssistant
               key: :constants_enum_block, path: path,
               # Scoped to the model's own key block, not a bare search of the
               # whole file - a field whose enum is shared (see issue #21,
-              # Constants.enums.<name>) is never written under the model's
+              # Constants.shared_enums.<name>) is never written under the model's
               # own key at all, so an unscoped search could otherwise match
-              # a same-named key elsewhere in the file instead (the shared
-              # enums: block itself, or another model's identically-named
+              # a same-named key elsewhere in the file instead (another
+              # model's identically-named
               # field) and wrongly report/remove that instead of correctly
               # finding nothing here.
               locate: ->(c) {

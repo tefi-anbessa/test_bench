@@ -118,11 +118,12 @@ Two paths are available for import of data to a project: from a spreadsheet or f
 
 ### Internationalization
 
-The application has been designed for international use from the outset.
+The application has been designed for international use from the outset. The layout header includes a locale setting with flag icon, and users are free to change to any of the supported locales using a drop down selector, at any time, on any page. Locale primarily affects language, but also time/date format, and currency. There is presently no connection to unit systems, and in some cases, metric units are hard coded.
 
-- All user facing text is provided with translations for all implemented languages.
-- The application uses the rails-i18n gem to assist with internationalization. This gem provides translations into many languages for the core rails features, including model validation, database errors, time and date functions, currency, etc.
-- For reference, a copy of the en version of those translations is saved in [config/locales/rails-i18n gem en for reference/en.yml.ref](../config/locales/rails-i18n%20gem%20en%20for%20reference/en.yml.ref). This file is not used in the application, it is simply a copy of the en.yml file that is provided by the rails-i18n gem. Check in this file if you are not sure whether a translation is already provided, and *avoid duplicating core translations* if possible. Also note that not all language files include all translations! It is a community work in progress...
+- The intent is that all user facing text is provided with translations for all implemented languages.
+- The application uses the rails-i18n gem to assist with internationalization. 
+- This gem provides translations into many languages for the core rails features, including model validation, database errors, time and date functions, currency, etc.
+  - For reference, a copy of the en version of those translations is saved in [config/locales/rails-i18n gem en for reference/en.yml.ref](../config/locales/rails-i18n%20gem%20en%20for%20reference/en.yml.ref). This file is not used in the application, it is simply a copy of the en.yml file that is provided by the rails-i18n gem. Check in this file if you are not sure whether a translation is already provided, and *avoid duplicating core translations* if possible. Also note that not all language files include all translations! It is a community work in progress...
 - The locale setting follows the basic guidelines in [Rails Internationalization (I18n) API section 2.2](https://guides.rubyonrails.org/i18n.html#setting-the-locale-from-url-params).
 - Changing locale is available in the layout header via a drop down menu.
 - Region variants of a locale (e.g. `en-AU`) are supported via I18n's own fallback chain (`config.i18n.fallbacks = true`, set in every environment) rather than duplicating every translation file - a region only needs its own file for the handful of strings that actually differ; everything else falls back to the base language automatically. See "Adding a Region Variant" in [INTERNATIONALIZATION](../config/locales/INTERNATIONALIZATION.md).

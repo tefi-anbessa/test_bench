@@ -25,7 +25,7 @@ FactoryBot.define do
       # specific content_model, or a :file doc type, pass their own
       # doc_type and leave this alone.
       if document.doc_type&.storage_type_data_snapshot? && document.data_snapshot_source.nil?
-        document.data_snapshot_source = build(:data_snapshot_source)
+        document.data_snapshot_source = build(:data_snapshot_source, document: document)
       end
     end
   end

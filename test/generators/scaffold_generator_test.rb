@@ -53,25 +53,31 @@ module ProjectAssistant
   end
       RUBY
       
-      # Create clean core.yml constants file
+      # Create clean core.yml and shared_enums.yml constants files, with
+      # one pre-existing shared enum
       File.write(File.join(destination_root, 'config', 'constants', 'core.yml'), <<~YAML)
 nr: "Not Required"
-enums:
+        YAML
+      File.write(File.join(destination_root, 'config', 'constants', 'shared_enums.yml'), <<~YAML)
+shared_enums:
   existing_shared:
     foo: 0
     bar: 1
         YAML
 
-      # Create clean core models locale file, with one pre-existing entry,
-      # for a non-namespaced model's insert_translations to edit. The
-      # top-level attributes: key (a sibling of activerecord:, matching
-      # the real config/locales/core/en/en.models.yml) is required by
-      # insert_shared_label_translations - see the ingress_protection:ip
-      # field pattern in test/generators/tagable_generator_test.rb.
-      FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', 'en'))
-      File.write(File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml'), <<~YAML)
-        en:
+      # Create a clean core models locale file for every locale, with
+      # pre-existing entries, for a non-namespaced model's
+      # insert_translations and the shared enum/label insertions to edit.
+      # The top-level attributes: key (a sibling of activerecord:, matching
+      # the real config/locales/core/en/en.models.yml) holds shared labels -
+      # existing_note is a pre-existing plain shared label, existing_shared
+      # a pre-existing shared enum.
+      Locale.full_locales.each do |locale|
+        FileUtils.mkdir_p(File.join(destination_root, 'config', 'locales', 'core', locale.to_s))
+        File.write(File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.models.yml"), <<~YAML)
+        #{locale}:
           attributes:
+            existing_note: "Existing note"
           activerecord:
             models:
               existing_core_model:
@@ -85,6 +91,13 @@ enums:
               existing_core_model:
                 name: "Name"
         YAML
+        File.write(File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.views.yml"), <<~YAML)
+        #{locale}:
+          existing_core_models:
+            index:
+              title: "Existing Core Models"
+        YAML
+      end
 
       # Ensure test app includes config/application.rb
       File.write(File.join(destination_root, 'config/application.rb'), <<~RUBY
@@ -115,6 +128,8 @@ enums:
         'created:datetime',
         'flex_field:jsonb',
         'code:string:uniq=[parent,owner]:valid=AA',
+        'shared_rating:enum_translated:shared:keys=[low,high]:valid=low',
+        'shared_note:string:shared',
         'blob:binary',
         'parent:references:required=false',
         'owner:belongs_to:required'
@@ -291,7 +306,7 @@ enums:
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
-        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code blob parent_id owner_id].freeze"
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
       end
 
       assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
@@ -312,6 +327,7 @@ enums:
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "import.html.erb") do |content|
         assert_includes content, "import/upload_form"
       end
+      assert_import_view_translations
 
       assert_file File.join(destination_root, "test", "fixtures", "files", "import", "#{@table_name}.csv")
 
@@ -372,6 +388,7 @@ enums:
       assert_file File.join(destination_root, "test", "system", @folder, "#{@plural_name}_import_system_test.rb") do |content|
         assert_includes content, "import_project_#{@table_name}_path(@project)"
       end
+      assert_import_view_translations
       @class_name = original_class_name
       name_setup_for_test
     end
@@ -994,16 +1011,21 @@ enums:
         # Reset the namedbase substitutes
         name_setup_for_test
         run_generator [@class_name, *@args, "--nesting=#{nesting}"]
-        constants_file = File.join(destination_root, 'config', 'constants', "#{module_name.underscore}.yml") 
+        constants_file = File.join(destination_root, 'config', 'constants', "#{module_name.underscore}.yml")
         assert_file constants_file do |content|
           assert_includes content, "#{@singular_name}:"
-          @enum_fields.each do |f|
+          own_enum_fields.each do |f|
             assert_includes content, "#{f[:name]}:"
             f[:options][:keys].each_with_index do |key, index|
               assert_includes content, "#{key}: #{index}"
             end
           end
         end
+        model_constants = YAML.load_file(constants_file).dig(module_name.underscore, @singular_name)
+        shared_enum_fields.each do |f|
+          refute model_constants&.key?(f[:name].to_s), "#{f[:name]} must not be defined under the model's own constants"
+        end
+        assert_shared_enum_constants
       end
       # Core controller: Set class name without namespace module
       @nesting_options.each do |nesting|
@@ -1014,13 +1036,18 @@ enums:
         constants_file = File.join(destination_root, 'config', 'constants', "core.yml")
         assert_file constants_file do |content|
           assert_includes content, "#{@singular_name}:"
-          @enum_fields.each do |f|
+          own_enum_fields.each do |f|
             assert_includes content, "#{f[:name]}:"
             f[:options][:keys].each_with_index do |key, index|
               assert_includes content, "#{key}: #{index}"
             end
           end
         end
+        model_constants = YAML.load_file(constants_file)[@singular_name]
+        shared_enum_fields.each do |f|
+          refute model_constants&.key?(f[:name].to_s), "#{f[:name]} must not be defined under the model's own constants"
+        end
+        assert_shared_enum_constants
       end
     end
 
@@ -1049,10 +1076,14 @@ enums:
           # not a flat string - see config/locales/electrical/en/en.electrical.models.yml
           assert_match(/#{folder}\/#{@singular_name}:\s*\n\s*one:\s+"#{@model_class_name.underscore.humanize}"/, content)
           assert_match(/other:\s+"#{@model_class_name.underscore.humanize.pluralize}"/, content)
-          @fields.each do |field|
+          own_label_fields.each do |field|
             assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
           end
+          shared_label_fields.each do |field|
+            refute_match(/^\s+#{field[:name]}:/, content)
+          end
         end
+        assert_shared_labels(locale)
       end
     end
 
@@ -1073,8 +1104,19 @@ enums:
       assert_equal "Existing Core Model", activerecord.dig("models", "existing_core_model", "one")
       assert_equal @human_name, activerecord.dig("models", @singular_name, "one")
       assert_equal "Name", activerecord.dig("attributes", "existing_core_model", "name")
-      @fields.each do |field|
+      own_label_fields.each do |field|
         assert_equal field[:name].humanize, activerecord.dig("attributes", @singular_name, field[:name].to_s)
+      end
+      shared_label_fields.each do |field|
+        assert_nil activerecord.dig("attributes", @singular_name, field[:name].to_s)
+      end
+      Locale.full_locales.each { |locale| assert_shared_labels(locale) }
+
+      Locale.full_locales.each do |locale|
+        views = YAML.load_file(File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.views.yml"))[locale.to_s]
+        assert_equal "Existing Core Models", views.dig("existing_core_models", "index", "title")
+        assert_equal @human_name.pluralize, views.dig(@plural_name, "index", "title")
+        refute views["existing_core_models"].key?(@plural_name)
       end
     end
 
@@ -1100,24 +1142,62 @@ enums:
     test "handles enum_translated fields correctly in translations" do
       run_generator [@class_name, *@args]
       enum_translated_fields = @fields.select { |f| f[:type] == :enum_translated }
-      if enum_translated_fields.any?
-        Locale.full_locales.each do |locale|
-          # Check models file
-          models_file = File.join(destination_root, "config", "locales", folder, 
-            locale.to_s, "#{locale.to_s}.#{module_name.underscore}.models.yml")
-          assert_file models_file do |content|
-            enum_translated_fields.each do |field|
-              assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
-              assert_match(/#{field[:name].pluralize}/, content)
-            end
+      own_translated, shared_translated = enum_translated_fields.partition { |f| shared_enum_name(f).nil? }
+      assert own_translated.any?, "@args needs a non-shared :enum_translated field"
+      assert shared_translated.any?, "@args needs a shared :enum_translated field"
+      Locale.full_locales.each do |locale|
+        # Non-shared: label and values in the model's own models file
+        models_file = File.join(destination_root, "config", "locales", folder,
+          locale.to_s, "#{locale.to_s}.#{module_name.underscore}.models.yml")
+        assert_file models_file do |content|
+          own_translated.each do |field|
+            assert_match(/#{field[:name]}:\s+\"#{field[:name].humanize}\"/, content)
+            assert_match(/#{field[:name].pluralize}/, content)
+          end
+          shared_translated.each do |field|
+            refute_match(/#{field[:name]}/, content)
+          end
+        end
+        # Shared: label at top-level attributes, values under activerecord.attributes.enums
+        root = YAML.load_file(core_models_file(locale))[locale.to_s]
+        shared_translated.each do |field|
+          assert_equal field[:name].humanize, root.dig("attributes", field[:name].to_s)
+          field[:options][:keys].each do |key|
+            assert_equal key.to_s.humanize, root.dig("activerecord", "attributes", "enums", field[:name].to_s, key.to_s)
           end
         end
       end
     end
 
+    test "warns about attribute fields with no valid value" do
+      output = run_generator [@class_name, *@args]
+      assert_match(/No :valid value for birthday, created, flex_field, shared_note, blob\b/, output)
+    end
+
+    test "gives no valid value warning when every attribute field has one" do
+      output = run_generator [@class_name, "name:string:valid=Test_name", "status:enum:keys=[a,b]", "owner:belongs_to"]
+      refute_match(/No :valid value/, output)
+    end
+
+    test "reuses an existing shared label in a new model" do
+      @class_name = @model_class_name
+      name_setup_for_test
+      run_generator [@class_name, "name:string:required", "existing_note:string:shared", "--nesting=none"]
+
+      Locale.full_locales.each do |locale|
+        file = core_models_file(locale)
+        content = File.read(file)
+        # Not redefined - the pre-existing label is the only one.
+        assert_equal 1, content.scan(/^\s+existing_note:/).size
+        root = YAML.load_file(file)[locale.to_s]
+        assert_equal "Existing note", root.dig("attributes", "existing_note")
+        refute root.dig("activerecord", "attributes", @singular_name, "existing_note")
+      end
+    end
+
     test "reuses an existing shared enum in a new model - issue #21" do
       core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
-      constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
+      constants_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
       @class_name = @model_class_name
       name_setup_for_test
       # :shared is a boolean, not an alias - reusing an existing shared enum
@@ -1125,9 +1205,9 @@ enums:
       run_generator [@class_name, "name:string:required", "existing_shared:enum:shared", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :existing_shared, Constants\.shared_enums\.existing_shared\.to_h, prefix: true/, content)
       end
-      # Nothing added under enums.existing_shared itself - it already has
+      # Nothing added under shared_enums.existing_shared itself - it already has
       # everything this field needs.
       content = File.read(constants_file)
       assert_equal 1, content.scan(/^\s+existing_shared:\n/).size
@@ -1142,16 +1222,17 @@ enums:
 
     test "defines a new shared enum from a new model - issue #21" do
       core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
-      constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
+      constants_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
       @class_name = @model_class_name
       name_setup_for_test
       run_generator [@class_name, "name:string:required", "brand_new_shared:enum_translated:shared:keys=alpha,beta", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :brand_new_shared, Constants\.shared_enums\.brand_new_shared\.to_h, prefix: true/, content)
       end
-      # Defined under the top-level enums: key, not this model's own.
-      assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
+      # Defined under the top-level shared_enums: key, not this model's own.
+      assert_match(/shared_enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
+      refute_match(/brand_new_shared/, File.read(File.join(destination_root, 'config', 'constants', 'core.yml')))
 
       root = YAML.load_file(core_models_file)["en"]
       assert_equal "Brand new shared", root.dig("attributes", "brand_new_shared")
@@ -1160,6 +1241,60 @@ enums:
     end
 
     private
+
+    def own_enum_fields
+      @enum_fields.reject { |f| shared_enum_name(f) }
+    end
+
+    def shared_enum_fields
+      @enum_fields.select { |f| shared_enum_name(f) }
+    end
+
+    def shared_label_fields
+      @fields.select { |f| shared_label?(f) }
+    end
+
+    # The import view's t(".title")/t(".header") resolve under the model's
+    # own views key, so import: must be nested there in every locale.
+    def assert_import_view_translations
+      Locale.full_locales.each do |locale|
+        views_file = File.join(destination_root, "config", "locales", folder,
+          locale.to_s, "#{locale}.#{module_name.underscore}.views.yml")
+        import = YAML.load_file(views_file).dig(locale.to_s, module_name.underscore, @plural_name, "import")
+        assert import, "Expected #{locale} import: translations under #{module_name.underscore}.#{@plural_name}"
+        assert import["title"].present?
+        assert import["header"].present?
+      end
+    end
+
+    def core_models_file(locale)
+      File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.models.yml")
+    end
+
+    # Each shared enum field is defined exactly once under shared_enums.yml's
+    # top-level shared_enums: key, however many models have used it.
+    def assert_shared_enum_constants
+      assert shared_enum_fields.any?, "@args needs a shared enum field"
+      shared_enums_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
+      content = File.read(shared_enums_file)
+      enums = YAML.load_file(shared_enums_file)["shared_enums"]
+      shared_enum_fields.each do |f|
+        assert_equal 1, content.scan(/^\s+#{f[:name]}:\n/).size
+        expected = f[:options][:keys].each_with_index.to_h { |key, index| [key.to_s, index] }
+        assert_equal expected, enums[f[:name].to_s]
+      end
+    end
+
+    # Each shared-label field's label is at the locale's top-level
+    # attributes: key, alongside the pre-existing shared label.
+    def assert_shared_labels(locale)
+      assert shared_label_fields.any?, "@args needs a shared label field"
+      root = YAML.load_file(core_models_file(locale))[locale.to_s]
+      assert_equal "Existing note", root.dig("attributes", "existing_note")
+      shared_label_fields.each do |f|
+        assert_equal f[:name].humanize, root.dig("attributes", f[:name].to_s)
+      end
+    end
 
     # Required to allow sharing of some scaffold_helper methods in tests.
     def class_name
@@ -1180,6 +1315,13 @@ enums:
 
     def singular_table_name
       [*@class_path, @singular_name].join"_" # "existing_module_sub_module_new_models"; "existing_module_new_models"; "new_models"
+    end
+
+    # A destination per test process, so parallel workers (this file has
+    # more tests than the parallelization threshold) don't overwrite or
+    # delete each other's generated files.
+    def destination_root
+      @destination_root ||= Rails.root.join('tmp', 'generators', 'scaffold', "worker_#{Process.pid}").to_s
     end
 
     def teardown

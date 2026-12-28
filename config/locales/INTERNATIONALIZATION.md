@@ -4,7 +4,7 @@
 
 ### Level 1
 
-- A folder is provided for each functional module in the application.
+- A folder is provided for each module in the application.
 - The core module is required, others are optional.
 
 ### Level 2
@@ -23,11 +23,12 @@
 - Core functions are generally applicable to rails workflow, such as actions, views, menu items, etc.
 - The core/xx/ folder also includes files for:
   - views: the [views.yml](core/en/en.views.yml) files include all translations that can be short-cut using the i18n system based on the rendering view's own path - see "Where a Translation Belongs" under Usage below for the full rule and how non-model views (roles, errors, import, ...) fit in alongside full CRUD resources.
-  - models: the [models.yml](core/en/en.models.yml) files include the activerecord translations that rails uses by default for validation messages, labels for fields, field help, etc.
+  - models: the [models.yml](core/en/en.models.yml) files include the activerecord translations that rails and bootstrap use by default for validation messages, labels for fields, field help, etc.
   - a [devise.yml](core/en/en.devise.yml) file for translations required for the devise gem, externally provided. Translations are available for many languages at [devise wiki](https://github.com/heartcombo/devise/wiki/I18n) on github.
   - a [rolify.yml](core/en/en.rolify.yml) file for translations associated with the Role Based Access Control (RBAC) system.
   - a [discipline.yml](core/en/en.discipline.yml) file for translations of the "standard" disciplines.
   - a [prefix.yml](core/en/en.prefix.yml) file providing translations for the tag prefix schema and parsing system.
+  - [compliance_strategy.yml](core/en/en.compliance_strategy.yml) and [workflow.yml](core/en/en.workflow.yml) files providing translations for the core workflow catalog available to all projects.
 
 #### Extension Modules
 
@@ -115,16 +116,100 @@ config/locales/
 
 ## Usage
 
-### Where a Translation Belongs (en.yml vs en.views.yml)
+### Where a Translation Belongs (en.models.yml vs en.views.yml vs en.yml)
 
-Both files hold "core" (non-namespaced) translations, but for two different lookup mechanisms - deciding which one a new string belongs in matters more than it looks.
+All three files hold "core" (non-namespaced) translations, but each is
+read by a different mechanism - deciding which one a new string belongs
+in matters more than it looks.
 
-- **`en.views.yml`** holds translations resolved by Rails' implicit "." lookup (`t(".key")`), which resolves relative to the *rendering view's own virtual path* - e.g. a view at `app/views/tags/import.html.erb` resolves `t(".header")` to `tags.import.header`. Each top-level key in this file corresponds to one view directory under `app/views/` (core, non-namespaced views only - a namespaced module's own views use `en.<module>.views.yml` instead, e.g. `electrical/en/en.electrical.views.yml`).
-  - This is **not** limited to views backed by a full CRUD model with index/new/edit/show. Any view directory gets a top-level key the same way - `roles:` (a one-off role-assignment flow, not a CRUD resource), `errors:` (the two dedicated whole-page error views, `errors/forbidden` and `errors/conflict`, rendered via `rescue_from` rather than a normal controller action), and `import:` (the shared `app/views/import/` wizard views) are all real examples already in this file, sitting alongside full CRUD resources like `tags:`/`documents:`.
-  - A partial shared across several callers (e.g. `import/_upload_form.html.erb`) still resolves `t(".help")` against its own real path (`import.upload_form.help`), regardless of which controller/action renders it.
-- **`en.yml`** holds everything translated via an explicit, fully-scoped `t("some.key")` call instead - typically from a controller, model, service, or policy, where there's no single view path to shortcut against (a flash message set in a controller and rendered by the generic layout; an exception message raised from a service class like `Import::SpreadsheetReader`). Content here is grouped by subject/feature (`pundit:`, `flash:`, `projects:`, `import:`, ...), not by view path.
-  - The same top-level key name can legitimately exist in both files with different content: `import:` in `en.yml` holds `Import::SpreadsheetReader`'s own exception messages; `import:` in `en.views.yml` holds the import wizard *views'* own strings. They don't collide because they're resolved by two different mechanisms and live in two different files.
-- Quick test: if the string is only ever rendered by one specific view (or a partial with one clear virtual path) via `t(".foo")`, it belongs in `en.views.yml`. If it's raised or set from non-view Ruby code with an explicit scope, it belongs in `en.yml`.
+- **`en.models.yml`** holds everything under `activerecord:` -
+  model names (`activerecord.models.<model>`), field labels
+  (`activerecord.attributes.<model>.<field>`), shared field labels, help messages
+  (`activerecord.help.<model>.<field>`), and validation
+  messages (`activerecord.errors.models.<model>.attributes.<field>.<key>`). There is also a top-level `attributes:` key (a sibling of `activerecord:`, not
+  nested under it), which `human_attribute_name` falls back to when no
+  model-specific key exists. This is used for labels that are genuinely shared across models, such as `ingress_protection` or `pressure_units`.
+  - Translations in activerecord are read implicitly by Rails/ActiveModel helpers -
+    `model_name.human`, `human_attribute_name` (which `bootstrap_form`
+    calls automatically for labels), and the default validation-message
+    lookup.
+  - They can also be read by an explicit `t("activerecord...")` call
+    written directly in model or view code.
+- **`en.views.yml`** holds translations resolved by Rails' implicit "."
+  lookup (`t(".key")`), which resolves relative to the *rendering
+  view's own virtual path* - e.g. a view at
+  `app/views/tags/import.html.erb` resolves `t(".header")` to
+  `tags.import.header`. Each top-level key in this file corresponds to
+  one view directory under `app/views/` (core, non-namespaced views
+  only - a namespaced module's own views use `en.<module>.views.yml`
+  instead, e.g. `electrical/en/en.electrical.views.yml`).
+  - This is **not** limited to views backed by a full CRUD model with
+    index/new/edit/show. Any view directory gets a top-level key the
+    same way - `roles:` (a one-off role-assignment flow, not a CRUD
+    resource), `errors:` (the dedicated whole-page error views,
+    `errors/forbidden`, `errors/conflict`, etc., rendered via
+    `rescue_from` rather than a normal controller action), and
+    `import:` (the shared `app/views/import/` wizard views) are all
+    real examples already in this file, sitting alongside full CRUD
+    resources like `tags:`/`documents:`.
+  - A partial shared across several callers (e.g.
+    `import/_upload_form.html.erb`) still resolves `t(".help")` against
+    its own real path (`import.upload_form.help`), regardless of which
+    controller/action renders it.
+- **`en.yml`** holds everything else: translated via an explicit,
+  fully-scoped `t("some.key")` call from a view, controller, model, service,
+  or policy, where there's no single view path to shortcut against and
+  it isn't an `activerecord:` model/attribute/validation key.
+    - some examples:
+      - flash messages
+      - button labels
+      - custom messages
+  Content here is grouped by
+  subject/feature (`pundit:`, `flash:`, `projects:`, `import:`, ...),
+  not by view path.
+- Quick test: if it's a model/attribute name, validation message,
+  help message, or non-standard error message, it belongs in
+  `en.models.yml` under `activerecord:` (or the top-level
+  `attributes:` fallback for a shared label), whether you call it
+  explicitly or let Rails resolve it implicitly. If it's only ever
+  rendered by one specific view (or a partial with one clear virtual
+  path) via `t(".foo")`, it belongs in `en.views.yml`. Everything else
+  explicit and non-view belongs in `en.yml`.
+
+### Translating Database Content
+
+Most translation here is for Rails-generated/static UI text (the file
+split above). A few database-backed catalog models also get their name
+translated - but only while the row still shows a seeded/standard
+default, never once it's customized:
+
+- `Discipline#display_name` translates `xx.discipline.yml` (keyed by
+  registry `code`) only while `name` still matches its registry entry's
+  default; a renamed or project-defined discipline shows its own stored
+  name as-is.
+- `Workflow#display_name` translates `xx.workflow.yml` (keyed by `code`)
+  only for the shared global catalog (`project_id` nil); a project's own
+  clone (see `#clone_for`) always shows its literal stored name, even
+  unedited.
+- `ComplianceStrategy#display_name` translates `xx.compliance_strategy.yml`
+  (keyed by `code`) whenever a key exists for that code - there's no
+  project-owned tier to gate on, so a custom, non-catalog entry just
+  falls back to its stored name.
+
+The rule underneath all three: a **seeded catalog default** is
+translated by matching a stable `code`, because every project with that
+code means the same canonical thing. **Custom content a user actually
+typed** - a renamed discipline, a project's own workflow clone, a
+bespoke compliance strategy, free-text fields like
+`Tag#service_description` - is never translated; it's displayed exactly
+as stored, since translating it would mean guessing at, or silently
+rewriting, what someone wrote in their own language.
+
+A new catalog-style model following this pattern needs its own
+`display_name` method (not the bare `name` attribute used directly in
+views) and its own `xx.<model>.yml` keyed by whatever stable identifier
+distinguishes "this is the standard one" from "this has been
+customized."
 
 ### Translation Keys
 

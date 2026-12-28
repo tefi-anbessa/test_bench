@@ -144,8 +144,9 @@ module ProjectAssistant
       hand_extend_with_shared_level_field
       run_remove_field("shared_level", force: true)
 
-      assert_removed_from_model(/enum :shared_level, Constants\.enums\.shared_level\.to_h, prefix: true\n/)
-      refute_match(/enums:\n\s+shared_level:/, constants_content)
+      assert_removed_from_model(/enum :shared_level, Constants\.shared_enums\.shared_level\.to_h, prefix: true\n/)
+      assert_removed_from_model_test(/test_enum_field\(:shared_level/)
+      refute_match(/shared_level:/, shared_enums_content)
       %w[en km th cn].each do |locale|
         content = locale_content(locale)
         refute_match(/shared_level: "Shared level"/i, content) # top-level label
@@ -162,14 +163,14 @@ module ProjectAssistant
       # FieldRemovalHelper#other_model_shares_enum?), not a live class.
       File.write(File.join(destination_root, "app", "models", "other_gizmo.rb"), <<~RUBY)
         class OtherGizmo < ApplicationRecord
-          enum :shared_level, Constants.enums.shared_level.to_h, prefix: true
+          enum :shared_level, Constants.shared_enums.shared_level.to_h, prefix: true
         end
       RUBY
 
       run_remove_field("shared_level", force: true)
 
-      assert_removed_from_model(/enum :shared_level, Constants\.enums\.shared_level\.to_h, prefix: true\n/)
-      assert_match(/enums:\n\s+shared_level:\n\s+low: 0\n\s+high: 1\n/, constants_content)
+      assert_removed_from_model(/enum :shared_level, Constants\.shared_enums\.shared_level\.to_h, prefix: true\n/)
+      assert_match(/shared_enums:\n\s+shared_level:\n\s+low: 0\n\s+high: 1\n/, shared_enums_content)
       assert_match(/shared_level: "Shared level"/i, locale_content("en"))
       assert_match(/shared_level:\n\s+low: "Low"/i, locale_content("en"))
     end
@@ -312,14 +313,14 @@ module ProjectAssistant
 
       # Hand-extends the live model/table, the generated model file, and
       # the shared constants/locale files with a field whose enum is
-      # shared (Constants.enums.shared_level) - add_field never writes
+      # shared (Constants.shared_enums.shared_level) - add_field never writes
       # such a field under a model's own constants/locale key at all (see
       # field_addition_helper.rb), so this mirrors exactly what a real
       # shared enum/label actually looks like once in place, for the two
       # "last reference" tests below.
       def hand_extend_with_shared_level_field
-        File.write(File.join(destination_root, "config", "constants", "core.yml"),
-          "nr: \"Not Required\"\nenums:\n  shared_level:\n    low: 0\n    high: 1\n")
+        File.write(File.join(destination_root, "config", "constants", "shared_enums.yml"),
+          "shared_enums:\n  shared_level:\n    low: 0\n    high: 1\n")
 
         %w[en km th cn].each do |locale|
           locale_file = File.join(destination_root, "config", "locales", "core", locale, "#{locale}.models.yml")
@@ -339,8 +340,15 @@ module ProjectAssistant
         model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
         File.write(model_path, File.read(model_path).sub(
           "# enum declarations\n",
-          "# enum declarations\n    enum :shared_level, Constants.enums.shared_level.to_h, prefix: true\n"
+          "# enum declarations\n    enum :shared_level, Constants.shared_enums.shared_level.to_h, prefix: true\n"
         ))
+
+        model_test_path = File.join(destination_root, "test", "models", "remove_field_test_gizmo_test.rb")
+        marker = "    # Insert model specific tests here.\n"
+        model_test = File.read(model_test_path)
+        raise "model test marker not found" unless model_test.include?(marker)
+        File.write(model_test_path, model_test.sub(marker,
+          "    test_enum_field(:shared_level, prefix: true, constants_path: \"shared_enums.shared_level\")\n#{marker}"))
       end
 
       # Hand-extends the live model/table and the shared locale files with
@@ -399,6 +407,10 @@ module ProjectAssistant
 
       def constants_content
         File.read(File.join(destination_root, "config", "constants", "core.yml"))
+      end
+
+      def shared_enums_content
+        File.read(File.join(destination_root, "config", "constants", "shared_enums.yml"))
       end
 
       def locale_content(locale)

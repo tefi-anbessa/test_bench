@@ -1,0 +1,12 @@
+<thead>
+  <% unless current_project %>
+    <th><%= sort_link(@q, 'tag_discipline_project_code', t('activerecord.models.project.one')) %></th>
+  <% end %>
+  <th><%= sort_link(@q, :tag_stage) %></th>
+  <th><%= sort_link(@q, :tag) %></th>
+  <th><%= sort_link(@q, :equipment_type) %></th>
+  <th><%= sort_link(@q, :ingress_protection) %></th>
+  <th><%= sort_link(@q, :additional_data) %></th>
+  <th><%= sort_link(@q, :notes) %></th>
+  <th width="150px"><%= t('table.links')%></th>
+</thead>

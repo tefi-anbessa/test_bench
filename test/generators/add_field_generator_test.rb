@@ -29,8 +29,9 @@ module ProjectAssistant
           # Insertion point for non-nested routes
         end
       RUBY
-      File.write(File.join(destination_root, "config", "constants", "core.yml"),
-        "nr: \"Not Required\"\nenums:\n  existing_shared:\n    foo: 0\n    bar: 1\n")
+      File.write(File.join(destination_root, "config", "constants", "core.yml"), "nr: \"Not Required\"\n")
+      File.write(File.join(destination_root, "config", "constants", "shared_enums.yml"),
+        "shared_enums:\n  existing_shared:\n    foo: 0\n    bar: 1\n")
       %w[en km th cn].each do |locale|
         # Genuine top-level attributes: key (sibling of activerecord:),
         # required by ScaffoldHelper#shared_label_defined?/
@@ -154,14 +155,15 @@ module ProjectAssistant
       # :shared is a boolean, not an alias - reusing an existing shared enum
       # means naming the field after it, not inventing a different name.
       run_add_field("existing_shared:enum:shared")
-      assert_added_to_model(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true\n/)
-      # Nothing new under Constants.enums.existing_shared itself - it
+      assert_added_to_model(/enum :existing_shared, Constants\.shared_enums\.existing_shared\.to_h, prefix: true\n/)
+      # Nothing new under Constants.shared_enums.existing_shared itself - it
       # already has everything this field needs. assert_equal, not just a
       # presence match, so a stray duplicate "existing_shared:" block
       # (inserted alongside the original rather than reusing it) fails
       # loudly instead of slipping past a loose substring check.
-      assert_equal 1, constants_content.scan(/^\s+existing_shared:\n/).size
-      assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, constants_content)
+      assert_equal 1, shared_enums_content.scan(/^\s+existing_shared:\n/).size
+      assert_match(/existing_shared:\n\s+foo: 0\n\s+bar: 1\n/, shared_enums_content)
+      refute_match(/existing_shared/, constants_content)
       # The field's own label is still added here, but not an enum-values
       # block - those translations already exist under
       # activerecord.attributes.enums.existing_shared.
@@ -172,11 +174,13 @@ module ProjectAssistant
 
     test "defines a new shared enum the first time it's used - issue #21" do
       run_add_field("brand_new_shared:enum_translated:shared:keys=alpha,beta")
-      assert_added_to_model(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true\n/)
-      # Defined under the top-level enums: key, not this model's own -
+      assert_added_to_model(/enum :brand_new_shared, Constants\.shared_enums\.brand_new_shared\.to_h, prefix: true\n/)
+      assert_added_to_model_test(/test_enum_field\(:brand_new_shared, prefix: true, constants_path: "shared_enums\.brand_new_shared"\)/)
+      # Defined under the top-level shared_enums: key, not this model's own -
       # exactly once, not duplicated into both places.
-      assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, constants_content)
-      assert_equal 1, constants_content.scan(/^\s+brand_new_shared:\n/).size
+      assert_match(/shared_enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, shared_enums_content)
+      assert_equal 1, shared_enums_content.scan(/^\s+brand_new_shared:\n/).size
+      refute_match(/brand_new_shared/, constants_content)
       locale = locale_content("en")
       assert_match(/brand_new_shared: "Brand new shared"/i, locale)
       assert_match(/brand_new_shared:\n\s+alpha: "Alpha"\n\s+beta: "Beta"\n/, locale)
@@ -387,6 +391,10 @@ module ProjectAssistant
 
       def constants_content
         File.read(File.join(destination_root, "config", "constants", "core.yml"))
+      end
+
+      def shared_enums_content
+        File.read(File.join(destination_root, "config", "constants", "shared_enums.yml"))
       end
 
       def locale_content(locale)

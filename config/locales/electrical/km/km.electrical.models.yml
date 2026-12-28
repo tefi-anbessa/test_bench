@@ -1,6 +1,9 @@
 km:
   activerecord:
     models:
+      electrical/equipment:
+        one: "Equipment"
+        other: "Equipment"
       electrical/heater:
         one: "ឧបករណ៍កំដៅ"
         other: "ឧបករណ៍កំដៅ"
@@ -27,6 +30,9 @@ km:
         other: "សៀគ្វីភ្លើង"
 
     attributes:
+      electrical/equipment:
+        equipment_type: "Equipment type"
+        notes: "Notes"
       electrical/heater:
         heater_type: "ប្រភេទឧបករណ៍កំដៅ"
         heater_types:

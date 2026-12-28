@@ -2,6 +2,7 @@ km:
   attributes:
     ingress_protection: "ការការពារការជ្រៀតចូល"
     voltage_rating: "កម្រិតវ៉ុល"
+    additional_data: "Additional data"
   activerecord:
     models:
       location:

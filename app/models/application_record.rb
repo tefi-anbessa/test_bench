@@ -11,7 +11,7 @@ class ApplicationRecord < ActiveRecord::Base
   
   # The i18n key for an enum value's translation - the model's own key if
   # it has one, else the shared key under activerecord.attributes.enums
-  # (see config/constants/core.yml's enums: block). Shared with
+  # (see config/constants/shared_enums.yml). Shared with
   # ModelTestMacros#test_enum_translations so both resolve the same way.
   def self.enum_translation_key(enum_name, enum_value)
     specific = "activerecord.attributes.#{model_name.i18n_key}.#{enum_name.to_s.pluralize}.#{enum_value}"

@@ -9,9 +9,10 @@ module ProjectAssistant
     include ProjectAssistant::Shared::ImportHelper
     source_root File.expand_path("scaffold/templates", __dir__)
     class_option :definition, type: :string, desc: "Fields definition file name"
-    class_option :nesting, type: :string, desc: "Parent class, options: #{VALID_NESTING_OPTIONS.join(', ')} (none is default)"
+    class_option :nesting, type: :string,
+      desc: "Parent class, options: #{VALID_NESTING_OPTIONS.join(', ')} (none is default)"
     class_option :import, type: :boolean, default: false,
-      desc: "Add spreadsheet import (from file) and, for --nesting=discipline, bulk copy-from-another-project " \
+      desc: "Add spreadsheet import (from file) and, for --nesting=discipline, copy-from-another-project " \
         "support too (see app/controllers/concerns/importable.rb and copyable_resource.rb) - the from-file " \
         "method needs --nesting=project or --nesting=discipline; the from-project method needs --nesting=discipline"
 
@@ -141,6 +142,7 @@ module ProjectAssistant
       end
       # Set up field sets convenience variables
       field_sets
+      warn_fields_without_valid
       # $stderr.puts "DEBUG: GENERATOR: fields: #{@fields} \nnesting: #{@nesting}\nenum_fields: #{@enum_fields}"
     end
 
