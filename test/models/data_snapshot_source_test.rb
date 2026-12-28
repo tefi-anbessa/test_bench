@@ -18,7 +18,7 @@ class DataSnapshotSourceTest < ActiveSupport::TestCase
   end
 
   test "content_model must be one of the registered Exportable classes" do
-    @resource.content_model = "Electrical::Circuit"
+    @resource.content_model = "Project"
     refute @resource.valid?
     assert_includes @resource.errors[:content_model], I18n.t("errors.messages.inclusion")
   end

@@ -192,3 +192,4 @@ electrical:
       mineral: 5 # Mineral Insulation
       fluoropolymer: 6 # Fluoropolymer (Teflon)
       fiberglass: 7 # Fiberglass Insulation
+  equipment: {}

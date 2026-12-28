@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_21_035532) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_28_072756) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -285,6 +285,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_21_035532) do
     t.integer "supply_reference"
     t.integer "voltage_reference"
     t.index ["demandable_type", "demandable_id"], name: "index_electrical_demands_on_demandable"
+  end
+
+  create_table "electrical_equipment", force: :cascade do |t|
+    t.string "equipment_type", null: false
+    t.string "ingress_protection"
+    t.jsonb "additional_data"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "electrical_heaters", force: :cascade do |t|

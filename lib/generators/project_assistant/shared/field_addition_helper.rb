@@ -81,7 +81,7 @@ module ProjectAssistant
           @valid = @field[:options][:valid]
           @enum_keys = @field[:options][:keys] || []
           # Reusing an existing shared enum: its keys come from the live
-          # Constants.enums entry, not the field spec - :keys doesn't need
+          # Constants.shared_enums entry, not the field spec - :keys doesn't need
           # repeating (and is ignored if given).
           if (shared_name = shared_enum_name(@field)) && shared_enum_defined?(shared_name)
             @enum_keys = shared_enum_keys(shared_name)
@@ -655,7 +655,7 @@ module ProjectAssistant
 
           if @classification_type == :enum
             anchor = FINAL_MARKER_REGEX
-            line = "    test_enum_field(:#{field_name}, prefix: true)\n"
+            line = "    #{enum_field_test_call(@field)}\n"
             points << tp(
               key: :model_test_enum, path: path,
               locate: ->(c) { c.match?(anchor) },
@@ -775,15 +775,16 @@ module ProjectAssistant
           return [] unless @classification_type == :enum
 
           shared_name = shared_enum_name(@field)
-          # Reusing an existing shared enum: Constants.enums.<name> already
+          # Reusing an existing shared enum: Constants.shared_enums.<name> already
           # has everything this field needs - nothing to insert anywhere.
           return [] if shared_name && shared_enum_defined?(shared_name)
 
           if shared_name
             # Defining that shared enum for the first time: it belongs
-            # under core.yml's top-level enums: key, not this model's own.
-            path = Pathname.new(File.join(destination_root, "config", "constants", "core.yml"))
-            key_regex = /^(enums:)[ \t]*\n/
+            # under shared_enums.yml's top-level shared_enums: key, not
+            # this model's own.
+            path = shared_enums_constants_path
+            key_regex = /^(shared_enums:)[ \t]*\n/
             [tp(
               key: :constants_enum_block, path: path,
               locate: ->(c) { c.match?(key_regex) },
@@ -801,10 +802,10 @@ module ProjectAssistant
         end
 
         # The new-shared-enum equivalent of insert_nested_yaml_block - the
-        # enum's own key goes directly under the top-level enums: key
+        # enum's own key goes directly under the top-level shared_enums: key
         # (which has no indent of its own), not under a model's key.
         def insert_shared_enum_block(content, shared_name)
-          match = content.match(/^enums:[ \t]*\n/)
+          match = content.match(/^shared_enums:[ \t]*\n/)
           return content unless match
 
           tab = "  "

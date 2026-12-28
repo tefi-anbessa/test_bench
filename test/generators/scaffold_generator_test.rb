@@ -53,10 +53,13 @@ module ProjectAssistant
   end
       RUBY
       
-      # Create clean core.yml constants file
+      # Create clean core.yml and shared_enums.yml constants files, with
+      # one pre-existing shared enum
       File.write(File.join(destination_root, 'config', 'constants', 'core.yml'), <<~YAML)
 nr: "Not Required"
-enums:
+        YAML
+      File.write(File.join(destination_root, 'config', 'constants', 'shared_enums.yml'), <<~YAML)
+shared_enums:
   existing_shared:
     foo: 0
     bar: 1
@@ -87,6 +90,12 @@ enums:
                   bar: "Bar"
               existing_core_model:
                 name: "Name"
+        YAML
+        File.write(File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.views.yml"), <<~YAML)
+        #{locale}:
+          existing_core_models:
+            index:
+              title: "Existing Core Models"
         YAML
       end
 
@@ -318,6 +327,7 @@ enums:
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "import.html.erb") do |content|
         assert_includes content, "import/upload_form"
       end
+      assert_import_view_translations
 
       assert_file File.join(destination_root, "test", "fixtures", "files", "import", "#{@table_name}.csv")
 
@@ -378,6 +388,7 @@ enums:
       assert_file File.join(destination_root, "test", "system", @folder, "#{@plural_name}_import_system_test.rb") do |content|
         assert_includes content, "import_project_#{@table_name}_path(@project)"
       end
+      assert_import_view_translations
       @class_name = original_class_name
       name_setup_for_test
     end
@@ -1100,6 +1111,13 @@ enums:
         assert_nil activerecord.dig("attributes", @singular_name, field[:name].to_s)
       end
       Locale.full_locales.each { |locale| assert_shared_labels(locale) }
+
+      Locale.full_locales.each do |locale|
+        views = YAML.load_file(File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.views.yml"))[locale.to_s]
+        assert_equal "Existing Core Models", views.dig("existing_core_models", "index", "title")
+        assert_equal @human_name.pluralize, views.dig(@plural_name, "index", "title")
+        refute views["existing_core_models"].key?(@plural_name)
+      end
     end
 
     test "creates views translations" do
@@ -1151,6 +1169,16 @@ enums:
       end
     end
 
+    test "warns about attribute fields with no valid value" do
+      output = run_generator [@class_name, *@args]
+      assert_match(/No :valid value for birthday, created, flex_field, shared_note, blob\b/, output)
+    end
+
+    test "gives no valid value warning when every attribute field has one" do
+      output = run_generator [@class_name, "name:string:valid=Test_name", "status:enum:keys=[a,b]", "owner:belongs_to"]
+      refute_match(/No :valid value/, output)
+    end
+
     test "reuses an existing shared label in a new model" do
       @class_name = @model_class_name
       name_setup_for_test
@@ -1169,7 +1197,7 @@ enums:
 
     test "reuses an existing shared enum in a new model - issue #21" do
       core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
-      constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
+      constants_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
       @class_name = @model_class_name
       name_setup_for_test
       # :shared is a boolean, not an alias - reusing an existing shared enum
@@ -1177,9 +1205,9 @@ enums:
       run_generator [@class_name, "name:string:required", "existing_shared:enum:shared", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :existing_shared, Constants\.enums\.existing_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :existing_shared, Constants\.shared_enums\.existing_shared\.to_h, prefix: true/, content)
       end
-      # Nothing added under enums.existing_shared itself - it already has
+      # Nothing added under shared_enums.existing_shared itself - it already has
       # everything this field needs.
       content = File.read(constants_file)
       assert_equal 1, content.scan(/^\s+existing_shared:\n/).size
@@ -1194,16 +1222,17 @@ enums:
 
     test "defines a new shared enum from a new model - issue #21" do
       core_models_file = File.join(destination_root, 'config', 'locales', 'core', 'en', 'en.models.yml')
-      constants_file = File.join(destination_root, 'config', 'constants', 'core.yml')
+      constants_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
       @class_name = @model_class_name
       name_setup_for_test
       run_generator [@class_name, "name:string:required", "brand_new_shared:enum_translated:shared:keys=alpha,beta", "--nesting=none"]
 
       assert_file File.join(destination_root, "app", "models", "#{@singular_name}.rb") do |content|
-        assert_match(/enum :brand_new_shared, Constants\.enums\.brand_new_shared\.to_h, prefix: true/, content)
+        assert_match(/enum :brand_new_shared, Constants\.shared_enums\.brand_new_shared\.to_h, prefix: true/, content)
       end
-      # Defined under the top-level enums: key, not this model's own.
-      assert_match(/enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
+      # Defined under the top-level shared_enums: key, not this model's own.
+      assert_match(/shared_enums:\n(.*\n)*?\s+brand_new_shared:\n\s+alpha: 0\n\s+beta: 1\n/, File.read(constants_file))
+      refute_match(/brand_new_shared/, File.read(File.join(destination_root, 'config', 'constants', 'core.yml')))
 
       root = YAML.load_file(core_models_file)["en"]
       assert_equal "Brand new shared", root.dig("attributes", "brand_new_shared")
@@ -1225,17 +1254,30 @@ enums:
       @fields.select { |f| shared_label?(f) }
     end
 
+    # The import view's t(".title")/t(".header") resolve under the model's
+    # own views key, so import: must be nested there in every locale.
+    def assert_import_view_translations
+      Locale.full_locales.each do |locale|
+        views_file = File.join(destination_root, "config", "locales", folder,
+          locale.to_s, "#{locale}.#{module_name.underscore}.views.yml")
+        import = YAML.load_file(views_file).dig(locale.to_s, module_name.underscore, @plural_name, "import")
+        assert import, "Expected #{locale} import: translations under #{module_name.underscore}.#{@plural_name}"
+        assert import["title"].present?
+        assert import["header"].present?
+      end
+    end
+
     def core_models_file(locale)
       File.join(destination_root, 'config', 'locales', 'core', locale.to_s, "#{locale}.models.yml")
     end
 
-    # Each shared enum field is defined exactly once under core.yml's
-    # top-level enums: key, however many models have used it.
+    # Each shared enum field is defined exactly once under shared_enums.yml's
+    # top-level shared_enums: key, however many models have used it.
     def assert_shared_enum_constants
       assert shared_enum_fields.any?, "@args needs a shared enum field"
-      core_file = File.join(destination_root, 'config', 'constants', 'core.yml')
-      content = File.read(core_file)
-      enums = YAML.load_file(core_file)["enums"]
+      shared_enums_file = File.join(destination_root, 'config', 'constants', 'shared_enums.yml')
+      content = File.read(shared_enums_file)
+      enums = YAML.load_file(shared_enums_file)["shared_enums"]
       shared_enum_fields.each do |f|
         assert_equal 1, content.scan(/^\s+#{f[:name]}:\n/).size
         expected = f[:options][:keys].each_with_index.to_h { |key, index| [key.to_s, index] }
@@ -1273,6 +1315,13 @@ enums:
 
     def singular_table_name
       [*@class_path, @singular_name].join"_" # "existing_module_sub_module_new_models"; "existing_module_new_models"; "new_models"
+    end
+
+    # A destination per test process, so parallel workers (this file has
+    # more tests than the parallelization threshold) don't overwrite or
+    # delete each other's generated files.
+    def destination_root
+      @destination_root ||= Rails.root.join('tmp', 'generators', 'scaffold', "worker_#{Process.pid}").to_s
     end
 
     def teardown

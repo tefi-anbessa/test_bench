@@ -27,7 +27,7 @@ module <%= module_name %>
     test_unique_fields(<%= unique_test_macro_args(@unique_fields).join(", ") %>)
 <%- end -%>
 <%- @enum_fields.each do |field| -%>
-    test_enum_field(:<%= field[:name] %>, prefix: true)
+    <%= enum_field_test_call(field) %>
 <%- end -%>
 <%- translated_fields = @enum_fields.select { |f| f[:type] == :enum_translated } -%>
 <%- if translated_fields.any? -%>

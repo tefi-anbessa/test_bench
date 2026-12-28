@@ -1,6 +1,9 @@
 cn:
   activerecord:
     models:
+      electrical/equipment:
+        one: "Equipment"
+        other: "Equipment"
       electrical/heater:
         one: "电加热器"
         other: "电加热器"
@@ -27,6 +30,9 @@ cn:
         other: "照明回路"
 
     attributes:
+      electrical/equipment:
+        equipment_type: "Equipment type"
+        notes: "Notes"
       electrical/heater:
         heater_type: "加热器类型"
         heater_types:

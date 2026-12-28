@@ -315,6 +315,11 @@ module ProjectAssistant
       end
     end
 
+    test "warns about attribute fields with no valid value" do
+      output = run_generator [@class_name, *@args]
+      assert_match(/No :valid value for birthday, created, flex_field\b/, output)
+    end
+
     test "adds enum constants" do
       run_generator [@class_name, *@args]
       constants_file = File.join(destination_root, 'config', 'constants', "#{@module_name.underscore}.yml")

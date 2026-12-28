@@ -142,6 +142,7 @@ module ProjectAssistant
       end
       # Set up field sets convenience variables
       field_sets
+      warn_fields_without_valid
       # $stderr.puts "DEBUG: GENERATOR: fields: #{@fields} \nnesting: #{@nesting}\nenum_fields: #{@enum_fields}"
     end
 

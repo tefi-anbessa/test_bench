@@ -118,7 +118,7 @@ Two paths are available for import of data to a project: from a spreadsheet or f
 
 ### Internationalization
 
-The application has been designed for international use from the outset. The layout header includes a locale setting with flag icon, and users are free to change to any of the supported locales using a drop down selector, at any time, on any page. Locale primarily affects language, but also time/date format, and currency.
+The application has been designed for international use from the outset. The layout header includes a locale setting with flag icon, and users are free to change to any of the supported locales using a drop down selector, at any time, on any page. Locale primarily affects language, but also time/date format, and currency. There is presently no connection to unit systems, and in some cases, metric units are hard coded.
 
 - The intent is that all user facing text is provided with translations for all implemented languages.
 - The application uses the rails-i18n gem to assist with internationalization. 

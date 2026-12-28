@@ -11,6 +11,7 @@ exportable:
   - Instrument::PressureTransmitter
   - Instrument::PressureGauge
   # Electrical
+  - Electrical::Equipment
   - Electrical::Demand
   - Electrical::Heater
   - Electrical::Switchboard

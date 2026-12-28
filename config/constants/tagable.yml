@@ -7,8 +7,9 @@ tagable:
   - Instrument::TemperatureGauge
   - Instrument::PressureTransmitter
   - Instrument::PressureGauge
-  # Change
+  # ChangeManagement
   # Electrical
+  - Electrical::Equipment
   - Electrical::Heater
   - Electrical::Switchboard
   - Electrical::Motor

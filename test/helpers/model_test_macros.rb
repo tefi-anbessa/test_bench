@@ -57,7 +57,9 @@ module ModelTestMacros
         assert_equal export_resource.id, row["id"]
         assert_equal export_resource.full_tag, row["tag"]
         fields.each do |field|
-          assert_equal export_resource.public_send(field), row[field.to_s]
+          expected = export_resource.public_send(field)
+          refute_nil expected, "The factory gives #{field} no value - add a factory default so this test compares a real value"
+          assert_equal expected, row[field.to_s]
         end
       end
     end

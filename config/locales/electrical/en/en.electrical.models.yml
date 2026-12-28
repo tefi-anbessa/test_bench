@@ -1,6 +1,9 @@
 en:
   activerecord:
     models:
+      electrical/equipment:
+        one: "Equipment"
+        other: "Equipment"
       electrical/heater:
         one: "Heater"
         other: "Heaters"
@@ -27,6 +30,9 @@ en:
         other: "Light Circuits"
 
     attributes:
+      electrical/equipment:
+        equipment_type: "Equipment Type"
+        notes: "Notes"
       electrical/heater:
         tag_id: "Tag"
         heater_type: "Heater Type"

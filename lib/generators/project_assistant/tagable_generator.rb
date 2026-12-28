@@ -60,6 +60,7 @@ module ProjectAssistant
         say_status :info, "All #{@fields.length} fields are valid.", :green if @fields.any?
       end
       field_sets
+      warn_fields_without_valid
     end
 
     def create_model_file

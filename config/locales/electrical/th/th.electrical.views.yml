@@ -1,5 +1,18 @@
 th:
   electrical:
+    equipment:
+      index:
+        title:            "Equipment"
+        header:           "Equipment Schedule for %{scope_text}"
+      edit:
+        title:            "Edit Equipment"
+        header:           "Edit Equipment: %{label}"
+      new:
+        title:            "New Equipment"
+        header:           "New Equipment in %{scope_text}"
+      show:
+        title:            "Equipment"
+        header:           "Equipment: %{label}"
     switchboards:
       import:
         title:              "Import Switchboards"
