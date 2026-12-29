@@ -204,6 +204,7 @@ module ProjectAssistant
       assert_removed_from_model(/:owner\]/) # ransackable_associations
       assert_removed_from_controller(/:owner_id\b/)
       assert_removed_from_controller(/@owners = policy_scope\(Owner\)/)
+      refute_match(/owner_id:/, controller_test_content)
       migration = migration_content(:owner)
       assert_match(/remove_reference :#{TABLE_NAME}, :owner, foreign_key: true/, migration)
     end
@@ -216,7 +217,20 @@ module ProjectAssistant
       # dragged up onto the previous line (see issue #4's add_field work,
       # which surfaced this as a pre-existing bug here).
       run_remove_field("owner")
-      assert_match(/status: "active"\n[ \t]*\}\n/, controller_test_content)
+      assert_match(/status: "active"\n[ \t]*\} \}\n/, controller_test_content)
+    end
+
+    test "removes the controller test param from a flat create_params hash" do
+      path = File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb")
+      original = File.read(path)
+      File.write(path, original.sub(/def create_params\s*\{ \w+: \{(.*?)\} \}\s*end/m) { "def create_params\n        {#{$1}}\n      end" })
+      refute_equal original, File.read(path), "the create_params fixture rewrite didn't match"
+
+      run_remove_field("owner")
+
+      content = controller_test_content
+      refute_match(/owner_id:/, content)
+      assert_match(/def create_params\s*\{[^{}]*status: "active"\n[ \t]*\}\s*end/m, content)
     end
 
     test "removes a field from IMPORTABLE_ATTRIBUTES instead of the controller permit list, when present" do

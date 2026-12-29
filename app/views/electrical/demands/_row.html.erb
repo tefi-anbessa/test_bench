@@ -5,22 +5,16 @@
   <td><%= index_attribute(row.tag, :stage, type: :integer) %></td>
   <td><%= index_link(action: :show_tag, record: row.tag) %></td>
   <td><%= index_link(action: :up, record: row.demandable) %></td>
-  <td>
-    <span title="<%= row.notes %>">
-      <%= truncate(strip_tags(row.notes.to_s), length: 20) %>
-    </span>
-  </td>
-  <!-- circuit -->
-  <td><%= index_link(action: :show, record: row.circuit) %></td>
-  <!-- incomer -->
-  <td><%= index_link(action: :show, record: row.incomer) %></td>
-  <!-- Safe number formatting with nil handling -->
-  <td><%= number_to_human(row.supply, precision: 4, units: { unit: "V", thousand: "kV" }) || '-' %></td>
-  <td><%= number_to_human(row.power, precision: 4, units: { unit: "W", thousand: "kW", million: "MW" }) || '-' %></td>
-  <td><%= number_to_human(row.vector, precision: 4, units: { unit: "VA", thousand: "kVA", million: "MVA" }) || '-' %></td>
-  <td><%= number_to_human(row.current, precision: 4, units: { unit: "A", thousand: "kA" }) || '-' %></td>
-  <td><%= row.power_factor.presence || '-' %></td>
-  <td><%= row.duty.presence || '-' %></td>
+  <td><%= index_attribute(row, :notes, type: :text) %></td>
+  <td><%= index_attribute(row, :circuit, type: :association) %></td>
+  <td><%= index_attribute(row, :incomer, type: :association) %></td>
+  <td><%= index_attribute(row, :supply, type: :float, units: "V", si: true) %></td>
+  <td><%= index_attribute(row, :frequency, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :power, type: :float, units: "W", si: true) %></td>
+  <td><%= index_attribute(row, :vector, type: :float, units: "VA", si: true) %></td>
+  <td><%= index_attribute(row, :current, type: :float, units: "A", si: true) %></td>
+  <td><%= index_attribute(row, :power_factor, type: :float) %></td>
+  <td><%= index_attribute(row, :duty, type: :float) %></td>
   <td>
     <% if can_show %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>

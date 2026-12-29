@@ -4,6 +4,7 @@ class Project < ApplicationRecord
   include PaperTrailHistory
 
   # === Constants ===
+    enum :frequency, Constants.shared_enums.frequency.to_h, prefix: true
   VALID_CODE_REGEX = /[A-Z][A-Z]/
 
   # === Gem macros ===
@@ -71,7 +72,7 @@ class Project < ApplicationRecord
   private
 
     def self.ransackable_attributes(auth_object = nil)
-      ["code", "title", "description", "created_at", "updated_at"]
+      ["code", "title", "description", "created_at", "updated_at", "frequency"]
     end
 
     def self.ransackable_associations(auth_object = nil)

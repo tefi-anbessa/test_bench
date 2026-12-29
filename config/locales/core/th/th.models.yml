@@ -3,6 +3,7 @@ th:
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
     additional_data: "Additional data"
+    frequency: "Frequency"
   activerecord:
     models:
       location:
@@ -148,6 +149,11 @@ th:
           fahrenheit: "Fahrenheit"
           kelvin: "Kelvin"
           other: "Other"
+        frequency:
+          other: อื่นๆ
+          hz50: "50 Hz"
+          hz60: "60 Hz"
+          hz400: "400 Hz"
       location:
         name: ชื่อ
         description: รายละเอียด

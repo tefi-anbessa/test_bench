@@ -170,6 +170,21 @@ module ProjectAssistant
           content[0...match.begin(1)] + new_inner + content[match.end(1)..]
         end
 
+        # Like insert_bracket_element, but places the token before any
+        # keyword arguments (e.g. "tags: []"), which must come last in a
+        # permit call.
+        def insert_permit_element(content, enclosing_regex, new_token)
+          match = content.match(enclosing_regex)
+          return content unless match
+
+          inner = match[1]
+          keyword = inner.match(/(?<![:\w])\w+:(?!:)/)
+          return insert_bracket_element(content, enclosing_regex, new_token) unless keyword
+
+          new_inner = "#{inner[0...keyword.begin(0)]}#{new_token}, #{inner[keyword.begin(0)..]}"
+          content[0...match.begin(1)] + new_inner + content[match.end(1)..]
+        end
+
         # The one primitive with no removal-side mirror: several macro
         # calls (test_required_fields, test_enum_field, etc.) only exist in
         # the first place if some earlier field already needed them. If
@@ -382,7 +397,7 @@ module ProjectAssistant
             points << tp(
               key: :controller_permit, path: path,
               locate: ->(c) { c.match?(permit_regex) },
-              insert: ->(c) { insert_bracket_element(c, permit_regex, permit_token) }
+              insert: ->(c) { insert_permit_element(c, permit_regex, permit_token) }
             )
           end
 
@@ -494,8 +509,8 @@ module ProjectAssistant
         def header_view_touchpoint
           return nil unless ScaffoldHelper::INDEX_TYPES.include?(@classification_type) || @kind == :association
           path = view_path("_header.html.erb")
-          anchor = /^[ \t]*<th width="150px">.*<\/th>\n/
-          line = "  <th><%= sort_link(@q, :#{field_name}) %></th>\n"
+          anchor = /^[ \t]*<th[^>]* width="150px">.*<\/th>\n/
+          line = "  <th scope=\"col\"><%= sort_link(@q, :#{field_name}) %></th>\n"
           tp(
             key: :view_header, path: path,
             locate: ->(c) { c.match?(anchor) },
@@ -506,7 +521,8 @@ module ProjectAssistant
         def row_view_touchpoint
           return nil unless ScaffoldHelper::INDEX_TYPES.include?(@classification_type) || @kind == :association
           path = view_path("_row.html.erb")
-          anchor = /^[ \t]*<td>\n/
+          # The last bare <td> line opens the links cell.
+          anchor = /^[ \t]*<td>\n(?!.*^[ \t]*<td>\n)/m
           content =
             if @kind == :association
               "index_attribute(row, :#{field_name}, type: :association)"
@@ -753,13 +769,17 @@ module ProjectAssistant
 
         def controller_test_touchpoints
           path = controller_test_path
-          create_params_regex = /def create_params\s*\{(.*?)\}\s*end/m
+          # create_params is either a flat hash or one nested under the resource key.
+          nested_regex = /def create_params\s*\{\s*\w+:\s*\{(.*?)\}\s*\}\s*end/m
+          flat_regex = /def create_params\s*\{(.*?)\}\s*end/m
+          create_params_regex = ->(c) { c.match?(nested_regex) ? nested_regex : flat_regex }
           valid = @kind == :association ? @valid : (@valid || (@classification_type == :enum ? @enum_keys.first : nil))
-          token = "#{field_name}: #{valid.inspect}"
+          key = @kind == :association ? "#{field_name}_id" : field_name
+          token = "#{key}: #{valid.inspect}"
           [tp(
             key: :controller_test_create_params, path: path,
-            locate: ->(c) { c.match?(create_params_regex) },
-            insert: ->(c) { insert_bracket_element(c, create_params_regex, token) },
+            locate: ->(c) { c.match?(flat_regex) },
+            insert: ->(c) { insert_bracket_element(c, create_params_regex.call(c), token) },
             optional: true # create_params is a one-shot generated stub developers routinely hand-edit afterwards
           )]
         end
@@ -897,8 +917,7 @@ module ProjectAssistant
                     m = shared_label_attributes_match(c)
                     next c unless m
                     block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-                    label = @field[:type] == :ip ? "Ingress Protection" : field_name.humanize
-                    field_line = "#{m[1]}#{tab}#{field_name}: \"#{label}\"\n"
+                    field_line = "#{m[1]}#{tab}#{field_name}: \"#{field_name.humanize}\"\n"
                     c[0...block_end] + field_line + c[block_end..]
                   }
                 )

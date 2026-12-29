@@ -29,12 +29,12 @@ module Electrical
 
     # GET /tag/1/demands/new
     def new
-      @demand = @tag.tagable.build_electrical_demand()
+      @demand = @tag.tagable.build_electrical_demand(frequency: @tag.project&.frequency)
       authorize @demand
     end
 
     def create
-      @demand = @tag.tagable.build_electrical_demand(demand_params.except(:other_supply))
+      @demand = @tag.tagable.build_electrical_demand(resource_params.except(:other_supply))
       authorize @demand
       if @demand.save
         flash[:success] = I18n.t('flash.create.notice', 
@@ -58,7 +58,7 @@ module Electrical
     # PATCH/PUT /demands/1 or /demands/1.json
     def update
       authorize @demand
-      if @demand.update(demand_params)
+      if @demand.update(resource_params)
         flash[:success] = I18n.t('flash.update.notice', resource_name: I18n.t('activerecord.models.electrical/demand.one'))
         redirect_to @demand
       else
@@ -144,9 +144,9 @@ module Electrical
       end
 
       # Only allow a list of trusted parameters through.
-      def demand_params
-        params.require(:electrical_demand).permit(:basis, :basis_notes, :config, :supply, :power, :current, :power_factor, 
-        :duty, :other_supply, :loadable_type, :loadable_id, :notes)
+      def resource_params
+        params.require(:electrical_demand).permit(:basis, :basis_notes, :config, :supply, :power, :vector, :current, :power_factor,
+        :duty, :other_supply, :notes, :frequency)
       end
   end
 end

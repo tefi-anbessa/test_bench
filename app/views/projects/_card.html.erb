@@ -19,5 +19,6 @@
 		<% if policy(project).edit? %>
       <%= nav_link(action: :show, record: project.swatch) %>
     <% end %>
-	</div>
+      <%= show_attribute(project, :frequency, type: :enum_translated) %>
+	</div> <!-- end container-fluid -->
 <% end %>

@@ -20,7 +20,7 @@ module <%= module_name %>
       # Set the expected params for a valid resource
       def create_params
         {
-          <%= controller_test_create_params.join(",\n\t\t\t\t\t") %>
+          <%= controller_test_create_params.join(",\n          ") %>
         }
       end
 

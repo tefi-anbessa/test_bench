@@ -89,7 +89,7 @@
         <table id='link_broken' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-danger">
-              <th colspan="<%= 17 + (current_project ? 0 : 1) %>">
+              <th scope="colgroup" colspan="<%= 17 + (current_project ? 0 : 1) %>">
                 <%= t('index.link_broken',
                       count: @link_broken.count,
                       models: t("activerecord.models.instrument/temperature_gauge", count: @link_broken.count)) %>
@@ -110,7 +110,7 @@
         <table id='link_incomplete' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-warning">
-              <th colspan="<%= 17 + (current_project ? 0 : 1) %>">
+              <th scope="colgroup" colspan="<%= 17 + (current_project ? 0 : 1) %>">
                 <%= t('index.link_incomplete',
                       count: @link_incomplete.count,
                       models: t("activerecord.models.instrument/temperature_gauge", count: @link_incomplete.count)) %>

@@ -3,15 +3,10 @@
     <td><%= row.project.code %></td>
   <% end %>
   <td><%= index_attribute(row, :name) %></td>
-
   <td><%= index_attribute(row, :description, type: :text) %></td>
-
   <td><%= index_attribute(row, :exposure, type: :enum_translated) %></td>
-
   <td><%= index_attribute(row, :exposure_notes, type: :text) %></td>
-
   <td><%= index_attribute(row, :corrosivity, type: :enum_translated) %></td>
-
   <td><%= index_attribute(row, :corrosivity_notes, type: :text) %></td>
   <td><%= index_attribute(row, :parent, type: :association) %></td>
   <td>

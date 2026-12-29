@@ -1,5 +1,7 @@
 FactoryBot.define do
   factory :project do
+    # Attributes
+    frequency { "hz50" }
     code do
       last_code = Project.order(code: :asc).last&.code || 'AA'
       next_code = last_code.succ

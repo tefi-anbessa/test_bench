@@ -2,6 +2,7 @@
   <td><%= index_attribute(row, :code) %></td>
   <td><%= index_attribute(row, :title) %></td>
   <td><%= index_attribute(row, :description, type: :text) %></td>
+  <td><%= index_attribute(row, :frequency, type: :enum_translated) %></td>
   <td>
     <% if policy(row).show? %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>

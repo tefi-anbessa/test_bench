@@ -78,7 +78,7 @@
   <%- case field[:type] -%>
   <%- when :string -%>
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>) %>
-  <%- when :integer, :bigint, :text, :jsonb, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated -%> 
+  <%- when :integer, :bigint, :text, :jsonb, :boolean, :date, :datetime, :timestamp, :time, :enum, :enum_translated -%>
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>, type: :<%= field[:type] %>) %>
   <%- when :float, :decimal -%>
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>, type: :<%= field[:type] %><%= ", #{opts}" unless opts.empty? %>) %>

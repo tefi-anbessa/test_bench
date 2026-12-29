@@ -1,8 +1,12 @@
 require "test_helper"
+require "helpers/model_test_macros"
 
 class ProjectTest < ActiveSupport::TestCase
+  include ModelTestMacros
+
   def setup
     @project = create(:project)
+    @resource = @project
   end
 
   test "ransackable_attributes search actually filters results" do
@@ -153,4 +157,7 @@ class ProjectTest < ActiveSupport::TestCase
     end
   end
   
+    test_enum_field(:frequency, prefix: true, constants_path: "shared_enums.frequency")
+    test_enum_translations(:frequency)
+  # Insert model specific tests here.
 end

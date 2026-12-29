@@ -6,6 +6,7 @@ module Electrical
     include Exportable
 
     # === Constants ===
+    enum :frequency, Constants.shared_enums.frequency.to_h, prefix: true
     # Enums
     enum :basis, Constants.electrical.load_basis.to_h
     enum :config, Constants.electrical.load_configuration.to_h
@@ -159,7 +160,7 @@ module Electrical
     def self.ransackable_attributes(auth_object = nil)
       ["circuit", "basis", "basis_notes", "supply", "config", "power", "vector",
       "power_factor", "current", "duty", "created_at", "updated_at",
-      "tag_full_tag", "demandable_type"]
+      "tag_full_tag", "demandable_type", "frequency"]
     end
 
     def self.ransackable_associations(auth_object = nil)

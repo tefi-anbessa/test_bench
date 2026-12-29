@@ -3,15 +3,10 @@
     <td><%= row.project.code %></td>
   <% end %>
   <td><%= index_attribute(row, :request, type: :association) %></td>
-
   <td><%= index_attribute(row, :description, type: :text) %></td>
-
   <td><%= index_attribute(row, :cost_benefit_analysis, type: :text) %></td>
-
   <td><%= index_attribute(row, :risk_assessment, type: :text) %></td>
-
   <td><%= index_attribute(row, :engineering_design, type: :text) %></td>
-
   <td><%= index_attribute(row, :current_stage, type: :association_label) %></td>
   <td>
     <% if policy(row).show? %>

@@ -91,11 +91,13 @@ class ProjectsControllerTest < ActionController::TestCase
         project: {
           code: 'ZZ',
           title: 'New Project',
-          description: 'A new test project'
+          description: 'A new test project',
+          frequency: 'hz60'
         }
       }
     end
     assert_redirected_to project_url(Project.last)
+    assert_equal 'hz60', Project.last.frequency
   end
 
   test "admin can create project with selected disciplines" do

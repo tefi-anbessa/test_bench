@@ -34,7 +34,7 @@ class ProjectsController < ApplicationController
 
   # POST /projects
   def create
-    @project = Project.new(project_params)
+    @project = Project.new(resource_params)
     authorize @project
 
     if @project.save
@@ -62,7 +62,7 @@ class ProjectsController < ApplicationController
   def update
     authorize @project
     
-    if @project.update(project_params)
+    if @project.update(resource_params)
       flash[:success] = I18n.t('flash.update.notice', resource_name: I18n.t('activerecord.models.project', count: 1))
       redirect_to @project
     else
@@ -159,7 +159,7 @@ class ProjectsController < ApplicationController
     end
     
     # Only allow a list of trusted parameters through.
-    def project_params
-      params.require(:project).permit(:code, :title, :description, :swatch_id, discipline_codes: [])
+    def resource_params
+      params.require(:project).permit(:code, :title, :description, :swatch_id, { discipline_codes: [] }, :frequency)
     end
 end

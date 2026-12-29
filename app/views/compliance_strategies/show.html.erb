@@ -71,10 +71,10 @@
             <div class="card-body p-0">
               <table class="table table-sm table-striped mb-0">
                 <thead>
-                  <th><%= t('activerecord.attributes.compliance_strategies/step.position') %></th>
-                  <th><%= t('activerecord.attributes.compliance_strategies/step.name') %></th>
-                  <th><%= t('activerecord.attributes.compliance_strategies/step.workflow_id') %></th>
-                  <th width="100px"><%= t('table.links') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.compliance_strategies/step.position') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.compliance_strategies/step.name') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.compliance_strategies/step.workflow_id') %></th>
+                  <th scope="col" width="100px"><%= t('table.links') %></th>
                 </thead>
                 <tbody>
                   <% @compliance_strategy.steps.each do |step| %>

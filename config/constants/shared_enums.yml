@@ -93,3 +93,8 @@ shared_enums:
     fahrenheit: 1
     kelvin: 2
     other: 3
+  frequency:
+    other: 0
+    hz50: 1
+    hz60: 2
+    hz400: 3

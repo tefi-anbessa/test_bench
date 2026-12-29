@@ -21,6 +21,7 @@ class DemandTest < ActiveSupport::TestCase
     @tag = create(:tag, :unique_tag, discipline: @discipline, prefix: 'EL')
     @light_cct = create(:electrical_light_cct, tag: @tag)
     @demand = create(:electrical_demand, demandable: @light_cct)
+    @resource = @demand
   end
 
   test_ransackable_search(:basis_notes)
@@ -170,4 +171,8 @@ class DemandTest < ActiveSupport::TestCase
   # Exportable (see app/models/concerns/exportable.rb)
   test_export_scope
   test_export_row(:service, :basis, :config, :power)
+
+    test_enum_field(:frequency, prefix: true, constants_path: "shared_enums.frequency")
+    test_enum_translations(:frequency)
+  # Insert model specific tests here.
 end
