@@ -897,8 +897,7 @@ module ProjectAssistant
                     m = shared_label_attributes_match(c)
                     next c unless m
                     block_end = block_end_offset(c, after_index: m.end(0), indent: m[1])
-                    label = @field[:type] == :ip ? "Ingress Protection" : field_name.humanize
-                    field_line = "#{m[1]}#{tab}#{field_name}: \"#{label}\"\n"
+                    field_line = "#{m[1]}#{tab}#{field_name}: \"#{field_name.humanize}\"\n"
                     c[0...block_end] + field_line + c[block_end..]
                   }
                 )

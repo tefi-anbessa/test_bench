@@ -1032,8 +1032,8 @@ rails generate project_assistant:add_field <Model> <field_spec> [--force] [--pre
 Three things are hard preconditions - checked before anything is touched, and `--force` has no effect on any of them:
 
 * The model/class must resolve to a real, loaded `ActiveRecord::Base` subclass.
-* The field name must **not** already exist as a column or association on it - the mirror of the remove generator's "must exist" check.
-* The field spec must pass the same validation the scaffold generator's own field parsing applies (valid type, valid options for that type, `:ip` rejected as tagable-only).
+* The field name must **not** already exist as a column or association on it.
+* The field spec must pass the same validation the scaffold generator's own field parsing applies: valid type, valid options for that type, `:ip` rejected as tagable-only. (This generator is not set up to add an :ip field to an existing tagable.)
 
 One more hard precondition is specific to this generator: **`required:` without `valid:` is refused outright**, for an attribute field. A required field being added to a table that may already have rows needs an explicit value to backfill existing rows with before the column can be made `NOT NULL`, and this generator will not invent one. Add `:valid=<value>` to the field spec, or drop `:required` and enforce it going forward only. This check doesn't apply to a required *association* - see Touchpoints below for why.
 
