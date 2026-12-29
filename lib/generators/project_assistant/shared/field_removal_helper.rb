@@ -830,13 +830,14 @@ module ProjectAssistant
         def controller_test_touchpoints
           path = controller_test_path
           create_params_regex = /def create_params\s*\{(.*?)\}\s*end/m
+          key = @kind == :association ? "#{field_name}_id" : field_name
           [tp(
             key: :controller_test_create_params, path: path,
             locate: ->(c) {
               m = c.match(create_params_regex)
-              m && m[1].match?(hash_key_token(field_name))
+              m && m[1].match?(hash_key_token(key))
             },
-            remove: ->(c) { remove_bracket_element(c, create_params_regex, hash_key_token(field_name)) },
+            remove: ->(c) { remove_bracket_element(c, create_params_regex, hash_key_token(key)) },
             optional: true # create_params is a one-shot generated stub developers routinely hand-edit afterwards
           )]
         end

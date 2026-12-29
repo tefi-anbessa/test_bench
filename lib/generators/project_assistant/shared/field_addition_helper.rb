@@ -170,6 +170,21 @@ module ProjectAssistant
           content[0...match.begin(1)] + new_inner + content[match.end(1)..]
         end
 
+        # Like insert_bracket_element, but places the token before any
+        # keyword arguments (e.g. "tags: []"), which must come last in a
+        # permit call.
+        def insert_permit_element(content, enclosing_regex, new_token)
+          match = content.match(enclosing_regex)
+          return content unless match
+
+          inner = match[1]
+          keyword = inner.match(/(?<![:\w])\w+:(?!:)/)
+          return insert_bracket_element(content, enclosing_regex, new_token) unless keyword
+
+          new_inner = "#{inner[0...keyword.begin(0)]}#{new_token}, #{inner[keyword.begin(0)..]}"
+          content[0...match.begin(1)] + new_inner + content[match.end(1)..]
+        end
+
         # The one primitive with no removal-side mirror: several macro
         # calls (test_required_fields, test_enum_field, etc.) only exist in
         # the first place if some earlier field already needed them. If
@@ -382,7 +397,7 @@ module ProjectAssistant
             points << tp(
               key: :controller_permit, path: path,
               locate: ->(c) { c.match?(permit_regex) },
-              insert: ->(c) { insert_bracket_element(c, permit_regex, permit_token) }
+              insert: ->(c) { insert_permit_element(c, permit_regex, permit_token) }
             )
           end
 
@@ -759,7 +774,8 @@ module ProjectAssistant
           flat_regex = /def create_params\s*\{(.*?)\}\s*end/m
           create_params_regex = ->(c) { c.match?(nested_regex) ? nested_regex : flat_regex }
           valid = @kind == :association ? @valid : (@valid || (@classification_type == :enum ? @enum_keys.first : nil))
-          token = "#{field_name}: #{valid.inspect}"
+          key = @kind == :association ? "#{field_name}_id" : field_name
+          token = "#{key}: #{valid.inspect}"
           [tp(
             key: :controller_test_create_params, path: path,
             locate: ->(c) { c.match?(flat_regex) },

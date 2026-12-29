@@ -1049,7 +1049,7 @@ module ProjectAssistant
             params << "#{field[:name].to_sym}: #{valid.inspect}"
           end
           @association_fields.each do |field|
-            params << "#{field[:name].to_sym}: #{field.dig(:options, :valid).inspect}"
+            params << "#{field[:name]}_id: #{field.dig(:options, :valid).inspect}"
           end
           params
         end
@@ -1896,8 +1896,16 @@ module ProjectAssistant
             assert_includes content, "@resource = create(:#{@singular_table_name})"
           end
           assert_includes content, "def create_params"
+          if nesting == :tagable
+            refute_match(/def create_params\s*\{\s*\w+:\s*\{/, content)
+          else
+            assert_match(/def create_params\s*\{ #{@singular_table_name}: \{/, content)
+          end
           @fields.each do |field|
             assert_includes content, "#{field[:name]}"
+          end
+          @association_fields.each do |field|
+            assert_match(/\b#{field[:name]}_id: /, content)
           end
         end
 

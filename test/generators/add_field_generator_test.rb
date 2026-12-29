@@ -220,6 +220,7 @@ module ProjectAssistant
       assert_added_to_model(/"new_owner"\]/) # ransackable_associations
       assert_added_to_controller(/:new_owner_id\b/)
       assert_added_to_controller(/@new_owners = policy_scope\(NewOwner\)/)
+      assert_match(/add_field_test_gizmo: \{[^}]*new_owner_id: nil[^}]*\} \}/m, controller_test_content)
       migration = migration_content(:new_owner)
       assert_match(/add_reference :#{TABLE_NAME}, :new_owner, null: true, foreign_key: true/, migration)
       refute_match(/change_column_null/, migration) # references never get a DB-level NOT NULL here
@@ -342,14 +343,31 @@ module ProjectAssistant
     end
 
     test "adds the controller test param inside a create_params hash nested under the resource key" do
+      run_add_field("new_field:string:valid=widget")
+
+      assert_match(/add_field_test_gizmo: \{[^}]*new_field: "widget"[^}]*\} \}\s*end/m, controller_test_content)
+    end
+
+    test "adds the permit token before a trailing keyword hash in the permit list" do
+      path = File.join(destination_root, "app", "controllers", "#{TABLE_NAME}_controller.rb")
+      original = File.read(path)
+      File.write(path, original.sub(/\.permit\((.*?)\)/m) { ".permit(#{$1}, tags: [])" })
+      refute_equal original, File.read(path), "the permit fixture rewrite didn't match"
+
+      run_add_field("new_field:string")
+
+      assert_match(/:new_field, tags: \[\]\)/, controller_content)
+    end
+
+    test "adds the controller test param to a flat create_params hash" do
       path = File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb")
       original = File.read(path)
-      File.write(path, original.sub(/(def create_params\s*\{)(.*?)(\}\s*end)/m) { "#{$1} add_field_test_gizmo: {#{$2}} #{$3}" })
+      File.write(path, original.sub(/def create_params\s*\{ \w+: \{(.*?)\} \}\s*end/m) { "def create_params\n        {#{$1}}\n      end" })
       refute_equal original, File.read(path), "the create_params fixture rewrite didn't match"
 
       run_add_field("new_field:string:valid=widget")
 
-      assert_match(/add_field_test_gizmo: \{[^}]*new_field: "widget"[^}]*\} \}\s*end/m, File.read(path))
+      assert_match(/def create_params\s*\{[^{}]*new_field: "widget"[^{}]*\}\s*end/m, File.read(path))
     end
 
     test "reports every touchpoint, found or not, even on a clean run" do
@@ -451,6 +469,10 @@ module ProjectAssistant
 
       def assert_added_to_controller(pattern)
         assert_match(pattern, controller_content)
+      end
+
+      def controller_test_content
+        File.read(File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb"))
       end
 
       def assert_added_to_factory(pattern)

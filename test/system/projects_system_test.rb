@@ -12,7 +12,28 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     setup_disciplines(name: 'Electrical')
     setup_accredited_users(:designer)
     setup_tags
+    setup_model_specific_data
   end
+
+  def setup_model_specific_data
+    @resource = @project
+
+    # Fields that should appear in index, with sort links and values.
+    @index_fields = %i[code title description frequency]
+
+    # Index fields with ransack search capability.
+    @search_fields = %i[code title description frequency]
+
+    # Attribute fields that should appear in show.
+    @show_fields = %i[description frequency]
+
+    # Fields that should appear in forms. nil uses the @resource value.
+    @new_fields = { code: "TT", title: "New Project", description: "This is a test project", frequency: "hz60" }
+    @edit_fields = @new_fields
+  end
+
+  # Swatch and discipline inputs are filled in by the create test itself.
+  def fill_in_model_specific_fields; end
 
   test "unauthenticated users should not see projects link" do
     visit root_url
@@ -65,20 +86,12 @@ class ProjectsSystemTest < ApplicationSystemTestCase
 
     refute_selector "a[href='#{new_project_path}']" # team member cannot create new project
 
-    assert_selector "input.search_field"
-    assert_selector "a[href*='q%5Bs%5D=code']"
-    assert_selector "a[href*='q%5Bs%5D=title']"
+    index_field_assertions
     assert_selector "a[href*='q%5Bs%5D=description']"
-    assert_selector "a[href*='q%5Bs%5D=frequency']"
-    
+
     assert_nav_button(:show, @project, icon_only: true)
     refute_selector "a[href='#{edit_project_path(@project)}']"  # team member cannot edit project
     refute_delete(project_path(@project)) # team member cannot delete project
-
-    assert_text @project.code
-    assert_text @project.title
-    assert_text @project.description
-    assert_text Project.human_enum_name(:frequency, @project.frequency)
   end
 
   test "project manager view the projects index" do
@@ -103,10 +116,9 @@ class ProjectsSystemTest < ApplicationSystemTestCase
 
     # search and header fields
     assert_selector "input.search_field"
-    assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.code') # alternative pattern
-    assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.title')
-    assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.description')
-    assert_selector "a.sort_link", text: Project.human_attribute_name(:frequency)
+    %i[code title description frequency].each do |field|
+      assert_selector "a.sort_link", text: Project.human_attribute_name(field)
+    end
     assert_nav_button(:show, @project)
     refute_selector "a[href='#{project_path(@other_project)}']" # Only shows projects where user has a role
     assert_nav_button(:edit, @project, path: edit_project_path(@project))
@@ -169,10 +181,8 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     refute_selector "a[href='#{edit_project_path(@project)}']" # Link to edit project
     refute_selector "a[href='#{project_path(@project)}'][data-turbo-method='delete']" # delete icon
 
-    assert_text I18n.t('activerecord.attributes.project.description')
-    assert_text Project.human_attribute_name(:frequency)
-    assert_text @project.description
-    assert_text Project.human_enum_name(:frequency, @project.frequency)
+    @show_fields.each { |field| assert_text Project.human_attribute_name(field) }
+    field_display_assertions(@show_fields)
 
     # Project scoped tag and document links
     assert_selector "a[href='#{project_tags_path(@project)}']"
@@ -257,10 +267,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text I18n.t("projects.new.header")
     assert page.title.include?(I18n.t("projects.new.title"))
 
-    assert_selector "input[name='project[code]']"
-    assert_selector "input[name='project[title]']"
-    assert_selector "textarea[name='project[description]']"
-    assert_selector "select[name='project[frequency]']"
+    field_form_new_assertions(@new_fields)
     assert_selector "select[name='project[swatch_id]']"
     assert_selector "button[type='submit']"
     assert_selector "a.btn.btn-warning", text: I18n.t('actions.discard')
@@ -274,11 +281,8 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     end
 
     # Complete the form
-    fill_in "project_code", with: "TT"
-    fill_in "project_title", with: "New Project"
-    fill_in "project_description", with: "This is a test project"
+    fill_in_resource_fields
     select "app_theme", from: "project_swatch_id"
-    select Project.human_enum_name(:frequency, "hz60"), from: "project_frequency"
     check "discipline_code_E"
     check "discipline_code_J"
 
@@ -301,10 +305,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text I18n.t("projects.edit.header", label: @project.label)
     assert page.title.include?(I18n.t("projects.edit.title"))
 
-    assert_selector "input[name='project[code]']"
-    assert_selector "input[name='project[title]']"
-    assert_selector "textarea[name='project[description]']"
-    assert_selector "select[name='project[frequency]']"
+    field_form_edit_assertions(@edit_fields)
     assert_selector "button[type='submit']"
     assert_selector "a.btn.btn-warning", text: I18n.t('actions.discard')
 
