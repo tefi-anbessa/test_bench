@@ -39,10 +39,10 @@
         </thead>
         <tbody>
           <% @users.each do |u| %>
-            <tr scope="row">
+            <tr>
               <td><%= avatar_for u, size: 20 %></td>
               <td><%= link_to u.name, user_path(u) %></td>
-              <td><%= highlight u.email, params.dig(:q, :email_cont)  %></td>
+              <td><%= index_attribute(u, :email) %></td>
               <td>
                 <%= nav_button(action: :show, record: u, icon_only: true) %>
                 <% if policy(u).edit? %>

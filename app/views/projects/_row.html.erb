@@ -1,7 +1,7 @@
-<tr scope="row">
-  <td><%= highlight row.code, params.dig(:q, :code_cont) %></td>
-  <td><%= highlight row.title, params.dig(:q, :title_cont) %></td>
-  <td><%= highlight row.description, params.dig(:q, :description_cont) %></td>
+<tr>
+  <td><%= index_attribute(row, :code) %></td>
+  <td><%= index_attribute(row, :title) %></td>
+  <td><%= index_attribute(row, :description, type: :text) %></td>
   <td>
     <% if policy(row).show? %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>

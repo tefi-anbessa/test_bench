@@ -1,9 +1,9 @@
-<tr scope="row">
-  <td><%= discipline.sort_order %></td>
-  <td><%= discipline.code %></td>
-  <td><%= discipline.display_name %></td>
+<tr>
+  <td><%= index_attribute(discipline, :sort_order, type: :integer) %></td>
+  <td><%= index_attribute(discipline, :code) %></td>
+  <td><%= index_attribute(discipline, :display_name) %></td>
   <td><%= discipline.prefix_schema&.[]('name') %></td>
-  <td><%= index_link(action: :show, record: discipline.swatch) %></td>
+  <td><%= index_attribute(discipline, :swatch, type: :association) %></td>
   <td>
     <% perms = @permissions || permissions_for(discipline) %>
     <% if perms[:show] %>

@@ -1,19 +1,15 @@
 <tr>
-  <td><%= row.long_label %></td>
-  <td>
-    <span title="<%= row.notes %>">
-      <%= truncate(strip_tags(row.notes.to_s), length: 20) %>
-    </span>
-  </td>
-  <td><%= row.phase %></td>
-  <td><%= row.device %></td>
-  <td><%= row.poles %></td>
-  <td><%= row.rating %></td>
-  <td><%= row.curve %></td>
-  <td><%= row.elcb %></td>
-  <td><%= boolean_icon(row.contactor) %></td>
-  <td><%= index_link(action: :show, record: row.feeder) %></td>
-  <td><%= index_link(action: :show, record: row.demand) %></td>
+  <td><%= index_attribute(row, :long_label) %></td>
+  <td><%= index_attribute(row, :notes, type: :text) %></td>
+  <td><%= index_attribute(row, :phase, type: :enum) %></td>
+  <td><%= index_attribute(row, :device, type: :enum) %></td>
+  <td><%= index_attribute(row, :poles, type: :integer) %></td>
+  <td><%= index_attribute(row, :rating, type: :float) %></td>
+  <td><%= index_attribute(row, :curve, type: :enum) %></td>
+  <td><%= index_attribute(row, :elcb, type: :enum) %></td>
+  <td><%= index_attribute(row, :contactor, type: :boolean) %></td>
+  <td><%= index_attribute(row, :feeder, type: :association) %></td>
+  <td><%= index_attribute(row, :demand, type: :association) %></td>
   <!-- Links -->
   <td>
     <% if can_show %>

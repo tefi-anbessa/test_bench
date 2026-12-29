@@ -303,8 +303,12 @@ module ViewHelper
     reflection.name.to_s == expected
   end
 
+  # Blank values show a dash, except associations (which show their own
+  # unassigned text) and booleans (where nil shows as false).
   def index_attribute(record, attr, type: :string, **options)
     value = record.send(attr)
+    return "-" if value.blank? && !%i[association association_label boolean].include?(type)
+
     case type
     when :association
       index_link(action: :show, record: value)
@@ -316,11 +320,13 @@ module ViewHelper
       # docs/ROLES_AND_PERMISSIONS.md's Workflow/ComplianceStrategy
       # section).
       value&.label || I18n.t("index.unassigned")
-    when :string, :enum, :integer
+    when :string
+      highlight_search(value, attr)
+    when :enum, :integer
       value
     when :text
       content_tag(:span, title: value) do
-        truncate(strip_tags(value.to_s), length: 20)
+        highlight_search(truncate(strip_tags(value.to_s), length: 20), attr)
       end
     when :jsonb
       # A full vanilla-jsoneditor instance per row isn't practical in an
@@ -328,7 +334,7 @@ module ViewHelper
       # treatment) - a truncated text preview, same shape as :text above.
       text = value.present? ? value.to_json : ""
       content_tag(:span, title: text) do
-        truncate(text, length: 20)
+        highlight_search(truncate(text, length: 20), attr)
       end
     when :enum_translated
       record.class.human_enum_name(attr, value)
@@ -378,6 +384,17 @@ module ViewHelper
     when :class
       value.safe_constantize.model_name.human
     end
+  end
+
+  # Wraps matches of the index search term for attr (the ransack
+  # "#{attr}_cont" param) in <mark>. Returns text unchanged when no term is
+  # in play. text is escaped first, so a value containing html displays as
+  # it would without a search.
+  def highlight_search(text, attr)
+    term = params.dig(:q, "#{attr}_cont")
+    return text if term.blank?
+
+    highlight(ERB::Util.html_escape(text.to_s), term)
   end
 
   # Stand alone version of boolean attribute

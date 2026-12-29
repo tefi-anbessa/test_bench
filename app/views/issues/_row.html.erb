@@ -1,10 +1,8 @@
-<tr scope="row">
-  <td><%= row.revision_code || '-' %></td>
-  <td><%= row.reason || '-' %></td>
-  <td><%= row.compliance_strategy_step&.label || '-' %></td>
-  <td><%= row.source_format.present? ?
-    link_to(row.source_format.label, row.source_format) : 
-    '-' %></td>
+<tr>
+  <td><%= index_attribute(row, :revision_code) %></td>
+  <td><%= index_attribute(row, :reason) %></td>
+  <td><%= index_attribute(row, :compliance_strategy_step, type: :association_label) %></td>
+  <td><%= index_attribute(row, :source_format, type: :association) %></td>
   <td>
     <% perms = @permissions || permissions_for(row) %>
     <% if perms[:show] %>

@@ -1,9 +1,9 @@
-<tr scope="row">
+<tr>
   <% unless current_project %>
-    <td scope = "col"><%= row.project.code %></td>
+    <td><%= row.project.code %></td>
   <% end %>
-  <td><%= row.doc_number || '-' %></td>
-  <td><%= row.title || '-' %></td>
+  <td><%= index_attribute(row, :doc_number) %></td>
+  <td><%= index_attribute(row, :title) %></td>
   <td>
     <% perms = @permissions&.[](row.discipline&.id) || permissions_for(row) %>
     <% if perms[:show] %>

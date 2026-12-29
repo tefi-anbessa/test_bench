@@ -1,8 +1,8 @@
-<tr scope="row">
-  <td><%= row.vendor || '-' %></td>
-  <td><%= row.title || '-' %></td>
-  <td><%= row.revision || '-' %></td>
-  <td><%= row.file_extension || '-' %></td>
+<tr>
+  <td><%= index_attribute(row, :vendor) %></td>
+  <td><%= index_attribute(row, :title) %></td>
+  <td><%= index_attribute(row, :revision) %></td>
+  <td><%= index_attribute(row, :file_extension) %></td>
   <td>
     <% if can_show %>
       <%= nav_button(action: :show, record: row, icon_only: true) %>
