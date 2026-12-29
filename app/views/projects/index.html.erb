@@ -28,6 +28,9 @@
           <%= f.search_field :description_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.project.description') %>
+          <%= f.search_field :frequency_cont,
+                class: "search_field",
+                placeholder: Project.human_attribute_name(:frequency) %>
           <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
             <%== bs_icon('search') %>
           <% end %>

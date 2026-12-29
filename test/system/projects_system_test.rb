@@ -69,6 +69,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_selector "a[href*='q%5Bs%5D=code']"
     assert_selector "a[href*='q%5Bs%5D=title']"
     assert_selector "a[href*='q%5Bs%5D=description']"
+    assert_selector "a[href*='q%5Bs%5D=frequency']"
     
     assert_nav_button(:show, @project, icon_only: true)
     refute_selector "a[href='#{edit_project_path(@project)}']"  # team member cannot edit project
@@ -77,6 +78,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text @project.code
     assert_text @project.title
     assert_text @project.description
+    assert_text Project.human_enum_name(:frequency, @project.frequency)
   end
 
   test "project manager view the projects index" do
@@ -104,6 +106,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.code') # alternative pattern
     assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.title')
     assert_selector "a.sort_link", text: I18n.t('activerecord.attributes.project.description')
+    assert_selector "a.sort_link", text: Project.human_attribute_name(:frequency)
     assert_nav_button(:show, @project)
     refute_selector "a[href='#{project_path(@other_project)}']" # Only shows projects where user has a role
     assert_nav_button(:edit, @project, path: edit_project_path(@project))
@@ -167,7 +170,9 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     refute_selector "a[href='#{project_path(@project)}'][data-turbo-method='delete']" # delete icon
 
     assert_text I18n.t('activerecord.attributes.project.description')
+    assert_text Project.human_attribute_name(:frequency)
     assert_text @project.description
+    assert_text Project.human_enum_name(:frequency, @project.frequency)
 
     # Project scoped tag and document links
     assert_selector "a[href='#{project_tags_path(@project)}']"
@@ -255,6 +260,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_selector "input[name='project[code]']"
     assert_selector "input[name='project[title]']"
     assert_selector "textarea[name='project[description]']"
+    assert_selector "select[name='project[frequency]']"
     assert_selector "select[name='project[swatch_id]']"
     assert_selector "button[type='submit']"
     assert_selector "a.btn.btn-warning", text: I18n.t('actions.discard')
@@ -272,6 +278,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     fill_in "project_title", with: "New Project"
     fill_in "project_description", with: "This is a test project"
     select "app_theme", from: "project_swatch_id"
+    select Project.human_enum_name(:frequency, "hz60"), from: "project_frequency"
     check "discipline_code_E"
     check "discipline_code_J"
 
@@ -283,6 +290,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text "New Project"
     assert_text I18n.t("flash.create.notice", resource_name: I18n.t("activerecord.models.project", count: 1))
     assert_equal %w[E J], new_project.disciplines.order(:code).pluck(:code)
+    assert_equal "hz60", new_project.frequency
   end
 
   test "project manager edit project" do
@@ -296,6 +304,7 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_selector "input[name='project[code]']"
     assert_selector "input[name='project[title]']"
     assert_selector "textarea[name='project[description]']"
+    assert_selector "select[name='project[frequency]']"
     assert_selector "button[type='submit']"
     assert_selector "a.btn.btn-warning", text: I18n.t('actions.discard')
 
