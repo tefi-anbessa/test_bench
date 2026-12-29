@@ -66,6 +66,23 @@ module Electrical
       assert_conflict
     end
 
+  # New Action Tests - Defaults
+    test "new demand defaults frequency to the project frequency" do
+      @unassigned_tag.project.update!(frequency: "hz60")
+      sign_in_and_set_project @accredited_user, @project
+      get :new, params: new_params
+      assert_response :success
+      assert_equal "hz60", assigns(:demand).frequency
+    end
+
+    test "new demand frequency is blank when the project frequency is not set" do
+      @unassigned_tag.project.update!(frequency: nil)
+      sign_in_and_set_project @accredited_user, @project
+      get :new, params: new_params
+      assert_response :success
+      assert_nil assigns(:demand).frequency
+    end
+
     # Placeholoder for test "cannot create a tag that is not demandable"
     # No modules implemented yet that are not demandable
     

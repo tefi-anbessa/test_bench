@@ -29,7 +29,7 @@ module Electrical
 
     # GET /tag/1/demands/new
     def new
-      @demand = @tag.tagable.build_electrical_demand()
+      @demand = @tag.tagable.build_electrical_demand(frequency: @tag.project&.frequency)
       authorize @demand
     end
 
