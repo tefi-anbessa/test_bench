@@ -1,14 +1,10 @@
-<tr scope="row">
+<tr>
   <% unless current_project %>
-    <td scope = "col"><%= row.project.code %></td>
+    <td><%= row.project.code %></td>
   <% end %>
-  <td><%= row.code %></td>
-  <td><%= row.primary_role.present? ? CableType.human_enum_name(:primary_role, row.primary_role) : '-' %></td>
-  <td>
-    <span title="<%= row.notes %>">
-      <%= truncate(strip_tags(row.notes.to_s), length: 20) %>
-    </span>
-  </td>
+  <td><%= index_attribute(row, :code) %></td>
+  <td><%= index_attribute(row, :primary_role, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :notes, type: :text) %></td>
   <td><%= row.cables.size %></td>
   <td>
     <% perms = @permissions&.[](row.discipline_id) || permissions_for(row) %>

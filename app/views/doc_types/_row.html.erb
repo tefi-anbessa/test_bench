@@ -1,6 +1,6 @@
-<tr scope="row">
+<tr>
   <% unless current_project %>
-    <td scope = "col"><%= row.project.code %></td>
+    <td><%= row.project.code %></td>
   <% end %>
   <td><%= row.discipline.present? ?
     link_to(row.discipline.code, row.discipline) : 

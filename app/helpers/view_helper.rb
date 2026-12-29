@@ -303,8 +303,12 @@ module ViewHelper
     reflection.name.to_s == expected
   end
 
+  # Blank values show a dash, except associations (which show their own
+  # unassigned text) and booleans (where nil shows as false).
   def index_attribute(record, attr, type: :string, **options)
     value = record.send(attr)
+    return "-" if value.blank? && !%i[association association_label boolean].include?(type)
+
     case type
     when :association
       index_link(action: :show, record: value)

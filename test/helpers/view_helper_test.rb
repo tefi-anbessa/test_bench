@@ -1,6 +1,9 @@
 require "test_helper"
 
 class ViewHelperTest < ActionView::TestCase
+  include BootstrapIconsHelper
+  include BootstrapIconHelper
+
   Record = Struct.new(:name, :notes, :data)
 
   setup do
@@ -40,6 +43,21 @@ class ViewHelperTest < ActionView::TestCase
 
   test "index_attribute does not highlight text when no search is in play" do
     refute_includes index_attribute(@record, :notes, type: :text), "<mark>"
+  end
+
+  test "index_attribute shows a dash for a blank value" do
+    blank = Struct.new(:name, :notes, :data, :size, :rating, :made_on, :made_at).new(nil, nil, {}, nil, nil, nil, nil)
+    {
+      name: :string, notes: :text, data: :jsonb, size: :integer,
+      rating: :decimal, made_on: :date, made_at: :datetime
+    }.each do |attr, type|
+      assert_equal "-", index_attribute(blank, attr, type: type), "#{attr} (#{type})"
+    end
+    assert_equal "-", index_attribute(Record.new(""), :name), "empty string"
+  end
+
+  test "index_attribute does not show a dash for a nil boolean" do
+    refute_equal "-", index_attribute(Struct.new(:active).new(nil), :active, type: :boolean)
   end
 
   private

@@ -1,6 +1,6 @@
-<tr scope="row">
+<tr>
   <% unless current_project %>
-    <td scope="col"><%= row.tag.discipline.project.code %></td>
+    <td><%= row.tag.discipline.project.code %></td>
   <% end %>
   <td><%= index_attribute(row.tag, :stage, type: :integer) %></td>
   <td><%= index_link(action: :show_tag, record: row.tag) %></td>
