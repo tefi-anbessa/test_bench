@@ -314,6 +314,44 @@ module ProjectAssistant
       assert_match(/:new_field\b/, controller_content)
     end
 
+    test "finds the header's links column when its th has other attributes" do
+      path = File.join(destination_root, "app", "views", TABLE_NAME, "_header.html.erb")
+      original = File.read(path)
+      File.write(path, original.sub('<th scope="col" width="150px">', '<th class="text-end" scope="col" width="150px">'))
+      refute_equal original, File.read(path), "the header fixture rewrite didn't match"
+
+      run_add_field("new_field:string")
+
+      assert_match(/<th scope="col"><%= sort_link\(@q, :new_field\) %><\/th>\n  <th class="text-end" scope="col" width="150px">/, File.read(path))
+    end
+
+    test "adds the row cell before the links cell when an earlier cell spans several lines" do
+      path = File.join(destination_root, "app", "views", TABLE_NAME, "_row.html.erb")
+      original = File.read(path)
+      File.write(path, original.sub(
+        "  <td><%= index_attribute(row, :existing_field) %></td>\n",
+        "  <td>\n    <span><%= row.existing_field %></span>\n  </td>\n"
+      ))
+      refute_equal original, File.read(path), "the row fixture rewrite didn't match"
+
+      run_add_field("new_field:string")
+
+      content = File.read(path)
+      assert_match(/<\/span>\n  <\/td>\n/, content)
+      assert_match(/index_attribute\(row, :new_field\) %><\/td>\n  <td>\n\s*<% if policy\(row\)\.show\? %>/, content)
+    end
+
+    test "adds the controller test param inside a create_params hash nested under the resource key" do
+      path = File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb")
+      original = File.read(path)
+      File.write(path, original.sub(/(def create_params\s*\{)(.*?)(\}\s*end)/m) { "#{$1} add_field_test_gizmo: {#{$2}} #{$3}" })
+      refute_equal original, File.read(path), "the create_params fixture rewrite didn't match"
+
+      run_add_field("new_field:string:valid=widget")
+
+      assert_match(/add_field_test_gizmo: \{[^}]*new_field: "widget"[^}]*\} \}\s*end/m, File.read(path))
+    end
+
     test "reports every touchpoint, found or not, even on a clean run" do
       output = capture(:stdout) { run_add_field("new_field:string") }
       assert_match(/found/i, output)

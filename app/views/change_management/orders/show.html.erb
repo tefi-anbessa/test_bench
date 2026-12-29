@@ -93,8 +93,8 @@
             <div class="card-body p-0">
               <table class="table table-sm table-striped mb-0">
                 <thead>
-                  <th><%= Document.model_name.human %></th>
-                  <th><%= t('activerecord.models.issue.other') %></th>
+                  <th scope="col"><%= Document.model_name.human %></th>
+                  <th scope="col"><%= t('activerecord.models.issue.other') %></th>
                 </thead>
                 <tbody>
                   <% @order.documents.order(:doc_number).each do |document| %>

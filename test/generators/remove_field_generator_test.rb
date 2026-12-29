@@ -219,6 +219,19 @@ module ProjectAssistant
       assert_match(/status: "active"\n[ \t]*\}\n/, controller_test_content)
     end
 
+    test "removes the controller test param from a create_params hash nested under the resource key" do
+      path = File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb")
+      original = File.read(path)
+      File.write(path, original.sub(/(def create_params\s*\{)(.*?)(\}\s*end)/m) { "#{$1} resource: {#{$2}} #{$3}" })
+      refute_equal original, File.read(path), "the create_params fixture rewrite didn't match"
+
+      run_remove_field("owner")
+
+      content = controller_test_content
+      refute_match(/owner_id:/, content)
+      assert_match(/resource: \{[^}]*status: "active"\n[ \t]*\} \}\s*end/m, content)
+    end
+
     test "removes a field from IMPORTABLE_ATTRIBUTES instead of the controller permit list, when present" do
       # Mirrors the real Tag/Electrical::Motor shape: the permit list moves
       # out of the controller into a model constant shared with an

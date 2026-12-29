@@ -68,12 +68,12 @@
             <div class="card-body p-0">
               <table class="table table-sm table-striped mb-0">
                 <thead>
-                  <th><%= t('activerecord.attributes.workflows/stage.name') %></th>
-                  <th><%= t('activerecord.attributes.workflows/stage.position') %></th>
-                  <th><%= t('activerecord.attributes.workflows/stage.initial') %></th>
-                  <th><%= t('activerecord.attributes.workflows/stage.required_role') %></th>
-                  <th><%= t('activerecord.attributes.workflows/stage.discipline_code') %></th>
-                  <th width="100px"><%= t('table.links') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/stage.name') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/stage.position') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/stage.initial') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/stage.required_role') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/stage.discipline_code') %></th>
+                  <th scope="col" width="100px"><%= t('table.links') %></th>
                 </thead>
                 <tbody>
                   <% @workflow.stages.order(:position).each do |stage| %>
@@ -113,11 +113,11 @@
             <div class="card-body p-0">
               <table class="table table-sm table-striped mb-0">
                 <thead>
-                  <th><%= t('activerecord.attributes.workflows/transition.name') %></th>
-                  <th><%= t('activerecord.attributes.workflows/transition.from_stage_id') %></th>
-                  <th><%= t('activerecord.attributes.workflows/transition.to_stage_id') %></th>
-                  <th><%= t('activerecord.attributes.workflows/transition.comment_required') %></th>
-                  <th width="100px"><%= t('table.links') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/transition.name') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/transition.from_stage_id') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/transition.to_stage_id') %></th>
+                  <th scope="col"><%= t('activerecord.attributes.workflows/transition.comment_required') %></th>
+                  <th scope="col" width="100px"><%= t('table.links') %></th>
                 </thead>
                 <tbody>
                   <% @workflow.stages.order(:position).each do |stage| %>

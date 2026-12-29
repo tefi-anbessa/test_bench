@@ -1697,8 +1697,9 @@ module ProjectAssistant
 
         def test_assertions_header_view(content, nesting)
           @index_fields.each do |field|
-            assert_includes content, "sort_link(@q, :#{field[:name]})"
+            assert_includes content, "<th scope=\"col\"><%= sort_link(@q, :#{field[:name]})"
           end
+          refute_match(/<th\b(?![^>]*scope=)/, content, "every <th> needs a scope")
         end
 
         def test_assertions_row_view(content, nesting)

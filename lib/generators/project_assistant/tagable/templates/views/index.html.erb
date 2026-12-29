@@ -59,7 +59,7 @@
         <table id='link_broken' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-danger">
-              <th colspan="<%%= <%= tagable_index_colspan %> + (current_project ? 0 : 1) %>">
+              <th scope="colgroup" colspan="<%%= <%= tagable_index_colspan %> + (current_project ? 0 : 1) %>">
                 <%%= t('index.link_broken',
                       count: @link_broken.count,
                       models: t("activerecord.models.<%= i18n_model_scope %>", count: @link_broken.count)) %>
@@ -80,7 +80,7 @@
         <table id='link_incomplete' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-warning">
-              <th colspan="<%%= <%= tagable_index_colspan %> + (current_project ? 0 : 1) %>">
+              <th scope="colgroup" colspan="<%%= <%= tagable_index_colspan %> + (current_project ? 0 : 1) %>">
                 <%%= t('index.link_incomplete',
                       count: @link_incomplete.count,
                       models: t("activerecord.models.<%= i18n_model_scope %>", count: @link_incomplete.count)) %>

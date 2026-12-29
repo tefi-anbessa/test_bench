@@ -3,9 +3,7 @@
     <td><%= row.project.code %></td>
   <% end %>
   <td><%= index_attribute(row, :proposal, type: :association) %></td>
-
   <td><%= index_attribute(row, :description, type: :text) %></td>
-
   <td><%= index_attribute(row, :current_stage, type: :association_label) %></td>
   <td>
     <% if policy(row).show? %>

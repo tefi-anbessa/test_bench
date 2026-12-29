@@ -9,6 +9,7 @@ en:
     ingress_protection: "Ingress Protection"
     voltage_rating: "Voltage Rating"
     additional_data: "Additional data"
+    frequency: "Frequency"
   activerecord:
     models:
       location:
@@ -154,6 +155,11 @@ en:
           fahrenheit: "Fahrenheit"
           kelvin: "Kelvin"
           other: "Other"
+        frequency:
+          other: "Other"
+          hz50: "50 Hz"
+          hz60: "60 Hz"
+          hz400: "400 Hz"
       location:
         name: "Name"
         description: "Description"

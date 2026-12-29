@@ -4,7 +4,8 @@ FactoryBot.define do
     # Default to light_cct for backward compatibility
     demandable { create(:electrical_light_cct) }
     
-    # Basic demand attributes
+    # Attributes
+    frequency { "hz50" }
     basis { 'power_pf' }
     basis_notes { "Test setup" }
     supply { 240.0 }

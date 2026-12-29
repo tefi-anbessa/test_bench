@@ -29,15 +29,15 @@ module Electrical
       # List fields that should appear in index. 
       # The generator will include test for sort link header for each column, 
       # and try to find an appropriate value field for the type.
-      @index_fields = %i[supply power vector power_factor current duty]
+      @index_fields = %i[supply power vector power_factor current duty frequency]
 
       # List index fields that should have ransack search capability.
       # The generator will only test for "contains" fields (_cont).
       # Don't include numeric or date fields, add model specific tests for these later in this file.
-      @search_fields = %i[basis basis_notes config]
+      @search_fields = %i[basis basis_notes config frequency]
 
       # List all fields that should appear in show (usually all)
-      @show_fields = %i[notes basis basis_notes config supply power vector power_factor current duty]
+      @show_fields = %i[notes basis basis_notes config supply power vector power_factor current duty frequency]
       @show_associations = %i[demandable circuit incomer]
 
       # List all fields that should appear in forms (usually all).
@@ -45,7 +45,7 @@ module Electrical
       # Set a valid value for each field if required to be unique, set nil for factory default.
       # Document model has its own way to ensure uniqueness by setting serial internally.
       @new_fields = {basis: nil, basis_notes: nil, notes: nil, config: nil, power: nil, 
-      vector: nil, power_factor: nil, current: nil, duty: nil}
+      vector: nil, power_factor: nil, current: nil, duty: nil, frequency: nil}
       @edit_fields = @new_fields
 
       # Set an attribute/s to be modified in edit test
@@ -407,7 +407,7 @@ module Electrical
 
       # Field labels
       @show_fields.each do |field|
-        assert_text I18n.t("activerecord.attributes.#{resource_class.model_name.i18n_key}.#{field}")
+        assert_text resource_class.human_attribute_name(field)
       end
 
       # Field data 

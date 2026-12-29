@@ -72,6 +72,7 @@
               <%= show_attribute(@demand, :basis, type: :enum_translated) %>
               <%= show_attribute(@demand, :basis_notes, type: :text) %>
               <%= show_attribute(@demand, :supply, type: :float, units: "V", precision: 4, si: true) %>
+              <%= show_attribute(@demand, :frequency, type: :enum_translated) %>
               <%= show_attribute(@demand, :config, type: :enum_translated) %>
               <%= show_attribute(@demand, :power, type: :float, units: "W", precision: 4, si: true) %>
               <%= show_attribute(@demand, :power_factor, type: :float) %>

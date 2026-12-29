@@ -4,26 +4,11 @@
   <% end %>
   <td><%= index_attribute(row.tag, :stage, type: :integer) %></td>
   <td><%= index_link(action: :show_tag, record: row.tag) %></td>
-  <td>
-    <span title="<%= row.notes %>">
-      <%= truncate(strip_tags(row.notes.to_s), length: 20) %>
-    </span>
-  </td>
-
-  <td>
-    <!-- From -->
-    <%= show_attribute(row, :from, type: :association) %>
-  </td>
-
-  <td>
-    <!-- To -->
-    <%= show_attribute(row, :to, type: :association) %>
-  </td>
-
-  <td>
-    <%= index_link(action: :show, record: row.cable_type) %>
-  </td>
-  <td><%= row.route_length %></td>
+  <td><%= index_attribute(row, :notes, type: :text) %></td>
+  <td><%= index_attribute(row, :from, type: :association) %></td>
+  <td><%= index_attribute(row, :to, type: :association) %></td>
+  <td><%= index_attribute(row, :cable_type, type: :association) %></td>
+  <td><%= index_attribute(row, :route_length, type: :decimal, scale: 1) %></td>
   <td>
     <% if can_show %>
       <%= nav_button(action: :show_tagable, record: row, icon_only: true) %>

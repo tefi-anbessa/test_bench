@@ -80,7 +80,7 @@
         <table id='link_broken' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-danger">
-              <th colspan="9">
+              <th scope="colgroup" colspan="9">
                 <%= t('index.link_broken', 
                       count: @link_broken.count,
                       models: t("activerecord.models.electrical/switchboard", count: @link_broken.count)) %>
@@ -101,7 +101,7 @@
         <table id='link_incomplete' class='table table-condensed table-hoverable table-bordered' >
           <thead>
             <tr class="table-warning">
-              <th colspan="9">
+              <th scope="colgroup" colspan="9">
                 <%= t('index.link_incomplete', 
                       count: @link_incomplete.count,
                       models: t("activerecord.models.electrical/switchboard", count: @link_incomplete.count)) %>

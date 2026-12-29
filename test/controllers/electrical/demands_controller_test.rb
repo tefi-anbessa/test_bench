@@ -97,8 +97,9 @@ module Electrical
               vector: 0.0,
               power_factor: 0.8,
               current: 0.0,
-              duty: 0.0
-            } 
+              duty: 0.0,
+              frequency: "hz50"
+            }
           }
       end
 

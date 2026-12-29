@@ -3,6 +3,7 @@ cn:
     ingress_protection: "防护等级"
     voltage_rating: "电压等级"
     additional_data: "Additional data"
+    frequency: "Frequency"
   activerecord:
     models:
       location:
@@ -148,6 +149,11 @@ cn:
           fahrenheit: "Fahrenheit"
           kelvin: "Kelvin"
           other: "Other"
+        frequency:
+          other: 其他
+          hz50: "50 Hz"
+          hz60: "60 Hz"
+          hz400: "400 Hz"
       location:
         name: 名称
         description: 描述
