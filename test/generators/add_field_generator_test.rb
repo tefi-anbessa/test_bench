@@ -238,6 +238,24 @@ module ProjectAssistant
       refute_match(/change_column_null/, migration)
     end
 
+    test "adds a unique reference field with a unique index on its foreign key" do
+      run_add_field("new_owner:references:unique")
+      assert_added_to_model(/validates :new_owner, uniqueness: true\n/)
+      assert_added_to_model_test(/test_unique_fields\(.*?:new_owner.*?\)/)
+      migration = migration_content(:new_owner)
+      assert_match(/add_reference :#{TABLE_NAME}, :new_owner, null: true, foreign_key: true, index: \{ unique: true \}/, migration)
+      refute_match(/add_index/, migration)
+    end
+
+    test "adds a scoped unique reference field with a composite unique index on the foreign keys" do
+      run_add_field("new_owner:references:unique=existing_owner")
+      assert_added_to_model(/validates :new_owner, uniqueness: \{ scope: :existing_owner_id \}\n/)
+      assert_added_to_model_test(/test_unique_fields\(.*?new_owner: \[:existing_owner\].*?\)/)
+      migration = migration_content(:new_owner)
+      assert_match(/add_reference :#{TABLE_NAME}, :new_owner, null: true, foreign_key: true\n/, migration)
+      assert_match(/add_index :#{TABLE_NAME}, \[:existing_owner_id, :new_owner_id\], unique: true/, migration)
+    end
+
     test "adds a polymorphic reference field with type and id columns, and no select, factory owner or sort link" do
       run_add_field("subject:references:polymorphic")
       assert_added_to_model(/belongs_to :subject, polymorphic: true, optional: true\n/)
@@ -322,15 +340,17 @@ module ProjectAssistant
       output = capture(:stdout) do
         assert_raises(Thor::Error) { run_add_field("subject:references:polymorphic:required") }
       end
-      assert_match(/polymorphic can't be combined with valid or required/, output)
+      assert_match(/polymorphic can't be combined with valid, unique or required/, output)
       assert_equal snapshot, snapshot_all_files
     end
 
-    test "aborts when a polymorphic field is given a valid value" do
-      output = capture(:stdout) do
-        assert_raises(Thor::Error) { run_add_field("subject:references:polymorphic:valid=1") }
+    test "aborts when a polymorphic field is given a valid or unique option" do
+      %w[subject:references:polymorphic:valid=1 subject:references:polymorphic:unique].each do |spec|
+        output = capture(:stdout) do
+          assert_raises(Thor::Error) { run_add_field(spec) }
+        end
+        assert_match(/polymorphic can't be combined with valid or unique/, output)
       end
-      assert_match(/polymorphic can't be combined with valid/, output)
     end
 
     test "aborts and changes nothing when a touchpoint was hand-edited since generation" do
@@ -454,6 +474,46 @@ module ProjectAssistant
       snapshot_after_sans_migrations = snapshot_after.reject { |f, _| File.fnmatch?(migrate_glob, f) }
 
       assert_equal snapshot_before_sans_migrations, snapshot_after_sans_migrations
+    end
+
+    test "adding a unique reference field then removing it restores every file to its original content" do
+      snapshot_before = snapshot_all_files
+
+      run_add_field("new_owner:references:unique")
+
+      ActiveRecord::Base.connection.add_reference(TABLE_NAME, :new_owner, index: { unique: true })
+      Object.const_get(CLASS_NAME).reset_column_information
+      Object.const_get(CLASS_NAME).belongs_to(:new_owner, class_name: "User", optional: true)
+      Object.const_get(CLASS_NAME).validates(:new_owner, uniqueness: true)
+
+      RemoveFieldGenerator.new([CLASS_NAME, "new_owner"], {}, destination_root: destination_root).invoke_all
+
+      migrate_glob = File.join(destination_root, "db", "migrate", "*")
+      assert_equal snapshot_before.reject { |f, _| File.fnmatch?(migrate_glob, f) },
+        snapshot_all_files.reject { |f, _| File.fnmatch?(migrate_glob, f) }
+      removal = Dir.glob(File.join(destination_root, "db", "migrate", "*_remove_new_owner_from_#{TABLE_NAME}.rb")).first
+      assert_match(/remove_reference :#{TABLE_NAME}, :new_owner, foreign_key: true, index: \{ unique: true \}/, File.read(removal))
+    end
+
+    test "adding a scoped unique reference field then removing it restores every file to its original content" do
+      snapshot_before = snapshot_all_files
+
+      run_add_field("new_owner:references:unique=existing_owner")
+
+      ActiveRecord::Base.connection.add_reference(TABLE_NAME, :new_owner)
+      ActiveRecord::Base.connection.add_index(TABLE_NAME, [:existing_owner_id, :new_owner_id], unique: true)
+      Object.const_get(CLASS_NAME).reset_column_information
+      Object.const_get(CLASS_NAME).belongs_to(:new_owner, class_name: "User", optional: true)
+      Object.const_get(CLASS_NAME).validates(:new_owner, uniqueness: { scope: :existing_owner_id })
+
+      RemoveFieldGenerator.new([CLASS_NAME, "new_owner"], {}, destination_root: destination_root).invoke_all
+
+      migrate_glob = File.join(destination_root, "db", "migrate", "*")
+      assert_equal snapshot_before.reject { |f, _| File.fnmatch?(migrate_glob, f) },
+        snapshot_all_files.reject { |f, _| File.fnmatch?(migrate_glob, f) }
+      removal = File.read(Dir.glob(File.join(destination_root, "db", "migrate", "*_remove_new_owner_from_#{TABLE_NAME}.rb")).first)
+      assert_match(/remove_index :#{TABLE_NAME}, \[:existing_owner_id, :new_owner_id\]/, removal)
+      assert_match(/remove_reference :#{TABLE_NAME}, :new_owner, foreign_key: true\n/, removal)
     end
 
     test "adding a polymorphic field then removing it restores every file to its original content" do

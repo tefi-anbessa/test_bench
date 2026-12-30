@@ -17,15 +17,15 @@ class Create<%= singular_table_name.camelize %> < ActiveRecord::Migration[<%= Ra
       t.<%= field_type %> :<%= field[:name] + options %>
 <%- end -%>
 <%- @association_fields.each do |field| -%>
-      t.references :<%= field[:name] %>, <%= reference_options(polymorphic?(field)) %>
+      t.references :<%= field[:name] %>, <%= reference_options(polymorphic?(field), unique: unique_reference_index?(field)) %>
 <%- end -%>
 <%- unless @nesting == :none -%>
       t.references <%= @nesting.inspect %>, foreign_key: true
 <%- end -%>
       t.timestamps
     end
-<%- @unique_fields.each do |field| -%>
-    add_index :<%= table_name %>, [<%= unique_index_columns(field[:name], unique_scope_fields(field)).map { |c| ":#{c}" }.join(', ') %>], unique: true
+<%- (@unique_fields - @association_fields.select { |f| unique_reference_index?(f) }).each do |field| -%>
+    add_index :<%= table_name %>, [<%= unique_index_columns(field[:name], unique_scope_fields(field), association: @association_fields.include?(field)).map { |c| ":#{c}" }.join(', ') %>], unique: true
 <%- end -%>
   end
 end

@@ -272,8 +272,18 @@ module ProjectAssistant
 
         # Options for t.references/add_reference/remove_reference. A
         # polymorphic reference can't have a foreign key constraint.
-        def reference_options(polymorphic)
-          polymorphic ? "polymorphic: true, index: true" : "foreign_key: true"
+        # unique: true makes the reference's own index unique - for an
+        # unscoped unique association. A scoped one keeps the plain index
+        # and gets a separate composite unique index.
+        def reference_options(polymorphic, unique: false)
+          return "polymorphic: true, index: true" if polymorphic
+          unique ? "foreign_key: true, index: { unique: true }" : "foreign_key: true"
+        end
+
+        # Whether a unique association field's uniqueness is carried by its
+        # own reference index (unscoped) rather than a composite add_index.
+        def unique_reference_index?(field)
+          field_unique?(field) && unique_scope_fields(field).empty?
         end
 
         # Everything after "belongs_to :name" on the model's belongs_to line.
@@ -663,8 +673,8 @@ module ProjectAssistant
                 end
               end
 
-              if options[:polymorphic] == true && options.key?(:valid)
-                errors << "#{name}: polymorphic can't be combined with valid."
+              if options[:polymorphic] == true && (options.key?(:valid) || field_unique?({ options: }))
+                errors << "#{name}: polymorphic can't be combined with valid or unique."
                 @valid = false
               end
 
@@ -892,9 +902,10 @@ module ProjectAssistant
         end
 
         # The migration/removal column set for a unique field: each scope
-        # association's foreign key column, followed by the field's own.
-        def unique_index_columns(field_name, scope_fields)
-          scope_fields.map { |scope| "#{scope}_id" } + [field_name.to_s]
+        # association's foreign key column, followed by the field's own
+        # column - its foreign key for an association.
+        def unique_index_columns(field_name, scope_fields, association: false)
+          scope_fields.map { |scope| "#{scope}_id" } + [association ? "#{field_name}_id" : field_name.to_s]
         end
 
         # The model-side uniqueness validation clause for a unique field.
@@ -1663,14 +1674,20 @@ module ProjectAssistant
             end
           end
           @association_fields.each do |field|
-            assert_includes content, "t.references :#{field[:name]}, #{reference_options(polymorphic?(field))}\n"
+            assert_includes content, "t.references :#{field[:name]}, #{reference_options(polymorphic?(field), unique: unique_reference_index?(field))}\n"
           end
           unless nesting.in?(%i[none tagable])
             assert_includes content, "t.references :#{nesting}, foreign_key: true"
           end
           @unique_fields.each do |field|
-            columns = unique_index_columns(field[:name], unique_scope_fields(field)).map { |c| ":#{c}" }.join(', ')
-            assert_includes content, "add_index :#{@table_name}, [#{columns}], unique: true"
+            association = @association_fields.include?(field)
+            columns = unique_index_columns(field[:name], unique_scope_fields(field), association:).map { |c| ":#{c}" }.join(', ')
+            if association && unique_reference_index?(field)
+              refute_includes content, "add_index :#{@table_name}, [#{columns}], unique: true"
+            else
+              assert_includes content, "add_index :#{@table_name}, [#{columns}], unique: true"
+            end
+            refute_includes content, "add_index :#{@table_name}, [:#{field[:name]}]" if association
           end
         end
 
