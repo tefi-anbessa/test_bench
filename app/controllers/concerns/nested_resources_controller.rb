@@ -49,7 +49,7 @@ module NestedResourcesController
       authorize @resource, :show?
       instance_variable_set(resource_var_name, @resource)
       @neighbours = Navigator.new(scope: @scope, record: @resource).neighbours
-      @versions = @resource.version_history
+      @versions = @resource.version_history if @resource.respond_to?(:version_history)
       set_swatch
     end
 

@@ -1433,9 +1433,11 @@ module ProjectAssistant
             assert_includes content, "enum :#{f[:name]}, Constants.#{enum_constant_path(f, @i18n_scope)}.to_h"
           end
 
-          # Check for gem macros
+          # Check for gem macros - the Tagable concern supplies paper_trail
+          # for tagables; scaffold models only get it with --versions.
           unless nesting == :tagable
-            assert_includes content, "has_paper_trail"
+            refute_includes content, "has_paper_trail"
+            refute_includes content, "PaperTrailHistory"
           end
 
           # Check for associations
@@ -1748,6 +1750,13 @@ module ProjectAssistant
           assert_includes content, "nav_button(action: :#{edit_button_action(nesting)}, #{edit_path_fragment}record: @#{@singular_name})"
           assert_includes content, "nav_button(action: :#{delete_button_action(nesting)}, #{delete_path_fragment}record: @#{@singular_name})"
           assert_includes content, "nav_button(action: :new, path: #{new_path(nesting)}, record: #{new_record}"
+          # Tagables always have version history; scaffold models only with --versions.
+          if nesting == :tagable
+            test_assertions_show_view_versions(content, policy_target: "@#{@singular_name}.tag")
+          else
+            refute_includes content, "@historical_version"
+            refute_includes content, "shared/versions"
+          end
           @attribute_fields.each do |field|
             case field[:type]
             # Breaking these lines causes errors...
@@ -1772,6 +1781,16 @@ module ProjectAssistant
           @association_fields.each do |field|
             assert_includes content, "show_association(@#{@singular_name}, :#{field[:name]})"
           end
+        end
+
+        # Version history pieces of a show view: buttons hidden on a
+        # historical snapshot, the restore button, the banner and the card.
+        def test_assertions_show_view_versions(content, policy_target:)
+          assert_includes content, "<% unless @historical_version %>"
+          assert_includes content, "<% if @historical_version && policy(#{policy_target}).restore? %>"
+          assert_includes content, "nav_button(action: :restore, path: restore_version_path_for(@#{@singular_name}, @historical_version), record: @#{@singular_name})"
+          assert_includes content, "render 'shared/historical_banner', version: @historical_version if @historical_version"
+          assert_includes content, "render 'shared/versions', record: @#{@singular_name}, versions: @versions"
         end
 
         def test_assertions_new_view(content, nesting)

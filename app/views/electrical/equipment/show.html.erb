@@ -37,21 +37,27 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <% if policy(@equipment.tag).edit? %>
-                <%= nav_button(action: :edit_tagable, path: edit_tag_tagable_path(@tag), record: @equipment) %>
+              <% unless @historical_version %>
+                <% if policy(@equipment.tag).edit? %>
+                  <%= nav_button(action: :edit_tagable, path: edit_tag_tagable_path(@tag), record: @equipment) %>
+                <% end %>
+
+                <% if policy(@equipment.tag).destroy? %>
+                  <%= nav_button(action: :delete, path: tag_tagable_path(@tag), record: @equipment) %>
+                <% end %>
+
+                <% if policy(@equipment.tag).new? %>
+                  <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: 'Electrical::Equipment'), record: Electrical::Equipment.new) %>
+                <% end %>
+
+                <% if policy(@equipment.tag).copy? %>
+                  <%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline,
+                      tagable_type: 'Electrical::Equipment', copy_from_tag_id: @tag.id), record: @equipment) %>
+                <% end %>
               <% end %>
 
-              <% if policy(@equipment.tag).destroy? %>
-                <%= nav_button(action: :delete, path: tag_tagable_path(@tag), record: @equipment) %>
-              <% end %>
-
-              <% if policy(@equipment.tag).new? %>
-                <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: 'Electrical::Equipment'), record: Electrical::Equipment.new) %>
-              <% end %>
-
-              <% if policy(@equipment.tag).copy? %>
-                <%= nav_button(action: :copy_tagable, path: new_discipline_tagable_path(@discipline,
-                    tagable_type: 'Electrical::Equipment', copy_from_tag_id: @tag.id), record: @equipment) %>
+              <% if @historical_version && policy(@equipment.tag).restore? %>
+                <%= nav_button(action: :restore, path: restore_version_path_for(@equipment, @historical_version), record: @equipment) %>
               <% end %>
             </div> <!-- end button group -->
           </div> <!-- end d-flex -->
@@ -60,6 +66,7 @@
     </div> <!-- end card header -->
 
     <div class="card-body">
+      <%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
       <div class="row justify-content-center">
         <div class="col-sm-12 col-10 col-md-8 col-lg-6 col-xl-6">
 
@@ -94,6 +101,11 @@
                   </div>
                 </div>
               <% end %>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%= render 'shared/versions', record: @equipment, versions: @versions %>
+              </div>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->
         </div> <!-- end responsive columns -->

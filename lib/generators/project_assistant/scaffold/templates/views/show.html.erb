@@ -37,21 +37,32 @@
 
             <!-- Action Buttons -->
             <div class="btn-group btn-group-sm gap-1">
-              <%% if policy(@<%= singular_name %>).edit? %>
-                <%%= nav_button(action: :<%= edit_button_action(@nesting) %>, record: @<%= singular_name %>) %>
-              <%% end %>
+<%- ind = @versioned ? "  " : "" -%>
+<%- if @versioned -%>
+              <%% unless @historical_version %>
+<%- end -%>
+<%= ind %>              <%% if policy(@<%= singular_name %>).edit? %>
+<%= ind %>                <%%= nav_button(action: :<%= edit_button_action(@nesting) %>, record: @<%= singular_name %>) %>
+<%= ind %>              <%% end %>
 
-              <%% if policy(@<%= singular_name %>).destroy? %>
-                <%%= nav_button(action: :<%= delete_button_action(@nesting) %>, record: @<%= singular_name %>) %>
-              <%% end %>
+<%= ind %>              <%% if policy(@<%= singular_name %>).destroy? %>
+<%= ind %>                <%%= nav_button(action: :<%= delete_button_action(@nesting) %>, record: @<%= singular_name %>) %>
+<%= ind %>              <%% end %>
 
-              <%% if policy(@<%= singular_name %>).new? %>
-                <%%= nav_button(action: :new, path: <%= new_path(@nesting) %>, record: @<%= singular_name %>) %>
-              <%% end %>
+<%= ind %>              <%% if policy(@<%= singular_name %>).new? %>
+<%= ind %>                <%%= nav_button(action: :new, path: <%= new_path(@nesting) %>, record: @<%= singular_name %>) %>
+<%= ind %>              <%% end %>
 <%- if @nesting.in?(%i[project discipline]) -%>
 
-              <%% if policy(@<%= singular_name %>).copy? %>
-                <%%= nav_button(action: :copy, path: <%= copy_from_path(@nesting) %>, record: @<%= singular_name %>) %>
+<%= ind %>              <%% if policy(@<%= singular_name %>).copy? %>
+<%= ind %>                <%%= nav_button(action: :copy, path: <%= copy_from_path(@nesting) %>, record: @<%= singular_name %>) %>
+<%= ind %>              <%% end %>
+<%- end -%>
+<%- if @versioned -%>
+              <%% end %>
+
+              <%% if @historical_version && policy(@<%= singular_name %>).restore? %>
+                <%%= nav_button(action: :restore, path: restore_version_path_for(@<%= singular_name %>, @historical_version), record: @<%= singular_name %>) %>
               <%% end %>
 <%- end -%>
             </div> <!-- button group -->
@@ -61,7 +72,9 @@
     </div> <!-- card header -->
 
     <div class="card-body">
-
+<%- if @versioned -%>
+      <%%= render 'shared/historical_banner', version: @historical_version if @historical_version %>
+<%- end -%>
       <div class="row justify-content-center">
         <div class="col-12 col-md-10 col-lg-8 col-xl-6">
 
@@ -101,6 +114,13 @@
 <%- end -%>
 <%- @association_fields.each do |field| -%>
               <%%= show_association(@<%= singular_name %>, :<%= field[:name] %>) %>
+<%- end -%>
+<%- if @versioned -%>
+
+              <!-- Version history card -->
+              <div class="row mb-1">
+                <%%= render 'shared/versions', record: @<%= singular_name %>, versions: @versions %>
+              </div>
 <%- end -%>
             </div>  <!-- end inner card body -->
           </div> <!-- end inner card -->

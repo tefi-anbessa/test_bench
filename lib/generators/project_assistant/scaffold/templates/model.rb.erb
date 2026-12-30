@@ -6,6 +6,9 @@ module <%= module_name %>
 class <%= model_class_name %> < ApplicationRecord
 <%- end -%>
   # === Mixins ===
+<%- if @versioned -%>
+    include PaperTrailHistory
+<%- end -%>
 
   # === Constants ===
 <%- unless @nesting == :none -%>
@@ -22,7 +25,9 @@ class <%= model_class_name %> < ApplicationRecord
 <%- end -%>
 
   # === Gem macros ===
+<%- if @versioned -%>
     has_paper_trail
+<%- end -%>
 
   # === Attributes ===
 

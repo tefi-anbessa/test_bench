@@ -221,6 +221,21 @@ When the option is selected, the generator shall also:
 * add the import page title and header to the views translations.
 * create starter tests for the importer, the import controller actions and the import system flow, with a sample spreadsheet file.
 
+#### Versions Option
+
+The `--versions` flag (default false) adds version history to the model, so users can view the record as it was at any earlier version and restore it. It is opt in because not all models can usefully use version history.
+
+When the option is selected, the generator shall:
+
+* add `include PaperTrailHistory` and `has_paper_trail` to the model.
+* add `include Versionable` and a `versioned_record` method to the controller, providing the `show_version` and `restore_version` actions.
+* add the version routes (see [Routes](#routes)).
+* add the version history pieces to the show view (see [Views](#views)).
+
+Viewing a past version requires the policy's `history?` permission and restoring requires `restore?`, both inherited from `ApplicationPolicy`. The shared controller tests include version tests, which run only when the model includes `PaperTrailHistory`.
+
+Without the option, the model has no paper_trail at all, and the controller limits `set_resource` to `show edit update destroy`, as there are no version actions.
+
 #### Fields
 
 The user shall specify the model's required attributes by providing a set of fields. Fields can be specified on the command line, or alternatively in a definition file.
@@ -295,6 +310,7 @@ The generator shall create these files:
   * uniqueness validations for any unique fields
   * ransackable attributes for searching and sorting all attributes
   * ransackable association appropriate for the nesting option, and also for any fields of type `:references`
+  * with `--versions`, `include PaperTrailHistory` and `has_paper_trail`
   * `app/models/#{file_path}.rb`
 
 ##### Policy
@@ -306,6 +322,8 @@ The generator shall create these files:
 
 * A controller file with the standard RESTful actions, plus the app's additional actions, deferring to the matching `*ResourcesController` concern, and safe parameters set to the defined fields:
   * `app/controllers/#{controller_file_path}_controller.rb`
+* With `--versions`, the controller includes `Versionable`. Without it, the controller limits `set_resource` to `show edit update destroy`.
+
 No helper file is created.
 
 ##### Views
@@ -323,6 +341,7 @@ No helper file is created.
   * `app/views/#{controller_file_path}/import.html.erb`
 * With `--import`, the index view shall include an import button: a dropdown for import from file or from project for `--nesting=discipline`, a single import from file button for `--nesting=project`.
 * For `--nesting=project` or `--nesting=discipline`, the show view shall include a copy button.
+* With `--versions`, the show view shall include the version history card (`shared/versions`), and when a past version is shown, the historical banner and a restore button in place of the edit, delete, new and copy buttons.
 
 ##### Factories
 
@@ -357,6 +376,7 @@ No helper file is created.
 
 * One `resources :#{plural_name}` line shall be inserted into `config/routes.rb`, at the nested-routes section matching the nesting value (e.g. `--nesting=project` inserts just before `end # project nested routes`), or at the "Insertion point for non-nested routes" marker for `--nesting=none`. If the model is namespaced under a module and that module has its own `namespace :#{module_name} do ... end` block already present in the target section, move the newly-inserted routes into it by hand afterward for a tidier result - the generator itself always inserts flat, at the top level of the nesting section, not inside a module namespace.
 * With `--import`, the `resources` line shall be a block with collection routes `get :import` and `post :import, action: :create_import`, plus `get :copy` and `post :copy, action: :create_copies` for `--nesting=discipline`.
+* With `--versions`, the `resources` line shall be a block with member routes `get 'versions/:version_id'` (`show_version`) and `post 'versions/:version_id/restore'` (`restore_version`). With both options, the block has both the collection and member routes.
 * If the expected marker/section is not found, the generator shall log an error message.
 * The generator shall provide a success message if the file edit is completed.
 
@@ -713,7 +733,7 @@ The generator shall create similar files to the scaffold generator, but from the
 * A migration: `db/migrate/#{timestamp}_create_#{table_name}.rb`
 * A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. No policy file is created.
 * A controller extension: `app/controllers/#{file_path}_extension.rb`, a singular name directly under the module folder, providing `setup_additional_form_data`, `after_create_hook`, `after_update_hook` and `tagable_params`. It is mixed into the shared `TagablesController`.
-* Views: `app/views/#{controller_file_path}/` containing `index`, `_header`, `_row`, `show`, `new`, `edit`, `_form` and `_card`.
+* Views: `app/views/#{controller_file_path}/` containing `index`, `_header`, `_row`, `show`, `new`, `edit`, `_form` and `_card`. The show view always includes version history, as for the scaffold generator's `--versions` option: the `Tagable` concern provides paper_trail, and `TagablesController` and the shared tagable routes provide the version actions.
 * A factory: `test/factories/#{controller_file_path}.rb`, with transient `tag` and `discipline` attributes. A tag is created when none is given.
 * A model test: `test/models/#{file_path}_test.rb`, including `TagableModelTests`.
 * A controller test: `test/controllers/#{controller_file_path}_controller_test.rb`, including `TagableControllerTests`, with `tests TagablesController` and a `tagable_type` method.
