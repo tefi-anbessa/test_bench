@@ -58,11 +58,20 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text I18n.t("projects.select.header")
     assert page.title.include?(I18n.t("projects.select.title"))
 
-    assert_selector "label.form-check-label", text: @project.code
-    choose(@project.code)
+    select_via_tom_select("project_id", with: @project.long_label)
     click_on I18n.t('actions.set') # Set the current project
     # Returns to back or root...
     assert_selector "#project-menu-btn", text: @project.code # Indicates that the current project is set
+  end
+
+  test "user without projects sees a message instead of the picker" do
+    sign_in create(:user)
+    visit select_projects_path
+    assert_text I18n.t("projects.select.header")
+    assert_link I18n.t("menu.contact"), href: site_contact_path
+    refute_selector "#project_id"
+    refute_button I18n.t('actions.set')
+    assert_link I18n.t("projects.select.cancel")
   end
 
   test "team member view the projects index" do
