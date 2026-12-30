@@ -69,16 +69,17 @@ module ProjectAssistant
       end
 
       # A best-effort column_definitions stub: model_class's own columns,
-      # excluding id/timestamps/any foreign key (foreign keys are resolved
-      # separately, not plain-mapped columns), intersected with whatever the
+      # excluding id/timestamps/any foreign key or polymorphic _type column
+      # (both resolved separately, not plain-mapped columns), intersected with whatever the
       # host controller's own strong params already allow - this is what
       # correctly excludes a server-computed column (e.g. a serial number)
       # that happens to still be a plain, non-FK column, without needing to
       # special-case attr_readonly.
       def import_column_stub_for(model_class, permitted_attributes:)
+        type_columns = polymorphic_type_columns_for(model_class)
         model_class.columns
           .reject { |c| %w[id created_at updated_at].include?(c.name) }
-          .reject { |c| c.name.end_with?("_id") }
+          .reject { |c| c.name.end_with?("_id") || type_columns.include?(c.name) }
           .select { |c| permitted_attributes.include?(c.name.to_sym) }
           .map do |c|
             { key: c.name.to_sym, label: c.name.humanize, required: !c.null && c.default.nil? }
@@ -87,11 +88,17 @@ module ProjectAssistant
 
       # Any foreign key column other than the discipline one - flagged as a
       # manual TODO (see ImportGenerator), never auto-resolved, since that
-      # needs natural-key semantics this generator can't guess.
+      # needs natural-key semantics this generator can't guess. Includes a
+      # polymorphic association's _type column alongside its _id.
       def import_non_discipline_fks_for(model_class, discipline_fk:)
+        type_columns = polymorphic_type_columns_for(model_class)
         model_class.columns
-          .select { |c| c.name.end_with?("_id") && c.name != discipline_fk.to_s }
+          .select { |c| (c.name.end_with?("_id") || type_columns.include?(c.name)) && c.name != discipline_fk.to_s }
           .map(&:name)
+      end
+
+      def polymorphic_type_columns_for(model_class)
+        model_class.reflect_on_all_associations(:belongs_to).select(&:polymorphic?).map { |a| a.foreign_type.to_s }
       end
 
       def import_locale_values_for(human_name_plural:)

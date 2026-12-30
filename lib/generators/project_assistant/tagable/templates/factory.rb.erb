@@ -8,7 +8,7 @@ FactoryBot.define do
       discipline { nil }
     end
     # Associations
-<%- @association_fields.each do |field|-%>
+<%- @selectable_association_fields.each do |field|-%>
     association :<%= field[:name] %>
 <%- end -%>
 

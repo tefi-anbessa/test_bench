@@ -167,7 +167,7 @@ module ProjectAssistant
       # nothing in its whitelist check, so the condition is dropped instead
       # of raising.
       @ransack_attributes = (@searchable_fields.map { |f| f[:name].to_s } + %w[created_at updated_at]).uniq
-      @ransack_associations = (@association_fields.map { |f| f[:name].to_s } ).uniq
+      @ransack_associations = (@selectable_association_fields.map { |f| f[:name].to_s } ).uniq
       if @nesting.in?(%i[project discipline tag])
         @ransack_associations += [@nesting.to_s]
       end
@@ -177,7 +177,7 @@ module ProjectAssistant
       # generation already knows every field's own label/requiredness up
       # front, so there's nothing to review here - write it directly.
       @importable_attributes = (["discipline_id"] + @attribute_fields.map { |f| f[:name] } +
-        @association_fields.map { |f| "#{f[:name]}_id" }).uniq if @from_file_import
+        @association_fields.flat_map { |f| association_columns(f[:name], polymorphic?(f)) }).uniq if @from_file_import
       template "model.rb.erb", File.join('app', 'models', "#{file_path}.rb")
     end
     

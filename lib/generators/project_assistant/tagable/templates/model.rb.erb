@@ -20,7 +20,7 @@ module <%= module_name %>
 
   # === Associations ===
 <%- @association_fields.each do |field| -%>
-    belongs_to :<%= field[:name] %><%- unless field[:options][:required] == true -%>, optional: true<%- end %>
+    belongs_to :<%= field[:name] %><%= belongs_to_options(polymorphic: polymorphic?(field), required: field[:options][:required] == true) %>
 <%- end -%>
 
   # === Scopes ===
@@ -56,7 +56,9 @@ module <%= module_name %>
         "<%= field[:name] %>" => <%= field[:name] %>,
 <%- end -%>
 <%- @association_fields.each do |field| -%>
-        "<%= field[:name] %>_id" => <%= field[:name] %>_id,
+<%-   association_columns(field[:name], polymorphic?(field)).each do |column| -%>
+        "<%= column %>" => <%= column %>,
+<%-   end -%>
 <%- end -%>
       }
     end

@@ -6,7 +6,7 @@ module <%= module_name %>
 
       def setup_additional_form_data
         # Add any model specific form data here.
-<%- @association_fields.each do |field| -%>
+<%- @selectable_association_fields.each do |field| -%>
         @<%= field[:name].pluralize %> = policy_scope(<%= field[:name].classify %>)
 <%- end -%>
       end

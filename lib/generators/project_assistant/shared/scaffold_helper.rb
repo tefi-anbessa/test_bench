@@ -28,7 +28,7 @@ module ProjectAssistant
       VALID_NESTING_OPTIONS = %i[project discipline tag document issue none].freeze
 
       # Options can be added, but you will have to write the generator and test code to implement them.
-      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared].freeze
+      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared polymorphic].freeze
       # required will add a validation to the model and a null: false in the migration.
       # index will add an index to the migration.
       # uniq or unique will add a unique index to the migration. Its value
@@ -49,6 +49,10 @@ module ProjectAssistant
       # there's no value set to dedupe, so it dedupes just the label. An
       # :ip field always has its label shared regardless of this option -
       # see app/models/concerns/ingress_protected.rb.
+      # polymorphic (references/belongs_to only) generates a polymorphic
+      # belongs_to with _type and _id columns. The owner is set from
+      # context, not chosen in the form, and has no factory default, so it
+      # can't be combined with valid.
 
       # These types (remaining after the subtraction) will include a searchable field in the index view.
       # You can tweak the list as required before generation, leave it as you found it.
@@ -250,7 +254,37 @@ module ProjectAssistant
         # the same way retrofit's own importer leaves them (see
         # import/templates/service.rb.erb's own REVIEW REQUIRED comment).
         def non_discipline_fks
-          @association_fields.map { |f| "#{f[:name]}_id" }
+          @association_fields.flat_map { |f| association_columns(f[:name], polymorphic?(f)) }
+        end
+
+        # === Polymorphic associations - shared by the scaffold and tagable
+        # templates, add_field and remove_field.
+
+        def polymorphic?(field)
+          field.dig(:options, :polymorphic) == true
+        end
+
+        # The columns an association stores: <name>_type and <name>_id for a
+        # polymorphic one, <name>_id otherwise.
+        def association_columns(name, polymorphic)
+          polymorphic ? ["#{name}_type", "#{name}_id"] : ["#{name}_id"]
+        end
+
+        # Options for t.references/add_reference/remove_reference. A
+        # polymorphic reference can't have a foreign key constraint.
+        def reference_options(polymorphic)
+          polymorphic ? "polymorphic: true, index: true" : "foreign_key: true"
+        end
+
+        # Everything after "belongs_to :name" on the model's belongs_to line.
+        def belongs_to_options(polymorphic:, required:)
+          "#{", polymorphic: true" if polymorphic}#{", optional: true" unless required}"
+        end
+
+        # Plain column header for a polymorphic association - ransack can't
+        # join one without its type, so it has no sort_link.
+        def polymorphic_header_cell(name)
+          "<th scope=\"col\"><%= #{class_name}.human_attribute_name(:#{name}) %></th>"
         end
 
         def required_column_stub
@@ -554,6 +588,19 @@ module ProjectAssistant
                   end
                   options[key] = value
 
+                when :polymorphic
+                  unless ASSOCIATION_TYPES.include?(type)
+                    errors << "#{name}: #{key} is not a valid option for #{type}."
+                    @valid = false
+                  end
+                  value, error = coerce(value, :boolean)
+                  if error
+                    errors << "#{name} option #{key}: #{error}"
+                    @valid = false
+                    next
+                  end
+                  options[key] = value
+
                 when :precision, :scale
                   unless %i[decimal float].include?(type)
                     errors << "#{name}: #{key} is not a valid option for #{type}."
@@ -614,6 +661,11 @@ module ProjectAssistant
                   @valid = false
                   next
                 end
+              end
+
+              if options[:polymorphic] == true && options.key?(:valid)
+                errors << "#{name}: polymorphic can't be combined with valid."
+                @valid = false
               end
 
               if @valid
@@ -893,31 +945,42 @@ module ProjectAssistant
         # no :valid value, not an enum (defaults to its first key) and not
         # unique (defaults to a sequence). Tests comparing such a field
         # compare nil with nil, which proves nothing.
+        # Also warns about required polymorphic associations, which the
+        # factory can't default, so generated tests fail until an owner is set.
         def warn_fields_without_valid
           names = @attribute_fields.reject do |field|
             field[:options].key?(:valid) || field[:type].in?(%i[enum enum_translated]) || field_unique?(field)
           end.map { |field| field[:name] }
-          return if names.empty?
-          say_status :warning, "No :valid value for #{names.join(', ')} - the factory will default these to nil. " \
-            "Add a :valid value, or a factory default after generation, so tests don't compare nil with nil.", :yellow
+          if names.any?
+            say_status :warning, "No :valid value for #{names.join(', ')} - the factory will default these to nil. " \
+              "Add a :valid value, or a factory default after generation, so tests don't compare nil with nil.", :yellow
+          end
+          owners = (@polymorphic_fields & @required_fields).map { |field| field[:name] }
+          return if owners.empty?
+          say_status :warning, "No factory default for polymorphic #{owners.join(', ')} - add an owner to the factory " \
+            "after generation, or generated tests will fail validation.", :yellow
         end
 
         def field_sets
           @index_fields = @fields.select { |field| INDEX_TYPES.include?(field[:type]) }
           @searchable_fields = @fields.select { |field| SEARCHABLE_TYPES.include?(field[:type]) }
           @association_fields = @fields.select { |field| ASSOCIATION_TYPES.include?(field[:type]) }
+          @polymorphic_fields = @association_fields.select { |field| polymorphic?(field) }
+          # Associations chosen from a select in the form - a polymorphic
+          # owner is set from context instead.
+          @selectable_association_fields = @association_fields - @polymorphic_fields
           @attribute_fields = @fields - @association_fields
           @required_fields = @fields.select { |field| field[:options][:required] == true }
           @enum_fields = @fields.select { |field| field[:type].in?(%i[enum enum_translated]) }
           @ip_fields = @fields.select { |field| field[:type] == :ip }
           @unique_fields = @fields.select { |field| field_unique?(field) }
-          @all_field_names = @fields.map { |field| field[:name].to_sym } 
+          @form_field_names = (@fields - @polymorphic_fields).map { |field| field[:name].to_sym }
           @index_field_names = @index_fields.map { |field| "#{field[:name]}" } 
           @searchable_field_names = @searchable_fields.map { |field| "#{field[:name]}" } 
           @attribute_names = @attribute_fields.map { |field| "#{field[:name]}" } 
           @association_names = @association_fields.map { |field| "#{field[:name]}" } 
           @params = (@attribute_fields.map { |field| ":#{field[:name]}" } +
-                @association_fields.map { |field| ":#{field[:name]}_id" }).join(', ')
+                @association_fields.flat_map { |field| association_columns(field[:name], polymorphic?(field)).map { |c| ":#{c}" } }).join(', ')
         end
 
         # Set variables for new and edit templates to pass into form
@@ -942,7 +1005,7 @@ module ProjectAssistant
             form_variables << "#{nesting}: @#{nesting}"
             scope = "scope_text: @#{nesting}.long_label"
           end
-          @association_fields.each do |field|
+          @selectable_association_fields.each do |field|
             form_variables << "#{field[:name].pluralize}: @#{field[:name].pluralize}"
           end
           [form_variables, scope]
@@ -1048,7 +1111,7 @@ module ProjectAssistant
                     end)
             params << "#{field[:name].to_sym}: #{valid.inspect}"
           end
-          @association_fields.each do |field|
+          @selectable_association_fields.each do |field|
             params << "#{field[:name]}_id: #{field.dig(:options, :valid).inspect}"
           end
           params
@@ -1442,7 +1505,8 @@ module ProjectAssistant
 
           # Check for associations
           @association_fields.each do |field|
-            assert_includes content, "belongs_to :#{field[:name]}"
+            options = belongs_to_options(polymorphic: polymorphic?(field), required: field[:options][:required] == true)
+            assert_includes content, "belongs_to :#{field[:name]}#{options}\n"
           end
           unless nesting.in?(%i[none tagable])
             assert_includes content, "belongs_to :#{nesting}"
@@ -1479,9 +1543,13 @@ module ProjectAssistant
           match = content.match(/ransackable_associations.*?\[(.*?)\]/m)
           array_code = match[0][/\[.*\]/m]
           attributes = eval(array_code)
-          @association_fields.each do |field|
+          @selectable_association_fields.each do |field|
             assert_includes attributes, field[:name].to_s,
               "Expected #{field[:name]} to be in ransackable_associations"
+          end
+          @polymorphic_fields.each do |field|
+            refute_includes attributes, field[:name].to_s,
+              "Expected polymorphic #{field[:name]} not to be in ransackable_associations"
           end
           if nesting == :tagable
             %w[tag tag_discipline tag_discipline_project].each do |field|
@@ -1497,7 +1565,9 @@ module ProjectAssistant
               assert_includes content, "\"#{field[:name]}\" => #{field[:name]},"
             end
             @association_fields.each do |field|
-              assert_includes content, "\"#{field[:name]}_id\" => #{field[:name]}_id,"
+              association_columns(field[:name], polymorphic?(field)).each do |column|
+                assert_includes content, "\"#{column}\" => #{column},"
+              end
             end
           end
         end
@@ -1505,9 +1575,12 @@ module ProjectAssistant
         def test_assertions_factory(content, nesting)
           assert_includes content, "factory :#{@singular_table_name}"
           assert_includes content, "class: #{@class_name}"
-          @association_fields.each do |field|
+          @selectable_association_fields.each do |field|
             assert_includes content, "association :#{field[:name]}"
-          end 
+          end
+          @polymorphic_fields.each do |field|
+            refute_includes content, "association :#{field[:name]}"
+          end
           @attribute_fields.each do |field|
             valid = field.dig(:options, :valid) ||
               (if [:enum, :enum_translated].include?(field[:type])
@@ -1590,7 +1663,7 @@ module ProjectAssistant
             end
           end
           @association_fields.each do |field|
-            assert_includes content, "t.references :#{field[:name]}, foreign_key: true"
+            assert_includes content, "t.references :#{field[:name]}, #{reference_options(polymorphic?(field))}\n"
           end
           unless nesting.in?(%i[none tagable])
             assert_includes content, "t.references :#{nesting}, foreign_key: true"
@@ -1642,7 +1715,15 @@ module ProjectAssistant
             assert_includes match[1], field[:name]
           end
           @association_fields.each do |field|
-            assert_includes match[1], "#{field[:name]}_id"
+            association_columns(field[:name], polymorphic?(field)).each do |column|
+              assert_includes match[1], ":#{column}"
+            end
+          end
+          @selectable_association_fields.each do |field|
+            assert_includes content, "@#{field[:name].pluralize} = policy_scope(#{field[:name].classify})"
+          end
+          @polymorphic_fields.each do |field|
+            refute_includes content, "policy_scope(#{field[:name].classify})"
           end
         end
 
@@ -1661,7 +1742,15 @@ module ProjectAssistant
             assert_includes match[1], field[:name]
           end
           @association_fields.each do |field|
-            assert_includes match[1], "#{field[:name]}_id"
+            association_columns(field[:name], polymorphic?(field)).each do |column|
+              assert_includes match[1], ":#{column}"
+            end
+          end
+          @selectable_association_fields.each do |field|
+            assert_includes content, "@#{field[:name].pluralize} = policy_scope(#{field[:name].classify})"
+          end
+          @polymorphic_fields.each do |field|
+            refute_includes content, "policy_scope(#{field[:name].classify})"
           end
         end
 
@@ -1705,7 +1794,12 @@ module ProjectAssistant
 
         def test_assertions_header_view(content, nesting)
           @index_fields.each do |field|
-            assert_includes content, "<th scope=\"col\"><%= sort_link(@q, :#{field[:name]})"
+            if polymorphic?(field)
+              assert_includes content, polymorphic_header_cell(field[:name])
+              refute_includes content, "sort_link(@q, :#{field[:name]})"
+            else
+              assert_includes content, "<th scope=\"col\"><%= sort_link(@q, :#{field[:name]})"
+            end
           end
           refute_match(/<th\b(?![^>]*scope=)/, content, "every <th> needs a scope")
         end
@@ -1851,8 +1945,12 @@ module ProjectAssistant
             when :enum_translated
               assert_match(/form_field\(f,\s*:#{field[:name]},\s*type:\s*:enum_translated/, content)
             when :references, :belongs_to
-              assert_match(/options_from_collection_for_select\(@#{field[:name].to_s.pluralize},\s*:id,\s*:label/, content)
-              assert_match(/form_field\(f,\s*:#{field[:name]}_id,\s*type:\s*:select/, content)
+              if polymorphic?(field)
+                refute_match(/:#{field[:name]}_(?:id|type)\b/, content)
+              else
+                assert_match(/options_from_collection_for_select\(@#{field[:name].to_s.pluralize},\s*:id,\s*:label/, content)
+                assert_match(/form_field\(f,\s*:#{field[:name]}_id,\s*type:\s*:select/, content)
+              end
             when :ip
               assert_match(%r{render\s*["']shared/ip_rating["']}, content)
             end
@@ -1926,11 +2024,14 @@ module ProjectAssistant
           else
             assert_match(/def create_params\s*\{ #{@singular_table_name}: \{/, content)
           end
-          @fields.each do |field|
+          (@fields - @polymorphic_fields).each do |field|
             assert_includes content, "#{field[:name]}"
           end
-          @association_fields.each do |field|
+          @selectable_association_fields.each do |field|
             assert_match(/\b#{field[:name]}_id: /, content)
+          end
+          @polymorphic_fields.each do |field|
+            refute_match(/\b#{field[:name]}_(?:id|type): /, content)
           end
         end
 
@@ -1959,7 +2060,7 @@ module ProjectAssistant
           text = @association_names.join(" ")
           assert_includes content, "@show_associations = %i[#{text}]"
 
-          text = @all_field_names.map { |f| "#{f}: nil" }.join(", ")
+          text = @form_field_names.map { |f| "#{f}: nil" }.join(", ")
           assert_includes content, "@new_fields = { #{text} }"
         end
     end

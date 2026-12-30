@@ -223,6 +223,7 @@ module ProjectAssistant
       assert_added_to_model(/"new_owner"\]/) # ransackable_associations
       assert_added_to_controller(/:new_owner_id\b/)
       assert_added_to_controller(/@new_owners = policy_scope\(NewOwner\)/)
+      assert_added_to_system_test(/@index_fields = %i\[[^\]]*\bnew_owner\b/)
       assert_match(/add_field_test_gizmo: \{[^}]*new_owner_id: nil[^}]*\} \}/m, controller_test_content)
       migration = migration_content(:new_owner)
       assert_match(/add_reference :#{TABLE_NAME}, :new_owner, null: true, foreign_key: true/, migration)
@@ -235,6 +236,39 @@ module ProjectAssistant
       migration = migration_content(:new_owner_req)
       assert_match(/add_reference :#{TABLE_NAME}, :new_owner_req, null: true, foreign_key: true/, migration)
       refute_match(/change_column_null/, migration)
+    end
+
+    test "adds a polymorphic reference field with type and id columns, and no select, factory owner or sort link" do
+      run_add_field("subject:references:polymorphic")
+      assert_added_to_model(/belongs_to :subject, polymorphic: true, optional: true\n/)
+      refute_match(/"subject"/, model_content) # not in ransackable_associations
+      assert_added_to_controller(/:subject_type\b/)
+      assert_added_to_controller(/:subject_id\b/)
+      refute_match(/policy_scope\(Subject\)/, controller_content)
+      refute_match(/subject/, controller_test_content)
+      refute_match(/subject/, view_content("_form.html.erb"))
+      assert_includes view_content("_header.html.erb"),
+        "<th scope=\"col\"><%= #{CLASS_NAME}.human_attribute_name(:subject) %></th>"
+      assert_match(/index_attribute\(row, :subject, type: :association\)/, view_content("_row.html.erb"))
+      assert_match(/show_association\(@add_field_test_gizmo, :subject\)/, view_content("show.html.erb"))
+      refute_match(/subject/, File.read(File.join(destination_root, "test", "factories", "#{TABLE_NAME}.rb")))
+      assert_added_to_system_test(/@show_associations = %i\[.*subject.*\]/)
+      assert_added_to_system_test(/@index_fields = %i\[[^\]]*\bsubject\b/)
+      refute_match(/subject: nil/, File.read(File.join(destination_root, "test", "system", "#{TABLE_NAME}_system_test.rb")))
+      migration = migration_content(:subject)
+      assert_match(/add_reference :#{TABLE_NAME}, :subject, null: true, polymorphic: true, index: true/, migration)
+    end
+
+    test "adds a polymorphic reference to IMPORTABLE_ATTRIBUTES as both its type and id columns" do
+      model_path = File.join(destination_root, "app", "models", "add_field_test_gizmo.rb")
+      File.write(model_path, File.read(model_path).sub(
+        "class AddFieldTestGizmo < ApplicationRecord\n",
+        "class AddFieldTestGizmo < ApplicationRecord\n  IMPORTABLE_ATTRIBUTES = %i[existing_field].freeze\n"
+      ))
+      Object.const_get(CLASS_NAME).const_set(:IMPORTABLE_ATTRIBUTES, %i[existing_field].freeze)
+
+      run_add_field("subject:references:polymorphic")
+      assert_match(/IMPORTABLE_ATTRIBUTES = %i\[existing_field subject_type subject_id\]/, model_content)
     end
 
     test "adds a field to IMPORTABLE_ATTRIBUTES instead of the controller permit list, when present" do
@@ -281,6 +315,22 @@ module ProjectAssistant
       snapshot = snapshot_all_files
       assert_raises(Thor::Error) { run_add_field("new_field:string:required") }
       assert_equal snapshot, snapshot_all_files, "the hard precondition must leave every file byte-for-byte unchanged"
+    end
+
+    test "aborts and changes nothing when a polymorphic field is required" do
+      snapshot = snapshot_all_files
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { run_add_field("subject:references:polymorphic:required") }
+      end
+      assert_match(/polymorphic can't be combined with valid or required/, output)
+      assert_equal snapshot, snapshot_all_files
+    end
+
+    test "aborts when a polymorphic field is given a valid value" do
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { run_add_field("subject:references:polymorphic:valid=1") }
+      end
+      assert_match(/polymorphic can't be combined with valid/, output)
     end
 
     test "aborts and changes nothing when a touchpoint was hand-edited since generation" do
@@ -406,6 +456,22 @@ module ProjectAssistant
       assert_equal snapshot_before_sans_migrations, snapshot_after_sans_migrations
     end
 
+    test "adding a polymorphic field then removing it restores every file to its original content" do
+      snapshot_before = snapshot_all_files
+
+      run_add_field("subject:references:polymorphic")
+
+      ActiveRecord::Base.connection.add_reference(TABLE_NAME, :subject, polymorphic: true, index: true)
+      Object.const_get(CLASS_NAME).reset_column_information
+      Object.const_get(CLASS_NAME).belongs_to(:subject, polymorphic: true, optional: true)
+
+      RemoveFieldGenerator.new([CLASS_NAME, "subject"], {}, destination_root: destination_root).invoke_all
+
+      migrate_glob = File.join(destination_root, "db", "migrate", "*")
+      assert_equal snapshot_before.reject { |f, _| File.fnmatch?(migrate_glob, f) },
+        snapshot_all_files.reject { |f, _| File.fnmatch?(migrate_glob, f) }
+    end
+
     private
 
       # .start catches Thor::Error and exits cleanly (the right behavior
@@ -476,6 +542,10 @@ module ProjectAssistant
 
       def controller_test_content
         File.read(File.join(destination_root, "test", "controllers", "#{TABLE_NAME}_controller_test.rb"))
+      end
+
+      def view_content(name)
+        File.read(File.join(destination_root, "app", "views", TABLE_NAME, name))
       end
 
       def assert_added_to_factory(pattern)

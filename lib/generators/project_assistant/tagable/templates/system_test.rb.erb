@@ -32,7 +32,7 @@ module <%= module_name %>
       # List all fields that should appear in forms (usually all).
       # New and edit required separately because some models have read only fields that can't be edited.
       # Set a different valid value for the field if it is required to be unique, otherwise set nil for factory default.
-      @new_fields = { <%= @all_field_names.map { |f| "#{f}: nil" }.join(", ") %> }
+      @new_fields = { <%= @form_field_names.map { |f| "#{f}: nil" }.join(", ") %> }
       @edit_fields = @new_fields
 
       # Set an attribute/s to be modified in edit test.

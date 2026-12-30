@@ -59,7 +59,13 @@ module ProjectAssistant
           end
 
           @kind = ScaffoldHelper::ASSOCIATION_TYPES.include?(@field[:type]) ? :association : :attribute
+          @polymorphic = polymorphic?(@field)
           @required = @field[:options][:required] == true
+
+          if @polymorphic && @required
+            say_status :error, "#{field_name.inspect}: polymorphic can't be combined with valid or required.", :red
+            raise Thor::Error, "Aborting generator"
+          end
           @unique = field_unique?(@field)
           @unique_scope_fields = unique_scope_fields(@field)
           @index_opt = @field[:options][:index] == true
@@ -250,7 +256,7 @@ module ProjectAssistant
 
           if @kind == :association
             belongs_to_anchor = /^[ \t]*# === Associations ===\n/
-            belongs_to_line = "    belongs_to :#{field_name}#{", optional: true" unless @required}\n"
+            belongs_to_line = "    belongs_to :#{field_name}#{belongs_to_options(polymorphic: @polymorphic, required: @required)}\n"
             points << tp(
               key: :model_belongs_to, path: path,
               locate: ->(c) { c.match?(belongs_to_anchor) },
@@ -285,7 +291,7 @@ module ProjectAssistant
           # name silently corrupts an earlier touchpoint's closure before
           # apply_insertions ever calls it).
           ransack_array_name = @kind == :association ? "ransackable_associations" : "ransackable_attributes"
-          applies_to_ransack = @kind == :association || ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type)
+          applies_to_ransack = (@kind == :association && !@polymorphic) || ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type)
           if applies_to_ransack
             # Captures just the array literal's inner text (between its own
             # [ and ]), not the whole return-statement line - unlike
@@ -309,13 +315,14 @@ module ProjectAssistant
           end
 
           if @has_importable_attributes
-            importable_token_name = @kind == :association ? "#{field_name}_id" : field_name
+            importable_tokens = @kind == :association ? association_columns(field_name, @polymorphic) : [field_name]
             importable_array_regex = /IMPORTABLE_ATTRIBUTES = %i\[(.*?)\]/m
-            importable_token = importable_token_name
             points << tp(
               key: :model_importable_attributes, path: path,
               locate: ->(c) { c.match?(importable_array_regex) },
-              insert: ->(c) { insert_bracket_element(c, importable_array_regex, importable_token, separator: " ") }
+              insert: ->(c) {
+                importable_tokens.reduce(c) { |acc, token| insert_bracket_element(acc, importable_array_regex, token, separator: " ") }
+              }
             )
           end
 
@@ -358,7 +365,7 @@ module ProjectAssistant
             # receives null:false, required or not - see migration.rb.erb)
             # - required: only ever drives the model-level belongs_to here,
             # never a DB constraint, so there's nothing to backfill.
-            "    add_reference :#{table_name}, :#{field_name}, null: true, foreign_key: true"
+            "    add_reference :#{table_name}, :#{field_name}, null: true, #{reference_options(@polymorphic)}"
           else
             lines = ["    add_column :#{table_name}, :#{field_name}, :#{@sql_type}"]
             if @unique
@@ -391,17 +398,16 @@ module ProjectAssistant
 
           unless @has_importable_attributes
             permit_method = @is_tagable ? "tagable_params" : "resource_params"
-            permit_token = @kind == :association ? "#{field_name}_id" : field_name
-            permit_token = ":#{permit_token}"
+            permit_tokens = (@kind == :association ? association_columns(field_name, @polymorphic) : [field_name]).map { |t| ":#{t}" }
             permit_regex = /def #{permit_method}\b.*?\.permit\((.*?)\)/m
             points << tp(
               key: :controller_permit, path: path,
               locate: ->(c) { c.match?(permit_regex) },
-              insert: ->(c) { insert_permit_element(c, permit_regex, permit_token) }
+              insert: ->(c) { permit_tokens.reduce(c) { |acc, token| insert_permit_element(acc, permit_regex, token) } }
             )
           end
 
-          if @kind == :association
+          if @kind == :association && !@polymorphic
             # Not optional, unlike the removal side's version of this
             # touchpoint - insertion needs a guaranteed landing spot rather
             # than tolerating a hand-edited method it can't find its way
@@ -460,6 +466,8 @@ module ProjectAssistant
         end
 
         def form_view_touchpoints
+          # A polymorphic owner is set from context, not chosen in the form.
+          return [] if @polymorphic
           path = view_path("_form.html.erb")
           anchor = /^[ \t]*<\/div> <!-- end #{singular_name} card body -->\n/
 
@@ -510,7 +518,11 @@ module ProjectAssistant
           return nil unless ScaffoldHelper::INDEX_TYPES.include?(@classification_type) || @kind == :association
           path = view_path("_header.html.erb")
           anchor = /^[ \t]*<th[^>]* width="150px">.*<\/th>\n/
-          line = "  <th scope=\"col\"><%= sort_link(@q, :#{field_name}) %></th>\n"
+          line = if @polymorphic
+            "  #{polymorphic_header_cell(field_name)}\n"
+          else
+            "  <th scope=\"col\"><%= sort_link(@q, :#{field_name}) %></th>\n"
+          end
           tp(
             key: :view_header, path: path,
             locate: ->(c) { c.match?(anchor) },
@@ -610,6 +622,8 @@ module ProjectAssistant
         end
 
         def factory_touchpoints
+          # No single factory to build a polymorphic owner from.
+          return [] if @polymorphic
           path = factory_path
           if @kind == :association
             anchor = /^[ \t]*# Associations\n/
@@ -710,7 +724,7 @@ module ProjectAssistant
           path = system_test_path
           points = []
 
-          [["@index_fields", ScaffoldHelper::INDEX_TYPES.include?(@classification_type) && @kind == :attribute],
+          [["@index_fields", @kind == :association || ScaffoldHelper::INDEX_TYPES.include?(@classification_type)],
            ["@search_fields", ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type) && @kind == :attribute],
            ["@show_fields", @kind == :attribute],
            ["@show_associations", @kind == :association]].each do |ivar, applicable|
@@ -723,12 +737,14 @@ module ProjectAssistant
             )
           end
 
-          new_fields_regex = /@new_fields = \{(.*?)\}/m
-          points << tp(
-            key: :system_test_new_fields, path: path,
-            locate: ->(c) { c.match?(new_fields_regex) },
-            insert: ->(c) { insert_bracket_element(c, new_fields_regex, "#{field_name}: nil") }
-          )
+          unless @polymorphic
+            new_fields_regex = /@new_fields = \{(.*?)\}/m
+            points << tp(
+              key: :system_test_new_fields, path: path,
+              locate: ->(c) { c.match?(new_fields_regex) },
+              insert: ->(c) { insert_bracket_element(c, new_fields_regex, "#{field_name}: nil") }
+            )
+          end
 
           if @is_tagable
             points << system_test_edit_attributes_touchpoint
@@ -773,6 +789,7 @@ module ProjectAssistant
         end
 
         def controller_test_touchpoints
+          return [] if @polymorphic
           path = controller_test_path
           # create_params is either a flat hash or one nested under the resource key.
           nested_regex = /def create_params\s*\{\s*\w+:\s*\{(.*?)\}\s*\}\s*end/m
