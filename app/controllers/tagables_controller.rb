@@ -120,8 +120,8 @@ class TagablesController < ApplicationController
       @tag.tagable = @tagable
       if save_past_dud_keys(@tag) { @tag.tagable = @tagable }
         message = @parent.is_a?(Tag) ?
-          t('flash.tagables.assigned_to', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label) :
-          t('flash.tagables.created_and_assigned', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), id: @tagable.id, tag: @tag.label)
+          t('flash.tagables.assigned_to', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), tag: @tag.label) :
+          t('flash.tagables.created_and_assigned', resource_name: t("activerecord.models.#{@resource_class.model_name.i18n_key}.one"), tag: @tag.label)
         # Flash is an array so that after_create_hook can add its own messages
         flash[:success] = [message]
         after_create_hook(@tagable)

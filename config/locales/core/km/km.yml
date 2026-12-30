@@ -164,8 +164,8 @@ km:
       tagable_wrong_type: ស្លាក %{tag} មិនមែនជា %{resource_name} ទេ
       tag_discipline: ជំនាញស្លាក %{discipline} មិនត្រឹមត្រូវសម្រាប់ %{resource} ទេ
     tagables:
-      assigned_to: ស្លាក %{tag} ត្រូវបានផ្តល់ទៅ %{resource_name} %{id}
-      created_and_assigned: "%{resource_name} %{id} ត្រូវបានបង្កើត និងផ្តល់ទៅស្លាក %{tag}"
+      assigned_to: ស្លាក %{tag} ត្រូវបានផ្តល់ទៅ %{resource_name}
+      created_and_assigned: "%{resource_name} ត្រូវបានបង្កើត និងផ្តល់ទៅស្លាក %{tag}"
       copies_created:
         one: "%{resource_name} %{count} ត្រូវបានចម្លងដោយជោគជ័យ។"
         other: "%{resource_name} %{count} ត្រូវបានចម្លងដោយជោគជ័យ។"

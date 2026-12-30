@@ -164,8 +164,8 @@ cn:
       tagable_wrong_type: 位号 %{tag} 不是 %{resource_name}
       tag_discipline: 位号专业代码 %{discipline} 对 %{resource} 无效
     tagables:
-      assigned_to: 位号 %{tag} 已分配给 %{resource_name} %{id}
-      created_and_assigned: "%{resource_name} %{id} 已创建并分配给位号 %{tag}"
+      assigned_to: 位号 %{tag} 已分配给 %{resource_name}
+      created_and_assigned: "%{resource_name} 已创建并分配给位号 %{tag}"
       copies_created:
         one: "%{count} 个 %{resource_name} 已成功复制。"
         other: "%{count} 个 %{resource_name} 已成功复制。"
