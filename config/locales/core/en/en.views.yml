@@ -79,6 +79,7 @@ en:
       select:           "Select"
       no_description:   "No description"
       cancel:           "Cancel"
+      no_projects_html: "You don't have access to any projects yet. Ask a project manager to give you a role on a project, or see the %{contact} page."
     new:
       title:            "New Project"
       header:           "New Project"

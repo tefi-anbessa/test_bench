@@ -6,7 +6,7 @@ class ProjectsController < ApplicationController
   before_action :authenticate_user!
   before_action :get_project, only: [ :show, :edit, :update, :destroy, :show_version, :restore_version ]
   before_action :set_project, only: :set
-  before_action :set_swatch, only: [ :index, :show ]
+  before_action :set_swatch, only: [ :index, :show, :select ]
   before_action :ensure_html_format, except: [ :show ]
   # GET /projects or /projects.json
   def index
@@ -133,11 +133,7 @@ class ProjectsController < ApplicationController
 
     # Same as get_project but doesn't raise an error, just passes nil project.
     def set_project
-      if policy_scope(Project).pluck(:id).include?(params[:project_id].to_i)
-        @project = Project.find(params[:project_id])
-      else
-        @project = nil
-      end
+      @project = policy_scope(Project).find_by(id: params[:project_id])
     end
 
     def ensure_html_format

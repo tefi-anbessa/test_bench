@@ -79,6 +79,7 @@ cn:
       select: 选择
       no_description: 无描述
       cancel: 取消
+      no_projects_html: "您还没有任何项目的访问权限。请让项目经理为您分配项目角色，或查看%{contact}页面。"
     new:
       title: 新建项目
       header: 新建项目
