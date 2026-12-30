@@ -19,15 +19,13 @@ app/views/components/_collapsible.html.erb
   body_class = local_assigns.fetch(:body_class, '')
 %>
 
-<div class="card mb-3">
-  <%= content_tag(:div, 
+<div class="card mb-3" data-controller="collapsible">
+  <%= content_tag(:div,
     id: "#{id}_header",
     class: ["card-header", header_class].compact.join(' '),
-    data: { 
-      controller: "collapsible",
+    data: {
       action: "click->collapsible#toggle",
-      bs_toggle: "collapse",
-      bs_target: "##{id}"
+      collapsible_target: "header"
     },
     role: "button",
     aria: { expanded: expanded, controls: id }) do %>
