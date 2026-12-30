@@ -24,8 +24,10 @@ module ProjectAssistant
           end
 
           reflection = @model_class.reflect_on_association(field_name.to_sym)
+          @polymorphic = false
           if reflection&.belongs_to?
             @kind = :association
+            @polymorphic = reflection.polymorphic? == true
             @required = reflection.options[:optional] != true
             @unique = false
             @is_enum = false
@@ -372,8 +374,8 @@ module ProjectAssistant
           if @kind == :association
             points << tp(
               key: :model_belongs_to, path: path,
-              locate: ->(c) { c.match?(/^[ \t]*belongs_to :#{field_name}(?:, optional: true)?\n/) },
-              remove: ->(c) { remove_whole_line(c, /^[ \t]*belongs_to :#{field_name}(?:, optional: true)?\n/) }
+              locate: ->(c) { c.match?(/^[ \t]*belongs_to :#{field_name}(?:, polymorphic: true)?(?:, optional: true)?\n/) },
+              remove: ->(c) { remove_whole_line(c, /^[ \t]*belongs_to :#{field_name}(?:, polymorphic: true)?(?:, optional: true)?\n/) }
             )
           end
 
@@ -421,7 +423,7 @@ module ProjectAssistant
           # IMPORTABLE_ATTRIBUTES's line instead of its own, with no error -
           # it's the single thing most worth not reintroducing here).
           ransack_array_name = @kind == :association ? "ransackable_associations" : "ransackable_attributes"
-          applies_to_ransack = @kind == :association || ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type)
+          applies_to_ransack = (@kind == :association && !@polymorphic) || ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type)
           if applies_to_ransack
             ransack_array_regex = /def self\.#{ransack_array_name}\(auth_object = nil\)\n(.*?)\n[ \t]*end\n/m
             ransack_token = symbol_or_string_token(field_name)
@@ -440,16 +442,18 @@ module ProjectAssistant
             # field's FK carries the _id suffix there, same convention as
             # the permit list it replaces (confirmed: Tag::IMPORTABLE_ATTRIBUTES
             # has discipline_id/parent_id, not discipline/parent).
-            importable_token_name = @kind == :association ? "#{field_name}_id" : field_name
+            importable_token_names = @kind == :association ? association_columns(field_name, @polymorphic) : [field_name]
             importable_array_regex = /IMPORTABLE_ATTRIBUTES = %i\[(.*?)\]/m
-            importable_token = /\b#{Regexp.escape(importable_token_name)}\b/
+            importable_tokens = importable_token_names.map { |name| /\b#{Regexp.escape(name)}\b/ }
             points << tp(
               key: :model_importable_attributes, path: path,
               locate: ->(c) {
                 m = c.match(importable_array_regex)
-                m && m[1].match?(importable_token)
+                m && importable_tokens.all? { |token| m[1].match?(token) }
               },
-              remove: ->(c) { remove_bracket_element(c, importable_array_regex, importable_token, separator: " ") }
+              remove: ->(c) {
+                importable_tokens.reduce(c) { |acc, token| remove_bracket_element(acc, importable_array_regex, token, separator: " ") }
+              }
             )
           end
 
@@ -466,7 +470,7 @@ module ProjectAssistant
         def migration_body
           if @kind == :association
             lines = []
-            lines << "    remove_reference :#{table_name}, :#{field_name}, foreign_key: true"
+            lines << "    remove_reference :#{table_name}, :#{field_name}, #{reference_options(@polymorphic)}"
             lines.join("\n")
           else
             lines = []
@@ -502,19 +506,24 @@ module ProjectAssistant
           # just be a permanent, meaningless MISSING.
           unless @has_importable_attributes
             permit_method = @is_tagable ? "tagable_params" : "resource_params"
-            permit_token = @kind == :association ? /:#{field_name}_id\b/ : symbol_or_string_token(field_name)
+            permit_tokens =
+              if @kind == :association
+                association_columns(field_name, @polymorphic).map { |column| /:#{column}\b/ }
+              else
+                [symbol_or_string_token(field_name)]
+              end
             permit_regex = /def #{permit_method}\b.*?\.permit\((.*?)\)/m
             points << tp(
               key: :controller_permit, path: path,
               locate: ->(c) {
                 m = c.match(permit_regex)
-                m && m[1].match?(permit_token)
+                m && permit_tokens.all? { |token| m[1].match?(token) }
               },
-              remove: ->(c) { remove_bracket_element(c, permit_regex, permit_token) }
+              remove: ->(c) { permit_tokens.reduce(c) { |acc, token| remove_bracket_element(acc, permit_regex, token) } }
             )
           end
 
-          if @kind == :association
+          if @kind == :association && !@polymorphic
             line_regex = /^[ \t]*@#{field_name.pluralize} = policy_scope\(#{field_name.classify}\)\n/
             points << tp(
               key: :controller_setup_form_data, path: path,
@@ -549,6 +558,8 @@ module ProjectAssistant
         end
 
         def form_view_touchpoints
+          # A polymorphic owner is set from context, not chosen in the form.
+          return [] if @polymorphic
           path = view_path("_form.html.erb")
           if @kind == :association
             # Spans all four lines of the association block as one unit -
@@ -672,6 +683,8 @@ module ProjectAssistant
         end
 
         def factory_touchpoints
+          # A polymorphic owner has no factory default.
+          return [] if @polymorphic
           path = factory_path
           if @kind == :association
             line_regex = /^[ \t]*association :#{field_name}\n/
@@ -764,7 +777,7 @@ module ProjectAssistant
           token = symbol_or_string_token(field_name)
           points = []
 
-          [["@index_fields", ScaffoldHelper::INDEX_TYPES.include?(@classification_type) && @kind == :attribute],
+          [["@index_fields", @kind == :association || ScaffoldHelper::INDEX_TYPES.include?(@classification_type)],
            ["@search_fields", ScaffoldHelper::SEARCHABLE_TYPES.include?(@classification_type) && @kind == :attribute],
            ["@show_fields", @kind == :attribute],
            ["@show_associations", @kind == :association]].each do |ivar, applicable|
@@ -780,15 +793,17 @@ module ProjectAssistant
             )
           end
 
-          new_fields_regex = /@new_fields = \{(.*?)\}/m
-          points << tp(
-            key: :system_test_new_fields, path: path,
-            locate: ->(c) {
-              m = c.match(new_fields_regex)
-              m && m[1].match?(hash_key_token(field_name))
-            },
-            remove: ->(c) { remove_bracket_element(c, new_fields_regex, hash_key_token(field_name)) }
-          )
+          unless @polymorphic
+            new_fields_regex = /@new_fields = \{(.*?)\}/m
+            points << tp(
+              key: :system_test_new_fields, path: path,
+              locate: ->(c) {
+                m = c.match(new_fields_regex)
+                m && m[1].match?(hash_key_token(field_name))
+              },
+              remove: ->(c) { remove_bracket_element(c, new_fields_regex, hash_key_token(field_name)) }
+            )
+          end
 
           if @is_tagable
             points << system_test_edit_attributes_touchpoint
@@ -833,6 +848,7 @@ module ProjectAssistant
         end
 
         def controller_test_touchpoints
+          return [] if @polymorphic
           path = controller_test_path
           create_params_regex = /def create_params\s*\{(.*?)\}\s*end/m
           key = @kind == :association ? "#{field_name}_id" : field_name

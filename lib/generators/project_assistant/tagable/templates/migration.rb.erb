@@ -19,7 +19,7 @@ class Create<%= singular_table_name.camelize %> < ActiveRecord::Migration[<%= Ra
       t.<%= field_type %> :<%= field[:name] + options %>
 <%- end -%>
 <%- @association_fields.each do |field| -%>
-      t.references :<%= field[:name] %>, foreign_key: true
+      t.references :<%= field[:name] %>, <%= reference_options(polymorphic?(field)) %>
 <%- end -%>
       t.timestamps
     end

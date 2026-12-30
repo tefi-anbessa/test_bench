@@ -74,7 +74,7 @@ module <%= module_name %>
 
       def setup_additional_form_data
         # Include setup for form variables such as select fields.
-        <%- @association_fields.each do |field| -%>
+        <%- @selectable_association_fields.each do |field| -%>
           @<%= field[:name].pluralize %> = policy_scope(<%= field[:name].classify %>)
         <%- end -%>
       end

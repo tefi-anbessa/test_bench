@@ -132,7 +132,8 @@ shared_enums:
         'shared_note:string:shared',
         'blob:binary',
         'parent:references:required=false',
-        'owner:belongs_to:required'
+        'owner:belongs_to:required',
+        'subject:references:polymorphic'
       ]
       
       # Borrow the generator's prepare_cli and process_fields methods.
@@ -306,7 +307,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
-        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id subject_type subject_id].freeze"
       end
 
       assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
@@ -630,6 +631,39 @@ shared_enums:
         destination_root: destination_root)
       assert_raises(Thor::Error) do
         generator.invoke_all
+      end
+    end
+
+    test "validates polymorphic is only for references and belongs_to" do
+      _fields, errors = process_fields(prepare_cli(["name:string:polymorphic"]))
+      assert_includes errors, "name: polymorphic is not a valid option for string."
+    end
+
+    test "validates polymorphic can't be combined with valid" do
+      _fields, errors = process_fields(prepare_cli(["subject:references:polymorphic:valid=1"]))
+      assert_includes errors, "subject: polymorphic can't be combined with valid."
+    end
+
+    test "generates a required polymorphic association from a definition file, warning there's no factory owner" do
+      output = capture(:stdout) do
+        ProjectAssistant::ScaffoldGenerator.new(
+          [@class_name],
+          { definition: "polymorphic_test" },
+          destination_root: destination_root
+        ).invoke_all
+      end
+      assert_match(/No factory default for polymorphic commentable/, output)
+
+      migration_file = Dir.glob(File.join(destination_root, "db", "migrate", "*_create_#{@singular_table_name}.rb")).first
+      assert_file migration_file do |content|
+        assert_includes content, "t.references :commentable, polymorphic: true, index: true\n"
+      end
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "belongs_to :commentable, polymorphic: true\n"
+        assert_includes content, "validates :commentable, presence: true"
+      end
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_match(/\.permit\(:body, :commentable_type, :commentable_id\)/, content)
       end
     end
 

@@ -72,7 +72,7 @@ module ProjectAssistant
       # per-model policy to vary this, unlike scaffold_generator's nesting
       # options (see app/models/instrument/pressure_gauge.rb for a real,
       # confirmed example of this exact set).
-      @ransack_associations = (@association_fields.map { |f| f[:name].to_s } + %w[tag tag_discipline tag_discipline_project]).uniq
+      @ransack_associations = (@selectable_association_fields.map { |f| f[:name].to_s } + %w[tag tag_discipline tag_discipline_project]).uniq
       template "model.rb.erb", File.join('app', 'models', "#{file_path}.rb")
     end
 

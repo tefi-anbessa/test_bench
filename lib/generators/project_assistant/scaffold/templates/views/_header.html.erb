@@ -3,7 +3,11 @@
     <th scope="col"><%%= sort_link(@q, :project_code, t('activerecord.models.project.one')) %></th>
   <%% end %>
 <%- @index_fields.each do |field| -%>
+<%-   if polymorphic?(field) -%>
+  <%= polymorphic_header_cell(field[:name]) %>
+<%-   else -%>
   <th scope="col"><%%= sort_link(@q, <%= ":#{field[:name]}" %>) %></th>
+<%-   end -%>
 <%- end -%>
   <th scope="col" width="150px"><%%= t('table.links')%></th>
 </thead>

@@ -153,7 +153,7 @@ module SystemTestHelpers
 
       # Ransack sort headers
       @index_fields.each do |field|
-        assert_selector "a[href*='q%5Bs%5D=#{field}']" unless field_type(field).in?([:text, :jsonb])
+        assert_selector "a[href*='q%5Bs%5D=#{field}']" unless field_type(field).in?([:text, :jsonb, :polymorphic])
       end
       
       # Data

@@ -80,6 +80,7 @@ module ProjectAssistant
         'flex_field:jsonb',
         'code:string:uniq:valid=AA',
         'ingress_protection:ip:valid=65',
+        'subject:references:polymorphic',
       ]
 
       input_fields = prepare_cli(@args)

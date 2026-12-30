@@ -55,6 +55,7 @@ module ProjectAssistant
            "unique_field:string:unique=true",
            "status:enum:keys=active,retired",
            "owner:references",
+           "subject:references:polymorphic",
            "--nesting=none"],
           destination_root: destination_root
         )
@@ -210,6 +211,16 @@ module ProjectAssistant
       refute_match(/owner_id:/, controller_test_content)
       migration = migration_content(:owner)
       assert_match(/remove_reference :#{TABLE_NAME}, :owner, foreign_key: true/, migration)
+    end
+
+    test "removes a polymorphic reference field, including both columns and the migration's remove_reference" do
+      run_remove_field("subject")
+      assert_removed_from_model(/belongs_to :subject/)
+      assert_removed_from_controller(/:subject_(?:type|id)\b/)
+      assert_removed_from_views("subject")
+      assert_removed_from_system_test(/\bsubject\b/)
+      migration = migration_content(:subject)
+      assert_match(/remove_reference :#{TABLE_NAME}, :subject, polymorphic: true, index: true/, migration)
     end
 
     test "removing a hash's last key preserves the closing brace's own line and indentation" do
@@ -393,12 +404,14 @@ module ProjectAssistant
           t.string :unique_field
           t.integer :status
           t.references :owner
+          t.references :subject, polymorphic: true
           t.timestamps
         end
         model = Class.new(ApplicationRecord) do
           self.table_name = TABLE_NAME
           enum :status, { active: 0, retired: 1 }, prefix: true
           belongs_to :owner, class_name: "User", optional: true
+          belongs_to :subject, polymorphic: true, optional: true
           validates :plain_field, presence: true
           validates :unique_field, uniqueness: true
         end
