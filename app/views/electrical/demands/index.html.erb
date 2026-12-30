@@ -36,9 +36,7 @@
           <%= f.search_field :frequency_cont,
                 class: "search_field",
                 placeholder: Electrical::Demand.human_attribute_name(:frequency) %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: discipline_electrical_demands_path(@discipline), icon_only: true, icon_link: false) %>
           <% end %>

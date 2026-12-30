@@ -21,9 +21,7 @@
           <%= f.search_field :code_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.workflow.code") %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: workflows_path, icon_only: true, icon_link: false) %>
           <% end %>

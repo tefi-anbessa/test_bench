@@ -20,9 +20,7 @@
   <div class = 'listing'>
     <%= search_form_for @q do |f| %>
       <%= f.search_field :name_or_email_cont, class: "search_field" %>
-      <%= f.button nil, class: "btn btn-primary btn-sm", action: :submit do %>
-        <%== bs_icon('search') %>
-      <% end %>
+      <%= search_button(f, classes: "btn btn-primary btn-sm") %>
       <% if params[:q].present? %>
         <%= nav_button(action: :clear, path: users_path, icon_only: true, icon_link: false) %>
       <% end %>

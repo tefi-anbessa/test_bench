@@ -43,9 +43,7 @@
           <%= f.search_field :duration_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.change_management/request.duration") %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: project_change_management_requests_path(@project), icon_only: true, icon_link: false) %>
           <% end %>
