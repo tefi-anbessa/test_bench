@@ -3,16 +3,12 @@
 1. Read [Readme](../README.md), it is the primary documentation for installers and users. It explains the application's capabilities. [TODO: update readme]
 1. Read [DOCUMENTATION_PREFERENCES](DOCUMENTATION_PREFERENCES.md), it explains the available documentation for the application and how to use it.
 1. Read [KISS Principle](KISS_Principle.md), it is just a heads up on good design philosopy to follow. It was originally written to dissuade AI tools from over elaborating, however this seems to be an impossible mission.
-1. Read [ROLES_AND_PERMISSIONS](ROLES_AND_PERMISSIONS.md), it explains the role based access control (RBAC) system, one of the pillars of the application.
-1. Read the following sections of this document:
-   - AI Integration
-   - Implementation
-   Other sections can be skimmed until needed.
-1. The backlog (development checklist, technical debt, refactoring opportunities, potential features) is tracked in the project's GitHub issues, not in this document. The pre-GitHub version of those lists is archived in [retired_check_lists](retired_check_lists.md) [retired_known_issues](retired_known_issues.md) for historical reference only.
+1. Read this document. It explains the application objective, provides the details of the application structure, details the tools used to build and further develop the application, and references other documentation to further explain some sections.
+1. The development backlog (development checklist, technical debt, refactoring opportunities, potential features) is tracked in the project's GitHub issues, not in this document. The pre-GitHub version of those lists is archived in [retired_check_lists](retired_check_lists.md) [retired_known_issues](retired_known_issues.md) for historical reference only.
 
 ## Application Objective
 
-This application provides a unified approach to generating and maintaining the records associated with an engineer, procure, construct and operate project. The fundamental premise is to have a single source of information for all records available and readily accessed from anywhere it may logically be required.
+This application provides a unified approach to generating and maintaining the records associated with an engineer, procure, construct and operate project. The fundamental premise is to have a single source of information for all records available and readily accessed from anywhere it may logically be required, throughout the project lifecycle.
 
 The application caters for various user scenarios, including:
 
@@ -43,7 +39,7 @@ Let the AI tool consult whatever persistent memory it maintains rather than re-d
 
 1. Not used directly in windsurf to date. It has been used outside the app for internet reviews and general research.
 
-### Documentation Maintenance
+## Documentation Maintenance
 
 - These guidelines and requirements evolve over time.
 - Any code changes should be reflected in the documentation.
@@ -102,6 +98,15 @@ Workflows are shared catalog data, not owned by any one project, so the same sta
 Authorization to fire a transition is independent of the pundit policy create/edit permissions for the record it belongs to. Each stage names its own required role (and whether that role is scoped to the record's discipline or to its project), checked at the moment a transition is fired — a user may be unable to edit a record yet still be the one authorized to approve or reject it, or vice versa. See ROLES_AND_PERMISSIONS.md for the full permission rules.
 
 Workflows are used two ways in the application: a Document's Issues each progress through one milestone's workflow, in sequence across the document's compliance strategy (see Documents and Issues above); a Change Request, Proposal, or Order instead progresses directly through a single workflow of its own, with no milestone sequence.
+
+### Generators
+
+The application includes rails generators to rapidly deploy extensions within the application structure explained above. Use the generators wherever possible, to ensure integrity of the code and consistency of user experience across the application.
+
+1. A module generator sets up all folders and files for a new module, whether it is engineering discipline linked or not.
+1. A scaffold generator completes all necessary work to add a new model in the application, including model, views, controller, and routes.
+1. The tagable generator is a specialized version of the scaffold generator builds tagable models in an existing module.
+1. The import generator is retained to add import facilities to existing models. (All new models have optional import facility from the scaffold generator, and non-optional import facility from the tagable generator.)
 
 #### Import
 

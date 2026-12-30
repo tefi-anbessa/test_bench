@@ -38,33 +38,15 @@
       <div class="row search-form">
         <%= search_form_for @q, url: discipline_tagables_path(@discipline) do |f| %>
           <%= hidden_field_tag :tagable_type, @type %>
-          <%= f.search_field :sensor_type_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:sensor_type) %>
-          <%= f.search_field :temperature_unit_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:temperature_unit) %>
-          <%= f.search_field :stem_length_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:stem_length) %>
-          <%= f.search_field :stem_type_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:stem_type) %>
-          <%= f.search_field :dial_size_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:dial_size) %>
-          <%= f.search_field :connection_type_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:connection_type) %>
-          <%= f.search_field :connection_size_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:connection_size) %>
-          <%= f.search_field :case_material_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:case_material) %>
-          <%= f.search_field :wetted_material_cont,
-                class: "search_field",
-                placeholder: Instrument::TemperatureGauge.human_attribute_name(:wetted_material) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :sensor_type) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :temperature_unit) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :stem_length) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :stem_type) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :dial_size) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :connection_type) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :connection_size) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :case_material) %>
+          <%= enum_search_select(f, Instrument::TemperatureGauge, :wetted_material) %>
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
                 placeholder: Instrument::TemperatureGauge.human_attribute_name(:ingress_protection) %>

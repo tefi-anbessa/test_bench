@@ -124,6 +124,9 @@ module ProjectAssistant
       assert_match(/new_status:\n(\s+(on|off): \d\n)+/, constants_content)
       assert_match(/existing_status:\n(\s+(active|retired): \d\n)+/, constants_content) # sibling survives
       assert_match(/new_status: "New status"/i, locale_content("en"))
+      index_content = File.read(File.join(destination_root, "app", "views", TABLE_NAME, "index.html.erb"))
+      assert_match(/^[ \t]*<%= enum_search_select\(f, \w+, :new_status\) %>\n[ \t]*<%= search_button\(f\) %>/, index_content)
+      refute_match(/:new_status_cont\b/, index_content)
     end
 
     test "adds an enum_translated field, including the sibling pluralized locale block" do

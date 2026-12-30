@@ -652,7 +652,12 @@ module ProjectAssistant
 
         def index_search_touchpoint
           path = view_path("index.html.erb")
-          block_regex = /^[ \t]*<%=\s*f\.search_field :#{field_name}_cont,.*?%>\n/m
+          block_regex =
+            if @classification_type == :enum
+              /^[ \t]*<%=\s*enum_search_select\(f, [\w:]+, :#{field_name}\) %>\n/
+            else
+              /^[ \t]*<%=\s*f\.search_field :#{field_name}_cont,.*?%>\n/m
+            end
           tp(
             key: :view_index_search, path: path,
             locate: ->(c) { c.match?(block_regex) },

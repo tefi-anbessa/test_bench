@@ -36,42 +36,18 @@
       <div class="row search-form">
         <%= search_form_for @q, url: discipline_tagables_path(@discipline) do |f| %>
           <%= hidden_field_tag :tagable_type, Instrument::PressureGauge %>
-          <%= f.search_field :measurement_type_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.measurement_type") %>
-          <%= f.search_field :pressure_unit_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.pressure_unit") %>
-          <%= f.search_field :fluid_phase_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.fluid_phase") %>
-          <%= f.search_field :process_fluid_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.process_fluid") %>
-          <%= f.search_field :accuracy_class_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.accuracy_class") %>
-          <%= f.search_field :dial_size_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.dial_size") %>
-          <%= f.search_field :connection_type_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.connection_type") %>
-          <%= f.search_field :connection_size_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.connection_size") %>
-          <%= f.search_field :case_material_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.case_material") %>
-          <%= f.search_field :wetted_material_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.wetted_material") %>
-          <%= f.search_field :movement_type_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.movement_type") %>
-          <%= f.search_field :fill_fluid_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.instrument/pressure_gauge.fill_fluid") %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :measurement_type) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :pressure_unit) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :fluid_phase) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :process_fluid) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :accuracy_class) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :dial_size) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :connection_type) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :connection_size) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :case_material) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :wetted_material) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :movement_type) %>
+          <%= enum_search_select(f, Instrument::PressureGauge, :fill_fluid) %>
           <%= f.search_field :ingress_protection_cont,
                 class: "search_field",
                 placeholder: Instrument::PressureGauge.human_attribute_name(:ingress_protection) %>

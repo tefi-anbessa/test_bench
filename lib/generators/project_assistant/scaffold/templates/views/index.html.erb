@@ -41,9 +41,13 @@
         <%%= search_form_for [@<%= @nesting %>, @q] do |f| %>
 <%- end -%>
 <%- @searchable_fields.each do |field| -%>
+<%- if field[:type].in?(%i[enum enum_translated]) -%>
+          <%%= enum_search_select(f, <%= class_name %>, :<%= field[:name] %>) %>
+<%- else -%>
           <%%= f.search_field :<%= field[:name] %>_cont,
                 class: "search_field",
                 placeholder: <%= class_name %>.human_attribute_name(:<%= field[:name] %>) %>
+<%- end -%>
 <%- end -%>
           <%%= search_button(f) %>
           <%% if params[:q].present? %>

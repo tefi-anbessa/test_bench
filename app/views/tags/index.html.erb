@@ -60,7 +60,7 @@
           <%= f.search_field :notes_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.tag.notes') %>
-          <%= search_button(f, classes: "btn btn-primary btn-sm") %>
+          <%= search_button(f, classes: "btn btn-primary btn-sm mb-1") %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: @discipline.present? ?
                 discipline_tags_path(@discipline) :

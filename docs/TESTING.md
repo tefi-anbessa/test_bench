@@ -22,20 +22,35 @@
 
 ## Test Driven Development (TDD)
 
-This project prefers Test Driven Development (TDD) principles. Follow these guidelines:
+This project prefers to use Test Driven Development (TDD) principles where the expected behaviour can be stated before the code is written.
 
-1. Write a precis of how the module should behave in an appropriate file, e.g. `docs/DEVELOPER_NOTES.md`
-2. Create necessary test data factories, if justified
-3. Write the test code with specific data setup
-4. Implement the feature to pass the tests
-5. Refactor while keeping tests passing
+- Policies and permissions: update the documentation first, then the policy test, then change the policy (see `docs/ROLES_AND_PERMISSIONS.md`).
+- Bug fixes: first write a test that reproduces the bug and fails, then fix it. The test stops the bug coming back. Update documentation afterwards, if affected.
+- Model rules: use TDD for changes to validations, scopes, callbacks, and calculations with known expected results.
+- Helpers and generator changes: where the expected output is a known string or markup. Update the specification documentation first, then write or modify the associated tests, before fixing the code to pass the tests.
+
+Don't use TDD where the right behaviour is only found by trying things:
+
+- Spikes and exploratory work: finish the spike first, then write tests for the design it settled on.
+- Layout and styling: check those in the browser. A test can confirm something is on the page, but not that it looks right.
+- Refactoring code that existing tests already cover: keep those tests passing instead of writing new ones first.
+- Behaviour of Rails or gems: test how this app uses them, not the framework itself.
+
+Where TDD applies, follow these guidelines:
+
+1. Write a precis of how the code should behave in an appropriate file, e.g. `docs/DEVELOPER_NOTES.md`
+1. Create necessary test data factories, if justified
+1. Write the test code with specific data setup
+1. Implement the feature to pass the tests
+1. Refactor while keeping tests passing
 
 During TDD:
+
 - Aim to keep the test design unchanged while modifying the implementation
 - Be prepared to recognize when:
   - There are syntax or implementation errors
   - The test doesn't meet the design objective
-- Know when TDD might not be appropriate
+- Accept when TDD might no longer be appropriate for the situation.
 
 ## Testing Setup
 
@@ -62,6 +77,14 @@ During TDD:
   - Keep factories simple and maintainable
   - Test test/factories_test.rb will test all found factories and traits automatically.
   - Add any specialized model tests to test/models_test.rb if required.
+- Factorybot is available in console.
+
+### Fixtures
+
+- **Location**: `test/fixtures/`
+- **Guidelines**:
+  - Don't use fixtures for test data generation, use factories
+  - Use fixtures only for user generated external input, such as import files or images.
 
 ### Controllers
 
@@ -69,7 +92,7 @@ During TDD:
 - **Test Location**: `test/controllers/`
 - **Testing Approach**:
   - Test each action's happy path
-  - Test devise authentication failure
+  - Test devise authentication failure once
   - Test pundit authorization success and failure paths
   - Test controller scope where it differs from pundit scope or no pundit scope provided
   - Test response formats (HTML, JSON, etc.)

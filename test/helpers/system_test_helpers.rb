@@ -142,6 +142,10 @@ module SystemTestHelpers
         case field_type(field)
         when :integer
           assert_selector "input[name='q[#{field}_eq]']"
+        when :translated_enum, :enum
+          resource_class.enum_search_options(field).each do |label, value|
+            assert_selector "select[name='q[#{field}_eq]'] option[value='#{value}']", text: label
+          end
         else
           assert_selector "input[name='q[#{field}_cont]']"
         end

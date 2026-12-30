@@ -28,9 +28,7 @@
           <%= f.search_field :description_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.project.description') %>
-          <%= f.search_field :frequency_cont,
-                class: "search_field",
-                placeholder: Project.human_attribute_name(:frequency) %>
+          <%= enum_search_select(f, Project, :frequency) %>
           <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: projects_path, icon_only: true, icon_link: false) %>

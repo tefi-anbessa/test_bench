@@ -276,6 +276,22 @@ class DisciplineTest < ActiveSupport::TestCase
     assert_equal @discipline.name, @discipline.display_name
   end
 
+  test "display_name_sql gives each discipline's display_name in the current locale" do
+    @project.disciplines.find_by(code: "E").update!(name: "Power Systems")
+    @discipline.save!
+    I18n.with_locale(:th) do
+      rows = Discipline.where(project: @project).select("disciplines.id, #{Discipline.display_name_sql} AS sort_name")
+      rows.each { |row| assert_equal Discipline.find(row.id).display_name, row.sort_name }
+    end
+  end
+
+  test "name sorts by display_name, not the stored name" do
+    refute_includes Discipline.ransortable_attributes, "name"
+    I18n.with_locale(:th) do
+      assert_includes Discipline.ransack(s: "name asc").result.to_sql, Discipline.display_name_sql
+    end
+  end
+
   test "standard_options lists the registry keyed by code" do
     options = Discipline.standard_options
     assert_equal "Electrical", options[:E][:name]

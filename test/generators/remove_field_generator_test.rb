@@ -130,7 +130,10 @@ module ProjectAssistant
     end
 
     test "removes an enum field, including its constants and locale sub-blocks" do
+      index_path = File.join(destination_root, "app", "views", TABLE_NAME, "index.html.erb")
+      assert_match(/enum_search_select\(f, \w+, :status\)/, File.read(index_path))
       run_remove_field("status")
+      refute_match(/enum_search_select\(f, \w+, :status\)/, File.read(index_path))
       assert_removed_from_model(/enum :status, Constants\..*?\.to_h.*?\n/)
       assert_removed_from_model_test(/test_enum_field\(:status, prefix: true\)/)
       refute_match(/status:\n(\s+(active|retired): \d\n)+/, constants_content)
