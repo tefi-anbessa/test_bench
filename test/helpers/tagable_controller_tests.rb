@@ -330,7 +330,7 @@ module TagableControllerTests
     assert_equal resource_class.name, created_resource.class.name
     assert_equal created_resource.class.name, @unassigned_tag.tagable_type
     assert_redirected_to tag_tagable_path(@unassigned_tag)
-    assert_successful_assignment_flash_message(created_resource)
+    assert_successful_assignment_flash_message
   end
 
   def test_accredited_user_can_create_new_resource_and_tag
@@ -346,7 +346,7 @@ module TagableControllerTests
     assert_equal tagable_type, created_tag.tagable_type
     assert_equal created_tag.tagable_type, created_tag.tagable.class.name
     assert_redirected_to tag_tagable_path(created_tag)
-    assert_successful_creation_flash_message(created_tag.tagable, created_tag)
+    assert_successful_creation_flash_message(created_tag)
   end
 
   # Create Action Tests - Failure Cases
@@ -626,19 +626,17 @@ module TagableControllerTests
     end
 
     # Flash message helpers
-    def assert_successful_assignment_flash_message(resource)
+    def assert_successful_assignment_flash_message
       expected = I18n.t('flash.tagables.assigned_to',
         tag: @unassigned_tag.full_tag,
-        resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"),
-        id: resource.id)
+        resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"))
       assert_flash_message :success, expected
     end
 
-    def assert_successful_creation_flash_message(resource, tag)
+    def assert_successful_creation_flash_message(tag)
       expected = I18n.t('flash.tagables.created_and_assigned',
         tag: tag.full_tag,
-        resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"),
-        id: resource.id)
+        resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"))
       assert_flash_message :success, expected
     end
 

@@ -294,7 +294,6 @@ module TagableSystemTests
     assert_text @unassigned_tag.label
     assert_text I18n.t('flash.tagables.assigned_to',
                             resource_name: resource_class.model_name.human,
-                            id: @unassigned_tag.tagable.id,
                             tag: @unassigned_tag.label)
     assert_equal @unassigned_tag.tagable.class, resource_class
   end

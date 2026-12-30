@@ -164,8 +164,8 @@ th:
       tagable_wrong_type: "แท็ก %{tag} ไม่ใช่ %{resource_name}"
       tag_discipline: "สาขางานของแท็ก %{discipline} ไม่ถูกต้องสำหรับ %{resource}"
     tagables:
-      assigned_to: "แท็ก %{tag} ถูกกำหนดให้กับ %{resource_name} %{id} แล้ว"
-      created_and_assigned: "%{resource_name} %{id} ถูกสร้างและกำหนดให้กับแท็ก %{tag} แล้ว"
+      assigned_to: "แท็ก %{tag} ถูกกำหนดให้กับ %{resource_name} แล้ว"
+      created_and_assigned: "%{resource_name} ถูกสร้างและกำหนดให้กับแท็ก %{tag} แล้ว"
       copies_created:
         one: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
         other: "คัดลอก %{resource_name} จำนวน %{count} รายการเรียบร้อยแล้ว"
