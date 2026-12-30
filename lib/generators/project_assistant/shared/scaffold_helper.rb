@@ -1681,6 +1681,7 @@ module ProjectAssistant
             assert_includes content, "if policy(#{policy_target}).new?"
           end
           assert_includes content, "nav_button(action: :new, path: #{new_path(nesting)}, record: #{new_build(nesting)}"
+          assert_includes content, "<%= search_button(f) %>"
           @searchable_fields.each do |field|
             assert_includes content, "f.search_field :#{field[:name]}_cont"
             # human_attribute_name, not a raw t() call with a literal

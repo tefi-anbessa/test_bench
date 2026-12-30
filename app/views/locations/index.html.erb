@@ -49,9 +49,7 @@
           <%= f.search_field :corrosivity_notes_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.location.corrosivity_notes") %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: project_locations_path(@project), icon_only: true, icon_link: false) %>
           <% end %>

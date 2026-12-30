@@ -45,9 +45,7 @@
                 class: "search_field",
                 placeholder: <%= class_name %>.human_attribute_name(:<%= field[:name] %>) %>
 <%- end -%>
-          <%%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%%== bs_icon('search') %>
-          <%% end %>
+          <%%= search_button(f) %>
           <%% if params[:q].present? %>
             <%%= nav_button(action: :clear, path: <%= index_path(@nesting) %>, icon_only: true, icon_link: false) %>
           <%% end %>

@@ -51,9 +51,7 @@
           <%= f.search_field :notes_cont,
                 class: "search_field",
                 placeholder: Electrical::Equipment.human_attribute_name(:notes) %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: discipline_tagables_path(@discipline, tagable_type: 'Electrical::Equipment'), icon_only: true, icon_link: false) %>
           <% end %>

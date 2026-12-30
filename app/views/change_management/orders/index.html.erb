@@ -29,9 +29,7 @@
           <%= f.search_field :description_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.change_management/order.description") %>
-          <%= f.button nil, class: "btn btn-outline-primary btn-sm mb-1", action: :submit do %>
-            <%== bs_icon('search') %>
-          <% end %>
+          <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: project_change_management_orders_path(@project), icon_only: true, icon_link: false) %>
           <% end %>

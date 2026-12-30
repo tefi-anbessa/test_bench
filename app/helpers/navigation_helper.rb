@@ -351,6 +351,14 @@ module NavigationHelper
     end
   end
 
+  # Submit button for a ransack search form, with a translated hover title.
+  def search_button(form, classes: "btn btn-outline-primary btn-sm mb-1")
+    help_text = t('actions.search')
+    form.button(type: :submit, class: classes, title: help_text, aria: { label: help_text }) do
+      bs_icon('search')
+    end
+  end
+
   # Use nav_link for show links only, no content actions. Returns nothing for nil record.
   def nav_link(action:, record: nil, icon_only: false, **opts)
     config = ACTION_CONFIG[action] || {}
