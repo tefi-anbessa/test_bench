@@ -39,9 +39,10 @@
         <%= search_form_for @q, url: @discipline.present? ?
         discipline_documents_path(@discipline) :
         project_documents_path(@project) do |f| %>
-          <%= f.search_field :discipline_name_cont,
-                class: "search_field",
-                placeholder: t("activerecord.models.discipline") %>
+          <% if @discipline.blank? %>
+            <%= association_search_select(f, Document, :discipline, @project.disciplines.order(:sort_order),
+                  value: :code, label: :display_name) %>
+          <% end %>
           <%= f.search_field :doc_type_name_cont,
                 class: "search_field",
                 placeholder: t("activerecord.models.doc_type") %>

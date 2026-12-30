@@ -74,6 +74,22 @@ module TagableControllerTests
     assert_response :success
   end
 
+  # Every ransackable enum filters on its stored value and sorts by label.
+  # Signed in as the accredited user, who can reach every index (some need
+  # more than a team member) - this tests search and sort, not access.
+  def test_index_search_and_sort_on_enums
+    sign_in_and_set_project(@accredited_user, @project)
+    searchable_enums.each do |name|
+      value = @resource.read_attribute_before_type_cast(name)
+      %w[asc desc].each do |dir|
+        get :index, params: { discipline_id: @discipline.id, tagable_type: tagable_type,
+                              q: { "#{name}_eq" => value, s: "#{name} #{dir}" } }
+        assert_response :success
+        assert_includes assigns(:resources), @resource, "Expected #{name}_eq=#{value.inspect} to find the resource"
+      end
+    end
+  end
+
   # Show Tests
   def test_user_cannot_view_resource_details_without_project_role
     sign_in_and_set_project(@regular_user, @project)
@@ -526,6 +542,10 @@ module TagableControllerTests
   private
 
     # Helper methods
+
+    def searchable_enums
+      resource_class.defined_enums.keys & resource_class.ransackable_attributes
+    end
 
     # See ControllerTestHelper's identical helpers for why: save_with_version
     # forces a version with nothing dirty (needed since not every model has

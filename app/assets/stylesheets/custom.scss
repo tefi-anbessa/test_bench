@@ -228,6 +228,17 @@ label.required:after {
   content:" *";
 }
 
+/* Index search fields - text inputs and enum selectors match the search
+   button (btn-sm, mb-1), so every row lines up and keeps its spacing when
+   the form wraps.
+*/
+.search-form .search_field {
+  box-sizing: border-box;
+  height: calc(0.875rem * 1.5 + 0.5rem + 2px);
+  margin-bottom: 0.25rem;
+  vertical-align: middle;
+}
+
 /* Highlight search results
 */
 mark {

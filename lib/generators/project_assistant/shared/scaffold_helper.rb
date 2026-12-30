@@ -1683,6 +1683,11 @@ module ProjectAssistant
           assert_includes content, "nav_button(action: :new, path: #{new_path(nesting)}, record: #{new_build(nesting)}"
           assert_includes content, "<%= search_button(f) %>"
           @searchable_fields.each do |field|
+            if field[:type].in?(%i[enum enum_translated])
+              assert_includes content, "<%= enum_search_select(f, #{@class_name}, :#{field[:name]}) %>"
+              refute_includes content, "f.search_field :#{field[:name]}_cont"
+              next
+            end
             assert_includes content, "f.search_field :#{field[:name]}_cont"
             # human_attribute_name, not a raw t() call with a literal
             # per-model key - a shared_label field (e.g. :ip) never gets a

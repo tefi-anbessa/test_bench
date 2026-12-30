@@ -587,10 +587,15 @@ module ProjectAssistant
 
         def index_search_touchpoint
           path = view_path("index.html.erb")
-          anchor = /^[ \t]*<%=\s*f\.button nil, class: "btn btn-outline-primary.*\n/
-          line = "          <%= f.search_field :#{field_name}_cont,\n" \
-            "                class: \"search_field\",\n" \
-            "                placeholder: #{class_name}.human_attribute_name(:#{field_name}) %>\n"
+          anchor = /^[ \t]*<%=\s*search_button\(f.*\n/
+          line =
+            if @classification_type == :enum
+              "          <%= enum_search_select(f, #{class_name}, :#{field_name}) %>\n"
+            else
+              "          <%= f.search_field :#{field_name}_cont,\n" \
+                "                class: \"search_field\",\n" \
+                "                placeholder: #{class_name}.human_attribute_name(:#{field_name}) %>\n"
+            end
           tp(
             key: :view_index_search, path: path,
             locate: ->(c) { c.match?(anchor) },

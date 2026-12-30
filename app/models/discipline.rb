@@ -247,6 +247,24 @@ class Discipline < ApplicationRecord
       ["code", "name", "prefix_schema", "sort_order", "notes"]
     end
 
+    # Name sorts by #display_name in the current locale, via the
+    # sort_by_name_* scopes (see ApplicationRecord.define_label_sort_scopes).
+    def self.ransortable_attributes(auth_object = nil)
+      super - ["name"]
+    end
+
+    define_label_sort_scopes(:name) { display_name_sql }
+
+    # SQL equivalent of #display_name: the translated registry name where
+    # the stored name is still the registry default, else the stored name.
+    def self.display_name_sql
+      cases = standard_options.map do |code, entry|
+        "WHEN disciplines.code = #{connection.quote(code.to_s)} AND disciplines.name = #{connection.quote(entry[:name])} " \
+          "THEN #{connection.quote(I18n.t("discipline.name.#{code}", default: entry[:name]))}"
+      end
+      cases.empty? ? "disciplines.name" : "CASE #{cases.join(' ')} ELSE disciplines.name END"
+    end
+
     def self.ransackable_associations(auth_object = nil)
       ["tags", "documents", "doc_types", "swatches"]
     end

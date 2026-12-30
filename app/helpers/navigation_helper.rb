@@ -359,6 +359,28 @@ module NavigationHelper
     end
   end
 
+  # Selector for a ransack search on an enum, filtering on the stored value
+  # (<attr>_eq). The blank option shows the attribute name, like the
+  # placeholder on a text search field; ransack ignores a blank value.
+  def enum_search_select(form, model_class, attr)
+    form.select :"#{attr}_eq",
+      model_class.enum_search_options(attr),
+      { include_blank: model_class.human_attribute_name(attr) },
+      class: "search_field", aria: { label: model_class.human_attribute_name(attr) }
+  end
+
+  # Selector for a ransack search on a record's association, filtering on
+  # the associated record's value attribute (<attr>_<value>_eq), which must
+  # be ransackable on the associated model. records is the choice list,
+  # labelled by label. The blank option shows the associated model's name.
+  def association_search_select(form, model_class, attr, records, value: :id, label: :label)
+    prompt = model_class.reflect_on_association(attr).klass.model_name.human
+    form.select :"#{attr}_#{value}_eq",
+      records.map { |record| [record.public_send(label), record.public_send(value)] },
+      { include_blank: prompt },
+      class: "search_field", aria: { label: prompt }
+  end
+
   # Use nav_link for show links only, no content actions. Returns nothing for nil record.
   def nav_link(action:, record: nil, icon_only: false, **opts)
     config = ACTION_CONFIG[action] || {}

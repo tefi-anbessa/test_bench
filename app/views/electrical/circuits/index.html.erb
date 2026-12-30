@@ -39,9 +39,7 @@
         url: @switchboard.present? ? 
               electrical_switchboard_circuits_path(@switchboard) :
               discipline_electrical_circuits_path(@discipline) do |f| %>
-          <%= f.search_field :phase_cont,
-                class: "search_field",
-                placeholder: t('activerecord.attributes.electrical/circuit.phase') %>
+          <%= enum_search_select(f, Electrical::Circuit, :phase) %>
           <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: @switchboard.present? ?

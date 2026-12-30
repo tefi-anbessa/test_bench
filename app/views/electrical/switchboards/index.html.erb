@@ -38,9 +38,7 @@
       <div class="row search-form">
         <%= search_form_for @q, url: discipline_tagables_path(@discipline) do |f| %>
           <%= hidden_field_tag :tagable_type, @type %>
-          <%= f.search_field :voltage_rating_cont,
-                class: "search_field",
-                placeholder: Electrical::Switchboard.human_attribute_name(:voltage_rating) %>
+          <%= enum_search_select(f, Electrical::Switchboard, :voltage_rating) %>
           <%= f.search_field :busbar_rating_cont,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/switchboard.busbar_rating') %>

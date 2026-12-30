@@ -38,12 +38,8 @@
       <div class="row search-form">
         <%= search_form_for @q, url: discipline_tagables_path(@discipline) do |f| %>
           <%= hidden_field_tag :tagable_type, @type %>
-          <%= f.search_field :motor_type_cont,
-                class: "search_field",
-                placeholder: t('activerecord.attributes.electrical/motor.motor_type') %>
-          <%= f.search_field :frame_size_cont,
-                class: "search_field",
-                placeholder: t('activerecord.attributes.electrical/motor.frame_size') %>
+          <%= enum_search_select(f, Electrical::Motor, :motor_type) %>
+          <%= enum_search_select(f, Electrical::Motor, :frame_size) %>
           <%= f.search_field :poles_eq,
                 class: "search_field",
                 placeholder: t('activerecord.attributes.electrical/motor.poles') %>

@@ -40,9 +40,7 @@
           <%= f.search_field :summary_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.change_management/request.summary") %>
-          <%= f.search_field :duration_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.change_management/request.duration") %>
+          <%= enum_search_select(f, ChangeManagement::Request, :duration) %>
           <%= search_button(f) %>
           <% if params[:q].present? %>
             <%= nav_button(action: :clear, path: project_change_management_requests_path(@project), icon_only: true, icon_link: false) %>

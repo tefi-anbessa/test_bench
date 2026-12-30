@@ -37,15 +37,11 @@
           <%= f.search_field :description_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.location.description") %>
-          <%= f.search_field :exposure_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.location.exposure") %>
+          <%= enum_search_select(f, Location, :exposure) %>
           <%= f.search_field :exposure_notes_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.location.exposure_notes") %>
-          <%= f.search_field :corrosivity_cont,
-                class: "search_field",
-                placeholder: t("activerecord.attributes.location.corrosivity") %>
+          <%= enum_search_select(f, Location, :corrosivity) %>
           <%= f.search_field :corrosivity_notes_cont,
                 class: "search_field",
                 placeholder: t("activerecord.attributes.location.corrosivity_notes") %>
