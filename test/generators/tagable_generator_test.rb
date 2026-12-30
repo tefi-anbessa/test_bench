@@ -81,6 +81,7 @@ module ProjectAssistant
         'code:string:uniq:valid=AA',
         'ingress_protection:ip:valid=65',
         'subject:references:polymorphic',
+        'owner:references:unique',
       ]
 
       input_fields = prepare_cli(@args)

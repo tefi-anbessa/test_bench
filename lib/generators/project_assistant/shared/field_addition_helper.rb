@@ -63,7 +63,7 @@ module ProjectAssistant
           @required = @field[:options][:required] == true
 
           if @polymorphic && @required
-            say_status :error, "#{field_name.inspect}: polymorphic can't be combined with valid or required.", :red
+            say_status :error, "#{field_name.inspect}: polymorphic can't be combined with valid, unique or required.", :red
             raise Thor::Error, "Aborting generator"
           end
           @unique = field_unique?(@field)
@@ -274,7 +274,7 @@ module ProjectAssistant
             )
           end
 
-          if @kind == :attribute && @unique
+          if @unique
             uniqueness_anchor = /^[ \t]*# === Validations ===\n/
             uniqueness_line = "    validates :#{field_name}, #{uniqueness_clause(@unique_scope_fields)}\n"
             points << tp(
@@ -365,7 +365,13 @@ module ProjectAssistant
             # receives null:false, required or not - see migration.rb.erb)
             # - required: only ever drives the model-level belongs_to here,
             # never a DB constraint, so there's nothing to backfill.
-            "    add_reference :#{table_name}, :#{field_name}, null: true, #{reference_options(@polymorphic)}"
+            lines = ["    add_reference :#{table_name}, :#{field_name}, null: true, " \
+              "#{reference_options(@polymorphic, unique: unique_reference_index?(@field))}"]
+            if @unique && @unique_scope_fields.any?
+              columns = unique_index_columns(field_name, @unique_scope_fields, association: true).map { |c| ":#{c}" }.join(', ')
+              lines << "    add_index :#{table_name}, [#{columns}], unique: true"
+            end
+            lines.join("\n")
           else
             lines = ["    add_column :#{table_name}, :#{field_name}, :#{@sql_type}"]
             if @unique
@@ -669,7 +675,7 @@ module ProjectAssistant
             )
           end
 
-          if @kind == :attribute && @unique
+          if @unique
             # insert_arg_or_new_call always appends at the end of an
             # existing call's argument list (see its own comment) - fine
             # when appending a scoped field: [...] keyword pair after any

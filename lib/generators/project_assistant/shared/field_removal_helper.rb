@@ -29,7 +29,7 @@ module ProjectAssistant
             @kind = :association
             @polymorphic = reflection.polymorphic? == true
             @required = reflection.options[:optional] != true
-            @unique = false
+            @unique = @model_class.validators_on(field_name.to_sym).any? { |v| v.is_a?(ActiveRecord::Validations::UniquenessValidator) }
             @is_enum = false
           else
             column = @model_class.columns_hash[field_name]
@@ -89,11 +89,15 @@ module ProjectAssistant
           # is read back from the live index rather than re-derived from
           # the validator's :scope option, so this stays correct even if
           # the two were ever hand-edited out of sync.
+          # An association's index is on its foreign key column. Its own
+          # single-column index goes with remove_reference, so only a
+          # composite (scoped) unique index needs a remove_index of its own.
+          index_column = @kind == :association ? "#{field_name}_id" : field_name
           if @unique
             existing_index = @model_class.connection.indexes(@model_class.table_name)
-              .find { |idx| idx.unique && idx.columns.map(&:to_s).include?(field_name) }
-            @index_columns = existing_index&.columns&.map(&:to_sym) || [field_name.to_sym]
-            @index_exists = @kind == :attribute && existing_index.present?
+              .find { |idx| idx.unique && idx.columns.map(&:to_s).include?(index_column) }
+            @index_columns = existing_index&.columns&.map(&:to_sym) || [index_column.to_sym]
+            @index_exists = existing_index.present? && (@kind == :attribute || @index_columns.size > 1)
           else
             @index_columns = [field_name.to_sym]
             @index_exists = @kind == :attribute &&
@@ -387,7 +391,7 @@ module ProjectAssistant
             )
           end
 
-          if @kind == :attribute && @unique
+          if @unique
             # Matches either uniqueness: true (unscoped) or uniqueness: {
             # scope: ... } (scoped, scalar or array) - whichever shape the
             # live validator actually produced (see discover_field).
@@ -468,21 +472,20 @@ module ProjectAssistant
         end
 
         def migration_body
-          if @kind == :association
-            lines = []
-            lines << "    remove_reference :#{table_name}, :#{field_name}, #{reference_options(@polymorphic)}"
-            lines.join("\n")
-          else
-            lines = []
-            if @index_exists
-              columns = @index_columns.map { |c| ":#{c}" }.join(', ')
-              columns = "[#{columns}]" if @index_columns.size > 1
-              lines << "    remove_index :#{table_name}, #{columns} if index_exists?(:#{table_name}, #{columns})"
-              lines << ""
-            end
-            lines << "    remove_column :#{table_name}, :#{field_name}, :#{@sql_type}"
-            lines.join("\n")
+          lines = []
+          if @index_exists
+            columns = @index_columns.map { |c| ":#{c}" }.join(', ')
+            columns = "[#{columns}]" if @index_columns.size > 1
+            lines << "    remove_index :#{table_name}, #{columns} if index_exists?(:#{table_name}, #{columns})"
+            lines << ""
           end
+          if @kind == :association
+            unique_reference = @unique && @index_columns.size == 1
+            lines << "    remove_reference :#{table_name}, :#{field_name}, #{reference_options(@polymorphic, unique: unique_reference)}"
+          else
+            lines << "    remove_column :#{table_name}, :#{field_name}, :#{@sql_type}"
+          end
+          lines.join("\n")
         end
 
         # === Controller
@@ -722,7 +725,7 @@ module ProjectAssistant
             )
           end
 
-          if @kind == :attribute && @unique
+          if @unique
             # A scoped unique field's own entry is a field: [:scope, ...]
             # keyword pair, not the bare :field_name token every other
             # touchpoint here looks for (see @index_columns - more than

@@ -131,8 +131,8 @@ shared_enums:
         'shared_rating:enum_translated:shared:keys=[low,high]:valid=low',
         'shared_note:string:shared',
         'blob:binary',
-        'parent:references:required=false',
-        'owner:belongs_to:required',
+        'parent:references:required=false:unique=owner',
+        'owner:belongs_to:required:unique',
         'subject:references:polymorphic'
       ]
       
@@ -639,9 +639,31 @@ shared_enums:
       assert_includes errors, "name: polymorphic is not a valid option for string."
     end
 
-    test "validates polymorphic can't be combined with valid" do
-      _fields, errors = process_fields(prepare_cli(["subject:references:polymorphic:valid=1"]))
-      assert_includes errors, "subject: polymorphic can't be combined with valid."
+    test "validates polymorphic can't be combined with valid or unique" do
+      ["subject:references:polymorphic:valid=1", "subject:references:polymorphic:unique",
+       "subject:references:polymorphic:uniq=owner"].each do |arg|
+        _fields, errors = process_fields(prepare_cli([arg]))
+        assert_includes errors, "subject: polymorphic can't be combined with valid or unique.", arg
+      end
+    end
+
+    test "a unique association's index is on its foreign key - its own reference index, or composite when scoped" do
+      run_generator [@class_name, "parent:references:unique=owner", "owner:belongs_to:unique"]
+      migration_file = Dir.glob(File.join(destination_root, "db", "migrate", "*_create_#{@singular_table_name}.rb")).first
+      assert_file migration_file do |content|
+        assert_includes content, "t.references :owner, foreign_key: true, index: { unique: true }\n"
+        assert_includes content, "t.references :parent, foreign_key: true\n"
+        assert_includes content, "add_index :#{@table_name}, [:owner_id, :parent_id], unique: true"
+        refute_match(/add_index :#{@table_name}, \[:owner_id\]/, content)
+        refute_match(/add_index :#{@table_name}, \[[^\]]*:(?:owner|parent)\b(?!_id)/, content)
+      end
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "validates :owner, uniqueness: true"
+        assert_includes content, "validates :parent, uniqueness: { scope: :owner_id }"
+      end
+      assert_file File.join(destination_root, "test", "models", @folder, "#{@singular_name}_test.rb") do |content|
+        assert_includes content, "test_unique_fields(:owner, parent: [:owner])"
+      end
     end
 
     test "generates a required polymorphic association from a definition file, warning there's no factory owner" do
