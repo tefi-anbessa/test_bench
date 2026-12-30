@@ -413,6 +413,69 @@ shared_enums:
       refute File.exist?(File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb"))
     end
 
+    test "--versions wires paper_trail into model, controller, routes and show view" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline", "--import", "--versions"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "include PaperTrailHistory"
+        assert_includes content, "has_paper_trail"
+      end
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_includes content, "include Versionable"
+        refute_includes content, "before_action :set_resource"
+        assert_match(/def versioned_record\s*@resource\s*end/, content)
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        assert_match(/resources :#{@plural_name} do\s*collection do\s*get :import.*?end\s*member do\s*get  'versions\/:version_id',\s*action: :show_version,\s*as: :version\s*post 'versions\/:version_id\/restore', action: :restore_version, as: :restore_version\s*end\s*end/m, content)
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
+        test_assertions_show_view_versions(content, policy_target: "@#{@singular_name}")
+        assert_includes content, "policy(@#{@singular_name}).copy?"
+      end
+
+      # Member block alone, without --import's collection block.
+      original_class_name = @class_name
+      @class_name = original_class_name + "Plain"
+      name_setup_for_test
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline", "--versions"]
+      end
+      assert_no_match(/error/i, output)
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        assert_match(/resources :#{@plural_name} do\s*member do\s*get  'versions\/:version_id'.*?\n\s*post 'versions\/:version_id\/restore'.*?\n\s*end\s*end/, content)
+      end
+      @class_name = original_class_name
+      name_setup_for_test
+    end
+
+    test "--versions is omitted entirely without the flag" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        refute_includes content, "has_paper_trail"
+        refute_includes content, "PaperTrailHistory"
+      end
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        refute_includes content, "include Versionable"
+        refute_includes content, "def versioned_record"
+        assert_includes content, "before_action :set_resource, only: %i[show edit update destroy]"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        refute_includes content, "show_version"
+      end
+    end
+
     test "validates invalid field names" do
       invalid_args = ["123invalid:string", "invalid-name:string", "invalid name:string"]
       generator = ProjectAssistant::ScaffoldGenerator.new(

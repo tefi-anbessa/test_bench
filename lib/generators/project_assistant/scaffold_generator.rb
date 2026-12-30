@@ -15,6 +15,9 @@ module ProjectAssistant
       desc: "Add spreadsheet import (from file) and, for --nesting=discipline, copy-from-another-project " \
         "support too (see app/controllers/concerns/importable.rb and copyable_resource.rb) - the from-file " \
         "method needs --nesting=project or --nesting=discipline; the from-project method needs --nesting=discipline"
+    class_option :versions, type: :boolean, default: false,
+      desc: "Add paper_trail version history: has_paper_trail and PaperTrailHistory on the model, Versionable " \
+        "on the controller, version routes, and the history card, banner and restore button on the show view"
 
     def validate_nesting
       # $stderr.puts "DEBUG (GENERATOR): options[:nesting]: #{options[:nesting].inspect} (#{options[:nesting].class})"
@@ -36,6 +39,7 @@ module ProjectAssistant
         raise Thor::Error, "Aborting generator"
       end
       say_status :info, "Running generator with nesting option #{@nesting}", :green
+      @versioned = options[:versions]
       # $stderr.puts "DEBUG (GENERATOR): nesting: #{@nesting.inspect} (#{@nesting.class})"
       # $stderr.puts "DEBUG (GENERATOR): errors: #{@errors.inspect}"
     end
@@ -261,11 +265,19 @@ module ProjectAssistant
             collection_lines = []
             collection_lines += ["get :import", "post :import, action: :create_import"] if @from_file_import
             collection_lines += ["get :copy", "post :copy, action: :create_copies"] if @bulk_copy
-            if collection_lines.any?
-              "#{$1}#{tab}resources :#{plural_name} do\n" \
-                "#{$1}#{tab}#{tab}collection do\n" \
-                "#{collection_lines.map { |l| "#{$1}#{tab}#{tab}#{tab}#{l}\n" }.join}" \
-                "#{$1}#{tab}#{tab}end\n" \
+            member_lines = []
+            member_lines += [
+              "get  'versions/:version_id',         action: :show_version,    as: :version",
+              "post 'versions/:version_id/restore', action: :restore_version, as: :restore_version"
+            ] if @versioned
+            blocks = { "collection" => collection_lines, "member" => member_lines }.select { |_, lines| lines.any? }
+            if blocks.any?
+              "#{$1}#{tab}resources :#{plural_name} do\n" +
+                blocks.map { |name, lines|
+                  "#{$1}#{tab}#{tab}#{name} do\n" \
+                  "#{lines.map { |l| "#{$1}#{tab}#{tab}#{tab}#{l}\n" }.join}" \
+                  "#{$1}#{tab}#{tab}end\n"
+                }.join +
                 "#{$1}#{tab}end\n#{$1}#{$2}"
             else
               "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"

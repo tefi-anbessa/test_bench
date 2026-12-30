@@ -31,13 +31,6 @@ class DocTypesControllerTest < ActionController::TestCase
     assert_response :success
   end
 
-  def test_scratch_dump_search_form_html
-    sign_in_and_set_project @accredited_user, @project
-    get :index, params: index_params.merge(q: { code_cont: "x" })
-    assert_response :success
-    File.write("/private/tmp/claude-501/s/827491718964/scratchpad/doc_types_index.html", @response.body)
-  end
-
   # Single-copy tests - see NestedResourcesController#copy_from_source_resource.
   # Replaces the old bespoke copy_from template-select field (removed from
   # _form.html.erb/resource_params) with the generic mechanism every other

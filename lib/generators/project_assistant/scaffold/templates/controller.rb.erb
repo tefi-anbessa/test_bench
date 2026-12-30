@@ -12,6 +12,12 @@ module <%= module_name %>
 <%- if @bulk_copy -%>
     include CopyableResource
 <%- end -%>
+<%- if @versioned -%>
+    include Versionable
+<%- elsif controller_mixin == "NestedResourcesController" -%>
+    # Without Versionable there are no show_version/restore_version actions.
+    before_action :set_resource, only: %i[show edit update destroy]
+<%- end -%>
 <%- if @from_file_import || @bulk_copy -%>
     before_action :set_parent, only: %i[index new create<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
     before_action :require_project!, only: %i[new create edit update<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
@@ -85,6 +91,12 @@ module <%= module_name %>
         params.require(:<%= singular_table_name %>)
         .permit(<%= @params %>)
       end
+<%- if @versioned -%>
+
+      def versioned_record
+        @resource
+      end
+<%- end -%>
 <%- if @from_file_import -%>
 
       # === Importable concern hooks (see app/controllers/concerns/importable.rb) ===
