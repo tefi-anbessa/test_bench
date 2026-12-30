@@ -364,6 +364,7 @@ module SystemTestHelpers
       assert_selector "##{component_id}", visible: :all
       find("##{header_id}").click
       assert_selector "##{component_id}.show", visible: :all
+      assert_selector "##{header_id}[aria-expanded='true']"
       # Card shall include a link to the associated resource - except
       # CableType's own delegated detail classes, which have no route of
       # their own and only ever appear on their owning cable_type's own
@@ -395,6 +396,11 @@ module SystemTestHelpers
       assert_selector "##{dom_id}", visible: :all
       find("##{header_id}").click
       assert_selector "##{dom_id}.show", visible: :all
+      assert_selector "##{header_id}[aria-expanded='true']"
+      # A second click closes it again.
+      find("##{header_id}").click
+      refute_selector "##{dom_id}.show", visible: :all
+      assert_selector "##{header_id}[aria-expanded='false']"
     end
 
     def children_collapsible_assertions(parent, association)

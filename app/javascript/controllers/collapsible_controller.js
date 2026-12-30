@@ -1,53 +1,26 @@
 import { Controller } from "@hotwired/stimulus"
 
+// Shows and hides a collapsible card's content (components/_collapsible).
+// Bootstrap supplies only the CSS: .collapse hides the content unless it
+// also has .show. Clicking the header toggles .show, the header's
+// aria-expanded, and the chevron icon's expanded/collapsed class.
 export default class extends Controller {
-  static targets = ["icon"]
+  static targets = ["header", "content", "icon"]
 
   connect() {
-    // Set initial state
-    const targetId = this.element.getAttribute('data-bs-target') || 
-                    this.element.getAttribute('href')
-    this.collapseElement = targetId ? document.querySelector(targetId) : null
-    
-    if (this.collapseElement) {
-      // Listen for Bootstrap collapse events to update icon when state actually changes
-      this.collapseElement.addEventListener('shown.bs.collapse', this.updateIcon.bind(this))
-      this.collapseElement.addEventListener('hidden.bs.collapse', this.updateIcon.bind(this))
-    }
-    
-    // Add click handler
-    this.element.addEventListener('click', this.toggle.bind(this))
-    
-    // Update icon based on initial state
-    this.updateIcon()
+    this.render(this.contentTarget.classList.contains("show"))
   }
 
-  disconnect() {
-    if (this.collapseElement) {
-      this.collapseElement.removeEventListener('shown.bs.collapse', this.updateIcon.bind(this))
-      this.collapseElement.removeEventListener('hidden.bs.collapse', this.updateIcon.bind(this))
-    }
-    this.element.removeEventListener('click', this.toggle)
+  toggle() {
+    this.render(!this.contentTarget.classList.contains("show"))
   }
 
-  toggle(event) {
-    // Only handle if this is the actual click target (not a child element)
-    if (event.target === this.element || this.element.contains(event.target)) {
-      if (this.collapseElement) {
-        const bsCollapse = bootstrap.Collapse.getInstance(this.collapseElement) || 
-                         new bootstrap.Collapse(this.collapseElement, { toggle: true })
-      }
-      this.updateIcon()
-    }
-  }
-  
-  updateIcon() {
+  render(expanded) {
+    this.contentTarget.classList.toggle("show", expanded)
+    this.headerTarget.setAttribute("aria-expanded", expanded)
     if (this.hasIconTarget) {
-      const isExpanded = this.collapseElement && this.collapseElement.classList.contains('show')
-      // Remove all rotation classes first
-      this.iconTarget.classList.remove('collapsed', 'expanded')
-      // Add the appropriate class based on state
-      this.iconTarget.classList.add(isExpanded ? 'expanded' : 'collapsed')
+      this.iconTarget.classList.toggle("expanded", expanded)
+      this.iconTarget.classList.toggle("collapsed", !expanded)
     }
   }
 }
