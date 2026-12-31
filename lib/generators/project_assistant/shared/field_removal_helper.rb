@@ -449,6 +449,8 @@ module ProjectAssistant
             importable_token_names = @kind == :association ? association_columns(field_name, @polymorphic) : [field_name]
             importable_array_regex = /IMPORTABLE_ATTRIBUTES = %i\[(.*?)\]/m
             importable_tokens = importable_token_names.map { |name| /\b#{Regexp.escape(name)}\b/ }
+            # Optional for a polymorphic field: the generators no longer list
+            # its columns in IMPORTABLE_ATTRIBUTES, but older models may.
             points << tp(
               key: :model_importable_attributes, path: path,
               locate: ->(c) {
@@ -457,7 +459,8 @@ module ProjectAssistant
               },
               remove: ->(c) {
                 importable_tokens.reduce(c) { |acc, token| remove_bracket_element(acc, importable_array_regex, token, separator: " ") }
-              }
+              },
+              optional: @polymorphic
             )
           end
 
@@ -516,13 +519,16 @@ module ProjectAssistant
                 [symbol_or_string_token(field_name)]
               end
             permit_regex = /def #{permit_method}\b.*?\.permit\((.*?)\)/m
+            # Optional for a polymorphic field: the generators no longer
+            # permit its columns, but older controllers may.
             points << tp(
               key: :controller_permit, path: path,
               locate: ->(c) {
                 m = c.match(permit_regex)
                 m && permit_tokens.all? { |token| m[1].match?(token) }
               },
-              remove: ->(c) { permit_tokens.reduce(c) { |acc, token| remove_bracket_element(acc, permit_regex, token) } }
+              remove: ->(c) { permit_tokens.reduce(c) { |acc, token| remove_bracket_element(acc, permit_regex, token) } },
+              optional: @polymorphic
             )
           end
 

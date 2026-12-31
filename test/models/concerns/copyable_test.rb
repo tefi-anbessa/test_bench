@@ -38,6 +38,20 @@ class CopyableTest < ActiveSupport::TestCase
     assert attrs.key?("project_id")
   end
 
+  test "polymorphic_columns_for lists the id and type columns of every polymorphic belongs_to" do
+    assert_equal %w[from_id from_type to_id to_type], Copyable.polymorphic_columns_for(Cable).sort
+  end
+
+  test "never copies polymorphic columns for a model without IMPORTABLE_ATTRIBUTES" do
+    role = Role.new(name: "project_manager", resource_type: "Project", resource_id: 1)
+
+    attrs = Copyable.attributes_for_copy(role)
+
+    refute attrs.key?("resource_type")
+    refute attrs.key?("resource_id")
+    assert_equal "project_manager", attrs["name"]
+  end
+
   test "catalog_references_for detects a belongs_to whose target is its own discipline-scoped catalog" do
     refs = Copyable.catalog_references_for(Cable)
 

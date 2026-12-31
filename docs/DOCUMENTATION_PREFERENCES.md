@@ -19,12 +19,6 @@ The following core documentation files require the developer's explicit, individ
      - Guidance for a new developer and reminder for the original developer on how the application is structured and intended to behave
      - Guidance on the implementation techniques to be followed to maintain consistency
      - Guidance for AI on how to interact with the project
-     - Record the history of how things were done
-     - Lists of things to do:
-       - ongoing development check list (Development TODO)
-       - outstanding fixes required (Technical Debt)
-       - future improvements (Potential Features / Refactoring Opportunities)
-       - major restructure (Architecture Considerations)
 
 1. `docs/TESTING.md`
 
@@ -48,7 +42,6 @@ The following core documentation files require the developer's explicit, individ
 - `docs/ROLES_AND_PERMISSIONS.md` - Role and permission structure (Protected)
 - `docs/GENERATORS.md` - Specification and usage of the project's Rails generators
 - `docs/CONSTANTS.md` - The constants management system, and how each use case uses it
-- [HOLD] `docs/MIGRATION.md` - Database migration guides
 
 ### 2. Project-Specific Documentation
 
