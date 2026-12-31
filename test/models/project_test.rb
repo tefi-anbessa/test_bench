@@ -72,6 +72,14 @@ class ProjectTest < ActiveSupport::TestCase
     assert_kind_of ActiveRecord::Associations::CollectionProxy, @project.tags
   end
 
+  test "destroying a project destroys its import batches" do
+    create(:import_batch, project: @project)
+    create(:import_batch, project: @project, discipline: @project.disciplines.first)
+    assert_difference "Import::Batch.count", -2 do
+      @project.destroy
+    end
+  end
+
   test "has change requests with dependent destroy" do
     assert_respond_to @project, :change_management_requests
     assert_kind_of ActiveRecord::Associations::CollectionProxy, @project.change_management_requests

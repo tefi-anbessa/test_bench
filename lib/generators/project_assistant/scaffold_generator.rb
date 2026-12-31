@@ -297,16 +297,16 @@ module ProjectAssistant
       end
     end
 
-    # A :project-nested model has a direct belongs_to :project, with no
-    # discipline involved - NestedResourcesController#scope_to_parent's
-    # :project branch filters via Project's own reverse association (same
-    # shape as ChangeManagement::Request's has_many :change_management_requests),
-    # so Project needs one added for every new model nested this way.
-    def edit_project_model_file
-      return unless @nesting == :project
-      project_file = Pathname.new(File.join(destination_root, "app", "models", "project.rb"))
-      if File.exist?(project_file)
-        content = File.read(project_file)
+    # Adds the reverse has_many to the parent model named by --nesting
+    # (Project, Discipline, Tag, Document or Issue). The nesting column has a
+    # foreign key, so the parent needs dependent: :destroy to be destroyable,
+    # and NestedResourcesController#scope_to_parent and CopyableResource call
+    # the association by the model's plural name.
+    def edit_parent_model_file
+      return if @nesting == :none
+      parent_file = Pathname.new(File.join(destination_root, "app", "models", "#{@nesting}.rb"))
+      if File.exist?(parent_file)
+        content = File.read(parent_file)
         # The optional ([ \t]*\n)? captures the blank line that normally
         # separates the Associations block from the Scopes comment, if one
         # is present, so it can be reinserted after the new association
@@ -326,14 +326,14 @@ module ProjectAssistant
             "\n#{$2}#{association}\n#{$1}#{$2}#{$3}"
           end
         else
-          say_status :error, "#{project_file.relative_path_from(Rails.root)}: Could not find associations section", :red
+          say_status :error, "#{parent_file.relative_path_from(Rails.root)}: Could not find associations section", :red
           return
         end
 
-        File.write(project_file, content) unless options[:pretend]
-        say_status :update, "#{project_file.relative_path_from(Rails.root)}: Added #{table_name} association", :green
+        File.write(parent_file, content) unless options[:pretend]
+        say_status :update, "#{parent_file.relative_path_from(Rails.root)}: Added #{table_name} association", :green
       else
-        say_status :error, "#{project_file.relative_path_from(Rails.root)}: Not found", :red
+        say_status :error, "#{parent_file.relative_path_from(Rails.root)}: Not found", :red
       end
     end
 

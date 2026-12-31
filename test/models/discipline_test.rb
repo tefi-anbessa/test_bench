@@ -183,6 +183,13 @@ class DisciplineTest < ActiveSupport::TestCase
     end
   end
 
+  test "destroying a discipline destroys its import batches" do
+    create(:import_batch, project: @discipline.project, discipline: @discipline)
+    assert_difference "Import::Batch.count", -1 do
+      @discipline.destroy
+    end
+  end
+
   test "registry_entry finds the standard entry for a module-backed code" do
     electrical = @project.disciplines.find_by(code: "E")
     assert_equal "Electrical", electrical.registry_entry[:name]
