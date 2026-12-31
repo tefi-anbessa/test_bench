@@ -432,6 +432,7 @@ km:
           attributes:
             doc_type:
               discipline_mismatch: មិនមែនជារបស់ជំនាញនេះទេ
+              locked_after_start: មិនអាចផ្លាស់ប្តូរបានទេ នៅពេលដែលការចេញផ្សាយនៃឯកសារនេះបានចាប់ផ្តើមដំណើរការ
         doc_type:
           attributes:
             storage_type:

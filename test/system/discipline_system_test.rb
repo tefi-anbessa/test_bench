@@ -323,7 +323,7 @@ class DisciplineSystemTest < ApplicationSystemTestCase
     assert_text I18n.t("disciplines.edit.header", label: @discipline.code, scope_text: I18n.t("projects.show.header", label: @project.label))
     assert page.title.include?(I18n.t("disciplines.edit.title"))
 
-    discipline_form_field_assertions
+    discipline_form_field_assertions(code_disabled: true)
 
     # Complete the form
     fill_in "discipline_name", with: "New Alternative"
@@ -465,8 +465,9 @@ class DisciplineSystemTest < ApplicationSystemTestCase
 
   private
 
-    def discipline_form_field_assertions
-      assert_field "discipline[code]"
+    # code is read-only once created, so it's disabled on the edit form.
+    def discipline_form_field_assertions(code_disabled: false)
+      assert_field "discipline[code]", disabled: code_disabled
       assert_field "discipline[name]"
       assert_selector "select[name='discipline[schema_key]']"
       assert_selector "select[name='discipline[swatch_id]']"

@@ -432,6 +432,7 @@ th:
           attributes:
             doc_type:
               discipline_mismatch: ไม่ได้อยู่ในสาขางานนี้
+              locked_after_start: ไม่สามารถเปลี่ยนแปลงได้เมื่อฉบับใดของเอกสารนี้เริ่มดำเนินการแล้ว
         doc_type:
           attributes:
             storage_type:

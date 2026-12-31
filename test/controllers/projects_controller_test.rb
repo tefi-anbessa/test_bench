@@ -247,6 +247,15 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_equal I18n.t('flash.actions.update.notice', resource_name: I18n.t('activerecord.models.project.one')), flash[:success]
   end
 
+  test "update ignores a code change" do
+    sign_in @project_manager
+    original_code = @project.code
+    patch :update, params: { id: @project.id, project: { code: 'QQ', title: 'Renamed' } }
+    assert_redirected_to project_url(@project)
+    assert_equal original_code, @project.reload.code
+    assert_equal 'Renamed', @project.title
+  end
+
   # Destroy action tests
   test "even admin cannot destroy project" do
     sign_in @admin

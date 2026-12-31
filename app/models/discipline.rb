@@ -11,6 +11,9 @@ class Discipline < ApplicationRecord
   has_paper_trail
 
   # === Attributes ===
+  # The code links the discipline to its module and is part of every
+  # document number and long_label below it, so it's fixed once created.
+  attr_readonly :code
 
   # === Associations ===
   belongs_to :project

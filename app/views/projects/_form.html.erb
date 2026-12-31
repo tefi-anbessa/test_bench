@@ -33,7 +33,7 @@
               <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
                 <%= render 'shared/error_messages', object: f.object %>
 
-                <%= form_field(f, :code) %>
+                <%= form_field(f, :code, disabled: @project.persisted?) %>
                 <%= form_field(f, :title) %>
                 <%= form_field(f, :description, type: :text) %>
                 <% collection = options_for_select(@swatches.map { |s| [s.name, s.id] }, @project.swatch_id) %>

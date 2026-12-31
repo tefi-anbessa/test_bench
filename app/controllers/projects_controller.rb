@@ -155,7 +155,10 @@ class ProjectsController < ApplicationController
     end
     
     # Only allow a list of trusted parameters through.
+    # code is read-only once created (see Project), so it's permitted on create only.
     def resource_params
-      params.require(:project).permit(:code, :title, :description, :swatch_id, { discipline_codes: [] }, :frequency)
+      permitted = [:title, :description, :swatch_id, { discipline_codes: [] }, :frequency]
+      permitted.unshift(:code) if action_name == "create"
+      params.require(:project).permit(*permitted)
     end
 end

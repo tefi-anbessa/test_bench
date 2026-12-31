@@ -44,12 +44,24 @@ class DisciplinesControllerTest < ActionController::TestCase
     patch :update, params: {
       id: @discipline.id, project_id: @project.id,
       discipline: {
-        code: 'a'*6  # Invalid: code max length is 5
+        name: 'a'*51  # Invalid: name max length is 50
       }
     }
     assert_template :edit
     assert_equal original_name, @discipline.reload.name
     assert_equal I18n.t('flash.update.alert', resource_name: I18n.t('activerecord.models.discipline.one')), flash[:alert]
+  end
+
+  test "update ignores a code change" do
+    sign_in_and_set_project(@project_manager, @project)
+    original_code = @discipline.code
+    patch :update, params: {
+      id: @discipline.id, project_id: @project.id,
+      discipline: { code: 'ZZ', name: 'Renamed' }
+    }
+    assert_redirected_to discipline_url(@discipline)
+    assert_equal original_code, @discipline.reload.code
+    assert_equal 'Renamed', @discipline.name
   end
 
   test "project manager can update discipline on their project" do
@@ -111,14 +123,14 @@ class DisciplinesControllerTest < ActionController::TestCase
       }
     end
 
-    # No read only attributes
+    # code is read-only once created - not permitted on update, so ignored here
     def update_params
       create_params
     end
 
     # Set one invalid resource param for tests
     def invalid_param
-      { discipline: { code: "xxxxxx" } }
+      { discipline: { name: "x" * 51 } }
     end
 
     # Nominate an attribute to get changed during update tests

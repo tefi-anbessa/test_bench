@@ -14,6 +14,9 @@ class Project < ApplicationRecord
   has_paper_trail
 
   # === Attributes ===
+  # The code is part of every document number and long_label below the
+  # project, so it's fixed once the project is created.
+  attr_readonly :code
   # Not persisted - the discipline codes chosen on the new-project form (see
   # ProjectsController#create). Read once, by create_disciplines, right
   # after this project is created.
@@ -45,7 +48,7 @@ class Project < ApplicationRecord
   validates :title, presence: true, length: { maximum: 50 }
 
   # === Callbacks ===
-  before_validation { self.code = code.upcase }
+  before_validation(on: :create) { self.code = code.upcase }
   after_create :create_disciplines
 
   # === Class methods ===

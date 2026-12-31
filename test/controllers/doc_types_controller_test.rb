@@ -50,6 +50,15 @@ class DocTypesControllerTest < ActionController::TestCase
     assert_forbidden
   end
 
+  def test_update_ignores_a_code_change
+    sign_in_and_set_project @accredited_user, @project
+    original_code = @resource.code
+    patch :update, params: { id: @resource.id, doc_type: { code: "NEW", name: "Renamed" } }
+    assert_redirected_to @resource
+    assert_equal original_code, @resource.reload.code
+    assert_equal "Renamed", @resource.name
+  end
+
   private
 
     # Set the expected params for a valid create
@@ -72,16 +81,16 @@ class DocTypesControllerTest < ActionController::TestCase
 
     # Set invalid resource params for tests
     def invalid_param
-      { doc_type: { code: "1234567" } }  # Exceeds maximum length
+      { doc_type: { name: "a" * 51 } }  # Exceeds maximum length
     end
 
     # Nominate an attribute to get changed during update tests
     def update_attribute_name
-      :code
+      :name
     end
 
     # Nominate a valid value to update the attribute to
     def updated_attribute_value
-      "NEW"
+      "Updated name"
     end
 end

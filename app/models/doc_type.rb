@@ -18,6 +18,9 @@ class DocType < ApplicationRecord
   has_paper_trail
 
   # === Attributes ===
+  # The code is part of every document number of this type, so it's fixed
+  # once the doc type is created.
+  attr_readonly :code
 
   # === Associations ===
   belongs_to :discipline
