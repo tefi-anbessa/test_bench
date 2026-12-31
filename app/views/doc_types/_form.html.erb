@@ -29,6 +29,7 @@
                 <%= render 'shared/error_messages', object: f.object %>
 
                 <%= f.text_field :code,
+                        disabled: doc_type.persisted?,
                         class: 'form-control form-control-sm',
                         label_col: "col-sm-4",
                         control_col: "col-sm-8" %>

@@ -453,6 +453,7 @@ en:
           attributes:
             doc_type:
               discipline_mismatch: "does not belong to this discipline"
+              locked_after_start: "cannot be changed once any issue of this document has started progressing"
         doc_type:
           attributes:
             storage_type:

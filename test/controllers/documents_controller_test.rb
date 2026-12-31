@@ -66,6 +66,42 @@ class DocumentsControllerTest < ActionController::TestCase
     assert_select "select[name=?]", "document[data_snapshot_source_attributes][content_model]"
   end
 
+  test "accredited user can change the doc type of a document with no issues" do
+    new_dt = create(:doc_type, discipline: @discipline, code: "NEW")
+    sign_in_and_set_project @accredited_user, @project
+
+    patch :update, params: { id: @resource.id, document: { doc_type_id: new_dt.id } }
+
+    assert_redirected_to @resource
+    @resource.reload
+    assert_equal new_dt, @resource.doc_type
+    assert_includes @resource.doc_number, "NEW"
+  end
+
+  test "changing the doc type of a document with an issue fails with an error" do
+    create(:issue, document: @resource)
+    new_dt = create(:doc_type, discipline: @discipline)
+    original_number = @resource.doc_number
+    sign_in_and_set_project @accredited_user, @project
+
+    patch :update, params: { id: @resource.id, document: { doc_type_id: new_dt.id } }
+
+    assert_response :unprocessable_content
+    assert_includes @response.body,
+      CGI.escapeHTML(I18n.t("activerecord.errors.models.document.attributes.doc_type.locked_after_start"))
+    assert_equal original_number, @resource.reload.doc_number
+  end
+
+  test "edit form enables the doc type select only while the document has no issues" do
+    sign_in_and_set_project @accredited_user, @project
+    get :edit, params: { id: @resource.id }
+    assert_select "select[name=?]:not([disabled])", "document[doc_type_id]"
+
+    create(:issue, document: @resource)
+    get :edit, params: { id: @resource.id }
+    assert_select "select[name=?][disabled]", "document[doc_type_id]"
+  end
+
   private
 
     # Set the expected params for a valid create

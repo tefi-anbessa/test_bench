@@ -91,22 +91,32 @@ class ProjectTest < ActiveSupport::TestCase
   end
 
   test "code should be present" do
-    @project.code = ""
-    refute @project.valid?
-    assert_includes @project.errors[:code], I18n.t("errors.messages.blank")
+    project = build(:project, code: "")
+    refute project.valid?
+    assert_includes project.errors[:code], I18n.t("errors.messages.blank")
   end
 
   test "code should be 2 upper case characters" do
-    @project.code = "A"
-    refute @project.valid?
-    assert_includes @project.errors[:code], I18n.t("errors.messages.wrong_length", count: 2)
-    @project.code = "A" * 3
-    refute @project.valid?
-    assert_includes @project.errors[:code], I18n.t("errors.messages.wrong_length", count: 2)
-    @project.code = "A1"
-    refute @project.valid?
-    @project.code = "A!"
-    refute @project.valid?
+    project = build(:project, code: "A")
+    refute project.valid?
+    assert_includes project.errors[:code], I18n.t("errors.messages.wrong_length", count: 2)
+    project.code = "A" * 3
+    refute project.valid?
+    assert_includes project.errors[:code], I18n.t("errors.messages.wrong_length", count: 2)
+    project.code = "A1"
+    refute project.valid?
+    project.code = "A!"
+    refute project.valid?
+  end
+
+  test "code is read-only once created" do
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { @project.code = "QQ" }
+  end
+
+  test "updating other attributes leaves the code unchanged" do
+    original_code = @project.code
+    assert @project.update(title: "Retitled")
+    assert_equal original_code, @project.reload.code
   end
 
   test "code should be unique" do

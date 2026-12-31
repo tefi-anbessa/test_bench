@@ -15,8 +15,6 @@ class Document < ApplicationRecord
   has_paper_trail
 
   # === Attributes ===
-  # Lock doc_type_id, serial (therefore document number) after creation
-  attr_readonly :doc_type_id, :serial
   # Transient, not a DB column - lets a throwaway/unsaved Document used only
   # for a policy check (e.g. "can this user create a document in this
   # discipline", from a discipline's own show page, before any doc_type is
@@ -51,11 +49,16 @@ class Document < ApplicationRecord
   # === Validations ===
   validates :title, presence: true, length: { maximum: 50 }
   validate :doc_type_matches_discipline
+  validate :doc_type_change_allowed, on: :update
   validates :data_snapshot_source, presence: true, if: -> { doc_type&.storage_type_data_snapshot? }
   validates :data_snapshot_source, absence: true, if: -> { doc_type&.storage_type_file? }
 
   # === Callbacks ===
+  # The serial and doc_number are assigned at creation, and reassigned in
+  # the new doc type's sequence when the doc type changes (only allowed
+  # while the document has no issues - see #doc_type_change_allowed).
   around_create :set_document_number
+  around_update :set_document_number, if: :will_save_change_to_doc_type_id?
 
   # === Class methods ===
   def self.required_role
@@ -132,10 +135,24 @@ class Document < ApplicationRecord
       errors.add(:doc_type, I18n.t("activerecord.errors.models.document.attributes.doc_type.discipline_mismatch"))
     end
 
+    # A document's number is issued outside the app once it has any issue,
+    # so the doc type (and therefore the number) is fixed from then on. The
+    # doc type may only move within the document's own discipline.
+    def doc_type_change_allowed
+      return unless will_save_change_to_doc_type_id?
+
+      if issues.exists?
+        errors.add(:doc_type, :locked_after_start)
+      elsif doc_type.present? && doc_type.discipline_id != DocType.find_by(id: doc_type_id_in_database)&.discipline_id
+        errors.add(:doc_type, :discipline_mismatch)
+      end
+    end
+
     def set_document_number
       Document.transaction do
-        # Lock existing records for this doc_type (discipline is implied by it)
-        Document.where(doc_type_id: doc_type_id).lock
+        # Locking the doc type's own row makes numbering within a doc type
+        # take turns, including when it has no documents yet.
+        doc_type.lock!
 
         # Now safely set serial and doc_number
         max_serial = Document.where(doc_type_id: doc_type_id).maximum(:serial) || 0

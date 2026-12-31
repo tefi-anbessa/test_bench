@@ -30,7 +30,8 @@
                 <% disable = document.persisted? %>
                 <% collection = options_for_select(@doc_types.map { |doc_type|
                     ["#{doc_type.code}: #{doc_type.name}", doc_type.id]}, selected: document&.doc_type_id) %>
-                <%= form_field(f, :doc_type_id, type: :select, collection: collection, required: true, disabled: disable) %>
+                <%= form_field(f, :doc_type_id, type: :select, collection: collection, required: true,
+                      disabled: document.persisted? && document.issues.exists?) %>
                 <%= form_field(f, :title) %>
                 <%= form_field(f, :notes, type: :text) %>
 

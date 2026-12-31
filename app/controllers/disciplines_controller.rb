@@ -221,12 +221,11 @@ class DisciplinesController < ApplicationController
     end
 
     # Only allow a list of trusted parameters through.
+    # code is read-only once created (see Discipline), so it's permitted on create only.
     def discipline_params
-      params.require(:discipline).permit(
-        :code, :name,
-        :sort_order, :notes, :swatch_id,
-        :prefix_schema
-      )
+      permitted = [:name, :sort_order, :notes, :swatch_id, :prefix_schema]
+      permitted.unshift(:code) if action_name == "create"
+      params.require(:discipline).permit(*permitted)
     end
 end
 

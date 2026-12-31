@@ -52,7 +52,7 @@
             <% end %>
 
             <%= form_field(f, :name, data: { "discipline-copy-target": "name" }) %>
-            <%= form_field(f, :code, data: { "discipline-copy-target": "code" }) %>
+            <%= form_field(f, :code, disabled: discipline.persisted?, data: { "discipline-copy-target": "code" }) %>
             <%= form_field(f, :sort_order, type: :number, step: 1, data: { "discipline-copy-target": "sortOrder" }) %>
 
             <!-- prefix schema -->

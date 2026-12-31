@@ -43,7 +43,8 @@ class DocTypesSystemTest < ApplicationSystemTestCase
     # Set a valid value for each field if required to be unique, set nil for factory default.
     # Document model has its own way to ensure uniqueness by setting serial internally.
     @new_fields = {code: @resource2.code.succ, name: nil, description: nil, storage_type: nil}
-    @edit_fields = {code: @resource2.code.succ, name: nil, description: nil}
+    # code is read-only once created - shown disabled on the edit form
+    @edit_fields = {name: nil, description: nil}
 
     # Set an attribute/s to be modified in edit test
     # Only working with text fields at present

@@ -99,8 +99,11 @@ class DocTypesController < ApplicationController
       scope.includes(discipline: :project)
     end
 
+    # code is read-only once created (see DocType), so it's permitted on create only.
     def resource_params
-      params.require(:doc_type).permit(:code, :name, :description, :compliance_strategy_id, :storage_type)
+      permitted = [:name, :description, :compliance_strategy_id, :storage_type]
+      permitted.unshift(:code) if action_name == "create"
+      params.require(:doc_type).permit(*permitted)
     end
 
     def setup_additional_form_data

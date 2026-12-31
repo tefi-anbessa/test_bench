@@ -432,6 +432,7 @@ cn:
           attributes:
             doc_type:
               discipline_mismatch: 不属于此专业
+              locked_after_start: 一旦此文档的任何签发开始流转后将无法更改
         doc_type:
           attributes:
             storage_type:

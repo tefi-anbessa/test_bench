@@ -37,9 +37,13 @@ class DocTypeTest < ActiveSupport::TestCase
   end
 
   test "code must not be too long" do
-    @resource.code = "a" * 7
-    refute @resource.valid?
-    assert_includes @resource.errors[:code], I18n.t("errors.messages.too_long", count: 6)
+    doc_type = build(:doc_type, discipline: @discipline, code: "a" * 7)
+    refute doc_type.valid?
+    assert_includes doc_type.errors[:code], I18n.t("errors.messages.too_long", count: 6)
+  end
+
+  test "code is read-only once created" do
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { @resource.code = "OTHER" }
   end
 
   test "name must not be too long" do

@@ -25,6 +25,11 @@ class DisciplineTest < ActiveSupport::TestCase
     assert_includes @discipline.errors[:code], I18n.t("errors.messages.blank")
   end
 
+  test "code is read-only once created" do
+    discipline = @project.disciplines.first
+    assert_raises(ActiveRecord::ReadonlyAttributeError) { discipline.code = "ZZ" }
+  end
+
   test "project must be present" do
     @discipline.project = nil
     refute @discipline.valid?

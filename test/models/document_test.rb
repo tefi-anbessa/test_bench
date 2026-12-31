@@ -97,21 +97,44 @@ class DocumentTest < ActiveSupport::TestCase
     assert @resource.issue_in_progress?
   end
 
-  test "readonly attributes cannot be changed" do
-    # discipline is derived through doc_type (see Document#discipline) - it
-    # was never a directly settable attribute, so there's nothing readonly
-    # to test here anymore.
+  test "doc type can change while the document has no issues, renumbering it in the new doc type" do
+    new_doc_type = create(:doc_type, discipline: @discipline, code: "NEW")
+    create(:document, doc_type: new_doc_type)
 
-    # Test doc_type_id cannot be changed
+    assert @resource.update(doc_type: new_doc_type)
+
+    separator = Constants.documents.separator
+    digits = Constants.documents.serial_digits
+    assert_equal 2, @resource.serial
+    assert_equal "#{@project.label}#{separator}#{@discipline.code}#{separator}NEW#{separator}#{2.to_s.rjust(digits, '0')}",
+      @resource.doc_number
+  end
+
+  test "doc type cannot change once the document has an issue" do
+    create(:issue, document: @resource)
     new_doc_type = create(:doc_type, discipline: @discipline)
-    assert_raises(ActiveRecord::ReadonlyAttributeError) do
-      @resource.update(doc_type: new_doc_type)
-    end
-    
-    # Test serial cannot be changed
-    assert_raises(ActiveRecord::ReadonlyAttributeError) do
-      @resource.update(serial: 999)
-    end
+    original_number = @resource.doc_number
+
+    refute @resource.update(doc_type: new_doc_type)
+    assert_includes @resource.errors[:doc_type],
+      I18n.t("activerecord.errors.models.document.attributes.doc_type.locked_after_start")
+    assert_equal original_number, @resource.reload.doc_number
+  end
+
+  test "doc type cannot change to one in another discipline" do
+    other_discipline = @project.disciplines.where.not(id: @discipline.id).first
+    other_doc_type = create(:doc_type, discipline: other_discipline)
+
+    refute @resource.update(doc_type: other_doc_type)
+    assert_includes @resource.errors[:doc_type],
+      I18n.t("activerecord.errors.models.document.attributes.doc_type.discipline_mismatch")
+  end
+
+  test "updating other attributes leaves the document number unchanged" do
+    original_number = @resource.doc_number
+
+    assert @resource.update(title: "Retitled")
+    assert_equal original_number, @resource.reload.doc_number
   end
 
 end

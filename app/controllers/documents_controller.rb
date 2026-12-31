@@ -103,10 +103,10 @@ class DocumentsController < ApplicationController
         data_snapshot_source_attributes: [:content_model])
     end
 
-    # Used by the generic update_resource - title/notes only, doc_type_id
-    # is set once at creation and not changed on edit (matches the
-    # original create_params/update_params split).
+    # Used by the generic update_resource. doc_type_id can change only while
+    # the document has no issues (see Document#doc_type_change_allowed);
+    # content_model is set once at creation.
     def resource_params
-      params.require(:document).permit(:title, :notes)
+      params.require(:document).permit(:doc_type_id, :title, :notes)
     end
 end

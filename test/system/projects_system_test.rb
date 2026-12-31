@@ -29,7 +29,8 @@ class ProjectsSystemTest < ApplicationSystemTestCase
 
     # Fields that should appear in forms. nil uses the @resource value.
     @new_fields = { code: "TT", title: "New Project", description: "This is a test project", frequency: "hz60" }
-    @edit_fields = @new_fields
+    # code is read-only once created - shown disabled on the edit form
+    @edit_fields = @new_fields.except(:code)
   end
 
   # Swatch and discipline inputs are filled in by the create test itself.
