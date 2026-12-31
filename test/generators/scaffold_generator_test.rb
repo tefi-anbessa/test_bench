@@ -1,5 +1,4 @@
 # test/generators/scaffold_generator_test.rb
-# Adapted from test/generators/tagable_generator_test.rb, in process of adapting to nested modules. JIC.
 require 'test_helper'
 require Rails.root.join('lib', 'generators', 'project_assistant', 'scaffold_generator').to_s
 require Rails.root.join('lib', 'generators', 'project_assistant', 'module_generator').to_s
@@ -216,6 +215,18 @@ shared_enums:
       assert_raises(Thor::Error) do
         generator.invoke_all
       end
+    end
+
+    test "validates name rejects a nested module" do
+      generator = ProjectAssistant::ScaffoldGenerator.new(
+        ["ExistingModule::SubModule::Heater", "name:string"],
+        {},
+        destination_root: destination_root
+      )
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { generator.invoke_all }
+      end
+      assert_match(/modules can't be nested/, output)
     end
 
     test "validates correct name format" do
@@ -1429,11 +1440,11 @@ shared_enums:
     end
 
     def table_name
-      [*@class_path, @singular_name.pluralize].join"_" # "existing_module_sub_module_new_models"; "existing_module_new_models"; "new_models"
+      [*@class_path, @singular_name.pluralize].join"_" # "existing_module_new_models"; "new_models"
     end
 
     def singular_table_name
-      [*@class_path, @singular_name].join"_" # "existing_module_sub_module_new_models"; "existing_module_new_models"; "new_models"
+      [*@class_path, @singular_name].join"_" # "existing_module_new_model"; "new_model"
     end
 
     # A destination per test process, so parallel workers (this file has

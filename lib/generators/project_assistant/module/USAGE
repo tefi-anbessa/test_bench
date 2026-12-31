@@ -3,8 +3,8 @@ Description:
     points for a new top-level module (e.g. Electrical) - the prerequisite
     step before scaffolding any model inside that module.
 
-    Pass the module name in CamelCase. Nested sub-modules are not properly
-    supported yet - avoid them.
+    Pass the module name in CamelCase. Modules are one level deep - a
+    nested name (e.g. Electrical::Lighting) is rejected.
 
     Creates app/models/<module>/base.rb (the shared parent class for every
     model in the module), locale folders for every configured language, a

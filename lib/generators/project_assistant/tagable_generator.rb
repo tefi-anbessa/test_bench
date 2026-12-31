@@ -12,9 +12,11 @@ module ProjectAssistant
       @nesting = :tagable
       @namespaced = class_path.any?
       errors = []
-      unless @namespaced
+      if !@namespaced
         errors << "#{class_name} must be module-prefixed (e.g. Electrical::#{class_name}) - " \
           "every tagable model belongs to a discipline's module"
+      elsif (nested_error = nested_module_error)
+        errors << nested_error
       else
         paths_to_check(folder).each do |path|
           unless Dir.exist?(path)

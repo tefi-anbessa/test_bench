@@ -24,6 +24,11 @@ module ProjectAssistant
         # rather than discovering what kind of field already exists.
 
         def validate_field_addition
+          if (nested_error = nested_module_error)
+            say_status :error, nested_error, :red
+            raise Thor::Error, "Aborting generator"
+          end
+
           @model_class = class_name.safe_constantize
           unless @model_class && @model_class < ActiveRecord::Base
             say_status :error, "#{class_name} is not a known ActiveRecord model", :red

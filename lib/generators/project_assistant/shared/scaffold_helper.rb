@@ -80,9 +80,18 @@ module ProjectAssistant
       private
       
         # Additional helper methods to supplement NamedBase methods
-        # Comments assume name argument is "ModuleName::SubModule::ClassName"
+        # Comments assume name argument is "ModuleName::ClassName"
         def module_name # Equivalent to class_name without the model class part
-          class_name.split("::")[0..-2].join("::")  # "ModuleName::SubModule"
+          class_name.split("::")[0..-2].join("::")  # "ModuleName"
+        end
+
+        # Modules are one level deep: a model name is "ClassName" or
+        # "ModuleName::ClassName". Returns an error message for a deeper
+        # name, nil otherwise.
+        def nested_module_error
+          return if class_path.size <= 1
+
+          "#{class_name}: modules can't be nested - use ModuleName::#{model_class_name}"
         end
 
         # The discipline name to generate into a test's setup_disciplines(name: ...)
@@ -98,7 +107,7 @@ module ProjectAssistant
         end
 
         def folder
-          File.join(*@class_path) # "existing_module/sub_module"
+          File.join(*@class_path) # "existing_module"
         end
 
         def model_class_name
@@ -111,21 +120,21 @@ module ProjectAssistant
 
         def name_setup_for_test
           # Generator::NamedBase methods not available in test environment
-          # @class_name examples: ModuleName::SubModule::NewModel; ModuleName::NewModel; NewModel
-          @module_name = @class_name.split("::")[0..-2].join("::")  # "ModuleName::SubModule"; "ModuleName"; ""
+          # @class_name examples: ModuleName::NewModel; NewModel
+          @module_name = @class_name.split("::")[0..-2].join("::")  # "ModuleName"; ""
           @model_class_name = @class_name.split('::').last # "NewModel"
           @singular_name = @model_class_name.underscore # "new_model"
           @plural_name = @singular_name.pluralize # "new_models"
           @human_name = @singular_name.humanize # "New model"
-          @class_path = @module_name.split('::').to_a.map(&:underscore) # ["existing_module", "sub_module"]; ["existing_module"]; []
+          @class_path = @module_name.split('::').to_a.map(&:underscore) # ["existing_module"]; []
           @namespaced = @class_path.any?
-          @table_name = [*@class_path, @singular_name.pluralize].join"_" # "existing_module_sub_module_new_models"; "existing_module_new_models"; "new_models"
-          @singular_table_name = @table_name.singularize # "existing_module_sub_module_new_model"; "existing_module_new_model"; "new_model"
-          @folder = File.join(*@class_path) # "existing_module/sub_module"; "existing_module"; ""
+          @table_name = [*@class_path, @singular_name.pluralize].join"_" # "existing_module_new_models"; "new_models"
+          @singular_table_name = @table_name.singularize # "existing_module_new_model"; "new_model"
+          @folder = File.join(*@class_path) # "existing_module"; ""
           # @i18n_scope mimics NamedBased but is inaptly named. It is used for Constants.
-          @i18n_scope = [*@class_path, @singular_name].join('.') # "existing_module.sub_module.new_model"; "existing_modulenew_model"; "new_model"
+          @i18n_scope = [*@class_path, @singular_name].join('.') # "existing_module.new_model"; "new_model"
           # @i18n_model_scope actually matches the keys required for activerecord translations.
-          @i18n_model_scope = @namespaced ? "#{@folder}/#{@singular_name}" : @singular_name # "existing_module/sub_module/new_model"; "existing_module/new_model"; "new_model"
+          @i18n_model_scope = @namespaced ? "#{@folder}/#{@singular_name}" : @singular_name # "existing_module/new_model"; "new_model"
         end
       
         # Helper methods for path generation

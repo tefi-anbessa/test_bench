@@ -41,6 +41,7 @@ module ProjectAssistant
 
     def validate_model
       errors = []
+      abort_with([nested_module_error].compact)
       @model_class = class_name.safe_constantize
       errors << "#{class_name} is not a known class - is it spelled/namespaced correctly?" if @model_class.nil?
       errors << "#{class_name} is not an ActiveRecord model" if @model_class && !(@model_class < ActiveRecord::Base)

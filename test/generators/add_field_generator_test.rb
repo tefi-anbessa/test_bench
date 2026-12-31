@@ -325,6 +325,15 @@ module ProjectAssistant
       assert_raises(Thor::Error) { run_add_field("existing_owner:references") }
     end
 
+    test "aborts on a nested module name" do
+      generator = AddFieldGenerator.new(["ExistingModule::SubModule::Gizmo", "new_field:string"], {},
+        destination_root: destination_root)
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { generator.invoke_all }
+      end
+      assert_match(/modules can't be nested/, output)
+    end
+
     test "aborts on an invalid field spec" do
       assert_raises(Thor::Error) { run_add_field("new_field:not_a_real_type") }
     end

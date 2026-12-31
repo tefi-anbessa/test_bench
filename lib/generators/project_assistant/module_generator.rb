@@ -14,34 +14,14 @@ module ProjectAssistant
     TEST_DIRECTORIES = %w[controllers factories models policies system]
     LOCALE_FILES = %w[models views]
 
-    def initialize(args, *options)
-      super
-      @nested_module = class_path.count > 0
-      @parent_directory = @nested_module ? File.join(*class_path) : nil
-      @full_path = @nested_module ? File.join(@parent_directory, singular_name) : singular_name
+    # Modules are one level deep, so a module name can't contain "::".
+    def validate_name
+      return if class_path.empty?
+
+      say_status :error, "#{class_name}: modules can't be nested - use a single module name, e.g. #{class_path.first.camelize}", :red
+      raise Thor::Error, "Aborting generator"
     end
 
-    # If a nested module is specified, check that the parent module folders exist
-    def check_parent_modules_exist
-      if @nested_module
-        paths_to_check = [
-          # App directories
-          *APP_DIRECTORIES.map { |dir| File.join("app", dir, @parent_directory) },
-          # Test directories
-          *TEST_DIRECTORIES.map { |dir| File.join("test", dir, @parent_directory) },
-          # Locales
-          File.join("config", "locales", @parent_directory)
-        ]
-        paths_to_check.each do |path|
-          full_path = File.join(destination_root, path)
-          unless Dir.exist?(full_path)
-            say_status :error, "#{path}: Parent module path does not exist. Aborting.", :red
-            raise Thor::Error, "Aborting generator"
-          end
-        end
-      end
-    end
-    
     def check_existing_structure
       # say_status :skip, "Skipping check_existing_structure method for debugging", :blue
       # return
@@ -49,13 +29,13 @@ module ProjectAssistant
 
       paths_to_check = [
         # App directories
-        *APP_DIRECTORIES.map { |dir| File.join("app", dir, @full_path) },
+        *APP_DIRECTORIES.map { |dir| File.join("app", dir, singular_name) },
         # Test directories
-        *TEST_DIRECTORIES.map { |dir| File.join("test", dir, @full_path) },
+        *TEST_DIRECTORIES.map { |dir| File.join("test", dir, singular_name) },
         # Module base model file
-        File.join("app", "models", @full_path, "base.rb"),
+        File.join("app", "models", singular_name, "base.rb"),
         # Locales
-        File.join("config", "locales", @full_path)
+        File.join("config", "locales", singular_name)
       ]
 
       paths_to_check.each do |path|
@@ -72,7 +52,7 @@ module ProjectAssistant
       # return
       # Create app folder structure with module subfolders
       APP_DIRECTORIES.each do |dir|
-        dir_path = File.join(destination_root, "app", dir, @full_path)
+        dir_path = File.join(destination_root, "app", dir, singular_name)
         empty_directory(dir_path)
         keep_file = File.join(dir_path, ".keep")
         create_file(keep_file, verbose: false) 
@@ -80,14 +60,14 @@ module ProjectAssistant
 
       # Create test folder structure with module subfolders
       TEST_DIRECTORIES.each do |dir|
-        dir_path = File.join(destination_root, "test", dir, @full_path)
+        dir_path = File.join(destination_root, "test", dir, singular_name)
         empty_directory(dir_path)
         keep_file = File.join(dir_path, ".keep")
         create_file(keep_file, verbose: false) unless File.exist?(keep_file)
       end
 
       # Create locales folder
-      dir_path = File.join(destination_root, 'config', 'locales', @full_path)
+      dir_path = File.join(destination_root, 'config', 'locales', singular_name)
       empty_directory(dir_path)
 
       # Create locales subfolder for each full (non-region) language - a
@@ -95,7 +75,7 @@ module ProjectAssistant
       # files (see config/locales/INTERNATIONALIZATION.md).
       Locale.full_locales.each do |locale|
         language = locale.to_s
-        dir_path = File.join(destination_root, 'config', 'locales', @full_path, language)
+        dir_path = File.join(destination_root, 'config', 'locales', singular_name, language)
         empty_directory(dir_path)
         
         # Create [locale].[singular_name].yml for general translations.
@@ -133,8 +113,8 @@ module ProjectAssistant
 
     def create_module_files
       # Base model and module files
-      template "base.rb.erb", "app/models/#{@full_path}/base.rb"
-      template "module.rb.erb", "app/models/#{@full_path}.rb"
+      template "base.rb.erb", "app/models/#{singular_name}/base.rb"
+      template "module.rb.erb", "app/models/#{singular_name}.rb"
     end
 
     def edit_routes_file
@@ -150,12 +130,7 @@ module ProjectAssistant
       if routes_file.exist?
         routes_content = routes_file.read
         (1..2).each do |i|
-          # If nested module, the insertion point is after the parent namespace
-          if @nested_module
-            insertion_pattern = /^(?<indent>[ \t]*)(?<key>#{class_path.last}:\s.do\n\s*# INSERTION POINT #{i} FOR SUBMODULES)/
-          else
-            insertion_pattern = /^(?<indent>[ \t]*)(?<key># INSERTION POINT #{i} FOR MODULE GENERATOR)/
-          end
+          insertion_pattern = /^(?<indent>[ \t]*)(?<key># INSERTION POINT #{i} FOR MODULE GENERATOR)/
           if match = routes_content.match(insertion_pattern)
             # Insert an empty module namespace after the insertion point comment
             insertion_text = "\n" + \
@@ -178,23 +153,7 @@ module ProjectAssistant
     def edit_constants_file
       # say_status :skip, "Skipping edit_constants_file method for debugging", :blue
       # return
-      # Constants
-      if @nested_module
-        # Only one layer of nesting is required in constants file names. Sub-modules have their own keys within the file.
-        constants_file = Pathname.new(File.join(destination_root, 'config', 'constants',
-          "#{@class_path.first}.yml"))
-          content = constants_file.read
-          match = content.match(/(?<indent>[ \t]*)(#{@class_path[-2]}:s*\n)/)
-          if match
-            content.sub!(match[0], "#{match[:indent] + '  ' }#{@class_path.last}:\n")
-            constants_file.write(content) unless options[:pretend]
-            say_status :update, "#{constants_file.relative_path_from(Rails.root)}: Add #{singular_name} key", :green
-          else
-            say_status :error, "#{constants_file.relative_path_from(Rails.root)}: Key not found: #{@class_path[-2]}", :red
-          end
-      else
-        template "module.yml.erb", "config/constants/#{singular_name}.yml"
-      end
+      template "module.yml.erb", "config/constants/#{singular_name}.yml"
     end
 
     def update_tagable_file
