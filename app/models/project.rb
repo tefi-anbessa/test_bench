@@ -33,6 +33,7 @@ class Project < ApplicationRecord
   has_many :workflows, dependent: :destroy
   has_many :change_management_proposals, class_name: "ChangeManagement::Proposal", dependent: :destroy
   has_many :change_management_orders, class_name: "ChangeManagement::Order", dependent: :destroy
+  has_many :import_batches, class_name: "Import::Batch", dependent: :destroy
 
   # === Scopes ===
   scope :ordered, -> { order(:code) }

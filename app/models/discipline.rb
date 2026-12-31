@@ -19,6 +19,7 @@ class Discipline < ApplicationRecord
   has_many :cable_types, dependent: :destroy
   has_many :doc_types, dependent: :destroy
   has_many :change_management_proposals, class_name: "ChangeManagement::Proposal", dependent: :destroy
+  has_many :import_batches, class_name: "Import::Batch", dependent: :destroy
   # Documents have no FK of their own - they're associated through doc_type
   # (see Document#discipline) - destroying doc_types above already cascades
   # to destroy their documents (DocType has_many :documents, dependent: :destroy).

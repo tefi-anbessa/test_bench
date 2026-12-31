@@ -568,7 +568,8 @@ Run the generator command using the --pretend option (or simply -p) first. This 
 1. Open the model file (in our example app/models/change_management/request.rb).
 
     * Check that associations are correctly defined for :references and :belongs_to fields, and for the chosed nesting option (if any). The generator adds `belongs_to` statements. The generator assumes that the referenced class is in the same module as the generated model.
-    * Except for :project nesting, add the inverse relation (has_many or has_one) to the referenced model. Typically, the inverse relation for `belongs_to` should include `dependent: :destroy` or `dependent: :nullify`. Save and close the associated model file. (Project nesting inverse relation is added by the generator.)
+    * The generator adds the inverse `has_many ..., dependent: :destroy` to the nesting parent (Project, Discipline, Tag, Document or Issue). Change it to `has_one` if the parent can only have one. For :references and :belongs_to fields, add the inverse relation (has_many or has_one) to the referenced model yourself. Typically, the inverse relation for `belongs_to` should include `dependent: :destroy` or `dependent: :nullify`.
+    * If the model is nested below a discipline and needs to be reached from Project or Discipline directly (e.g. `project.<models>`), add a through association by hand, e.g. `has_many :<table_name>, through: :disciplines` in Project, following the existing `tags`/`documents`/`cable_types` entries. The generator doesn't add these.
     * Check that any required :enum and :enum_translated type fields are specified as enum with reference to the constants defining the field options.
     * Check that the fields with :required option have presence validations.
     * Add any other validations required, such as range limits, numericality, format, etc.

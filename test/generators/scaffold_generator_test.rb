@@ -22,16 +22,19 @@ module ProjectAssistant
       FileUtils.mkdir_p(File.join(destination_root, 'config', 'constants'))
       FileUtils.mkdir_p(File.join(destination_root, 'app', 'models'))
 
-      # Create clean project.rb with an insertion point - only the
-      # associations/scopes boundary matters for this generator.
-      File.write(File.join(destination_root, 'app', 'models', 'project.rb'), <<~RUBY)
-        class Project < ApplicationRecord
-          # === Associations ===
-          has_many :disciplines, dependent: :destroy
+      # Create clean parent model files (one per nesting option) with an
+      # insertion point - only the associations/scopes boundary matters for
+      # this generator.
+      @nesting_options.excluding(:none).each do |parent|
+        File.write(File.join(destination_root, 'app', 'models', "#{parent}.rb"), <<~RUBY)
+          class #{parent.to_s.classify} < ApplicationRecord
+            # === Associations ===
+            has_many :things, dependent: :destroy
 
-          # === Scopes ===
-        end
-      RUBY
+            # === Scopes ===
+          end
+        RUBY
+      end
 
       # Create clean routes.rb with insertion points
       File.write(File.join(destination_root, 'config', 'routes.rb'), <<~RUBY)
@@ -1097,36 +1100,29 @@ shared_enums:
       end
     end
 
-    test "updates project model file only for --nesting=project" do
+    test "adds the reverse has_many to the parent model for every nesting option" do
       original_class_name = @class_name
       original_model_class_name = @model_class_name
-      @nesting_options.each do |nesting|
-        # Namespaced model: Set class name with namespace module
-        @class_name = original_class_name + nesting.to_s.classify
-        # Reset the namedbase substitutes
-        name_setup_for_test
-        run_generator [@class_name, *@args, "--nesting=#{nesting}"]
-        project_file = File.join(destination_root, "app", "models", "project.rb")
-        assert_file project_file do |content|
-          if nesting == :project
-            assert_match(/has_many :#{@table_name}, class_name: "#{@class_name}", dependent: :destroy/, content)
+      parents = @nesting_options.excluding(:none)
+      [original_class_name, original_model_class_name].each do |base_name|
+        @nesting_options.each do |nesting|
+          @class_name = base_name + nesting.to_s.classify
+          # Reset the namedbase substitutes
+          name_setup_for_test
+          run_generator [@class_name, *@args, "--nesting=#{nesting}"]
+          association = if @namespaced
+            /has_many :#{@table_name}, class_name: "#{@class_name}", dependent: :destroy\n\n\s*# === Scopes ===/
           else
-            refute_match(/has_many :#{@table_name}/, content)
+            /has_many :#{@table_name}, dependent: :destroy\n\n\s*# === Scopes ===/
           end
-        end
-      end
-      # Core model: Set class name without namespace module
-      @nesting_options.each do |nesting|
-        @class_name = original_model_class_name + nesting.to_s.classify
-        # Reset the namedbase substitutes
-        name_setup_for_test
-        run_generator [@class_name, *@args, "--nesting=#{nesting}"]
-        project_file = File.join(destination_root, "app", "models", "project.rb")
-        assert_file project_file do |content|
-          if nesting == :project
-            assert_match(/has_many :#{@table_name}, dependent: :destroy/, content)
-          else
-            refute_match(/has_many :#{@table_name}/, content)
+          parents.each do |parent|
+            assert_file File.join(destination_root, "app", "models", "#{parent}.rb") do |content|
+              if parent == nesting
+                assert_match(association, content)
+              else
+                refute_match(/has_many :#{@table_name}\b/, content)
+              end
+            end
           end
         end
       end
