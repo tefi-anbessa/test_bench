@@ -59,7 +59,7 @@ The tag model provides the following functionality:
 * Each core discipline has an associated module, which is also the name of the sub-folder.
 * The module provides a "namespace" which is Rails terminology, meaning that names within the module must be unique, but can be the same as names in other modules.
 * A generator is provided for creating all the file structure and editing the infrastructure required for a new module.
-* Modules can be nested as sub-modules. While most of the generator code uses `class_path` and other `NamedBase` variables that cater for multi-part module names, this is not tested and will probably fail with nested modules. This is accepted as the app at this stage has no requirement for that level of complexity - sub-modules do occur in the generators code, but not in the main application structure. Any future development in this direction will require refactoring the module and scaffold generators.
+* Modules are one level deep: a model is either core (`Model`) or in a module (`ModuleName::Model`). A sub-discipline becomes its own top-level module. Every generator rejects a nested name such as `Electrical::Lighting::LightCct`.
 
 ### Generators
 
@@ -189,9 +189,7 @@ A list of arguments for the fields to be created can either be provided on the c
 
 If a `--definition=filename` option is specified, the generator will look in folder `lib/generators/project_assistant/scaffold/definitions` for a file name as specified, with extension `.yml` or `.rb`. Name files as singular of the table name they will generate, this will ensure no name clashes.
 
-For a namespaced model, the module (and every level of a nested module) must already exist, with its associated folders and files in place, before running the generator - always use the module generator first to ensure that structure is ready. A non-namespaced (core) model has no such prerequisite.
-
-Note on sub-modules: While most of the code uses class_path and other NamedBase variables that cater for multi part module names, it is not tested and will probably fail with nested modules. This is accepted as the app at this stage has no requirement for that level of complexity. Any future development in this direction will require refactoring the module and scaffold generators.
+For a namespaced model, the module must already exist, with its associated folders and files in place, before running the generator - always use the module generator first to ensure that structure is ready. A non-namespaced (core) model has no such prerequisite. Modules can't be nested (see [Modules](#modules)).
 
 #### Nesting Options
 
@@ -569,7 +567,7 @@ Run the generator command using the --pretend option (or simply -p) first. This 
 
 1. Open the model file (in our example app/models/change_management/request.rb).
 
-    * Check that associations are correctly defined for :references and :belongs_to fields, and for the chosed nesting option (if any). The generator adds `belongs_to` statements. The generator assumes that the referenced class is in the same module/sub-module as the generated model.
+    * Check that associations are correctly defined for :references and :belongs_to fields, and for the chosed nesting option (if any). The generator adds `belongs_to` statements. The generator assumes that the referenced class is in the same module as the generated model.
     * Except for :project nesting, add the inverse relation (has_many or has_one) to the referenced model. Typically, the inverse relation for `belongs_to` should include `dependent: :destroy` or `dependent: :nullify`. Save and close the associated model file. (Project nesting inverse relation is added by the generator.)
     * Check that any required :enum and :enum_translated type fields are specified as enum with reference to the constants defining the field options.
     * Check that the fields with :required option have presence validations.

@@ -135,6 +135,18 @@ module ProjectAssistant
       end
     end
 
+    test "validates name rejects a nested module" do
+      generator = ProjectAssistant::TagableGenerator.new(
+        ["ExistingModule::SubModule::Heater", "name:string"],
+        {},
+        destination_root: destination_root
+      )
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { generator.invoke_all }
+      end
+      assert_match(/modules can't be nested/, output)
+    end
+
     test "validates correct name format" do
       generator = ProjectAssistant::TagableGenerator.new(
         [@class_name, "name:string"],

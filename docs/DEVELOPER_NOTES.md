@@ -49,7 +49,7 @@ Let the AI tool consult whatever persistent memory it maintains rather than re-d
 
 ### Application Structure
 
-The application has a core structure encompassing Users and the associated access control system, Projects, Disciplines, Tags and Documents. Engineering details are encapsulated in modules which correspond to engineering disciplines. Shared functionality requiring persisted data, such as data import and change management, are namespaced in functional modules. (Only one level of module nesting is envisaged, however some features have provisioned for future sub-modules.)
+The application has a core structure encompassing Users and the associated access control system, Projects, Disciplines, Tags and Documents. Engineering details are encapsulated in modules which correspond to engineering disciplines. Shared functionality requiring persisted data, such as data import and change management, are namespaced in functional modules. Modules are one level deep: a sub-discipline becomes its own top-level module, and the generators reject nested names.
 
 #### Projects
 

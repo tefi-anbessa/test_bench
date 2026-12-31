@@ -30,6 +30,11 @@ module ProjectAssistant
     # field doesn't exist at all, or the model's nesting has evolved past
     # what this generator understands.
     def run_discover_field
+      if (nested_error = nested_module_error)
+        say_status :error, nested_error, :red
+        raise Thor::Error, "Aborting generator"
+      end
+
       @namespaced = class_path.any?
       discover_field
     end

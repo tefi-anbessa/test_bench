@@ -303,6 +303,15 @@ module ProjectAssistant
       assert_equal snapshot, snapshot_all_files, "aborting must leave every file byte-for-byte unchanged"
     end
 
+    test "aborts on a nested module name" do
+      generator = RemoveFieldGenerator.new(["ExistingModule::SubModule::Gizmo", "plain_field"], {},
+        destination_root: destination_root)
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { generator.invoke_all }
+      end
+      assert_match(/modules can't be nested/, output)
+    end
+
     test "--force removes everything matchable and skips just what wasn't, leaving it untouched" do
       model_path = File.join(destination_root, "app", "models", "remove_field_test_gizmo.rb")
       original = File.read(model_path)

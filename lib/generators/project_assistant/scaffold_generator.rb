@@ -79,8 +79,10 @@ module ProjectAssistant
       errors = []
       # $stderr.puts "DEBUG (GENERATOR): validating name: #{class_name.inspect}"
       
-      if @namespaced
-        # Validate module/sub-module exists
+      if (nested_error = nested_module_error)
+        errors << nested_error
+      elsif @namespaced
+        # Validate module exists
         paths_to_check(folder).each do |path|
           unless Dir.exist?(path)
             errors << "#{path} not found, module #{module_name} has incomplete folder structure"
