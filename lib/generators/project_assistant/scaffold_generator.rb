@@ -178,8 +178,10 @@ module ProjectAssistant
       # controller's existing strong params after the fact), scaffold
       # generation already knows every field's own label/requiredness up
       # front, so there's nothing to review here - write it directly.
+      # Polymorphic columns are left out: they reference one specific
+      # record, which neither an import nor a copy can resolve.
       @importable_attributes = (["discipline_id"] + @attribute_fields.map { |f| f[:name] } +
-        @association_fields.flat_map { |f| association_columns(f[:name], polymorphic?(f)) }).uniq if @from_file_import
+        @selectable_association_fields.flat_map { |f| association_columns(f[:name], false) }).uniq if @from_file_import
       template "model.rb.erb", File.join('app', 'models', "#{file_path}.rb")
     end
     

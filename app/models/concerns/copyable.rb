@@ -13,13 +13,24 @@
 # attribute, including ones a uniqueness validation might reject, is
 # copied as-is and left to the destination's own normal validation on
 # save, rather than guessed at here.
+#
+# Polymorphic belongs_to columns (<name>_id/<name>_type) are never copied,
+# whitelist or not: they point at one specific record, with no equivalent
+# to resolve in the destination, so the copy is left with them unset.
 module Copyable
   def self.attributes_for_copy(source, exclude_fk: nil)
-    excluded = %w[id created_at updated_at] + [exclude_fk].compact.map(&:to_s)
+    excluded = %w[id created_at updated_at] + [exclude_fk].compact.map(&:to_s) +
+      polymorphic_columns_for(source.class)
     if source.class.const_defined?(:IMPORTABLE_ATTRIBUTES)
       source.attributes.slice(*source.class::IMPORTABLE_ATTRIBUTES.map(&:to_s)).except(*excluded)
     else
       source.attributes.except(*excluded)
+    end
+  end
+
+  def self.polymorphic_columns_for(klass)
+    klass.reflect_on_all_associations(:belongs_to).select(&:polymorphic?).flat_map do |assoc|
+      [assoc.foreign_key.to_s, assoc.foreign_type.to_s]
     end
   end
 

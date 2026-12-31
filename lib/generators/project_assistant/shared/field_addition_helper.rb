@@ -319,8 +319,10 @@ module ProjectAssistant
             )
           end
 
-          if @has_importable_attributes
-            importable_tokens = @kind == :association ? association_columns(field_name, @polymorphic) : [field_name]
+          # Polymorphic columns stay out of IMPORTABLE_ATTRIBUTES - see
+          # ScaffoldGenerator#create_model_file.
+          if @has_importable_attributes && !@polymorphic
+            importable_tokens = @kind == :association ? association_columns(field_name, false) : [field_name]
             importable_array_regex = /IMPORTABLE_ATTRIBUTES = %i\[(.*?)\]/m
             points << tp(
               key: :model_importable_attributes, path: path,
@@ -407,9 +409,10 @@ module ProjectAssistant
           path = controller_path_for_addition
           points = []
 
-          unless @has_importable_attributes
+          # A polymorphic field isn't permitted - see ScaffoldHelper's @params.
+          unless @has_importable_attributes || @polymorphic
             permit_method = @is_tagable ? "tagable_params" : "resource_params"
-            permit_tokens = (@kind == :association ? association_columns(field_name, @polymorphic) : [field_name]).map { |t| ":#{t}" }
+            permit_tokens = (@kind == :association ? association_columns(field_name, false) : [field_name]).map { |t| ":#{t}" }
             permit_regex = /def #{permit_method}\b.*?\.permit\((.*?)\)/m
             points << tp(
               key: :controller_permit, path: path,

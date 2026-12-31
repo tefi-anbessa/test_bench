@@ -999,8 +999,11 @@ module ProjectAssistant
           @searchable_field_names = @searchable_fields.map { |field| "#{field[:name]}" } 
           @attribute_names = @attribute_fields.map { |field| "#{field[:name]}" } 
           @association_names = @association_fields.map { |field| "#{field[:name]}" } 
+          # Polymorphic fields aren't permitted: they have no form input, and a
+          # posted _type/_id pair could point the record at any table's rows.
+          # The owner is set in code.
           @params = (@attribute_fields.map { |field| ":#{field[:name]}" } +
-                @association_fields.flat_map { |field| association_columns(field[:name], polymorphic?(field)).map { |c| ":#{c}" } }).join(', ')
+                @selectable_association_fields.map { |field| ":#{field[:name]}_id" }).join(', ')
         end
 
         # Set variables for new and edit templates to pass into form
@@ -1740,11 +1743,7 @@ module ProjectAssistant
           @attribute_fields.each do |field|
             assert_includes match[1], field[:name]
           end
-          @association_fields.each do |field|
-            association_columns(field[:name], polymorphic?(field)).each do |column|
-              assert_includes match[1], ":#{column}"
-            end
-          end
+          assert_permits_association_columns(match[1])
           @selectable_association_fields.each do |field|
             assert_includes content, "@#{field[:name].pluralize} = policy_scope(#{field[:name].classify})"
           end
@@ -1767,16 +1766,24 @@ module ProjectAssistant
           @attribute_fields.each do |field|
             assert_includes match[1], field[:name]
           end
-          @association_fields.each do |field|
-            association_columns(field[:name], polymorphic?(field)).each do |column|
-              assert_includes match[1], ":#{column}"
-            end
-          end
+          assert_permits_association_columns(match[1])
           @selectable_association_fields.each do |field|
             assert_includes content, "@#{field[:name].pluralize} = policy_scope(#{field[:name].classify})"
           end
           @polymorphic_fields.each do |field|
             refute_includes content, "policy_scope(#{field[:name].classify})"
+          end
+        end
+
+        # permit_args is the argument list of a generated permit(...) call.
+        def assert_permits_association_columns(permit_args)
+          @selectable_association_fields.each do |field|
+            assert_includes permit_args, ":#{field[:name]}_id"
+          end
+          @polymorphic_fields.each do |field|
+            association_columns(field[:name], true).each do |column|
+              refute_includes permit_args, ":#{column}"
+            end
           end
         end
 

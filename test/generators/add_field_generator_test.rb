@@ -260,8 +260,7 @@ module ProjectAssistant
       run_add_field("subject:references:polymorphic")
       assert_added_to_model(/belongs_to :subject, polymorphic: true, optional: true\n/)
       refute_match(/"subject"/, model_content) # not in ransackable_associations
-      assert_added_to_controller(/:subject_type\b/)
-      assert_added_to_controller(/:subject_id\b/)
+      refute_match(/:subject_(?:type|id)\b/, controller_content) # not permitted
       refute_match(/policy_scope\(Subject\)/, controller_content)
       refute_match(/subject/, controller_test_content)
       refute_match(/subject/, view_content("_form.html.erb"))
@@ -277,7 +276,7 @@ module ProjectAssistant
       assert_match(/add_reference :#{TABLE_NAME}, :subject, null: true, polymorphic: true, index: true/, migration)
     end
 
-    test "adds a polymorphic reference to IMPORTABLE_ATTRIBUTES as both its type and id columns" do
+    test "leaves a polymorphic reference out of IMPORTABLE_ATTRIBUTES" do
       model_path = File.join(destination_root, "app", "models", "add_field_test_gizmo.rb")
       File.write(model_path, File.read(model_path).sub(
         "class AddFieldTestGizmo < ApplicationRecord\n",
@@ -286,7 +285,7 @@ module ProjectAssistant
       Object.const_get(CLASS_NAME).const_set(:IMPORTABLE_ATTRIBUTES, %i[existing_field].freeze)
 
       run_add_field("subject:references:polymorphic")
-      assert_match(/IMPORTABLE_ATTRIBUTES = %i\[existing_field subject_type subject_id\]/, model_content)
+      assert_match(/IMPORTABLE_ATTRIBUTES = %i\[existing_field\]/, model_content)
     end
 
     test "adds a field to IMPORTABLE_ATTRIBUTES instead of the controller permit list, when present" do

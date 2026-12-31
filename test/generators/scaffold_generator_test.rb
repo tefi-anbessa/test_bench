@@ -321,7 +321,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
-        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id subject_type subject_id].freeze"
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
       end
 
       assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
@@ -699,7 +699,7 @@ shared_enums:
         assert_includes content, "validates :commentable, presence: true"
       end
       assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
-        assert_match(/\.permit\(:body, :commentable_type, :commentable_id\)/, content)
+        assert_match(/\.permit\(:body\)/, content)
       end
     end
 
