@@ -63,13 +63,15 @@ class TagsController < ApplicationController
     candidates = tag.prospective_parents(policy_scope(Tag)).includes(:discipline)
     if params[:q].present?
       term = "%#{Tag.sanitize_sql_like(params[:q])}%"
+      full_tag_patterns = Tag.full_tag_search_patterns(params[:q])
       candidates = candidates.references(:discipline)
-        .where("tags.full_tag ILIKE :term OR tags.service ILIKE :term OR disciplines.code ILIKE :term", term: term)
+        .where("tags.full_tag ILIKE ANY (ARRAY[:patterns]) OR tags.service ILIKE :term OR disciplines.code ILIKE :term",
+          patterns: full_tag_patterns, term: term)
     end
-    candidates = candidates.order(:discipline_id, :full_tag).limit(20)
-    # long_label (discipline code + tag, see Tag#long_label) rather than bare
-    # full_tag - the dropdown needs to show discipline code and service
-    # description alongside the tag itself, not just the tag in isolation.
+    candidates = candidates.includes(discipline: :project).order(:discipline_id, :full_tag).limit(20)
+    # long_label (see Tag#long_label) rather than label - the dropdown needs
+    # to show the discipline and service description alongside the tag
+    # itself, not just the tag in isolation.
     render json: candidates.as_json(only: [:id, :service], methods: [:long_label])
   end
 

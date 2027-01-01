@@ -430,7 +430,7 @@ module SystemTestHelpers
       assert_text I18n.t("activerecord.attributes.tag.notes")
       assert_text I18n.t("activerecord.attributes.tag.tagable_type")
 
-      assert_text tag.full_tag
+      assert_text tag.label
       assert_text tag.service
       assert_text tag.stage
       assert_text tag.location.label if tag.location
@@ -496,7 +496,7 @@ module SystemTestHelpers
 
       # Data fields
       assert_field "#{resource_class.model_name.param_key}[tag][stage]", with: tag.present? ? tag.stage : ""
-      assert_field "#{resource_class.model_name.param_key}[tag][serial]", with: tag.present? ? tag.serial.to_s.rjust(4, '0') : "0000"
+      assert_field "#{resource_class.model_name.param_key}[tag][serial]", with: tag.present? ? tag.serial.to_s.rjust(tag.discipline.project.tag_serial_digits, '0') : "0000"
       assert_field "#{resource_class.model_name.param_key}[tag][suffix]", with: tag.present? ? tag.suffix : ""
       assert_field "#{resource_class.model_name.param_key}[tag][service]", with: tag.present? ? tag.service : ""
       assert_selector "select[name='#{resource_class.model_name.param_key}[tag][location_id]']"
@@ -603,10 +603,16 @@ module SystemTestHelpers
       fill_in_model_specific_fields
     end
 
+    # The value a view shows for a field. Override in a test class where a
+    # view shows something other than the raw attribute.
+    def displayed_value(field)
+      @resource.send(field)
+    end
+
     def field_display_assertions(fields)
       # For show views - tests displayed text values
       fields.each do |field|
-        value = @resource.send(field)
+        value = displayed_value(field)
         case field_type(field)
         when :translated_enum
           assert_text resource_class.human_enum_name(field, value)

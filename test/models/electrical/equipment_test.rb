@@ -36,7 +36,7 @@ module Electrical
       row = @resource.export_row
 
       assert_equal @resource.id, row["id"]
-      assert_equal @resource.full_tag, row["tag"]
+      assert_equal @resource.label, row["tag"]
       assert_equal @resource.equipment_type, row["equipment_type"]
       assert_equal @resource.ingress_protection, row["ingress_protection"]
       assert_equal @resource.additional_data, row["additional_data"]

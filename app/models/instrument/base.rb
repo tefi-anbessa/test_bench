@@ -7,14 +7,6 @@ module Instrument
       :designer
     end
 
-    def label
-      "define default label in app/models/instrument/base.rb"
-    end
-
-    def long_label
-      "define default long_label in app/models/instrument/base.rb"
-    end
-
     def self.swatch
       Swatch.find_by(name: "Instrument") || Swatch.find_by(name: "app_theme")
     end

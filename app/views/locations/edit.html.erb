@@ -1,5 +1,5 @@
 <% provide(:title, t('.title')) %>
-<% provide(:header, t('.header', label: @location.label)) %>
+<% provide(:header, t('.header', label: @location.long_label)) %>
 <% provide(:button_text, t('actions.update')) %>
 <% partial = File.join(@location.model_name.collection, "form") %>
 <%= render partial,

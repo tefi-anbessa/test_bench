@@ -40,6 +40,13 @@
                 <%= form_field(f, :swatch_id, type: :select, collection: collection) %>
 
                 <%= form_field(f, :frequency, type: :enum_translated) %>
+
+                <!-- Presentation settings - no option is preselected on a new project -->
+                <%= form_field(f, :label_separator, maxlength: 3, prepend: '"', append: '"') %>
+                <% %i[tag_prefix_separator tag_suffix_separator tag_serial_digits].each do |setting| %>
+                  <%# checked: is always an array - for a nil setting, Rails would otherwise check the "" option. %>
+                  <%= f.collection_radio_buttons setting, project_setting_options(setting), :last, :first, inline: true, checked: Array(f.object.public_send(setting)) %>
+                <% end %>
               </div> <!-- end project card body -->
             </div> <!-- end project card -->
 

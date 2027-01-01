@@ -63,7 +63,7 @@ module <%= module_name %>
       row = @resource.export_row
 
       assert_equal @resource.id, row["id"]
-      assert_equal @resource.full_tag, row["tag"]
+      assert_equal @resource.label, row["tag"]
 <%- @attribute_fields.each do |field| -%>
       assert_equal @resource.<%= field[:name] %>, row["<%= field[:name] %>"]
 <%- end -%>

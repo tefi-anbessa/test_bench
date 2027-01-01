@@ -23,8 +23,8 @@ module ProjectAssistant
     source_root File.expand_path("import/templates", __dir__)
 
     # The fixture/system test's shared placeholder tag reference for
-    # --tagable mode - "TAG" + 4-digit-padded serial "0001" (confirmed:
-    # Constants.tag.serial_digits is 4), matching how
+    # --tagable mode. Import parses it as prefix "TAG", serial 1 whatever
+    # the project's tag presentation (see Tag.parse_parts), matching how
     # tagable_system_test.rb.erb seeds its own @unassigned_tag
     # (prefix: "TAG", serial: 1, suffix: "").
     TAGABLE_FIXTURE_TAG = "TAG0001"

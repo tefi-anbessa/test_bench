@@ -106,7 +106,7 @@ en:
       header:           "Discipline %{label}"
     edit:
       title:            "Edit Discipline"
-      header:           "Edit Discipline %{label} in %{scope_text}"
+      header:           "Edit Discipline %{label}"
   cable_types:
     index:
       title:            "Cable Types"

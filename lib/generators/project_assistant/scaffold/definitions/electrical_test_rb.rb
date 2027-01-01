@@ -4,7 +4,7 @@
 # ScaffoldHelper#load_definition prefers a .yml file over a .rb file of the
 # same base name, so a same-named .rb file here would never actually load.
 {
-  name: { type: :string, required: true, index: true, valid: "Test name" },
+  name: { type: :string, required: true, label: true, index: true, valid: "Test name" },
   description: { type: :text, valid: "Factory generated description" },
   selector: { type: :enum, keys: %w[s1 s2 s3] },
   status: { type: :enum_translated, keys: %w[draft published archived] },

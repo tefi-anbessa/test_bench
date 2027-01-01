@@ -45,8 +45,9 @@ module ChangeManagement
     end
 
     test "label and long_label refer back to the originating request's serial, not the order's own id" do
-      assert_equal "CO #{@resource.request.serial}", @resource.label
-      assert_equal "#{@resource.project.label}: CO-#{@resource.request.serial}", @resource.long_label
+      @resource.project.update!(label_separator: "/")
+      assert_equal "CO/#{@resource.request.serial}", @resource.label
+      assert_equal "#{@resource.project.label}/CO/#{@resource.request.serial}", @resource.long_label
     end
 
     test "copies the proposal's affected documents at creation, independently editable afterward" do

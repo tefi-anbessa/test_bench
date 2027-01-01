@@ -51,7 +51,7 @@ module <%= module_name %>
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
 <%- @attribute_fields.each do |field| -%>
         "<%= field[:name] %>" => <%= field[:name] %>,
 <%- end -%>

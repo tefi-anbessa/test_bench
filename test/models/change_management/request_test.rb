@@ -120,5 +120,11 @@ module ChangeManagement
 
       assert_nil @resource.creates_resource_path(transition)
     end
+
+    test "label and long_label use the project's label separator" do
+      @resource.project.update!(label_separator: "/")
+      assert_equal "CR/#{@resource.serial}", @resource.label
+      assert_equal "#{@resource.project.label}/CR/#{@resource.serial}", @resource.long_label
+    end
   end
 end

@@ -4,7 +4,7 @@
 <%% <%= singular_name %> = object %>
 <%% context ||= <%= singular_name %>.model_name.human %>
 <%%= render 'components/collapsible', id: "#{id}_#{<%= singular_name %>.id}_details",
-  title: [context, <%= singular_name %>.long_label].join(': '),
+  title: [context, <%= singular_name %>.label].join(': '),
   expanded: false,
   header_class: 'py-1' do %>
 

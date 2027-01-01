@@ -85,7 +85,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "service" => service,
         "basis" => basis,
         "config" => config,

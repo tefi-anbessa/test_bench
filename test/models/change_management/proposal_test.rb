@@ -41,8 +41,9 @@ module ChangeManagement
     end
 
     test "label and long_label refer back to the originating request's serial, not the proposal's own id" do
-      assert_equal "CP #{@resource.request.serial}", @resource.label
-      assert_equal "#{@resource.project.label}: CP-#{@resource.request.serial}", @resource.long_label
+      @resource.project.update!(label_separator: "/")
+      assert_equal "CP/#{@resource.request.serial}", @resource.label
+      assert_equal "#{@resource.project.label}/CP/#{@resource.request.serial}", @resource.long_label
     end
 
     test "request/discipline/project are immutable once persisted" do

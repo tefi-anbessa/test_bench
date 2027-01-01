@@ -169,7 +169,7 @@ The tag model provides the following functionality:
 * The generator creates a base class for the module, which is used as the parent class for all models in the module. This base class is used to define shared behavior for all models in the module.
 * The base class defaults the colour swatch to "app_theme". Set as required.
 * The base class defaults the module discipline to the same name as the module. This is used in testing.
-* The base class defaults label and long_label methods to inherit from tag. If the module is not used for tagable models, this should be changed to something suitable, or removed.
+* The base class doesn't define label or long_label. Tagable models get both from their tag (see the Tagable concern); every other model defines its own.
 
 ## SCAFFOLD GENERATOR
 
@@ -274,6 +274,7 @@ Fields are given either on the command line or in a definition file, never both:
   * The generator shall respond to the `:uniq` or `unique` flag options, instead of `:index`. This option shall result in a unique index being added in the migration. For an association field the index is on its foreign key: unscoped, the `t.references` index itself is made unique (`index: { unique: true }`); scoped, the plain reference index is kept and a composite unique `add_index` is added on the foreign keys.
   * The generator shall respond to the `:required` flag option. This is not standard rails generator format but is less ambiguous than the `:null` option rails uses. It shall result in a presence validation in the model, and an associated model test. IMPORTANT: The `:required` option for association types is significant. With rails, :belongs_to defaults to required, but in the generator it will be set to optional unless :required is true.
   * The generator shall respond to the `:shared` flag option, for any field type. The field's attribute label shall be shared by all models, under the top-level `attributes.#{field[:name]}` locale key, instead of being written per model. For `:enum` and `:enum_translated` types, the enum keys shall also be shared, under `Constants.shared_enums.#{field[:name]}`, and the model's enum declaration shall reference it. If the shared label or enum already exists, it shall be reused unchanged; otherwise it shall be created, and `:keys` is then required for an enum.
+  * The generator shall respond to the `:label` flag option, for any field type except `:references` and `:belongs_to`. At most one field can have it. The model's `label` returns that field, and `long_label` joins the nesting parent's `long_label` and `label` with the project's `label_separator` (with no nesting, `long_label` is `label`). `:label` doesn't imply uniqueness. With no `:label` field, the generator warns and generates neither method; the generated views call both, so the first page that needs them raises `NoMethodError` until they're defined by hand. The tagable and add_field generators reject `:label`: tagables get their labels from their tag, and add_field doesn't replace an existing model's `label`. remove_field doesn't check whether the field it removes is the one `label` returns.
   * The generator shall respond to the `:polymorphic` flag option, for `:references` and `:belongs_to` types only, and it can't be combined with `:valid` or `:unique`. Rails can't validate uniqueness on a polymorphic association name, so if needed, add `validates :<name>_id, uniqueness: { scope: :<name>_type }` and a unique index on `[:<name>_type, :<name>_id]` by hand. Records with no owner count as duplicates under that validation, so an optional field also needs `allow_nil: true`. It generates a polymorphic `belongs_to` with `_type` and `_id` columns (no foreign key constraint). The owner is set in code, not chosen in the form, so the columns aren't permitted (a posted `_type`/`_id` pair could point the record at any table's rows) and aren't listed in `IMPORTABLE_ATTRIBUTES`, and there is no form select, no factory default, no controller test param, and no ransack association or sort link. Copying a record never carries a polymorphic reference across (see `Copyable`). A required polymorphic field gets a generation warning: add an owner to the factory, or the generated tests will fail validation. The `has_many ..., as:` side on the owner models is added by hand, as for any other association.
 * Value options require a value. In the command line, the option and value are separated by '='. In a definition file, the syntax must conform to the selected language.
   * The generator shall respond to the :valid option for all types. The value provided must be valid for the field's type. The value will be used to default the test factory, and also in controller tests.
@@ -307,6 +308,7 @@ The generator shall create these files:
   * belongs_to association declarations for any `:references`/`:belongs_to` fields
   * presence validations for any required fields
   * uniqueness validations for any unique fields
+  * label and long_label public methods
   * ransackable attributes for searching and sorting all attributes
   * ransackable association appropriate for the nesting option, and also for any fields of type `:references`
   * with `--versions`, `include PaperTrailHistory` and `has_paper_trail`
@@ -498,6 +500,7 @@ Usage is explained using the example used by the generator test, which covers al
           * For a shared enum that already exists (listed under `enums:` in `config/constants/core.yml`), give the same field name and omit :keys, e.g. `rotation:enum_translated:shared`.
           * For a new shared enum, :keys is required, e.g. `rotation:enum_translated:shared:keys=[cw,ccw]`.
           * For any other type, just add the flag, e.g. `voltage_rating:float:shared`.
+      * :label option is used to designate one field as the label for the model.
 
       * Value options:
         * :valid is available to all types. The value provided must match the field type.
@@ -573,7 +576,8 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Check that any required :enum and :enum_translated type fields are specified as enum with reference to the constants defining the field options.
     * Check that the fields with :required option have presence validations.
     * Add any other validations required, such as range limits, numericality, format, etc.
-    * Add any required public methods such as label and long label.
+    * The generator adds label and long_label public methods, using simple reference to a field that has the :label option. Ensure these methods meet requirements.
+    * If no field had the `:label` option, define `label` and `long_label` public methods (see the label rules in [DEVELOPER_NOTES](DEVELOPER_NOTES.md)).
     * If the `ransackable_attributes` line is too long, split it after a comma for ease of reading.
     * Check that `ransackable_associations` meet requirements.
 
@@ -1056,7 +1060,7 @@ Three things are hard preconditions - checked before anything is touched, and `-
 
 * The model/class must resolve to a real, loaded `ActiveRecord::Base` subclass.
 * The field name must **not** already exist as a column or association on it.
-* The field spec must pass the same validation the scaffold generator's own field parsing applies: valid type, valid options for that type, `:ip` rejected as tagable-only. (This generator is not set up to add an :ip field to an existing tagable.)
+* The field spec must pass the same validation the scaffold generator's own field parsing applies: valid type, valid options for that type, `:ip` rejected as tagable-only. (This generator is not set up to add an :ip field to an existing tagable.) `:label` is also rejected: this generator doesn't replace an existing model's `label`.
 
 One more hard precondition is specific to this generator: **`required:` without `valid:` is refused outright**, for an attribute field. A required field being added to a table that may already have rows needs an explicit value to backfill existing rows with before the column can be made `NOT NULL`, and this generator will not invent one. Add `:valid=<value>` to the field spec, or drop `:required` and enforce it going forward only. This check doesn't apply to a required *association* - see Touchpoints below for why.
 

@@ -153,8 +153,8 @@ class ProjectTest < ActiveSupport::TestCase
     assert_equal @project.code, @project.label
   end
   
-  test "long_label method returns code and title" do
-    assert_equal "#{@project.code}: #{@project.title}", @project.long_label
+  test "long_label method returns code" do
+    assert_equal @project.code, @project.long_label
   end
 
   test "ordered scope sorts by code" do
@@ -178,4 +178,91 @@ class ProjectTest < ActiveSupport::TestCase
     test_enum_field(:frequency, prefix: true, constants_path: "shared_enums.frequency")
     test_enum_translations(:frequency)
   # Insert model specific tests here.
+
+  # Presentation settings
+  test "label_separator accepts one to three symbols or spaces" do
+    ["-", "_", ".", ":", "/", "|", "~", "+", " ", ": ", " - ", "   ", "--"].each do |value|
+      @project.label_separator = value
+      assert @project.valid?, "expected #{value.inspect} to be valid"
+    end
+  end
+
+  test "label_separator rejects empty and more than three characters" do
+    ["", nil].each do |value|
+      @project.label_separator = value
+      assert_not @project.valid?, "expected #{value.inspect} to be invalid"
+      assert_includes @project.errors[:label_separator], I18n.t("errors.messages.too_short", count: 1)
+    end
+    @project.label_separator = " -- "
+    assert_not @project.valid?
+    assert_includes @project.errors[:label_separator], I18n.t("errors.messages.too_long", count: 3)
+  end
+
+  test "label_separator rejects letters and digits" do
+    ["a", "1", "-a", " 1 ", "é"].each do |value|
+      @project.label_separator = value
+      assert_not @project.valid?, "expected #{value.inspect} to be invalid"
+      assert_includes @project.errors[:label_separator], I18n.t("errors.messages.invalid")
+    end
+  end
+
+  test "tag separators allow only their listed values" do
+    ["-", ""].each do |value|
+      @project.tag_prefix_separator = value
+      assert @project.valid?, "expected prefix separator #{value.inspect} to be valid"
+    end
+    [".", ""].each do |value|
+      @project.tag_suffix_separator = value
+      assert @project.valid?, "expected suffix separator #{value.inspect} to be valid"
+    end
+
+    @project.tag_prefix_separator = "."
+    @project.tag_suffix_separator = nil
+    assert_not @project.valid?
+    assert_includes @project.errors[:tag_prefix_separator], I18n.t("errors.messages.inclusion")
+    assert_includes @project.errors[:tag_suffix_separator], I18n.t("errors.messages.inclusion")
+  end
+
+  test "tag_serial_digits must be 1 to 6" do
+    [1, 6].each do |value|
+      @project.tag_serial_digits = value
+      assert @project.valid?, "expected #{value} digits to be valid"
+    end
+    @project.tag_serial_digits = 7
+    assert_not @project.valid?
+    assert_includes @project.errors[:tag_serial_digits], I18n.t("errors.messages.in", count: 1..6)
+    @project.tag_serial_digits = nil
+    assert_not @project.valid?
+  end
+
+  test "tag_serial_digits can't drop below the largest existing serial" do
+    create(:tag, discipline: @project.disciplines.first, prefix: "PT", serial: 123)
+    @project.tag_serial_digits = 2
+    assert_not @project.valid?
+    assert_includes @project.errors[:tag_serial_digits], I18n.t("errors.messages.greater_than_or_equal_to", count: 3)
+    @project.tag_serial_digits = 3
+    assert @project.valid?
+  end
+
+  test "presentation settings can change at any time" do
+    create(:tag, discipline: @project.disciplines.first, prefix: "PT", serial: 1)
+    assert @project.update(label_separator: "/", tag_prefix_separator: "-", tag_suffix_separator: ".", tag_serial_digits: 6)
+  end
+
+  test "chain_label joins parts with the label separator" do
+    @project.label_separator = "/"
+    assert_equal "#{@project.code}/E/X", @project.chain_label(@project.long_label, "E", "X")
+  end
+
+  test "tag_label formats a tag's parts in the project's presentation" do
+    @project.assign_attributes(tag_prefix_separator: "-", tag_suffix_separator: ".", tag_serial_digits: 5)
+    assert_equal "PT-00012.A", @project.tag_label("PT", 12, "A")
+    assert_equal "PT-00012", @project.tag_label("PT", 12, nil)
+  end
+
+  test "allowed_values reads the validations' listed values" do
+    assert_equal ["-", ""], Project.allowed_values(:tag_prefix_separator)
+    assert_equal [".", ""], Project.allowed_values(:tag_suffix_separator)
+    assert_equal (1..6).to_a, Project.allowed_values(:tag_serial_digits)
+  end
 end

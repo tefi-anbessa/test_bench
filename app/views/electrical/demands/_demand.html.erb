@@ -17,7 +17,7 @@
           <%= t('activerecord.attributes.tag.full_tag') %>:
         </div>
         <div class="col-8">
-          <%= link_to demand.tag.full_tag, tag_path(demand.tag.id) %>
+          <%= link_to demand.tag.label, tag_path(demand.tag.id) %>
           <% if demand.tag.service.present? %>
             <span class="text-muted ms-2"><%= demand.tag.service %></span>
           <% end %>

@@ -118,7 +118,7 @@ shared_enums:
 
       # Test arguments for the command line
       @args = [
-        'name:string:required:index:valid=Test_name',
+        'name:string:required:index:label:valid=Test_name',
         'description:text:valid=Test',
         'selector:enum:keys=[a,b,c]:valid=a',
         'status:enum_translated:keys=[alpha,bravo]:valid=bravo',
@@ -645,6 +645,35 @@ shared_enums:
         destination_root: destination_root)
       assert_raises(Thor::Error) do
         generator.invoke_all
+      end
+    end
+
+    test "validates only one field has the label option" do
+      fields, errors = process_fields(prepare_cli(["name:string:label", "code:string:label"]))
+      assert_empty errors
+      assert_includes validate_label_field(fields), "Only one field can have the label option - found name, code."
+    end
+
+    test "validates label isn't an association option" do
+      _fields, errors = process_fields(prepare_cli(["owner:belongs_to:label"]))
+      assert_includes errors, "owner: label is not a valid option for belongs_to."
+    end
+
+    test "warns and generates no label or long_label without a label field" do
+      output = run_generator [@class_name, "name:string:valid=Test_name", "--nesting=discipline"]
+      assert_match(/No field has the label option, so label and long_label aren't generated/, output)
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        refute_includes content, "def label"
+        refute_includes content, "def long_label"
+      end
+    end
+
+    test "a label field generates label and a long_label chained from the nesting parent" do
+      output = run_generator [@class_name, "name:string:label:valid=Test_name", "--nesting=discipline"]
+      refute_match(/No field has the label option/, output)
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "def label\n      name\n    end"
+        assert_includes content, "def long_label\n      project.chain_label(discipline.long_label, label)\n    end"
       end
     end
 

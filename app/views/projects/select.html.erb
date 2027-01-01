@@ -34,7 +34,7 @@
 
               <div class="card-body p-2" style="<%= form_styles(@swatch) %>">
                 <% if @options.any? %>
-                  <% collection = options_for_select(@options.map { |p| [p.long_label, p.id] }, current_project&.id) %>
+                  <% collection = options_for_select(@options.map { |p| ["#{p.code}: #{p.title}", p.id] }, current_project&.id) %>
                   <%= form_field(f, :project_id, type: :tom_select,
                         collection: collection,
                         required: true,

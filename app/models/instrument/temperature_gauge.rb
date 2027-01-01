@@ -58,7 +58,7 @@ module Instrument
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "sensor_type" => sensor_type,
         "temperature_unit" => temperature_unit,
         "range_min" => range_min,

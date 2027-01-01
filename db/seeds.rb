@@ -65,6 +65,10 @@ end
 @project = Project.find_or_create_by!(code: "AB") do |p|
   p.title = "Tatai Property"
   p.description = "Resort development in Anlong Vak, Tatai"
+  p.label_separator = "-"
+  p.tag_prefix_separator = ""
+  p.tag_suffix_separator = ""
+  p.tag_serial_digits = 4
 end
 
 # Add project specific roles if new users have been added
@@ -85,7 +89,11 @@ if Project.count < 5
                                 random_sentences_to_add: 4)
     Project.create!(code: c,
                     title: t,
-                    description: d)
+                    description: d,
+                    label_separator: "-",
+                    tag_prefix_separator: "",
+                    tag_suffix_separator: "",
+                    tag_serial_digits: 4)
   end
 end
 

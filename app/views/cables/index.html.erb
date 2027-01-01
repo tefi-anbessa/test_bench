@@ -41,9 +41,11 @@
                 class: "search_field",
                 placeholder: t('activerecord.attributes.cable_type.code') %>
           <%= f.search_field :from_full_tag_cont,
+                value: params.dig(:q, :from_full_tag_cont),
                 class: "search_field",
                 placeholder: t('activerecord.attributes.cable.from') %>
           <%= f.search_field :to_full_tag_cont,
+                value: params.dig(:q, :to_full_tag_cont),
                 class: "search_field",
                 placeholder: t('activerecord.attributes.cable.to') %>
           <%= f.search_field :notes_cont,

@@ -47,7 +47,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "voltage_rating" => voltage_rating,
         "busbar_rating" => busbar_rating,
         "busbar_fault_rating" => busbar_fault_rating,

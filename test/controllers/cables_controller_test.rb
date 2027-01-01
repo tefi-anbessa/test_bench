@@ -242,4 +242,19 @@ class CablesControllerTest < ActionController::TestCase
     assert_response :success
     assert_equal [cable_via_circuit.id], assigns(:cables).map(&:id)
   end
+
+  test "index searches cables by a from tag typed in the project's presentation" do
+    @project.update!(tag_prefix_separator: "-", tag_serial_digits: 3)
+    switchboard = create(:electrical_switchboard, :with_circuits, circuits_count: 1,
+      tag: create(:tag, prefix: "AB", serial: 7, suffix: nil, discipline: @discipline))
+    other_switchboard = create(:electrical_switchboard, :with_circuits, circuits_count: 1,
+      tag: create(:tag, prefix: "AB", serial: 70, suffix: nil, discipline: @discipline))
+    cable_via_circuit = create(:cable, discipline: @discipline, from: switchboard.circuits.first)
+    create(:cable, discipline: @discipline, from: other_switchboard.circuits.first)
+
+    sign_in_and_set_project(@accredited_user, @project)
+    get :index, params: { discipline_id: @discipline.id, tagable_type: tagable_type, q: { from_full_tag_cont: "AB-007" } }
+    assert_response :success
+    assert_equal [cable_via_circuit.id], assigns(:cables).map(&:id)
+  end
 end

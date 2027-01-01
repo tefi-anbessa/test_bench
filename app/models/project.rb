@@ -47,6 +47,16 @@ class Project < ApplicationRecord
                           uniqueness: true
   validates :title, presence: true, length: { maximum: 50 }
 
+  # Presentation settings - see #long_label and Tag#label. label_separator
+  # is one to three symbols or spaces (e.g. "-", ": ", " / "): import splits
+  # a qualified tag reference on it, and discipline and project codes are
+  # letters and digits only, so it can't contain either.
+  validates :label_separator, length: { in: 1..3 }, format: { without: /[[:alnum:]]/ }
+  validates :tag_prefix_separator, inclusion: { in: ["-", ""] }
+  validates :tag_suffix_separator, inclusion: { in: [".", ""] }
+  validates :tag_serial_digits, numericality: { only_integer: true, in: 1..6 }
+  validate :tag_serial_digits_fit_existing_tags, on: :update
+
   # === Callbacks ===
   before_validation(on: :create) { self.code = code.upcase }
   after_create :create_disciplines
@@ -54,6 +64,12 @@ class Project < ApplicationRecord
   # === Class methods ===
   def self.swatch
     Swatch.find_by(name: "app_theme")
+  end
+
+  # The values an attribute's validation allows, from its `in:` option -
+  # see the presentation settings' validations.
+  def self.allowed_values(attribute)
+    validators_on(attribute).filter_map { |validator| validator.options[:in] }.first.to_a
   end
   
   # === Class methods - Queries ===
@@ -64,11 +80,24 @@ class Project < ApplicationRecord
 
   # === Public methods ===
   def label
-      "#{code}"
+    code
   end
 
+  # The top of every long_label chain, so it has no parent to add.
   def long_label
-    "#{code}: #{title}"
+    label
+  end
+
+  # Joins a parent's long_label to a child's label - every long_label below
+  # the project is built with this.
+  def chain_label(*parts)
+    parts.join(label_separator)
+  end
+
+  # A tag's parts in this project's presentation - see Tag#label.
+  def tag_label(prefix, serial, suffix)
+    suffix_text = suffix.present? ? "#{tag_suffix_separator}#{suffix}" : ""
+    "#{prefix}#{tag_prefix_separator}#{serial.to_s.rjust(tag_serial_digits, '0')}#{suffix_text}"
   end
 
   # === Private methods ===
@@ -89,5 +118,14 @@ class Project < ApplicationRecord
     # starts with none; disciplines can always be added individually later.
     def create_disciplines
       Discipline.create_selected_for_project(self, codes: discipline_codes || [])
+    end
+
+    # Fewer digits than the project's largest serial would hide part of it.
+    def tag_serial_digits_fit_existing_tags
+      return unless will_save_change_to_tag_serial_digits? && tag_serial_digits.is_a?(Integer)
+      largest = tags.maximum(:serial)
+      return if largest.nil?
+      needed = largest.to_s.length
+      errors.add(:tag_serial_digits, :greater_than_or_equal_to, count: needed) if tag_serial_digits < needed
     end
 end

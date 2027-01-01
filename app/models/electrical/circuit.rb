@@ -22,14 +22,6 @@ module Electrical
     has_one :discipline, through: :switchboard
     has_one :project, through: :switchboard
 
-    # A circuit has no tag of its own (it's numbered within its
-    # switchboard, not individually tagged) - delegating full_tag to the
-    # switchboard gives #export_row a stable grouping key (see
-    # .claude/plans/export-engine.md): every circuit on the same
-    # switchboard shares the same "tag", so a discipline-wide circuit
-    # export can still be grouped per switchboard downstream.
-    delegate :full_tag, to: :switchboard
-
     has_one :feeder, as: :from, class_name: 'Cable', dependent: :nullify
     has_one :demand, through: :feeder, source: :to, source_type: "Electrical::Demand"
 
@@ -63,7 +55,7 @@ module Electrical
     end
 
     def long_label
-      [switchboard.label, label].join(" ")
+      switchboard.tag.discipline.project.chain_label(switchboard.long_label, label)
     end
 
     def next_serial
@@ -73,13 +65,15 @@ module Electrical
     end
 
     # Exportable's row shape for this record (see
-    # app/models/concerns/exportable.rb). "tag" is the switchboard's own
-    # full_tag, not a per-circuit identifier - see the #full_tag
-    # delegation above.
+    # app/models/concerns/exportable.rb). A circuit has no tag of its own
+    # (it's numbered within its switchboard), so "tag" is the switchboard's
+    # label: every circuit on the same switchboard shares it, and a
+    # discipline-wide circuit export can be grouped per switchboard
+    # downstream (see .claude/plans/export-engine.md).
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => switchboard.label,
         "serial" => serial,
         "phase" => phase,
         "device" => device,

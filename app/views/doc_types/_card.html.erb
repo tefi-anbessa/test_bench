@@ -4,7 +4,7 @@
 <% doc_type = object %>
 <%= render 'components/collapsible',
   id: "#{id}_#{doc_type.id}_details",
-  title: t("doc_types.show.header", label: doc_type.code),
+  title: [context, doc_type.label].join(": "),
   expanded: false,
   header_class: 'py-1' do %>
   

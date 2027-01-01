@@ -35,7 +35,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "light_fitting_type" => light_fitting_type,
         "quantity" => quantity,
         "notes" => notes,

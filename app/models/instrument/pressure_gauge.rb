@@ -60,7 +60,7 @@ module Instrument
   def export_row
     {
       "id" => id,
-      "tag" => full_tag,
+      "tag" => label,
       "measurement_type" => measurement_type,
       "pressure_unit" => pressure_unit,
       "range_min" => range_min,

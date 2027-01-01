@@ -106,11 +106,11 @@ module ChangeManagement
     # purely to compute the "New Proposal" button's permissions/label; see
     # NestedResourcesController#index_resource.
     def label
-      "CP #{request&.serial}"
+      project.chain_label("CP", request&.serial)
     end
 
     def long_label
-      "#{project.label}: CP-#{request&.serial}"
+      project.chain_label(project.long_label, label)
     end
 
   # === Private methods ===

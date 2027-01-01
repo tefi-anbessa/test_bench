@@ -110,7 +110,7 @@ class CableType < ApplicationRecord
   end
 
   def long_label
-    "#{discipline.long_label} - #{code}"
+    discipline.project.chain_label(discipline.long_label, label)
   end
 
   def generate_code

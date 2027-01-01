@@ -52,6 +52,7 @@ module ProjectAssistant
       end
       @fields, errors = process_fields(input_fields)
       errors.concat(validate_unique_scopes(@fields, @nesting))
+      errors.concat(reject_label_option(@fields, "tagable"))
 
       if errors.any?
         say_status :error, "Validation errors found:", :red

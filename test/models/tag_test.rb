@@ -84,7 +84,7 @@ class TagTest < ActiveSupport::TestCase
     
     @tag.serial = 10000
     refute @tag.valid?
-    assert_includes @tag.errors[:serial], I18n.t("errors.messages.less_than", count: 10**Constants.tag.serial_digits.to_i)
+    assert_includes @tag.errors[:serial], I18n.t("errors.messages.less_than", count: 10**@tag.discipline.project.tag_serial_digits)
     
     @tag.serial = 0
     assert @tag.valid?
@@ -126,27 +126,107 @@ class TagTest < ActiveSupport::TestCase
   test "full tag method should work on persisted tags" do
     discipline = @project.disciplines.find_by(name: "Instrument")
     tag1 = create(:tag, prefix: 'PG', serial: 1001, suffix: '', discipline: discipline)
-    assert_equal "#{tag1.prefix}#{tag1.serial.to_s.rjust(4, '0')}", tag1.full_tag
+    assert_equal "#{tag1.prefix}#{tag1.serial.to_s.rjust(Tag::FULL_TAG_DIGITS, '0')}", tag1.full_tag
   end
 
   test "loop id method should work on persisted and new tags" do
     discipline = @project.disciplines.find_by(name: "Instrument", code: "J")
     tag1 = create(:tag, prefix: 'PG', serial: 1001, suffix: '', discipline: discipline)
-    assert_equal "#{tag1.prefix.first.upcase}#{tag1.serial.to_s.rjust(4, '0')}", tag1.loop_id
+    assert_equal "#{tag1.prefix.first.upcase}#{tag1.serial.to_s.rjust(Tag::FULL_TAG_DIGITS, '0')}", tag1.loop_id
   end
 
-  test "label method should return full tag" do
-    # @tag is not persisted, so full_tag should be nil 
-    assert_nil @tag.full_tag
-    @tag.save
-    @tag.reload
-    assert_equal @tag.full_tag, @tag.label
+  test "label is the tag in its project's presentation" do
+    project = @tag.discipline.project
+    @tag.assign_attributes(prefix: "PT", serial: 12, suffix: "A")
+    project.assign_attributes(tag_prefix_separator: "", tag_suffix_separator: "", tag_serial_digits: 4)
+    assert_equal "PT0012A", @tag.label
+    project.assign_attributes(tag_prefix_separator: "-", tag_suffix_separator: ".", tag_serial_digits: 3)
+    assert_equal "PT-012.A", @tag.label
+    @tag.suffix = nil
+    assert_equal "PT-012", @tag.label
   end
 
-  test "long_label method should return discipline and full tag" do
-    @tag.save
-    @tag.reload
-    assert_equal "#{@tag.discipline.code}-#{@tag.full_tag}", @tag.long_label
+  test "label is nil without a serial" do
+    @tag.serial = nil
+    assert_nil @tag.label
+  end
+
+  test "long_label chains project, discipline and label with the label separator" do
+    project = @tag.discipline.project
+    project.label_separator = "/"
+    assert_equal "#{project.code}/#{@tag.discipline.code}/#{@tag.label}", @tag.long_label
+  end
+
+  test "full_tag is the fixed-width stored key whatever the presentation" do
+    @tag.discipline.project.update!(tag_prefix_separator: "-", tag_serial_digits: 3)
+    @tag.update!(prefix: "PT", serial: 12, suffix: nil)
+    assert_equal "PT000012", @tag.reload.full_tag
+  end
+
+  test "serial must fit the project's tag serial digits" do
+    @tag.discipline.project.tag_serial_digits = 3
+    @tag.serial = 1000
+    assert_not @tag.valid?
+    assert_includes @tag.errors[:serial], I18n.t("errors.messages.less_than", count: 1000)
+    @tag.serial = 999
+    @tag.valid?
+    assert_empty @tag.errors[:serial]
+  end
+
+  test "parse_parts reads a tag in any presentation" do
+    %w[PT-0012.A PT0012A PT000012A pt-12.A].each do |text|
+      parts = Tag.parse_parts(text)
+      assert_equal "PT", parts[:prefix], text
+      assert_equal 12, parts[:serial], text
+      assert_equal "PT000012A", parts[:full_tag].upcase, text
+    end
+    assert_nil Tag.parse_parts("PT")
+    assert_nil Tag.parse_parts("0012")
+  end
+
+  test "parse_reference accepts bare, discipline-qualified and long_label references" do
+    project = @tag.discipline.project
+    code = @tag.discipline.code
+    bare = Tag.parse_reference("PT-0012", project)
+    assert_nil bare[:discipline_code]
+    assert_equal "PT000012", bare[:full_tag]
+    assert_equal code, Tag.parse_reference("#{code}-PT-0012", project)[:discipline_code]
+    long = Tag.parse_reference("#{project.code}-#{code}-PT-0012", project)
+    assert_equal code, long[:discipline_code]
+    assert_equal "PT000012", long[:full_tag]
+  end
+
+  test "parse_reference makes spaces around the separator's symbols optional" do
+    project = @tag.discipline.project
+    project.label_separator = ": "
+    code = @tag.discipline.code
+    ["#{project.code}: #{code}: PT-0012", "#{project.code}:#{code}:PT-0012", "#{project.code} : #{code} : PT-0012"].each do |reference|
+      parts = Tag.parse_reference(reference, project)
+      assert_equal code, parts[:discipline_code], "expected #{reference.inspect} to be qualified"
+      assert_equal "PT000012", parts[:full_tag]
+    end
+  end
+
+  test "parse_reference splits a spaces-only separator on any run of spaces" do
+    project = @tag.discipline.project
+    project.label_separator = " "
+    code = @tag.discipline.code
+    parts = Tag.parse_reference("#{project.code}  #{code} PT-0012", project)
+    assert_equal code, parts[:discipline_code]
+    assert_equal "PT000012", parts[:full_tag]
+  end
+
+  test "parse_reference doesn't mistake a prefix for a discipline code" do
+    project = @tag.discipline.project
+    parts = Tag.parse_reference("PT-0012", project)
+    assert_nil parts[:discipline_code]
+    assert_equal "PT", parts[:prefix]
+  end
+
+  test "full_tag_search_patterns match both the typed and the padded form" do
+    assert_equal ["%PT0012%", "%PT000012%"], Tag.full_tag_search_patterns("PT-0012")
+    assert_equal ["%PT00%", "%PT000000%"], Tag.full_tag_search_patterns("PT-00")
+    assert_equal ["%PT%"], Tag.full_tag_search_patterns("PT")
   end
 
   test "destroy tag should remove from discipline" do

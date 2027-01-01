@@ -1,6 +1,7 @@
 name: 
   type: string
   required: true
+  label: true
   index: true
   valid: "Test name"
 description:

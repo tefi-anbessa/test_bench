@@ -90,11 +90,11 @@ module ChangeManagement
     # no request) purely to compute the "New Order" button's
     # permissions/label; see NestedResourcesController#index_resource.
     def label
-      "CO #{request&.serial}"
+      project.chain_label("CO", request&.serial)
     end
 
     def long_label
-      "#{project.label}: CO-#{request&.serial}"
+      project.chain_label(project.long_label, label)
     end
 
   # === Private methods ===

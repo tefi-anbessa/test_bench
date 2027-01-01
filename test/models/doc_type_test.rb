@@ -56,8 +56,8 @@ class DocTypeTest < ActiveSupport::TestCase
     assert_equal @resource.code, @resource.label
   end
 
-  test "long_label returns discipline.code and code" do
-    expected = "#{@discipline.code}: DOC"
+  test "long_label chains project, discipline and code" do
+    expected = "#{@discipline.project.code}-#{@discipline.code}-DOC"
     assert_equal expected, @resource.long_label
   end
 end

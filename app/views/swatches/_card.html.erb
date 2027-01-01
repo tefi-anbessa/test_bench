@@ -1,7 +1,7 @@
 <% resource = object %>
 <%= render 'components/collapsible',
   id: "swatch_#{resource.id}_details",
-  title: t("swatches.show.header", label: resource.name),
+  title: [context, resource.label].join(": "),
   expanded: false,
   header_class: 'py-1' do %>
   

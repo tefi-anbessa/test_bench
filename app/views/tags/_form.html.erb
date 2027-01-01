@@ -40,7 +40,7 @@
             <!-- Serial and Suffix -->
             <%= form_field(f, :serial, type: :string, label_cols: 3, control_cols: 3, 
                   min: 0, pattern: '\d*', inputmode: 'numeric', data: { action: 'tag#updatePreview' },
-                  value: tag.serial.present? ? tag.serial.to_s.rjust(4, '0') : '0000', id: 'tag_serial') %>
+                  value: tag_serial_field_value(tag, discipline), id: 'tag_serial') %>
             <%= form_field(f, :suffix, label_cols: 3, control_cols: 3, data: { action: 'tag#updatePreview' },
                   id: 'tag_suffix' ) %>
             <%= form_field(f, :service, label_cols: 3, control_cols: 9) %>

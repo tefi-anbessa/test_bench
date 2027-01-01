@@ -217,6 +217,10 @@ module ProjectAssistant
       assert_raises(Thor::Error) { run_add_field("new_level:enum:shared=maybe") }
     end
 
+    test "rejects the label option" do
+      assert_raises(Thor::Error) { run_add_field("new_name:string:label") }
+    end
+
     test "adds an optional reference field, including the migration's add_reference" do
       run_add_field("new_owner:references")
       assert_added_to_model(/belongs_to :new_owner, optional: true\n/)

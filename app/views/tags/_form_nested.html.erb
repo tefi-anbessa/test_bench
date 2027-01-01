@@ -46,7 +46,7 @@
               title: t('activerecord.help.tag.serial'),
               pattern: '\d*',
               inputmode: 'numeric',
-              value: tag.serial.present? ? tag.serial.to_s.rjust(4, '0') : '0000',
+              value: tag_serial_field_value(tag, tag.discipline || @discipline),
               data: {
                 action: 'change->tag#updatePreview input->tag#updatePreview'
               },

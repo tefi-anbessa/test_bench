@@ -106,7 +106,7 @@ km:
       header: ជំនាញ %{label}
     edit:
       title: កែសម្រួលជំនាញ
-      header: កែសម្រួលជំនាញ %{label} នៅក្នុង %{scope_text}
+      header: កែសម្រួលជំនាញ %{label}
   cable_types:
     index:
       title: ប្រភេទកាប៊ែល
