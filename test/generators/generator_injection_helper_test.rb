@@ -2,61 +2,83 @@
 require "test_helper"
 require Rails.root.join("lib", "generators", "project_assistant", "shared", "generator_injection_helper").to_s
 
-# Extracted out of ImportGenerator (see import_generator.rb and the
-# "Extract shared generator-injection helpers" note in
-# .claude/plans/copy-facility.md) so CopyGenerator can reuse the exact same
-# regex-injection machinery. Tested here in isolation, independent of
-# either generator, since it has no import/copy-specific content of its
-# own - only the block_lines/actions callers pass in vary.
+# The shared generator-injection helpers (see
+# lib/generators/project_assistant/shared/generator_injection_helper.rb),
+# tested in isolation from the generators that use them.
 class GeneratorInjectionHelperTest < ActiveSupport::TestCase
   include ProjectAssistant::Shared::GeneratorInjectionHelper
 
-  IMPORT_BLOCK = ["collection do", "  get :import", "  post :import, action: :create_import", "end"].freeze
+  test "add_route_concern adds the concern to a bare resources line" do
+    rewritten, matched = add_route_concern("  resources :locations\n", "locations", :importable)
 
-  test "rewrite_routes_section inserts the block into an existing resources do...end" do
-    section = <<~RUBY
-      resources :disciplines, shallow: true, only: [] do
-        resources :locations
+    assert matched
+    assert_equal "  resources :locations, concerns: :importable\n", rewritten
+  end
+
+  test "add_route_concern keeps options and a block opener" do
+    section = <<~ROUTES
+      resources :locations, shallow: true do
+        get :extra
       end
-    RUBY
+    ROUTES
 
-    rewritten, matched = rewrite_routes_section(section, "locations", IMPORT_BLOCK)
-
-    assert matched
-    assert_includes rewritten, "resources :locations do\n"
-    assert_includes rewritten, "    get :import\n"
-    assert_includes rewritten, "    post :import, action: :create_import\n"
-  end
-
-  test "rewrite_routes_section builds a fresh block for a bare resources line" do
-    section = "  resources :locations, :source_formats\n"
-
-    rewritten, matched = rewrite_routes_section(section, "locations", IMPORT_BLOCK)
+    rewritten, matched = add_route_concern(section, "locations", :importable)
 
     assert matched
-    assert_includes rewritten, "resources :source_formats\n"
-    assert_includes rewritten, "resources :locations do\n"
-    assert_includes rewritten, "    get :import\n"
-    assert_includes rewritten, "  end\n"
+    assert_includes rewritten, "resources :locations, shallow: true, concerns: :importable do\n"
+    assert_includes rewritten, "  get :extra\n"
   end
 
-  test "rewrite_routes_section returns unmatched when the plural isn't found at all" do
-    section = "  resources :source_formats\n"
+  test "add_route_concern extends an existing concerns option" do
+    single, = add_route_concern("resources :locations, concerns: :versionable\n", "locations", :importable)
+    assert_equal "resources :locations, concerns: %i[versionable importable]\n", single
 
-    rewritten, matched = rewrite_routes_section(section, "locations", IMPORT_BLOCK)
+    list, = add_route_concern("resources :locations, concerns: %i[versionable copyable]\n", "locations", :importable)
+    assert_equal "resources :locations, concerns: %i[versionable copyable importable]\n", list
+  end
+
+  test "add_route_concern leaves a line that already has the concern unchanged" do
+    section = "resources :locations, concerns: %i[importable versionable]\n"
+
+    rewritten, matched = add_route_concern(section, "locations", :importable)
+
+    assert matched
+    assert_equal section, rewritten
+  end
+
+  test "add_route_concern splits the resource out of a combined line" do
+    rewritten, matched = add_route_concern("  resources :documents, :locations, only: [:index]\n", "locations", :importable)
+
+    assert matched
+    assert_equal "  resources :documents, only: [:index]\n  resources :locations, only: [:index], concerns: :importable\n", rewritten
+  end
+
+  test "add_route_concern won't split a combined line with a block" do
+    section = "resources :documents, :locations do\nend\n"
+
+    rewritten, matched = add_route_concern(section, "locations", :importable)
 
     refute matched
     assert_equal section, rewritten
   end
 
-  test "rewrite_routes_section works against this app's real routes.rb discipline nested section" do
+  test "add_route_concern returns unmatched when the plural isn't found at all" do
+    section = "  resources :source_formats\n"
+
+    rewritten, matched = add_route_concern(section, "locations", :importable)
+
+    refute matched
+    assert_equal section, rewritten
+  end
+
+  test "routes_section and add_route_concern work against this app's real routes.rb" do
     content = File.read(Rails.root.join("config", "routes.rb"))
-    section = content[/^\s*resources :disciplines, shallow: true, only: \[\] do\b.*?^\s*end # discipline nested routes\s*$/m]
-    refute_nil section, "Expected to find the discipline nested routes section"
-
-    _, matched = rewrite_routes_section(section, "tags", IMPORT_BLOCK)
-
-    assert matched, "Expected to recognize the real resources :tags shape"
+    %w[project discipline].each do |context|
+      section = routes_section(content, context)
+      refute_nil section, "Expected to find the #{context} nested routes section"
+      _, matched = add_route_concern(section, "tags", :importable)
+      assert matched, "Expected to recognize resources :tags in the #{context} section"
+    end
   end
 
   test "extend_before_action extends an existing %i[] only clause in place" do

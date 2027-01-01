@@ -377,8 +377,7 @@ No helper file is created.
 ##### Routes
 
 * One `resources :#{plural_name}` line shall be inserted into `config/routes.rb`, at the nested-routes section matching the nesting value (e.g. `--nesting=project` inserts just before `end # project nested routes`), or at the "Insertion point for non-nested routes" marker for `--nesting=none`. If the model is namespaced under a module and that module has its own `namespace :#{module_name} do ... end` block already present in the target section, move the newly-inserted routes into it by hand afterward for a tidier result - the generator itself always inserts flat, at the top level of the nesting section, not inside a module namespace.
-* With `--import`, the `resources` line shall be a block with collection routes `get :import` and `post :import, action: :create_import`, plus `get :copy` and `post :copy, action: :create_copies` for `--nesting=discipline`.
-* With `--versions`, the `resources` line shall be a block with member routes `get 'versions/:version_id'` (`show_version`) and `post 'versions/:version_id/restore'` (`restore_version`). With both options, the block has both the collection and member routes.
+* The routes for `--import` and `--versions` come from the route concerns defined at the top of `config/routes.rb`, added with a `concerns:` option on the `resources` line: `:importable` (`import`/`create_import`) with `--import`, plus `:copyable` (`copy`/`create_copies`) for `--nesting=discipline`, and `:versionable` (`show_version`/`restore_version`) with `--versions`. One concern is written as a symbol (`concerns: :versionable`), several as a list (`concerns: %i[importable copyable versionable]`).
 * If the expected marker/section is not found, the generator shall log an error message.
 * The generator shall provide a success message if the file edit is completed.
 
@@ -576,7 +575,7 @@ Run the generator command using the --pretend option (or simply -p) first. This 
     * Check that any required :enum and :enum_translated type fields are specified as enum with reference to the constants defining the field options.
     * Check that the fields with :required option have presence validations.
     * Add any other validations required, such as range limits, numericality, format, etc.
-    * The generator adds label and long_label public methods, using simple reference to a field that has the :label option. Ensure these methods meet requirements.
+    * The generator adds label and long_label public methods, as long as one field has the `:label` option. Ensure these methods meet requirements.
     * If no field had the `:label` option, define `label` and `long_label` public methods (see the label rules in [DEVELOPER_NOTES](DEVELOPER_NOTES.md)).
     * If the `ransackable_attributes` line is too long, split it after a comma for ease of reading.
     * Check that `ransackable_associations` meet requirements.
@@ -922,7 +921,7 @@ The generator shall create these files:
 
 ##### Routes (skipped entirely for `--tagable`)
 
-* Inserts a `collection do get :import; post :import, action: :create_import end` block into the model's own `resources :#{plural}` line, in each nesting context selected by `--nesting`. Recognizes both an already-blocked `resources ... do ... end` shape and a bare, comma-combined `resources :a, :b, :c` line (splitting the target model out of the combined list if needed).
+* Adds the `:importable` route concern to the model's own `resources :#{plural}` line, in each nesting context selected by `--nesting`. An existing `concerns:` option is extended. A line naming several resources (`resources :a, :b, :c`) is split so only the target model gets the concern; if that line also has a block, it can't be split, and the generator stops with an error asking for the route to be added by hand.
 
 ##### Locales
 

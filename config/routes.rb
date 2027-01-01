@@ -1,5 +1,35 @@
 Rails.application.routes.draw do
 
+  # Route concerns - the routes behind the controller concerns of the same
+  # purpose (Versionable, Importable, CopyableResource and
+  # WorkflowTransitionActions).
+  concern :versionable do
+    member do
+      get  'versions/:version_id',         action: :show_version,    as: :version
+      post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
+    end
+  end
+
+  concern :importable do
+    collection do
+      get :import
+      post :import, action: :create_import
+    end
+  end
+
+  concern :copyable do
+    collection do
+      get :copy
+      post :copy, action: :create_copies
+    end
+  end
+
+  concern :transitionable do
+    member do
+      post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
+    end
+  end
+
   scope "(:locale)", locale: /#{I18n.available_locales.join("|")}/ do
     get 'site/home'
     get 'site/help'
@@ -11,38 +41,25 @@ Rails.application.routes.draw do
     devise_for :users, controllers: {
       sessions: 'users/sessions'
     }
-    
+
     # Additional routes for users UI. :edit/:update are the profile fields
     # (job title, time zone, preferred locale, avatar) only - Devise's own
     # routes above cover account/security (email, password), and remain the
     # only way to change those.
-    resources :users, only: [:show, :index, :edit, :update] do
-      member do
-        get  'versions/:version_id',         action: :show_version,    as: :version
-        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-      end
-    end
+    resources :users, only: [:show, :index, :edit, :update], concerns: :versionable
 
     # App wide resources
-    resources :projects do
+    resources :projects, concerns: :versionable do
       collection do
         get "select"
         post "set"
       end
-      member do
-        get  'versions/:version_id',         action: :show_version,    as: :version
-        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-      end
 
       # Project nested index routes
-      resources :tags, only: [:index] do
-        collection do
-          get :import
-          post :import, action: :create_import
-        end
-      end
+      resources :tags, only: [:index], concerns: :importable
       resources :documents, :doc_types, only: [:index]
       # INSERTION POINT 2 FOR MODULE GENERATOR
+      # (the module generator adds each module's empty namespace here)
       namespace :process_engineering do
       end
 
@@ -52,103 +69,44 @@ Rails.application.routes.draw do
       resources :cable_types, only: [:index]
 
       # Project nested routes
-      resources :disciplines, shallow: true do
+      resources :disciplines, shallow: true, concerns: :versionable do
         get :schema, on: :member, constraints: { format: 'json' }
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
       end
       # Namespace for change management
       namespace :change_management do
-        resources :requests, shallow: true do
-          member do
-            get  'versions/:version_id',         action: :show_version,    as: :version
-            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
-          end
-        end
-        resources :proposals, shallow: true do
-          member do
-            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
-          end
-        end
-        resources :orders, shallow: true do
-          member do
-            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
-          end
-        end
+        resources :requests, shallow: true, concerns: %i[versionable transitionable]
+        resources :proposals, shallow: true, concerns: :transitionable
+        resources :orders, shallow: true, concerns: :transitionable
       end
-      resources :locations, shallow: true do
-        collection do
-          get :import
-          post :import, action: :create_import
-        end
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
-      end
+      resources :locations, shallow: true, concerns: %i[importable versionable]
     end # project nested routes
 
     resources :disciplines, shallow: true, only: [] do
       # Discipline nested routes
       # INSERTION POINT 1 FOR MODULE GENERATOR
+      # (the module generator adds each module's empty namespace here)
       namespace :process_engineering do
       end
 
       namespace :instrument do
       end
 
-      resources :tags do
+      resources :tags, concerns: %i[importable versionable] do
         collection do
-          get :import
-          post :import, action: :create_import
           get :parent_search
         end
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
       end
-      resources :documents, shallow: true do
+      resources :documents, shallow: true, concerns: :versionable do
         # Document nested resources
-        resources :issues do
+        resources :issues, concerns: :transitionable do
+          # Issue nested resources
           member do
-            post 'transitions/:transition_id', action: :perform_transition, as: :perform_transition
             get  'transition_events/:event_id/snapshot', action: :show_snapshot, as: :snapshot
           end
         end
-          # Issue nested resources
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
       end # document nested routes
-      resources :doc_types do
-        collection do
-          get :import
-          post :import, action: :create_import
-          get :copy
-          post :copy, action: :create_copies
-        end
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
-      end
-      resources :cable_types do
-        collection do
-          get :import
-          post :import, action: :create_import
-          get :copy
-          post :copy, action: :create_copies
-        end
-        member do
-          get  'versions/:version_id',         action: :show_version,    as: :version
-          post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-        end
-      end
+      resources :doc_types, concerns: %i[importable copyable versionable]
+      resources :cable_types, concerns: %i[importable copyable versionable]
       namespace :electrical do
         resources :circuits, :demands, only: [:index]
       end
@@ -159,54 +117,34 @@ Rails.application.routes.draw do
       namespace :electrical do
         # Demands are special case, not tagable but require tagable for create and update,
         # nested under tag for this requirement.
-        resources :demands, except: [:index] do
-          member do
-            get  'versions/:version_id',         action: :show_version,    as: :version
-            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-          end
-        end
+        resources :demands, except: [:index], concerns: :versionable
       end
     end # tag nested routes
 
     # Tagable routes
     resources :tags, only: [] do
-      resource :tagable do
-        get  'versions/:version_id',         action: :show_version,    as: :version
-        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-      end
+      resource :tagable, concerns: :versionable
     end
     resources :disciplines, only: [] do
       resource :tagable, only: [:new, :create], controller: :tagables
     end
     resources :disciplines, only: [] do
-      resources :tagables, only: [:index] do
-        collection do
-          get :import
-          post :import, action: :create_import
-          get :copy
-          post :copy, action: :create_copies
-        end
-      end
+      resources :tagables, only: [:index], concerns: %i[importable copyable]
     end
 
     # Child-of-tagable routes: models that belong to one specific tagable instance
     # (not a discipline), scoped only by that parent.
     namespace :electrical do
       resources :switchboards, only: [] do
-        resources :circuits, shallow: true do
-          member do
-            get  'versions/:version_id',         action: :show_version,    as: :version
-            post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-          end
-        end
+        resources :circuits, shallow: true, concerns: :versionable
       end
     end
 
-    # Document nested routes
+    # Document and issue nested routes - empty until the scaffold generator
+    # adds a resource nested under one of them.
     resources :documents, shallow: true, only: [] do
     end # document nested routes
 
-    # Issue nested routes
     resources :issues, shallow: true, only: [] do
     end # issue nested routes
 
@@ -226,18 +164,8 @@ Rails.application.routes.draw do
     end
 
     # Global resource routes
-    resources :source_formats do
-      member do
-        get  'versions/:version_id',         action: :show_version,    as: :version
-        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-      end
-    end
-    resources :swatches do
-      member do
-        get  'versions/:version_id',         action: :show_version,    as: :version
-        post 'versions/:version_id/restore', action: :restore_version, as: :restore_version
-      end
-    end
+    resources :source_formats, concerns: :versionable
+    resources :swatches, concerns: :versionable
     resources :workflows do
       # Stages/transitions are managed inline on the Workflow's own show
       # page (no index/show of their own) - shallow so edit/update/destroy
@@ -257,7 +185,7 @@ Rails.application.routes.draw do
     end
     # Insertion point for non-nested routes
 
-    # Routes for the RBAC system. 
+    # Routes for the RBAC system.
     # Destroy requires both the role id and the user id to allow rolify to remove the correct HABTM entry.
     resources :users, only: [] do
       resources :roles, only: [:destroy]
@@ -268,17 +196,17 @@ Rails.application.routes.draw do
 
 # Defines the root path route ("/")
   root to: 'site#home'
-  
+
   # Error handling - custom error pages
   match '/403', to: 'errors#forbidden', via: :all, as: :forbidden
   match '/404', to: 'errors#not_found', via: :all, as: :not_found
   match '/409', to: 'errors#conflict', via: :all, as: :conflict
   match '/422', to: 'errors#unprocessable_entity', via: :all, as: :unprocessable_entity
   match '/500', to: 'errors#internal_server_error', via: :all, as: :internal_server_error
-  
-  # Catch-all route for 404s - must be last
-  match '*unmatched', to: 'errors#not_found', via: :all
 
   # Handle Chrome DevTools JSON request
   get "/.well-known/appspecific/com.chrome.devtools.json", to: proc { [200, { "Content-Type" => "application/json" }, []] }
+
+  # Catch-all route for 404s - must be last
+  match '*unmatched', to: 'errors#not_found', via: :all
 end
