@@ -1,5 +1,6 @@
 class TagablesController < ApplicationController
     include Importable
+    include ExportableResource
     include Versionable
 
     before_action :authenticate_user!
@@ -10,7 +11,7 @@ class TagablesController < ApplicationController
     # set_type aren't before_actions elsewhere in this controller (index/new/
     # create call them directly instead), so these are dedicated
     # registrations, not extensions of an existing one.
-    before_action :set_discipline, :set_type, :set_swatch, only: [:import, :create_import, :copy, :create_copies]
+    before_action :set_discipline, :set_type, :set_swatch, only: [:import, :create_import, :copy, :create_copies, :export]
 
     # Main abstracted methods
     # GET /index - abstracted index action with proper authorization
@@ -20,9 +21,7 @@ class TagablesController < ApplicationController
       set_discipline
       set_type
       authorize Tag
-      @scope = tagable_scope(@resource_class)
-        .joins(:tag)
-        .where(tags: { discipline_id: @discipline.id })
+      @scope = discipline_tagables
       @q = @scope.ransack(tag_search_params)
       result = @q.result.includes(tag: { discipline: :project, parent: {} })
       # Most tagable types (all but Cable) have an electrical_demand - preload
@@ -401,6 +400,15 @@ class TagablesController < ApplicationController
       query
     end
 
+    # @discipline's tagables of @resource_class - the index's scope before its
+    # search, and an export's. The inner join on tag leaves out orphans
+    # (tagables with no tag).
+    def discipline_tagables
+      tagable_scope(@resource_class)
+        .joins(:tag)
+        .where(tags: { discipline_id: @discipline.id })
+    end
+
     def set_discipline
       raise ApplicationController::ConflictError, :missing_param unless params[:discipline_id].present?
       @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])
@@ -509,6 +517,20 @@ class TagablesController < ApplicationController
 
     def authorize_import!
       authorize @discipline.tags.build(tagable_type: @type), :import?
+    end
+
+    # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+    def export_model_class
+      @resource_class
+    end
+
+    def export_records
+      discipline_tagables.ransack(tag_search_params).result.includes(tag: { discipline: :project, parent: {} })
+    end
+
+    def authorize_export!
+      authorize @discipline.tags.build(tagable_type: @type), :export?
     end
 
     # This controller has no view path of its own - every action renders

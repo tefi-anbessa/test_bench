@@ -38,6 +38,7 @@ th:
     import: นำเข้า
     import_from_file: จากไฟล์
     import_from_project: จากโครงการ
+    export: "ส่งออก"
     copy: คัดลอก
     copy_tagable: คัดลอก
     grant: ให้สิทธิ์
@@ -192,3 +193,19 @@ th:
     unreadable_file: 'ไม่สามารถอ่านไฟล์ %{filename}: %{error}'
   footer:
     credit: "เว็บไซต์โดย frankie fusion. "
+
+  exports:
+    summary:
+      sheet: "รายละเอียดการส่งออก"
+      model: "ระเบียน"
+      filter: "ตัวกรอง"
+      no_filter: "ไม่มี - ระเบียนทั้งหมด"
+      records: "จำนวนระเบียน"
+      exported_by: "ส่งออกโดย"
+      exported_at: "ส่งออกเมื่อ"
+      locale: "ภาษา"
+    predicates:
+      cont: "มีคำว่า"
+      eq: "เท่ากับ"
+    filename:
+      filtered: "กรองแล้ว"

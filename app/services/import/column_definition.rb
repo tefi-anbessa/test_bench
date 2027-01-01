@@ -6,10 +6,16 @@ module Import
   # raw cell value, but resolving foreign keys or building the target record
   # is the importer's own job, not this class's.
   class ColumnDefinition
-    attr_reader :key, :label, :aliases, :required
+    attr_reader :key, :label, :aliases, :required, :attribute
 
-    def initialize(key:, label:, aliases: [], required: false, coercer: ->(value) { value })
+    # attribute: the model attribute whose translated name (in any
+    # locale) is also this column's heading - the heading a spreadsheet
+    # export writes (see Export::Spreadsheet). The key itself unless the
+    # export's key differs (e.g. a tagable's full_tag column is exported
+    # as tag).
+    def initialize(key:, label:, aliases: [], required: false, coercer: ->(value) { value }, attribute: key)
       @key = key.to_sym
+      @attribute = attribute.to_sym
       @label = label
       @aliases = Array(aliases).map { |a| normalize(a) }
       @required = required
@@ -21,11 +27,13 @@ module Import
     end
 
     # Does this sheet header plausibly mean this column? Matches on the
-    # label, any declared alias, or the raw key itself (so a header that's
-    # already the app's own attribute name - e.g. from a file exported by
-    # this app - matches with no aliases needed).
-    def matches?(header)
+    # label, any declared alias, the raw key itself, or - given the
+    # importer's model_class - the attribute's translated name in any
+    # locale, so a file exported by this app matches in whichever
+    # language it was exported.
+    def matches?(header, model_class: nil)
       candidates = [normalize(label), normalize(key)] + aliases
+      candidates += translated_names(model_class) if model_class
       candidates.include?(normalize(header))
     end
 
@@ -35,6 +43,10 @@ module Import
     end
 
     private
+
+    def translated_names(model_class)
+      I18n.available_locales.map { |locale| normalize(model_class.human_attribute_name(attribute, locale: locale)) }
+    end
 
     def normalize(text)
       text.to_s.strip.downcase.gsub(/[\s_-]+/, " ")

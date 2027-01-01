@@ -29,7 +29,7 @@ module Import
 
     def column_definitions
       [
-        ColumnDefinition.new(key: :full_tag, label: "Tag", aliases: ["Instrument Tag", "Tag No", "Tag Number"]),
+        ColumnDefinition.new(key: :full_tag, label: "Tag", aliases: ["Instrument Tag", "Tag No", "Tag Number"], attribute: :tag),
         ColumnDefinition.new(key: :tag_service, label: "Service"),
         ColumnDefinition.new(key: :tag_stage, label: "Stage", coercer: ->(value) { value.to_s.strip.presence&.to_i }),
         ColumnDefinition.new(key: :tag_location, label: "Location"),

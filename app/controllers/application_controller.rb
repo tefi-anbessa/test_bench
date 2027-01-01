@@ -45,14 +45,17 @@ class ApplicationController < ActionController::Base
       "Action: #{action_name}, " \
       "User: #{current_user&.id}"
     )
+    # Any other format (e.g. an .xlsx export link) is a browser
+    # navigation too, so it gets the same HTML page.
+    forbidden_page = lambda do
+      flash[:danger] = I18n.t('pundit.unauthorized',
+        action: exception.query.to_s.humanize.downcase,
+        objects: exception.record&.model_name&.human&.pluralize&.downcase || 'these resources'
+      )
+      render 'errors/forbidden', status: :forbidden, formats: [:html], content_type: "text/html"
+    end
     respond_to do |format|
-      format.html do
-        flash[:danger] = I18n.t('pundit.unauthorized',
-          action: exception.query.to_s.humanize.downcase,
-          objects: exception.record&.model_name&.human&.pluralize&.downcase || 'these resources'
-        )
-        render 'errors/forbidden', status: :forbidden
-      end
+      format.html(&forbidden_page)
       format.json do
         render json: {
           error: I18n.t('pundit.unauthorized',
@@ -61,6 +64,7 @@ class ApplicationController < ActionController::Base
           )
         }, status: :forbidden
       end
+      format.any(&forbidden_page)
     end
   end
 
@@ -226,15 +230,19 @@ class ApplicationController < ActionController::Base
         error_message = I18n.t("errors.conflict.#{error_message}", default: error_message.to_s)
       end
 
+      # Any other format (e.g. an .xlsx export link) is a browser
+      # navigation too, so it gets the same HTML page.
+      conflict_page = lambda do
+        flash[:alert] = error_message || I18n.t('errors.conflict.subheader')
+        render 'errors/conflict', status: :conflict, formats: [:html], content_type: "text/html"
+      end
       respond_to do |format|
-        format.html do
-          flash[:alert] = error_message || I18n.t('errors.conflict.subheader')
-          render 'errors/conflict', status: :conflict
-        end
+        format.html(&conflict_page)
         format.json do
           render json: { error: error_message || I18n.t('errors.conflict.header') },
                 status: :conflict
         end
+        format.any(&conflict_page)
       end
     end
 

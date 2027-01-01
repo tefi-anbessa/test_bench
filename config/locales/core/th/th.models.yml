@@ -1,5 +1,6 @@
 th:
   attributes:
+    tag: "แท็ก"
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
     additional_data: "Additional data"

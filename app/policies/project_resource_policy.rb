@@ -61,6 +61,12 @@ class ProjectResourcePolicy < ApplicationPolicy
     user_is_accredited?(record) && record.project == current_project
   end
 
+  # Spreadsheet export (see ExportableResource). Read-only, and exports
+  # only what the index already shows, so it's index?'s own bar.
+  def export?
+    index?
+  end
+
   def edit?
     # Protect against url injection
     return false if user.nil?

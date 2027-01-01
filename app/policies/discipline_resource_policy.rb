@@ -87,6 +87,12 @@ class DisciplineResourcePolicy < ApplicationPolicy
     accredited_in_current_project?
   end
 
+  # Spreadsheet export (see ExportableResource). Read-only, and exports
+  # only what the index already shows, so it's index?'s own bar.
+  def export?
+    index?
+  end
+
   # #copy's destination side: can the user create a copy of this type in
   # current_project right now. Same question #import? asks, so it shares
   # the same check - see #accredited_in_current_project?. The source side
