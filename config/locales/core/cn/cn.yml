@@ -38,6 +38,7 @@ cn:
     import: 导入
     import_from_file: 从文件
     import_from_project: 从项目
+    export: "导出"
     copy: 复制
     copy_tagable: 复制
     grant: 授予
@@ -192,3 +193,19 @@ cn:
     unreadable_file: '无法读取 %{filename}：%{error}'
   footer:
     credit: '网站由 frankie fusion 制作。'
+
+  exports:
+    summary:
+      sheet: "导出详情"
+      model: "记录"
+      filter: "筛选"
+      no_filter: "无 - 全部记录"
+      records: "记录数"
+      exported_by: "导出人"
+      exported_at: "导出时间"
+      locale: "语言"
+    predicates:
+      cont: "包含"
+      eq: "等于"
+    filename:
+      filtered: "已筛选"

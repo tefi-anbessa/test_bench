@@ -38,6 +38,7 @@ km:
     import: នាំចូល
     import_from_file: ពីឯកសារ
     import_from_project: ពីគម្រោង
+    export: "នាំចេញ"
     copy: ចម្លង
     copy_tagable: ចម្លង
     grant: ផ្តល់
@@ -192,3 +193,19 @@ km:
     unreadable_file: 'មិនអាចអានឯកសារ %{filename} បានទេ: %{error}'
   footer:
     credit: គេហទំព័រដោយ frankie fusion.
+
+  exports:
+    summary:
+      sheet: "ព័ត៌មាននាំចេញ"
+      model: "កំណត់ត្រា"
+      filter: "តម្រង"
+      no_filter: "គ្មាន - កំណត់ត្រាទាំងអស់"
+      records: "ចំនួនកំណត់ត្រា"
+      exported_by: "នាំចេញដោយ"
+      exported_at: "នាំចេញនៅ"
+      locale: "ភាសា"
+    predicates:
+      cont: "មាន"
+      eq: "ស្មើ"
+    filename:
+      filtered: "បានត្រង"

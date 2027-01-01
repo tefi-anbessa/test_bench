@@ -6,6 +6,7 @@ en:
   # label across every model with that column, instead of duplicating it
   # per model.
   attributes:
+    tag: "Tag"
     ingress_protection: "Ingress Protection"
     voltage_rating: "Voltage Rating"
     additional_data: "Additional data"

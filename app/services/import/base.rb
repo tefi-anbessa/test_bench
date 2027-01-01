@@ -140,7 +140,7 @@ module Import
     end
 
     def column_mapper(preset_mapping: {})
-      ColumnMapper.new(column_definitions, headers: headers, preset_mapping: preset_mapping)
+      ColumnMapper.new(column_definitions, headers: headers, model_class: model_class, preset_mapping: preset_mapping)
     end
 
     # The full dry-run pipeline: read -> coerce -> resolve foreign keys ->
@@ -200,7 +200,29 @@ module Import
         next if key.blank?
         definition = definitions_by_key[key.to_sym]
         next unless definition
-        attrs[definition.key] = definition.coerce(raw_row[header])
+        attrs[definition.key] = definition.coerce(enum_key_for(definition.key, raw_row[header]))
+      end
+    end
+
+    # A cell holding an enum's label, in any locale, becomes the enum's key -
+    # a spreadsheet export writes labels (see Export::Spreadsheet), so this
+    # lets it import back in whichever language it was exported. Any other
+    # value is left for the column's own coercer.
+    def enum_key_for(key, raw_value)
+      keys_by_label = enum_keys_by_label[key.to_s]
+      return raw_value if keys_by_label.nil? || raw_value.nil?
+      keys_by_label.fetch(raw_value.to_s.strip, raw_value)
+    end
+
+    # { enum name => { label in any locale => key } } for model_class.
+    def enum_keys_by_label
+      @enum_keys_by_label ||= model_class.defined_enums.to_h do |name, mapping|
+        labels = mapping.keys.each_with_object({}) do |enum_key, lookup|
+          I18n.available_locales.each do |locale|
+            lookup[I18n.with_locale(locale) { model_class.enum_label(name, enum_key) }] = enum_key
+          end
+        end
+        [name, labels]
       end
     end
 

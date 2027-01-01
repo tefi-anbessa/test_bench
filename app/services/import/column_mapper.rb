@@ -6,8 +6,11 @@ module Import
   # returning user's habitual headers keep working even if they happen to
   # collide with a different definition's alias.
   class ColumnMapper
-    def initialize(column_definitions, headers:, preset_mapping: {})
+    # model_class: the importer's model, for matching translated headings
+    # (see ColumnDefinition#matches?).
+    def initialize(column_definitions, headers:, model_class:, preset_mapping: {})
       @column_definitions = column_definitions
+      @model_class = model_class
       @headers = headers
       @preset_mapping = preset_mapping.stringify_keys
     end
@@ -28,13 +31,13 @@ module Import
 
     private
 
-    attr_reader :column_definitions, :headers, :preset_mapping
+    attr_reader :column_definitions, :headers, :model_class, :preset_mapping
 
     def suggest_for(header)
       preset_key = preset_mapping[header]
       return preset_key.to_sym if preset_key.present?
 
-      column_definitions.find { |definition| definition.matches?(header) }&.key
+      column_definitions.find { |definition| definition.matches?(header, model_class: model_class) }&.key
     end
   end
 end

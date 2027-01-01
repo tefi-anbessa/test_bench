@@ -42,6 +42,7 @@ en:
     import:       "Import"
     import_from_file: "From File"
     import_from_project: "From Project"
+    export: "Export"
     copy:         "Copy"
     copy_tagable: "Copy"
     grant:        "Grant"
@@ -215,3 +216,18 @@ en:
   footer:
     credit:           "Website by frankie fusion. "
 
+  exports:
+    summary:
+      sheet: "Export Details"
+      model: "Records"
+      filter: "Filter"
+      no_filter: "None - all records"
+      records: "Record Count"
+      exported_by: "Exported By"
+      exported_at: "Exported At"
+      locale: "Language"
+    predicates:
+      cont: "contains"
+      eq: "equals"
+    filename:
+      filtered: "filtered"

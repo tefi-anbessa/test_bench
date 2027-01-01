@@ -1,8 +1,8 @@
 Rails.application.routes.draw do
 
   # Route concerns - the routes behind the controller concerns of the same
-  # purpose (Versionable, Importable, CopyableResource and
-  # WorkflowTransitionActions).
+  # purpose (Versionable, Importable, ExportableResource, CopyableResource
+  # and WorkflowTransitionActions).
   concern :versionable do
     member do
       get  'versions/:version_id',         action: :show_version,    as: :version
@@ -14,6 +14,12 @@ Rails.application.routes.draw do
     collection do
       get :import
       post :import, action: :create_import
+    end
+  end
+
+  concern :exportable do
+    collection do
+      get :export
     end
   end
 
@@ -129,7 +135,7 @@ Rails.application.routes.draw do
       resource :tagable, only: [:new, :create], controller: :tagables
     end
     resources :disciplines, only: [] do
-      resources :tagables, only: [:index], concerns: %i[importable copyable]
+      resources :tagables, only: [:index], concerns: %i[importable exportable copyable]
     end
 
     # Child-of-tagable routes: models that belong to one specific tagable instance

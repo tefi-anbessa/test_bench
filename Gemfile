@@ -99,6 +99,8 @@ gem 'paper_trail'
 gem "roo", "~> 2.10"
 # roo depends on stdlib csv, which stops being a default gem in Ruby 3.4
 gem "csv"
+# Use caxlsx for writing spreadsheet exports (.xlsx)
+gem "caxlsx"
 
 # End of added gems +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

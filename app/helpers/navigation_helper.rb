@@ -26,6 +26,10 @@ module NavigationHelper
       bs_color: "primary",
       bs_icon: "file-earmark-arrow-up"
     },
+    export: {
+      bs_color: "primary",
+      bs_icon: "file-earmark-arrow-down"
+    },
     copy_tagable: {
       bs_color: "primary",
       bs_icon: "files"
@@ -173,7 +177,7 @@ module NavigationHelper
         I18n.t("actions.delete")
       when :restore
         I18n.t("actions.restore")
-      when :previous, :next, :show, :index, :import, :clear
+      when :previous, :next, :show, :index, :import, :export, :clear
         I18n.t("actions.#{action}")
       when :show_tagable, :edit_tagable, :previous_tagable, :next_tagable
         I18n.t("actions.#{action.to_s.sub('_tagable', '')}")
@@ -199,8 +203,8 @@ module NavigationHelper
         verb_and_model_label(I18n.t("actions.new"), record)
       when :copy_tagable, :copy, :copy_bulk
         verb_and_model_label(I18n.t("actions.copy"), record)
-      when :import
-        verb_and_model_label(I18n.t("actions.import"), record)
+      when :import, :export
+        verb_and_model_label(I18n.t("actions.#{action}"), record)
       when :index, :index_discipline, :index_project
         [record.present? ? I18n.t("activerecord.models.#{record.model_name.i18n_key}.other") : '', I18n.t("actions.index")].join(" ")
       when :index_link
