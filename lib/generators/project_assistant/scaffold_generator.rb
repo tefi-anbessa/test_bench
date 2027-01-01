@@ -266,28 +266,19 @@ module ProjectAssistant
           insertion_pattern = /^(\s*)(end # #{@nesting.to_s} nested routes)$/
         end
         if content.match?(insertion_pattern)
+          # Route concerns defined at the top of config/routes.rb
+          concerns = []
+          concerns << "importable" if @from_file_import
+          concerns << "copyable" if @bulk_copy
+          concerns << "versionable" if @versioned
+          concerns_option = case concerns.size
+                            when 0 then ""
+                            when 1 then ", concerns: :#{concerns.first}"
+                            else ", concerns: %i[#{concerns.join(' ')}]"
+                            end
           content.sub!(insertion_pattern) do
             # $1 is the captured indentation, $2 is the end comment line
-            collection_lines = []
-            collection_lines += ["get :import", "post :import, action: :create_import"] if @from_file_import
-            collection_lines += ["get :copy", "post :copy, action: :create_copies"] if @bulk_copy
-            member_lines = []
-            member_lines += [
-              "get  'versions/:version_id',         action: :show_version,    as: :version",
-              "post 'versions/:version_id/restore', action: :restore_version, as: :restore_version"
-            ] if @versioned
-            blocks = { "collection" => collection_lines, "member" => member_lines }.select { |_, lines| lines.any? }
-            if blocks.any?
-              "#{$1}#{tab}resources :#{plural_name} do\n" +
-                blocks.map { |name, lines|
-                  "#{$1}#{tab}#{tab}#{name} do\n" \
-                  "#{lines.map { |l| "#{$1}#{tab}#{tab}#{tab}#{l}\n" }.join}" \
-                  "#{$1}#{tab}#{tab}end\n"
-                }.join +
-                "#{$1}#{tab}end\n#{$1}#{$2}"
-            else
-              "#{$1}#{tab}resources :#{plural_name}\n#{$1}#{$2}"
-            end
+            "#{$1}#{tab}resources :#{plural_name}#{concerns_option}\n#{$1}#{$2}"
           end
         else
           say_status :error, "#{routes_file.relative_path_from(Rails.root)}: Could not find routes section for #{@nesting.to_s}", :red

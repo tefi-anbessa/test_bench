@@ -3,59 +3,75 @@
 #
 # Regex-based injection primitives for retrofitting a non-standard action
 # pair (e.g. import/create_import, copy/create_copies) onto an existing,
-# already-generated controller/routes.rb. Shared by ImportGenerator and
-# CopyGenerator - neither the route-section lookup, the resources-block
-# rewriting, nor the before_action extension has anything import- or
-# copy-specific about it; only the *content* each caller passes in
-# (route action names, before_action method list) varies. Assumes the
-# including generator defines its own `routes_path` (a Rails::Generators::
-# NamedBase convention already followed by both).
+# already-generated controller/routes.rb. Nothing here is import- or
+# copy-specific; only what each caller passes in (the route concern,
+# before_action method list) varies. Assumes the including generator
+# defines its own `routes_path`.
 module ProjectAssistant
   module Shared
     module GeneratorInjectionHelper
+      # A resources line: one or more names, then any options, then an
+      # optional block opener.
+      RESOURCES_LINE = /^(?<indent>[ \t]*)resources (?<names>:\w+(?:,\s*:\w+)*)(?<opts>,[^\n]*?)?(?<block>\s+do)?[ \t]*$/
+
       def routes_section(content_or_context, context = nil)
         # Called either as routes_section(full_content, context) or
         # routes_section(context) (reads the file itself) - see call sites.
         content, ctx = context ? [content_or_context, context] : [File.read(routes_path), content_or_context]
         case ctx
         when "project"
-          content[/^\s*resources :projects do\b.*?^\s*end # project nested routes\s*$/m]
+          content[/^\s*resources :projects\b[^\n]*\bdo\b.*?^\s*end # project nested routes\s*$/m]
         when "discipline"
           content[/^\s*resources :disciplines, shallow: true, only: \[\] do\b.*?^\s*end # discipline nested routes\s*$/m]
         end
       end
 
-      # Rewrites the first recognized `resources :<plural>` shape found
-      # within section_text to add block_lines (a complete sub-block, e.g.
-      # ["collection do", "  get :import", "  post :import, action: :create_import", "end"])
-      # - either nested inside an existing `resources :plural do ... end`
-      # block, or as part of a freshly-built one if the existing shape is
-      # just a bare/combined `resources` line with no block. Returns
-      # [rewritten_text, true] on success, [section_text, false] if no
-      # recognized shape was found.
-      def rewrite_routes_section(section_text, plural, block_lines)
-        plural_pattern = Regexp.escape(plural.to_s)
-
-        # Shape: resources :plural[, opts] do ... end (already has a block)
-        block_pattern = /^(?<indent>[ \t]*)resources :#{plural_pattern}\b(?<opts>[^\n]*?)\s+do[ \t]*\n/
-        if (m = section_text.match(block_pattern))
-          insertion = block_lines.map { |line| "#{m[:indent]}  #{line}\n" }.join
-          rewritten = section_text.sub(block_pattern) { "#{m[:indent]}resources :#{plural}#{m[:opts]} do\n#{insertion}" }
-          return [rewritten, true]
+      # Adds a route concern (e.g. :importable - see the concerns at the
+      # top of config/routes.rb) to the first `resources` line in
+      # section_text that names plural. A line naming several resources
+      # (`resources :a, :plural, only: [:index]`) is split so only plural
+      # gets the concern; one with a block can't be split, so it's left for
+      # editing by hand. Returns [rewritten_text, true] on success (or if
+      # the concern is already there), [section_text, false] if no usable
+      # line was found.
+      def add_route_concern(section_text, plural, concern)
+        lines = section_text.lines
+        index = lines.index do |line|
+          (m = line.match(RESOURCES_LINE)) && resource_names(m).include?(plural.to_s)
         end
+        return [section_text, false] unless index
 
-        # Shape: bare/combined resources line, no block.
-        line_pattern = /^(?<indent>[ \t]*)resources (?<before>(?::\w+,\s*)*):#{plural_pattern}(?<after>(?:,\s*:\w+)*)(?<only>,\s*only:\s*\[[^\]]*\])?[ \t]*\n/
-        m = section_text.match(line_pattern)
-        return [section_text, false] unless m
+        m = lines[index].match(RESOURCES_LINE)
+        names = resource_names(m)
+        opts = with_route_concern(m[:opts].to_s, concern)
+        if names.size == 1
+          lines[index] = "#{m[:indent]}resources :#{plural}#{opts}#{m[:block]}\n"
+        else
+          return [section_text, false] if m[:block]
 
-        others = "#{m[:before]}#{m[:after]}".split(",").map(&:strip).reject(&:empty?)
-        lines = []
-        lines << "#{m[:indent]}resources #{others.join(', ')}#{m[:only]}\n" if others.any?
-        lines << "#{m[:indent]}resources :#{plural}#{m[:only]} do\n"
-        block_lines.each { |line| lines << "#{m[:indent]}  #{line}\n" }
-        lines << "#{m[:indent]}end\n"
-        [section_text.sub(line_pattern) { lines.join }, true]
+          others = (names - [plural.to_s]).map { |name| ":#{name}" }.join(", ")
+          lines[index] = "#{m[:indent]}resources #{others}#{m[:opts]}\n" \
+                         "#{m[:indent]}resources :#{plural}#{opts}\n"
+        end
+        [lines.join, true]
+      end
+
+      def resource_names(match)
+        match[:names].split(/,\s*/).map { |name| name.delete_prefix(":") }
+      end
+
+      # opts with concern added to its concerns: option - written as a
+      # symbol when it's the only one, %i[...] when there are several.
+      def with_route_concern(opts, concern)
+        current = if (list = opts[/concerns:\s*%i\[([^\]]*)\]/, 1])
+          list.split
+        elsif (single = opts[/concerns:\s*:(\w+)/, 1])
+          [single]
+        end
+        return "#{opts}, concerns: :#{concern}" unless current
+        return opts if current.include?(concern.to_s)
+
+        opts.sub(/concerns:\s*(%i\[[^\]]*\]|:\w+)/, "concerns: %i[#{(current + [concern.to_s]).join(' ')}]")
       end
 
       def pad_lines(text, prefix)

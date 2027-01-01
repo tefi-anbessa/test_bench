@@ -122,7 +122,7 @@ module ProjectAssistant
           errors << "Could not find the #{context} nested routes section in config/routes.rb"
           next
         end
-        _, matched = rewrite_routes_section(section, import_route_key, import_route_block)
+        _, matched = add_route_concern(section, import_route_key, :importable)
         errors << "config/routes.rb: no recognized `resources :#{import_route_key}` shape found in the " \
           "#{context} nested routes section - add it by hand" unless matched
       end
@@ -216,7 +216,7 @@ module ProjectAssistant
       content = File.read(routes_path)
       route_contexts.each do |ctx|
         section = routes_section(content, ctx)
-        rewritten, matched = rewrite_routes_section(section, import_route_key, import_route_block)
+        rewritten, matched = add_route_concern(section, import_route_key, :importable)
         next unless matched
         content = content.sub(section) { rewritten }
       end
@@ -347,9 +347,6 @@ module ProjectAssistant
     def discipline_fk = import_model_discipline_reflection_for(model_class)&.foreign_key&.to_sym || :discipline_id
     def import_key = import_key_for(model_class)
     def import_route_key = import_route_key_for(model_class)
-    # The collection-route sub-block rewrite_routes_section inserts - see
-    # ProjectAssistant::Shared::GeneratorInjectionHelper.
-    def import_route_block = ["collection do", "  get :import", "  post :import, action: :create_import", "end"]
     # Fully-qualified plural class name, e.g. "Electrical::Motors" or
     # "Documents" - confirmed directly that ActiveSupport's #pluralize
     # correctly pluralizes only the last segment of a namespaced string, so
@@ -425,10 +422,8 @@ module ProjectAssistant
       end
     end
 
-    # routes_section/rewrite_routes_section/pad_lines/extend_before_action/
-    # abort_with all now live in
-    # ProjectAssistant::Shared::GeneratorInjectionHelper, included above -
-    # shared with CopyGenerator, which needs the exact same regex-injection
-    # machinery.
+    # routes_section, add_route_concern, pad_lines, extend_before_action and
+    # abort_with come from ProjectAssistant::Shared::GeneratorInjectionHelper,
+    # included above.
   end
 end

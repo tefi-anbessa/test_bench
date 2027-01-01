@@ -317,7 +317,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_match(/resources :#{@plural_name} do\s*collection do\s*get :import\s*post :import, action: :create_import\s*get :copy\s*post :copy, action: :create_copies\s*end\s*end/, content)
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable copyable]\n"
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
@@ -384,10 +384,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        route_block = content[/resources :#{@plural_name} do.*?\n(?:[ \t]*end\n){2}/m]
-        assert route_block, "Expected a routes block for #{@plural_name}"
-        assert_match(/get :import\s*post :import, action: :create_import/, route_block)
-        refute_match(/action: :create_copies/, route_block)
+        assert_includes content, "resources :#{@plural_name}, concerns: :importable\n"
       end
 
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
@@ -421,8 +418,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        refute_includes content, "action: :create_copies"
-        refute_includes content, "action: :create_import"
+        assert_includes content, "resources :#{@plural_name}\n"
       end
 
       refute File.exist?(File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb"))
@@ -446,7 +442,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_match(/resources :#{@plural_name} do\s*collection do\s*get :import.*?end\s*member do\s*get  'versions\/:version_id',\s*action: :show_version,\s*as: :version\s*post 'versions\/:version_id\/restore', action: :restore_version, as: :restore_version\s*end\s*end/m, content)
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable copyable versionable]\n"
       end
 
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
@@ -463,7 +459,7 @@ shared_enums:
       end
       assert_no_match(/error/i, output)
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_match(/resources :#{@plural_name} do\s*member do\s*get  'versions\/:version_id'.*?\n\s*post 'versions\/:version_id\/restore'.*?\n\s*end\s*end/, content)
+        assert_includes content, "resources :#{@plural_name}, concerns: :versionable\n"
       end
       @class_name = original_class_name
       name_setup_for_test
