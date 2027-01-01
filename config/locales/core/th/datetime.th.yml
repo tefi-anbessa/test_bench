@@ -1,0 +1,4 @@
+th:
+  date:
+    formats:
+      technical:  "%Y-%m-%d"

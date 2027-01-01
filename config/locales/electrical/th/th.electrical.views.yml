@@ -19,21 +19,22 @@ th:
         header:             "Import Switchboards into %{discipline}"
       index:
         title:            "สวิตช์บอร์ด"
-        header:           "ตารางสวิตช์บอร์ด"
+        header: "ตารางสวิตช์บอร์ดสำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขสวิตช์บอร์ด"
         header:           "แก้ไขสวิตช์บอร์ด %{label}"
       new:
         title:            "สวิตช์บอร์ดใหม่"
-        header:           "สวิตช์บอร์ดใหม่"
+        header: "สวิตช์บอร์ดใหม่ใน %{scope_text}"
       show:
         title:            "สวิตช์บอร์ด"
         header:           "สวิตช์บอร์ด %{label}"
 
     circuits:
       index:
+        empty: "ไม่มีวงจรที่จะแสดง"
         title:            "วงจร"
-        header:           "ตารางวงจร"
+        header: "ตารางวงจรสำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขวงจร"
         header:           "แก้ไขวงจร %{label}"
@@ -45,15 +46,18 @@ th:
         header:           "วงจร %{label}"
 
     motors:
+      import:
+        header: "นำเข้ามอเตอร์ไปยัง %{discipline}"
+        title: "นำเข้ามอเตอร์"
       index:
         title:            "มอเตอร์"
-        header:           "ตารางมอเตอร์"
+        header: "ตารางมอเตอร์สำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขมอเตอร์"
         header:           "แก้ไขมอเตอร์ %{label}"
       new:
         title:            "มอเตอร์ใหม่"
-        header:           "มอเตอร์ใหม่"
+        header: "มอเตอร์ใหม่ใน %{scope_text}"
       show:
         title:            "มอเตอร์"
         header:           "มอเตอร์ %{label}"
@@ -64,13 +68,13 @@ th:
         header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "วงจรเต้ารับ"
-        header:           "ตารางวงจรเต้ารับ"
+        header: "ตารางวงจรเต้ารับสำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขวงจรเต้ารับ"
         header:           "แก้ไขวงจรเต้ารับ %{label}"
       new:
         title:            "วงจรเต้ารับใหม่"
-        header:           "วงจรเต้ารับใหม่"
+        header: "วงจรเต้ารับใหม่ใน %{scope_text}"
       show:
         title:            "วงจรเต้ารับ"
         header:           "วงจรเต้ารับ %{label}"
@@ -81,7 +85,7 @@ th:
         header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "วงจรแสงสว่าง"
-        header:           "ตารางวงจรแสงสว่าง"
+        header: "ตารางวงจรแสงสว่างสำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขวงจรแสงสว่าง"
         header:           "แก้ไขวงจรแสงสว่าง %{label}"
@@ -95,7 +99,7 @@ th:
     demands:
       index:
         title:            "รายการโหลด"
-        header:           "รายการโหลด"
+        header: "รายการโหลดสำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขโหลด"
         header:           "แก้ไขโหลดสำหรับ %{label}"
@@ -103,6 +107,7 @@ th:
         title:            "โหลดใหม่"
         header:           "โหลดใหม่สำหรับ %{label}"
       show:
+        downstream_analysis: "การวิเคราะห์โหลดด้านปลายทาง"
         title:            "โหลด"
         header:           "โหลด: %{label}"
 
@@ -112,13 +117,13 @@ th:
         header:             "Import Heaters into %{discipline}"
       index:
         title:            "ฮีตเตอร์"
-        header:           "ตารางฮีตเตอร์"
+        header: "ตารางฮีตเตอร์สำหรับ %{scope_text}"
       edit:
         title:            "แก้ไขฮีตเตอร์"
         header:           "แก้ไขฮีตเตอร์: %{label}"
       new:
         title:            "ฮีตเตอร์ใหม่"
-        header:           "ฮีตเตอร์ใหม่"
+        header: "ฮีตเตอร์ใหม่ใน %{scope_text}"
       show:
         title:            "ฮีตเตอร์"
         header:           "ฮีตเตอร์: %{label}"

@@ -1,13 +1,3 @@
 km:
   electrical:
     module: "កម្មវិធីអគ្គិសនី"
-    motor_type:
-      induction: "អាំងឌុចស្យុង"
-      synchronous: "សមកាលកម្ម"
-      dc: "DC"
-      servo: "សឺវ៉ូ"
-      stepper: "ស្តេបពឺ"
-      brushless_dc: "DC គ្មានច្រាស"
-      universal: "សកល"
-      other: "ផ្សេងទៀត"
-    frame_size: "frame_"

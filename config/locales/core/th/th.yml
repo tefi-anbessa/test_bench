@@ -18,7 +18,7 @@ th:
     discard_new: ยกเลิกรายการใหม่
     cancel: ยกเลิก
     sure: "คุณแน่ใจหรือไม่?"
-    link: เชื่อมโยงไปยังรายการใหม่
+    link: "เชื่อมโยงไปยัง %{resource} ใหม่"
     jump_to: "ไปยัง %{model}"
     show: แสดง
     show_project: แสดง
@@ -185,7 +185,7 @@ th:
     required: การดำเนินการนี้ต้องมีโครงการปัจจุบัน กรุณาเลือกโครงการเพื่อดำเนินการต่อ
     all_projects: โครงการทั้งหมด
   pundit:
-    unauthorized: "คุณไม่ได้รับอนุญาตให้ %{action.to_s} %{objects}"
+    unauthorized: "คุณไม่ได้รับอนุญาตให้ %{action} %{objects}"
     discipline: "คุณไม่มีบทบาทที่จำเป็นสำหรับ %{discipline}"
   import:
     unsupported_file_type: "ไม่รองรับไฟล์ประเภท %{extension} สำหรับ %{filename} - ต้องการประเภทใดประเภทหนึ่งจาก %{formats}"

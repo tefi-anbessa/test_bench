@@ -45,8 +45,8 @@
 
                   <% if role && (user = role.users.find { |u| u.name == user_name }) %>
                     <div class="row g-1 mb-1 align-items-center py-1 border-bottom small">
-                      <div class="col-md-4"><%= resource_label.presence || t('roles.all_resources') %></div>
-                      <div class="col-md-3"><%= t("roles.names.#{role_name}", default: role_name.to_s.humanize) %></div>
+                      <div class="col-md-4"><%= resource_label.presence || t('rolify.role_types.global') %></div>
+                      <div class="col-md-3"><%= t("rolify.names.#{role_name}", default: role_name.to_s.humanize) %></div>
                       <div class="col-md-4"><%= user.name %></div>
                       <div class="col-md-1 text-end">
                         <% if policy(role).destroy? %>

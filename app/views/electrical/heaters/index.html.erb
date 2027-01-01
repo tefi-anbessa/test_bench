@@ -109,7 +109,7 @@
             <tr class="table-danger">
 
               <td colspan="<%= columns + (current_project ? 0 : 1) %>">
-                <%= t('index.orphans', models: t("activerecord.models.electrical/heater").tableize) %>
+                <%= t('index.orphans', count: @orphans.count, models: Electrical::Heater.model_name.human(count: @orphans.count)) %>
               </td>
             </tr>
             <% @orphans.each do |row| %>

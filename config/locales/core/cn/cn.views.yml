@@ -100,7 +100,7 @@ cn:
       header: "%{scope_text} 的专业"
     new:
       title: 新建专业
-      header: 新建专业
+      header: "在 %{scope_text} 中新建专业"
     show:
       title: 专业
       header: "专业：%{label}"
@@ -110,7 +110,7 @@ cn:
   cable_types:
     index:
       title: 电缆类型
-      header: 电缆类型
+      header: "%{scope_text} 的电缆类型"
     import:
       title:            "Import Cable Types"
       header:           "Import Cable Types into %{discipline}"
@@ -119,20 +119,20 @@ cn:
       header: "编辑电缆类型 %{label}"
     new:
       title: 新建电缆类型
-      header: 新建电缆类型
+      header: "在 %{scope_text} 中新建电缆类型"
     show:
       title: 电缆类型
       header: "电缆类型 %{label}"
   cables:
     index:
       title: 电缆
-      header: 电缆清单
+      header: "%{scope_text} 的电缆清单"
     edit:
       title: 编辑电缆
       header: "编辑电缆 %{label}"
     new:
       title: 新建电缆
-      header: 新建电缆
+      header: "在 %{scope_text} 中新建电缆"
     show:
       title: 电缆
       header: "电缆 %{label}"
@@ -144,7 +144,7 @@ cn:
       header: "%{scope_text} 的位号列表"
     new:
       title: 新建位号
-      header: 新建位号
+      header: "在专业 %{discipline} 中新建位号"
     show:
       title: 位号
       header: "位号：%{label}"

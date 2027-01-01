@@ -13,7 +13,6 @@ cn:
       instrument/cable_type_detail:
         one: "仪表电缆详情"
         other: "仪表电缆详情"
-      pressure_gauge: 压力表
     attributes:
       instrument/temperature_gauge:
         sensor_type: "Sensor type"

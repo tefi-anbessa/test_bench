@@ -100,7 +100,7 @@ th:
       header: "สาขางานสำหรับ %{scope_text}"
     new:
       title: สาขางานใหม่
-      header: สาขางานใหม่
+      header: "สาขางานใหม่ใน %{scope_text}"
     show:
       title: สาขางาน
       header: 'สาขางาน: %{label}'
@@ -110,7 +110,7 @@ th:
   cable_types:
     index:
       title: ประเภทสายไฟ
-      header: ประเภทสายไฟ
+      header: "ประเภทสายไฟสำหรับ %{scope_text}"
     import:
       title:            "Import Cable Types"
       header:           "Import Cable Types into %{discipline}"
@@ -119,20 +119,20 @@ th:
       header: แก้ไขประเภทสายไฟ %{label}
     new:
       title: ประเภทสายไฟใหม่
-      header: ประเภทสายไฟใหม่
+      header: "ประเภทสายไฟใหม่ใน %{scope_text}"
     show:
       title: ประเภทสายไฟ
       header: ประเภทสายไฟ %{label}
   cables:
     index:
       title: สายไฟ
-      header: ตารางสายไฟ
+      header: "ตารางสายไฟสำหรับ %{scope_text}"
     edit:
       title: แก้ไขสายไฟ
       header: แก้ไขสายไฟ %{label}
     new:
       title: สายไฟใหม่
-      header: สายไฟใหม่
+      header: "สายไฟใหม่ใน %{scope_text}"
     show:
       title: สายไฟ
       header: สายไฟ %{label}
@@ -144,7 +144,7 @@ th:
       header: "รายการแท็กสำหรับ %{scope_text}"
     new:
       title: แท็กใหม่
-      header: แท็กใหม่
+      header: "แท็กใหม่ในสาขางาน %{discipline}"
     show:
       title: แท็ก
       header: 'แท็ก: %{label}'

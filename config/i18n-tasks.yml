@@ -1,0 +1,29 @@
+# i18n-tasks configuration - see https://github.com/glebm/i18n-tasks
+# Used to check the locale files (see test/i18n_test.rb). Don't run
+# `i18n-tasks normalize` or other commands that rewrite the files: they
+# drop comments and reorder lines the generators insert into.
+
+base_locale: en
+# en-AU falls back to en, so it isn't checked.
+locales: [en, km, th, cn]
+
+data:
+  read:
+    - config/locales/**/*.yml
+
+search:
+  mode: rails
+  paths:
+    - app
+    - lib
+  exclude:
+    - app/assets
+    # Templates for generated code, not this app's own translations
+    - lib/generators/**/templates
+
+# Provided by the devise-i18n and rails-i18n gems, whose locale files
+# aren't read here.
+ignore_missing:
+  - "devise.registrations.edit.*"
+  - "devise.shared.*"
+  - "errors.messages.*"

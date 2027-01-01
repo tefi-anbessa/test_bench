@@ -13,7 +13,6 @@ th:
       instrument/cable_type_detail:
         one: "รายละเอียดสายเคเบิลเครื่องมือวัด"
         other: "รายละเอียดสายเคเบิลเครื่องมือวัด"
-      pressure_gauge: เกจวัดความดัน
     attributes:
       instrument/temperature_gauge:
         sensor_type: "Sensor type"

@@ -148,8 +148,6 @@ cn:
         circuit: "回路"
 
       electrical/switchboard:
-        ip_1: "第一位数字"
-        ip_2: "第二位数字"
         busbar_rating: "母线额定值"
         busbar_fault_rating: "母线故障额定值"
         busbar_fault_duration: "母线故障持续时间"
@@ -241,7 +239,6 @@ cn:
         notes: "在此记录与照明回路相关的其他设计参考信息"
 
     errors:
-      custom_messages:
       attributes:
         electrical/demand:
           power_factor:

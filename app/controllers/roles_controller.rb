@@ -8,7 +8,7 @@ class RolesController < ApplicationController
   after_action :verify_policy_scoped, only: :index
   rescue_from ActiveRecord::RecordNotFound do |exception|
     if exception.model == 'Role' || exception.message == 'Role'
-      flash[:danger] = I18n.t('flash.roles.role_not_found')
+      flash[:danger] = I18n.t('rolify.flash.role_not_found')
       redirect_back_or_to roles_url, status: :not_found
     else
       handle_not_found(exception)

@@ -38,7 +38,7 @@ class ComplianceStrategies::StepsControllerTest < ActionController::TestCase
     workflow = create(:workflow)
     assert_difference("ComplianceStrategies::Step.count", 1) do
       post :create, params: { compliance_strategy_id: @compliance_strategy.id,
-        compliance_strategies_step: { name: "Issued for Approval", position: 2, workflow_id: workflow.id } }
+        compliance_strategies_step: { name: "Issued for Approval", position: @step.position + 1, workflow_id: workflow.id } }
     end
     assert_redirected_to @compliance_strategy
   end
