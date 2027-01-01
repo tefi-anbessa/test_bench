@@ -75,7 +75,7 @@ class Cable < ApplicationRecord
   def export_row
     {
       "id" => id,
-      "tag" => full_tag,
+      "tag" => label,
       "cable_type" => cable_type.label,
       "route_length" => route_length&.to_f,
       "vertical_allowance" => vertical_allowance&.to_f,

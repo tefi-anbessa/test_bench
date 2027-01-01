@@ -11,14 +11,6 @@ module <%= name.camelize %>
       :designer
     end
 
-    def label
-      "define default label in app/models/<%= name.underscore %>/base.rb"
-    end
-
-    def long_label
-      "define default long_label in app/models/<%= name.underscore %>/base.rb"
-    end
-
     def self.swatch
       Swatch.find_by(name: "<%= name %>") || Swatch.find_by(name: "app_theme")
     end

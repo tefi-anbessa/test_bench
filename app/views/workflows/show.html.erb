@@ -161,7 +161,7 @@
                 <%= form_with url: clone_to_project_workflow_path(@workflow), method: :post, local: true do |f| %>
                   <div class="mb-2">
                     <%= f.label :project_id, t('activerecord.attributes.workflow.project_id') %>
-                    <%= f.select :project_id, @projects.map { |p| [p.long_label, p.id] },
+                    <%= f.select :project_id, @projects.map { |p| ["#{p.code}: #{p.title}", p.id] },
                           { include_blank: t('form.select_option') }, class: "form-select" %>
                   </div>
                   <div class="mb-2">

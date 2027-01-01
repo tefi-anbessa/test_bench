@@ -38,7 +38,7 @@ class DocumentsControllerTest < ActionController::TestCase
     get :show, params: { id: @resource.id }
 
     assert_response :success
-    assert_includes @response.body, demand.full_tag
+    assert_includes @response.body, demand.label
   end
 
   # A blank content_model gets discarded entirely by reject_if: :all_blank

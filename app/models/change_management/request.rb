@@ -87,11 +87,11 @@ module ChangeManagement
 
     # === Public methods ===
     def label
-      "CR #{serial}"
+      project.chain_label("CR", serial)
     end
 
     def long_label
-      "CR #{project.label}-#{serial}"
+      project.chain_label(project.long_label, label)
     end
 
     # === Private methods ===

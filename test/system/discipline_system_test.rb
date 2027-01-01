@@ -298,10 +298,11 @@ class DisciplineSystemTest < ApplicationSystemTestCase
 
     select I18n.t("discipline.name.P"), from: "discipline_copy_from_standard"
 
-    assert_equal "Process", find_field("discipline_name").value
+    standard = Discipline.standard_options[:P]
+    assert_equal standard[:name], find_field("discipline_name").value
     assert_equal "P", find_field("discipline_code").value
-    assert_equal "30", find_field("discipline_sort_order").value
-    assert_equal "dim2", find_field("discipline_schema_key").value
+    assert_equal standard[:sort_order].to_s, find_field("discipline_sort_order").value
+    assert_equal standard[:prefix_schema][:name], find_field("discipline_schema_key").value
 
     select "app_theme", from: "discipline_swatch_id"
     click_button I18n.t('actions.create')
@@ -309,8 +310,8 @@ class DisciplineSystemTest < ApplicationSystemTestCase
 
     new_discipline = @project.disciplines.find_by(code: "P")
     assert_not_nil new_discipline
-    assert_equal "Process", new_discipline.name
-    assert_equal({ "name" => "dim2" }, new_discipline.prefix_schema)
+    assert_equal standard[:name], new_discipline.name
+    assert_equal standard[:prefix_schema].deep_stringify_keys, new_discipline.prefix_schema
   end
 
   test "project manager edit discipline" do
@@ -320,7 +321,7 @@ class DisciplineSystemTest < ApplicationSystemTestCase
     visit discipline_path(@discipline)
     click_link(href: edit_discipline_path(@discipline))
     assert_current_path edit_discipline_path(@discipline)
-    assert_text I18n.t("disciplines.edit.header", label: @discipline.code, scope_text: I18n.t("projects.show.header", label: @project.label))
+    assert_text I18n.t("disciplines.edit.header", label: @discipline.long_label)
     assert page.title.include?(I18n.t("disciplines.edit.title"))
 
     discipline_form_field_assertions(code_disabled: true)

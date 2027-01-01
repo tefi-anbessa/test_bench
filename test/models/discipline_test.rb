@@ -41,6 +41,17 @@ class DisciplineTest < ActiveSupport::TestCase
     assert_includes @discipline.errors[:code], I18n.t("errors.messages.too_long", count: 5)
   end
 
+  test "code must be letters and digits only" do
+    ["E-1", "E 1", "E:", "E/", "E.", "E_1"].each do |code|
+      @discipline.code = code
+      assert_not @discipline.valid?, "expected #{code.inspect} to be invalid"
+      assert_includes @discipline.errors[:code], I18n.t("errors.messages.invalid")
+    end
+    @discipline.code = "E2"
+    @discipline.valid?
+    assert_empty @discipline.errors[:code]
+  end
+
   test "code must be unique within project" do
     duplicate = build(:discipline, code: "E", name: 'Test Discipline 1', project: @project, swatch: @swatch)
     refute duplicate.valid?, "Should not allow duplicate discipline.codes in same project"
@@ -211,11 +222,12 @@ class DisciplineTest < ActiveSupport::TestCase
     assert electrical.module_backed?
   end
 
-  test "module_name and backing_module are nil for a discipline with no module yet" do
-    process = @project.disciplines.find_by(code: "P")
-    assert_nil process.module_name
-    assert_nil process.backing_module
-    refute process.module_backed?
+  test "module_name and backing_module are nil for a standard discipline with no module yet" do
+    discipline = @project.disciplines.first
+    discipline.stubs(:registry_entry).returns({ name: discipline.name, module: nil })
+    assert_nil discipline.module_name
+    assert_nil discipline.backing_module
+    refute discipline.module_backed?
   end
 
   test "module_name and backing_module are nil for a project-defined discipline" do
@@ -233,8 +245,7 @@ class DisciplineTest < ActiveSupport::TestCase
   test "accepts_tagable_type? accepts Cable - a real, bare, core-shared tagable - wherever a CableType class exists" do
     electrical = @project.disciplines.find_by(code: "E")
     assert electrical.accepts_tagable_type?("Cable")
-    process = @project.disciplines.find_by(code: "P")
-    refute process.accepts_tagable_type?("Cable")
+    refute @discipline.accepts_tagable_type?("Cable")
   end
 
   test "accepts_tagable_type? defers to the type's own discipline_available? when it defines one" do
@@ -247,8 +258,7 @@ class DisciplineTest < ActiveSupport::TestCase
     Object.const_set(:StubSharedTagable, stub_type) unless Object.const_defined?(:StubSharedTagable)
 
     assert electrical.accepts_tagable_type?("StubSharedTagable")
-    process = @project.disciplines.find_by(code: "P")
-    refute process.accepts_tagable_type?("StubSharedTagable")
+    refute @discipline.accepts_tagable_type?("StubSharedTagable")
   ensure
     Object.send(:remove_const, :StubSharedTagable) if Object.const_defined?(:StubSharedTagable)
   end
@@ -259,13 +269,11 @@ class DisciplineTest < ActiveSupport::TestCase
   end
 
   test "cable_type_detail_class is nil for a discipline with no backing module" do
-    process = @project.disciplines.find_by(code: "P")
-    assert_nil process.cable_type_detail_class
+    assert_nil @discipline.cable_type_detail_class
   end
 
   test "accepts_tagable_type? is false for a discipline with no backing module" do
-    process = @project.disciplines.find_by(code: "P")
-    refute process.accepts_tagable_type?("Electrical::Heater")
+    refute @discipline.accepts_tagable_type?("Electrical::Heater")
   end
 
   test "accepts_tagable_type? is false for an unknown/unresolvable type" do
@@ -306,8 +314,8 @@ class DisciplineTest < ActiveSupport::TestCase
 
   test "standard_options lists the registry keyed by code" do
     options = Discipline.standard_options
-    assert_equal "Electrical", options[:E][:name]
-    assert_nil options[:P][:module]
+    assert_equal Constants.disciplines.to_h.keys, options.keys
+    options.each_value { |entry| assert entry[:name].present? }
   end
 
   test "create_selected_for_project only creates the requested codes" do

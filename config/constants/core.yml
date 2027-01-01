@@ -67,9 +67,6 @@ cable:
     - "60˚C"
     - "75˚C"
     - "90˚C"
-tag:
-  serial_digits: 4
-  separator: "-"
 document:
   serial_digits: 5
   separator: "-"

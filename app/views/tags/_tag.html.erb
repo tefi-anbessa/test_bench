@@ -3,7 +3,7 @@
     <h6 class="mb-0"><%= t('show.details', model: t("activerecord.models.tag.one")) %></h6>
   </div>
   <div class="card-body">
-    <%= show_attribute(@tag, :full_tag) %>
+    <%= show_attribute(@tag, :full_tag, value: @tag.label) %>
     <%= show_attribute(@tag, :service) %>
     <%= show_attribute(@tag, :stage) %>
     <%= show_attribute(@tag, :location, type: :association) %>

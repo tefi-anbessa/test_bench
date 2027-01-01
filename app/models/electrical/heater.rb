@@ -42,7 +42,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "heater_type" => heater_type,
         "application" => application,
         "ingress_protection" => ingress_protection,

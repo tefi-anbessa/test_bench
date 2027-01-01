@@ -233,6 +233,10 @@ en:
         code:             "Code"
         title:            "Title"
         description:      "Description"
+        label_separator: "Label Separator"
+        tag_prefix_separator: "Tag Prefix Separator"
+        tag_suffix_separator: "Tag Suffix Separator"
+        tag_serial_digits: "Tag Serial Digits"
       discipline:
         project_id:       "Project"
         swatch_id:        "Swatch"
@@ -390,9 +394,13 @@ en:
       project:
         code:             "2 uppercase characters"
         title:            "Maximum 50 characters"
+        label_separator: "One to three symbols or spaces (no letters or digits), placed between the project, discipline and record in long labels (e.g. PRJ-E-PT0001 or PRJ: E: PT0001)"
+        tag_prefix_separator: "Shown between a tag's prefix and serial (PT-0001 or PT0001)"
+        tag_suffix_separator: "Shown between a tag's serial and suffix (PT0001.A or PT0001A)"
+        tag_serial_digits: "Tag serials are shown padded to this many digits (PT001 or PT0001)"
       tag: 
         prefix:           "Build prefix using discipline specific schema"
-        serial:           "Loop should be 4 digits"
+        serial: "Serial number, padded to the project's tag serial digits"
         suffix:           "Suffix should be typically one character, blank if not required"
         service:          "Service description (40 characters maximum)"
         location:         "Physical location of design element"

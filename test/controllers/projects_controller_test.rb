@@ -27,6 +27,11 @@ class ProjectsControllerTest < ActionController::TestCase
     @request.env["devise.mapping"] = Devise.mappings[:user]
   end
 
+  # The presentation settings have no defaults, so every create sends them.
+  def presentation_params
+    { label_separator: "-", tag_prefix_separator: "", tag_suffix_separator: "", tag_serial_digits: 4 }
+  end
+
   # Index action tests
   test "unauthenticated users should be redirected to sign in" do
     get :index 
@@ -92,7 +97,8 @@ class ProjectsControllerTest < ActionController::TestCase
           code: 'ZZ',
           title: 'New Project',
           description: 'A new test project',
-          frequency: 'hz60'
+          frequency: 'hz60',
+          **presentation_params
         }
       }
     end
@@ -107,7 +113,8 @@ class ProjectsControllerTest < ActionController::TestCase
         code: 'ZX',
         title: 'New Project',
         description: 'A new test project',
-        discipline_codes: ["E", "J"]
+        discipline_codes: ["E", "J"],
+        **presentation_params
       }
     }
     project = Project.last
@@ -120,7 +127,8 @@ class ProjectsControllerTest < ActionController::TestCase
       project: {
         code: 'ZW',
         title: 'New Project',
-        description: 'A new test project'
+        description: 'A new test project',
+        **presentation_params
       }
     }
     assert_empty Project.last.disciplines
@@ -133,7 +141,8 @@ class ProjectsControllerTest < ActionController::TestCase
         project: {
           code: 'ZZ',
           title: 'New Project',
-          description: 'A new test project'
+          description: 'A new test project',
+          **presentation_params
         }
       }
     end
@@ -170,6 +179,28 @@ class ProjectsControllerTest < ActionController::TestCase
     assert_template :new
     assert_equal I18n.t('flash.create.alert', resource_name: I18n.t('activerecord.models.project.one')), flash[:alert]
   end
+
+test "create without presentation settings fails - they have no defaults" do
+  sign_in @app_owner
+  assert_no_difference('Project.count') do
+    post :create, params: { project: { code: 'ZV', title: 'New Project' } }
+  end
+  assert_template :new
+  project = assigns(:project)
+  assert_includes project.errors[:label_separator], I18n.t("errors.messages.too_short", count: 1)
+  assert_includes project.errors[:tag_prefix_separator], I18n.t("errors.messages.inclusion")
+  assert_includes project.errors[:tag_suffix_separator], I18n.t("errors.messages.inclusion")
+  assert_includes project.errors[:tag_serial_digits], I18n.t("errors.messages.not_a_number")
+end
+
+test "update changes presentation settings" do
+  sign_in @app_owner
+  patch :update, params: { id: @project.id, project: { label_separator: "/", tag_prefix_separator: "-",
+    tag_suffix_separator: ".", tag_serial_digits: 5 } }
+  assert_redirected_to project_url(@project)
+  assert_equal ["/", "-", ".", 5],
+    @project.reload.slice(:label_separator, :tag_prefix_separator, :tag_suffix_separator, :tag_serial_digits).values
+end
 
   # Edit action tests
   test "team member cannot edit project" do

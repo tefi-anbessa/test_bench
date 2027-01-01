@@ -23,7 +23,7 @@ class TagablesController < ApplicationController
       @scope = tagable_scope(@resource_class)
         .joins(:tag)
         .where(tags: { discipline_id: @discipline.id })
-      @q = @scope.ransack(params[:q])
+      @q = @scope.ransack(tag_search_params)
       result = @q.result.includes(tag: { discipline: :project, parent: {} })
       # Most tagable types (all but Cable) have an electrical_demand - preload
       # it where it exists, so each row's demand link doesn't issue its own
@@ -384,6 +384,21 @@ class TagablesController < ApplicationController
       attrs.merge!(Copyable.resolve_catalog_references(source_tagable, @discipline))
       attrs[:creation_discipline] = @discipline if @resource_class.method_defined?(:creation_discipline=)
       attrs
+    end
+
+    # A *_full_tag_cont filter (Cable from/to) is typed in the project's tag
+    # presentation, not the stored full_tag, so it becomes a match against
+    # Tag.full_tag_search_patterns. The view shows the term as typed, from
+    # params - see cables/index.
+    def tag_search_params
+      return params[:q] if params[:q].blank?
+      query = params[:q].to_unsafe_h
+      query.keys.grep(/_full_tag_cont\z/).each do |key|
+        term = query.delete(key)
+        next if term.blank?
+        query["#{key.delete_suffix('_cont')}_matches_any"] = Tag.full_tag_search_patterns(term)
+      end
+      query
     end
 
     def set_discipline

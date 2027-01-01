@@ -11,14 +11,6 @@ module ProcessEngineering
       :designer
     end
 
-    def label
-      "define default label in app/models/process_engineering/base.rb"
-    end
-
-    def long_label
-      "define default long_label in app/models/process_engineering/base.rb"
-    end
-
     def self.swatch
       Swatch.find_by(name: "ProcessEngineering") || Swatch.find_by(name: "app_theme")
     end

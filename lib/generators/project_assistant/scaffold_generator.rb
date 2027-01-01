@@ -134,6 +134,7 @@ module ProjectAssistant
         errors << "#{field[:name]}: :ip is only supported by the tagable generator."
       end
       errors.concat(validate_unique_scopes(@fields, @nesting))
+      errors.concat(validate_label_field(@fields))
 
       # Handle validation results
       if errors.any?
@@ -149,6 +150,7 @@ module ProjectAssistant
       # Set up field sets convenience variables
       field_sets
       warn_fields_without_valid
+      warn_without_label_field
       # $stderr.puts "DEBUG: GENERATOR: fields: #{@fields} \nnesting: #{@nesting}\nenum_fields: #{@enum_fields}"
     end
 

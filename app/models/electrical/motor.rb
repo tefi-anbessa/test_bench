@@ -36,7 +36,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "motor_type" => motor_type,
         "frame_size" => frame_size,
         "poles" => poles,

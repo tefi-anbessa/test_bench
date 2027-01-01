@@ -44,7 +44,7 @@ module ModelTestMacros
 
     # Exportable's row shape (see app/models/concerns/exportable.rb) -
     # covers the plain column/attribute pass-throughs every export_row
-    # starts with ("id"/"tag" plus the given fields, each read straight
+    # starts with ("id", "tag" - the tag's label - plus the given fields, each read straight
     # off the record via public_send). A field computed from an
     # association or something other than a bare attribute (e.g.
     # Cable#export_row's "cable_type"/"from"/"to", Switchboard's
@@ -55,7 +55,7 @@ module ModelTestMacros
         row = export_resource.export_row
 
         assert_equal export_resource.id, row["id"]
-        assert_equal export_resource.full_tag, row["tag"]
+        assert_equal export_resource.tag.label, row["tag"]
         fields.each do |field|
           expected = export_resource.public_send(field)
           refute_nil expected, "The factory gives #{field} no value - add a factory default so this test compares a real value"

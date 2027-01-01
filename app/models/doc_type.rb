@@ -66,7 +66,7 @@ class DocType < ApplicationRecord
   end
 
   def long_label
-    "#{discipline.code}: #{code}"
+    discipline.project.chain_label(discipline.long_label, label)
   end
 
   private

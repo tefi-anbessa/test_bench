@@ -290,8 +290,18 @@ class ProjectsSystemTest < ApplicationSystemTestCase
       assert_includes checkbox_text, attrs[:module].present? ? I18n.t('projects.form.module_ready') : I18n.t('projects.form.module_pending')
     end
 
+    # Presentation settings have no option preselected on a new project
+    %w[tag_prefix_separator tag_suffix_separator tag_serial_digits].each do |setting|
+      assert_selector "input[type='radio'][name='project[#{setting}]']", minimum: 2
+      assert_no_selector "input[type='radio'][name='project[#{setting}]']:checked"
+    end
+
     # Complete the form
     fill_in_resource_fields
+    fill_in "project[label_separator]", with: ": "
+    find("input[type='radio'][name='project[tag_prefix_separator]'][value='-']").click
+    find("input[type='radio'][name='project[tag_suffix_separator]'][value='']").click
+    find("input[type='radio'][name='project[tag_serial_digits]'][value='5']").click
     select "app_theme", from: "project_swatch_id"
     check "discipline_code_E"
     check "discipline_code_J"
@@ -305,6 +315,12 @@ class ProjectsSystemTest < ApplicationSystemTestCase
     assert_text I18n.t("flash.create.notice", resource_name: I18n.t("activerecord.models.project", count: 1))
     assert_equal %w[E J], new_project.disciplines.order(:code).pluck(:code)
     assert_equal "hz60", new_project.frequency
+    assert_equal [": ", "-", "", 5],
+      new_project.slice(:label_separator, :tag_prefix_separator, :tag_suffix_separator, :tag_serial_digits).values
+    # The show page quotes separators. Capybara reads the non-breaking space
+    # that keeps a separator's spaces visible as a plain space.
+    assert_text "\": \""
+    assert_text "\"-\""
   end
 
   test "project manager edit project" do

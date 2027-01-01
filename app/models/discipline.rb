@@ -34,7 +34,10 @@ class Discipline < ApplicationRecord
   # === Validations ===
   before_validation :normalize_prefix_schema
   validates :name, presence: true, length: { maximum: 50 }, uniqueness: { scope: :project_id }
-  validates :code, presence: true, length: { maximum: 5 }, uniqueness: { scope: :project_id }
+  # Letters and digits only, so a code never contains a project's
+  # label_separator - see Project and Tag.parse_reference.
+  validates :code, presence: true, length: { maximum: 5 }, format: { with: /\A[[:alnum:]]*\z/ },
+                   uniqueness: { scope: :project_id }
   validates :prefix_schema, presence: true
   validate :validate_prefix_schema
 
@@ -57,7 +60,7 @@ class Discipline < ApplicationRecord
   end
 
   def long_label
-    "#{project.label} - #{code}"
+    project.chain_label(project.long_label, label)
   end
 
   # The name to display for this discipline, in the viewer's current

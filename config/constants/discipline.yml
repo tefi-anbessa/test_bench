@@ -32,19 +32,19 @@ disciplines:
     name: "Instrument"
     module: Instrument
     prefix_schema: { name: 'isa51' }
-    sort_order: 40
-
-  P:
-    name: "Process"
-    module: null
-    prefix_schema: { name: 'dim2' }
-    sort_order: 30
+    sort_order: 20
 
   IT:
     name: "Information Technology"
     module: null
     prefix_schema: { name: 'default' }
-    sort_order: 50
+    sort_order: 30
+
+  P:
+    name: "Process"
+    module: ProcessEngineering
+    prefix_schema: { name: 'dim1' }
+    sort_order: 40
 
   M:
     name: "Mechanical"

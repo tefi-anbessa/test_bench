@@ -50,6 +50,12 @@ module ProjectAssistant
             field = nil
           end
 
+          # Replacing an existing model's label method isn't supported.
+          if field && (label_errors = reject_label_option([field], "add_field")).any?
+            errors.concat(label_errors)
+            field = nil
+          end
+
           if errors.any? || field.nil?
             say_status :error, "Field spec validation errors found:", :red
             errors.each { |error| say_status :error, "  - #{error}", :red }

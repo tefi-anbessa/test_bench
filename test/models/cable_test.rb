@@ -181,7 +181,7 @@ class CableTest < ActiveSupport::TestCase
     row = @cable.export_row
 
     assert_equal @cable.id, row["id"]
-    assert_equal @cable.full_tag, row["tag"]
+    assert_equal @cable.label, row["tag"]
     assert_equal @cable.cable_type.label, row["cable_type"]
     assert_equal @cable.route_length&.to_f, row["route_length"]
     assert_equal @cable.vertical_allowance&.to_f, row["vertical_allowance"]

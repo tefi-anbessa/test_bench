@@ -71,7 +71,7 @@ class Location < ApplicationRecord
   end
 
   def long_label
-    "#{project.code} - #{name}"
+    project.chain_label(project.long_label, label)
   end
 
   # Exportable's row shape for this record (see

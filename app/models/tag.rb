@@ -15,6 +15,14 @@ class Tag < ApplicationRecord
   # Import::Tags#permitted_attributes.
   IMPORTABLE_ATTRIBUTES = %i[discipline_id stage prefix serial suffix service notes tagable_type parent_id location_id].freeze
 
+  # The serial's width in the full_tag and loop_id generated columns. Users
+  # see the project's own tag_serial_digits instead - see #label.
+  FULL_TAG_DIGITS = 6
+
+  # A tag as it's typed or displayed: prefix letters, an optional separator,
+  # digits, then an optional separator and suffix letters.
+  TAG_PARTS_PATTERN = /\A([A-Za-z]+)[^[:alnum:]]?(\d+)(?:[^[:alnum:]]?([A-Za-z]+))?\z/
+
   # === Gem macros ===
   has_paper_trail
 
@@ -49,7 +57,8 @@ class Tag < ApplicationRecord
   validates :prefix, length: { in: 1..6 }
 
   validates :serial, presence: true
-  validates :serial, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than: 10**Constants.tag.serial_digits.to_i }
+  validates :serial, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  validate :serial_fits_project_digits
   validates :suffix, length: { maximum: 5 }
   validates :service, length: { maximum: 40 }
   validates :stage, numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 10 }
@@ -116,13 +125,82 @@ class Tag < ApplicationRecord
     all.group_by(&:loop_id)
   end
 
+  # The stored full_tag for the given parts.
+  def self.compose_full_tag(prefix, serial, suffix)
+    "#{prefix}#{serial.to_s.rjust(FULL_TAG_DIGITS, '0')}#{suffix}"
+  end
+
+  # Splits a tag typed in any project's presentation ("PT-0001.A",
+  # "PT0001A", "PT000001A") into its parts. Returns nil if the text isn't a
+  # whole tag.
+  def self.parse_parts(text)
+    match = text.to_s.strip.match(TAG_PARTS_PATTERN)
+    return nil unless match
+    prefix, serial, suffix = match[1].upcase, match[2].to_i, match[3]
+    { prefix: prefix, serial: serial, suffix: suffix, full_tag: compose_full_tag(prefix, serial, suffix) }
+  end
+
+  # Parses a tag reference as it's typed, exported or shown in the UI:
+  # bare ("PT-0001"), qualified by discipline ("E-PT-0001"), or the full
+  # long_label ("PRJ-E-PT-0001"). The qualifiers are split on the project's
+  # label_separator and only accepted when they name this project and one of
+  # its disciplines, so a prefix separator that matches label_separator
+  # isn't mistaken for one. Spaces around the separator's symbols are
+  # optional, so "PRJ:E:PT-0001" matches a ": " separator; a separator of
+  # spaces only matches any run of spaces. Returns the parts from
+  # .parse_parts plus :discipline_code (nil for a bare tag), or nil if it
+  # isn't a tag.
+  def self.parse_reference(value, project)
+    text = value.to_s.strip
+    sep = label_separator_pattern(project.label_separator)
+    codes = project.disciplines.pluck(:code)
+
+    head, rest = text.split(sep, 2)
+    if rest && head.casecmp?(project.code)
+      code, tail = rest.split(sep, 2)
+      parts = parse_parts(tail) if tail && codes.include?(code.upcase)
+      return parts.merge(discipline_code: code.upcase) if parts
+    end
+    if rest && codes.include?(head.upcase)
+      parts = parse_parts(rest)
+      return parts.merge(discipline_code: head.upcase) if parts
+    end
+    parse_parts(text)&.merge(discipline_code: nil)
+  end
+
+  def self.label_separator_pattern(separator)
+    symbols = separator.to_s.strip
+    symbols.empty? ? /\s+/ : /\s*#{Regexp.escape(symbols)}\s*/
+  end
+  private_class_method :label_separator_pattern
+
+  # ILIKE patterns for a search term typed in a project's tag presentation.
+  # The term as typed, without the separators, matches a partial tag; a
+  # whole tag is also matched in its stored, fully padded form.
+  def self.full_tag_search_patterns(term)
+    stripped = term.to_s.strip.gsub(/[^[:alnum:]]/, "")
+    patterns = ["%#{sanitize_sql_like(stripped)}%"]
+    parts = parse_parts(term)
+    patterns << "%#{sanitize_sql_like(parts[:full_tag])}%" if parts
+    patterns.uniq
+  end
+
   # === Public methods ===
+
+  # The tag in its project's presentation - see Project#tag_prefix_separator,
+  # #tag_suffix_separator and #tag_serial_digits.
   def label
-    full_tag
+    return nil if serial.nil? || discipline.nil?
+    discipline.project.tag_label(prefix, serial, suffix)
   end
 
   def long_label
-    "#{discipline.code}#{Constants.tag.separator}#{full_tag}"
+    discipline.project.chain_label(discipline.long_label, label)
+  end
+
+  # loop_id in the project's presentation.
+  def loop_label
+    "#{prefix.to_s.first&.upcase}#{serial.to_s.rjust(discipline.project.tag_serial_digits, '0')}"
   end
 
   # Only use for tests
@@ -275,6 +353,12 @@ class Tag < ApplicationRecord
       errors.add(:base, I18n.t("errors.messages.taken")) if existing.any?
     end
     
+    def serial_fits_project_digits
+      return unless serial.is_a?(Integer) && discipline&.project
+      limit = 10**discipline.project.tag_serial_digits
+      errors.add(:serial, :less_than, count: limit) unless serial < limit
+    end
+
     def validate_tagable_matches_discipline_module
       return if discipline.accepts_tagable_type?(tagable_type)
       errors.add(:tagable_type, I18n.t("activerecord.errors.models.tag.attributes.tagable_type.discipline_mismatch"))

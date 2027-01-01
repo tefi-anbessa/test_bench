@@ -4,8 +4,6 @@ module Import
   # generic. Resolved by Import::Base.registered("tags") via naming
   # convention - see Import::Base.
   class Tags < Base
-    FULL_TAG_PATTERN = /\A([A-Za-z]+)(\d+)([A-Za-z]*)\z/
-
     def model_class
       Tag
     end
@@ -33,19 +31,18 @@ module Import
       definitions
     end
 
-    # A combined "Tag Number" column (e.g. "PT0001A") decomposes the same way
-    # full_tag itself is composed (letters / digits / trailing letters) -
-    # mutually exclusive with mapping prefix/serial/suffix directly, and
-    # doesn't override them if both were somehow mapped.
+    # A combined "Tag Number" column (e.g. "PT-0001.A", in any presentation -
+    # see Tag.parse_parts) decomposes into prefix/serial/suffix - mutually
+    # exclusive with mapping those directly, and doesn't override them if
+    # both were somehow mapped.
     def post_process_attributes(attrs)
       return attrs unless attrs.key?(:full_tag)
 
-      full_tag = attrs.delete(:full_tag)
-      match = full_tag.to_s.strip.match(FULL_TAG_PATTERN)
-      if match
-        attrs[:prefix] ||= match[1].upcase
-        attrs[:serial] ||= match[2].to_i
-        attrs[:suffix] ||= match[3].presence
+      parts = Tag.parse_parts(attrs.delete(:full_tag))
+      if parts
+        attrs[:prefix] ||= parts[:prefix]
+        attrs[:serial] ||= parts[:serial]
+        attrs[:suffix] ||= parts[:suffix]
       end
       attrs
     end
@@ -59,46 +56,47 @@ module Import
       :parent_id
     end
 
-    # Matches Tag#long_label ("#{discipline.code}#{separator}#{full_tag}") -
-    # the same format shown throughout the UI, and the shape a future
-    # exporter would print for a parent reference.
+    # The tag qualified by its discipline code, in the project's
+    # presentation ("E-PT-0001.A" - see #qualified_reference).
     def natural_key_for(row)
       discipline = discipline_cache[row.attributes[:discipline_id]]
-      return nil unless discipline
-      full_tag = full_tag_for(row.attributes)
-      return nil unless full_tag
-      "#{discipline.code}#{Constants.tag.separator}#{full_tag}"
+      attrs = row.attributes
+      return nil unless discipline && attrs[:prefix].present? && attrs[:serial].present?
+      qualified_reference(discipline.code, attrs[:prefix], attrs[:serial], attrs[:suffix])
     end
 
-    # Accepts either the qualified form ("E-PT0001A" - valid across
-    # disciplines within one project, see Tag#prevent_cross_project_reference
-    # which only checks project) or a bare full_tag. A bare reference is
-    # qualified here (using the *referencing* row's own resolved discipline)
-    # before being handed to Import::DeferredReferences, so its in-batch
-    # index - built from natural_key_for, which is always qualified - can
-    # actually match it; DeferredReferences itself has no notion of
-    # "same discipline as the referencing row" to do this qualification with.
+    # Accepts a bare tag, one qualified by discipline ("E-PT0001A" - valid
+    # across disciplines within one project, see
+    # Tag#prevent_cross_project_reference which only checks project), or the
+    # full long_label, in any tag presentation (see Tag.parse_reference). It's
+    # rewritten in the same form as #natural_key_for - a bare reference takes
+    # the *referencing* row's own resolved discipline - so
+    # Import::DeferredReferences' in-batch index can match it;
+    # DeferredReferences itself has no notion of "same discipline as the
+    # referencing row" to do this qualification with. A value that doesn't
+    # parse is passed on as given, so its "not found" error shows it.
     def reference_for(row)
       raw = row.attributes[:parent]
       return nil if raw.blank?
 
       value = raw.to_s.strip
-      return value if value.include?(Constants.tag.separator)
+      parts = Tag.parse_reference(value, context[:project])
+      return value unless parts
 
-      discipline = discipline_cache[row.attributes[:discipline_id]]
-      return value unless discipline
-      "#{discipline.code}#{Constants.tag.separator}#{value}"
+      code = parts[:discipline_code] || discipline_cache[row.attributes[:discipline_id]]&.code
+      return value unless code
+      qualified_reference(code, parts[:prefix], parts[:serial], parts[:suffix])
     end
 
-    # By the time this runs, raw_reference is always already qualified (see
-    # #reference_for above).
+    # By the time this runs, raw_reference is qualified by #reference_for
+    # whenever it could be parsed.
     def resolve_persisted_reference(raw_reference, _row)
-      code, full_tag = raw_reference.to_s.strip.split(Constants.tag.separator, 2)
-      return nil if full_tag.blank?
+      parts = Tag.parse_reference(raw_reference, context[:project])
+      return nil unless parts&.dig(:discipline_code)
 
       Tag.joins(discipline: :project)
-        .where(projects: { id: context[:project].id }, disciplines: { code: code })
-        .find_by(full_tag: full_tag)
+        .where(projects: { id: context[:project].id }, disciplines: { code: parts[:discipline_code] })
+        .find_by(full_tag: parts[:full_tag])
     end
 
     def authorize!(rows, pundit_user:)
@@ -157,10 +155,9 @@ module Import
       project.disciplines.find_by(code: code_or_name) || project.disciplines.find_by(name: code_or_name)
     end
 
-    def full_tag_for(attrs)
-      return nil unless attrs[:prefix].present? && attrs[:serial].present?
-      padded_serial = attrs[:serial].to_s.rjust(Constants.tag.serial_digits, "0")
-      "#{attrs[:prefix]}#{padded_serial}#{attrs[:suffix]}"
+    def qualified_reference(discipline_code, prefix, serial, suffix)
+      project = context[:project]
+      project.chain_label(discipline_code, project.tag_label(prefix.to_s.upcase, serial, suffix.presence))
     end
 
     def discipline_cache

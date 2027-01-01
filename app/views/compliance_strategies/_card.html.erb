@@ -4,7 +4,7 @@
 <% compliance_strategy = object %>
 <%= render 'components/collapsible',
   id: "#{id}_#{compliance_strategy.id}_details",
-  title: t("compliance_strategies.show.header", label: compliance_strategy.code),
+  title: [context, compliance_strategy.label].join(": "),
   expanded: false,
   header_class: 'py-1' do %>
   

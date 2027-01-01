@@ -152,6 +152,25 @@ module Import
       assert_equal existing_parent.id, row.record.parent_id
     end
 
+    test "tag numbers and parent references in the project's presentation resolve" do
+      @project.update!(label_separator: "/", tag_prefix_separator: "-", tag_suffix_separator: ".", tag_serial_digits: 3)
+      existing_parent = create(:tag, discipline: @mechanical, prefix: "PT", serial: 1, suffix: "A")
+      csv = csv_for("Tag Number,Parent Tag",
+        "FT-002,#{existing_parent.long_label}",
+        "FT-003.B,FT-002")
+      batch = build_batch(csv: csv, discipline: @electrical,
+        column_mapping: { "Tag Number" => "full_tag", "Parent Tag" => "parent" })
+
+      first, second = Tags.new(batch).dry_run_rows(pundit_user: @pundit_user)
+      assert first.valid?, first.error_messages.join(", ")
+      assert_equal "FT", first.record.prefix
+      assert_equal 2, first.record.serial
+      assert_equal existing_parent.id, first.record.parent_id
+      assert second.valid?, second.error_messages.join(", ")
+      assert_equal "B", second.record.suffix
+      assert_equal first, second.deferred_reference_row
+    end
+
     test "an unresolvable parent reference is a per-row error" do
       csv = csv_for("Tag Number,Parent Tag", "FT0002,NOSUCHTAG")
       batch = build_batch(csv: csv, discipline: @electrical,

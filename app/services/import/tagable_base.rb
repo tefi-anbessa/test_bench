@@ -11,10 +11,10 @@ module Import
   #
   # Discipline-scoped only (no project-wide variant): TagablesController has
   # no project-wide entry point at all, only discipline_tagables_path, so
-  # context[:discipline] is always present here. The qualified
-  # "code<separator>full_tag" form is still parsed (mirrors Import::Tags'
-  # own parent-reference resolution) in case that ever changes, but nothing
-  # in the app builds a UI for it today.
+  # context[:discipline] is always present here. A reference qualified by
+  # discipline or project is still parsed (see Tag.parse_reference, which
+  # Import::Tags' own parent-reference resolution also uses) in case that
+  # ever changes, but nothing in the app builds a UI for it today.
   class TagableBase < Base
     # Optional Tag-level fields a tagable-detail import can also set on the
     # Tag it resolves - lets one sheet mix tag-register info (Service,
@@ -128,20 +128,19 @@ module Import
 
     # Only reached when batch.create_missing_tags? and no existing tag
     # matched the natural key - builds an unsaved Tag from it (never
-    # persisted here; see #after_commit_row for the actual save). The
-    # qualified "code<separator>full_tag" cross-discipline form isn't
-    # supported for creation (FULL_TAG_PATTERN can't match a string
-    # containing the separator) - it falls through to the "not a valid tag
-    # format" resolution error below, a documented, tested limitation rather
-    # than a silent wrong-discipline creation.
+    # persisted here; see #after_commit_row for the actual save). A
+    # reference qualified by discipline or project isn't supported for
+    # creation (Tag.parse_parts only accepts a bare tag) - it falls through
+    # to the "not a valid tag format" resolution error below, a documented,
+    # tested limitation rather than a silent wrong-discipline creation.
     def build_new_tag_from_natural_key(row, raw)
-      match = raw.to_s.strip.match(Tags::FULL_TAG_PATTERN)
-      unless match
+      parts = Tag.parse_parts(raw)
+      unless parts
         row.add_resolution_error("Tag '#{raw}' not found, and isn't a valid tag format to create")
         return
       end
 
-      prefix, serial, suffix = match[1].upcase, match[2].to_i, match[3].presence
+      prefix, serial, suffix = parts[:prefix], parts[:serial], parts[:suffix].presence
       discipline = context[:discipline]
       key = [discipline.id, prefix, serial, suffix]
       if new_tag_keys.include?(key)
@@ -183,18 +182,17 @@ module Import
     end
 
     def find_tag(context, raw)
-      value = raw.to_s.strip
-      return nil if value.blank?
+      parts = Tag.parse_reference(raw, context[:project])
+      return nil unless parts
 
-      if value.include?(Constants.tag.separator)
-        code, full_tag = value.split(Constants.tag.separator, 2)
+      if parts[:discipline_code]
         tag = Tag.joins(discipline: :project)
-          .where(projects: { id: context[:project].id }, disciplines: { code: code })
-          .find_by(full_tag: full_tag)
+          .where(projects: { id: context[:project].id }, disciplines: { code: parts[:discipline_code] })
+          .find_by(full_tag: parts[:full_tag])
         discipline_cache[tag.discipline_id] ||= tag.discipline if tag
         tag
       else
-        context[:discipline]&.tags&.find_by(full_tag: value)
+        context[:discipline]&.tags&.find_by(full_tag: parts[:full_tag])
       end
     end
   end

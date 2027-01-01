@@ -4,7 +4,7 @@
 <% pressure_transmitter = object %>
 <% context ||= pressure_transmitter.model_name.human %>
 <%= render 'components/collapsible', id: "#{id}_#{pressure_transmitter.id}_details",
-  title: [context, pressure_transmitter.long_label].join(': '),
+  title: [context, pressure_transmitter.label].join(': '),
   expanded: false,
   header_class: 'py-1' do %>
 

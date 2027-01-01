@@ -28,7 +28,7 @@ module ProjectAssistant
       VALID_NESTING_OPTIONS = %i[project discipline tag document issue none].freeze
 
       # Options can be added, but you will have to write the generator and test code to implement them.
-      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared polymorphic].freeze
+      VALID_OPTIONS = %i[required index uniq unique valid precision scale units si step max min shared polymorphic label].freeze
       # required will add a validation to the model and a null: false in the migration.
       # index will add an index to the migration.
       # uniq or unique will add a unique index to the migration. Its value
@@ -53,6 +53,9 @@ module ProjectAssistant
       # belongs_to with _type and _id columns. The owner is set from
       # context, not chosen in the form, and has no factory default, so it
       # can't be combined with valid.
+      # label (scaffold generator only, not an association) makes the field
+      # the model's label, and generates long_label from it - see
+      # #validate_label_field. It doesn't imply uniqueness.
 
       # These types (remaining after the subtraction) will include a searchable field in the index view.
       # You can tweak the list as required before generation, leave it as you found it.
@@ -607,6 +610,19 @@ module ProjectAssistant
                   end
                   options[key] = value
 
+                when :label
+                  if ASSOCIATION_TYPES.include?(type)
+                    errors << "#{name}: #{key} is not a valid option for #{type}."
+                    @valid = false
+                  end
+                  value, error = coerce(value, :boolean)
+                  if error
+                    errors << "#{name} option #{key}: #{error}"
+                    @valid = false
+                    next
+                  end
+                  options[key] = value
+
                 when :polymorphic
                   unless ASSOCIATION_TYPES.include?(type)
                     errors << "#{name}: #{key} is not a valid option for #{type}."
@@ -947,6 +963,29 @@ module ProjectAssistant
         # generated code for a case like that. :tagable nesting (fixed,
         # not a real association name) never contributes an implicit
         # target either.
+        # At most one field can be the label. None is allowed, with a
+        # warning (see #warn_without_label_field): the model then has no
+        # label or long_label, and the first page that needs them raises
+        # NoMethodError.
+        def validate_label_field(fields)
+          label_fields = fields.select { |field| field[:options][:label] == true }
+          return [] if label_fields.size <= 1
+          ["Only one field can have the label option - found #{label_fields.map { |field| field[:name] }.join(', ')}."]
+        end
+
+        # Rejects the label option, for generators that don't generate a
+        # label method (tagables get theirs from the tag).
+        def reject_label_option(fields, generator_name)
+          fields.select { |field| field[:options].key?(:label) }
+            .map { |field| "#{field[:name]}: the label option isn't supported by the #{generator_name} generator." }
+        end
+
+        def warn_without_label_field
+          return if @label_field
+          say_status :warning, "No field has the label option, so label and long_label aren't generated. " \
+            "Define them in the model - the generated views call both.", :yellow
+        end
+
         def validate_unique_scopes(fields, nesting)
           errors = []
           association_names = fields.select { |f| ASSOCIATION_TYPES.include?(f[:type]) }.map { |f| f[:name].to_sym }
@@ -994,6 +1033,7 @@ module ProjectAssistant
           @enum_fields = @fields.select { |field| field[:type].in?(%i[enum enum_translated]) }
           @ip_fields = @fields.select { |field| field[:type] == :ip }
           @unique_fields = @fields.select { |field| field_unique?(field) }
+          @label_field = @fields.find { |field| field[:options][:label] == true }
           @form_field_names = (@fields - @polymorphic_fields).map { |field| field[:name].to_sym }
           @index_field_names = @index_fields.map { |field| "#{field[:name]}" } 
           @searchable_field_names = @searchable_fields.map { |field| "#{field[:name]}" } 
@@ -1546,6 +1586,17 @@ module ProjectAssistant
           @required_fields.each do |f|
             assert_includes content, "validates :#{f[:name]}, presence: true"
           end
+
+          # label/long_label are only generated from a :label field -
+          # tagables get theirs from the tag.
+          if @label_field
+            assert_includes content, "def label\n      #{@label_field[:name]}\n    end"
+            expected_long_label = nesting == :none ? "label" : "project.chain_label(#{nesting}.long_label, label)"
+            assert_includes content, "def long_label\n      #{expected_long_label}\n    end"
+          else
+            refute_includes content, "def label"
+            refute_includes content, "def long_label"
+          end
         
           # Check ransackable_attributes
           assert_includes content, "def self.ransackable_attributes"
@@ -1943,7 +1994,7 @@ module ProjectAssistant
         def test_assertions_edit_view(content, nesting)
           form_variables, scope = set_form_variables(nesting)
           assert_includes content, "provide(:title, t('.title'))"
-          assert_includes content, "provide(:header, t('.header', label: @#{@singular_name}.label))"
+          assert_includes content, "provide(:header, t('.header', label: @#{@singular_name}.long_label))"
           assert_includes content, "render partial"
           assert_includes content, [*form_variables].join(",\n\t")
         end

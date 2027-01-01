@@ -628,14 +628,14 @@ module TagableControllerTests
     # Flash message helpers
     def assert_successful_assignment_flash_message
       expected = I18n.t('flash.tagables.assigned_to',
-        tag: @unassigned_tag.full_tag,
+        tag: @unassigned_tag.label,
         resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"))
       assert_flash_message :success, expected
     end
 
     def assert_successful_creation_flash_message(tag)
       expected = I18n.t('flash.tagables.created_and_assigned',
-        tag: tag.full_tag,
+        tag: tag.label,
         resource_name: I18n.t("activerecord.models.#{resource_class.model_name.i18n_key}.one"))
       assert_flash_message :success, expected
     end

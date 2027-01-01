@@ -79,7 +79,7 @@
                 <%= show_attribute(@tag, :prefix) %>
               <% end %>
               <% if @tag.discipline.isa51_type_schema? %>
-                <%= show_attribute(@tag, :loop_id) %>
+                <%= show_attribute(@tag, :loop_id, value: @tag.loop_label) %>
               <% else %>
                 <%= show_attribute(@tag, :serial) %>
               <% end %>

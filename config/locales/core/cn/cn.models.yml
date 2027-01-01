@@ -212,6 +212,10 @@ cn:
         code: 代码
         title: 标题
         description: 描述
+        label_separator: "标签分隔符"
+        tag_prefix_separator: "位号前缀分隔符"
+        tag_suffix_separator: "位号后缀分隔符"
+        tag_serial_digits: "位号序号位数"
       discipline:
         project_id: 项目
         swatch_id: 色板
@@ -369,9 +373,13 @@ cn:
       project:
         code: 两个大写字母
         title: 最多50个字符
+        label_separator: "一到三个符号或空格（不含字母或数字），用于长标签中项目、专业和记录之间（例如 PRJ-E-PT0001 或 PRJ: E: PT0001）"
+        tag_prefix_separator: "显示在位号前缀和序号之间（PT-0001 或 PT0001）"
+        tag_suffix_separator: "显示在位号序号和后缀之间（PT0001.A 或 PT0001A）"
+        tag_serial_digits: "位号序号补零显示到此位数（PT001 或 PT0001）"
       tag:
         prefix: 使用专业特定方案构建前缀
-        serial: 回路应为4位数字
+        serial: "序号，按项目的位号序号位数补零"
         suffix: 后缀通常为一个字符，如不需要可留空
         service: 用途说明（最多40个字符）
         location: 设计元素的物理位置

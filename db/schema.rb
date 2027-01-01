@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_29_112758) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_31_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -499,6 +499,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_112758) do
     t.datetime "updated_at", null: false
     t.bigint "swatch_id"
     t.integer "frequency"
+    t.string "label_separator", null: false
+    t.string "tag_prefix_separator", null: false
+    t.string "tag_suffix_separator", null: false
+    t.integer "tag_serial_digits", null: false
     t.index ["swatch_id"], name: "index_projects_on_swatch_id"
   end
 
@@ -554,10 +558,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_29_112758) do
     t.datetime "updated_at", null: false
     t.string "tagable_type"
     t.integer "tagable_id"
-    t.virtual "full_tag", type: :string, as: "(((COALESCE(prefix, ''::character varying))::text || lpad((serial)::text, 4, '0'::text)) || (COALESCE(suffix, ''::character varying))::text)", stored: true
-    t.virtual "loop_id", type: :string, as: "(upper(\"left\"((COALESCE(prefix, ''::character varying))::text, 1)) || lpad((serial)::text, 4, '0'::text))", stored: true
     t.bigint "parent_id"
     t.bigint "location_id"
+    t.virtual "full_tag", type: :string, as: "(((COALESCE(prefix, ''::character varying))::text || lpad((serial)::text, 6, '0'::text)) || (COALESCE(suffix, ''::character varying))::text)", stored: true
+    t.virtual "loop_id", type: :string, as: "(upper(\"left\"((COALESCE(prefix, ''::character varying))::text, 1)) || lpad((serial)::text, 6, '0'::text))", stored: true
     t.index ["discipline_id", "full_tag"], name: "index_tags_on_discipline_and_full_tag", unique: true
     t.index ["discipline_id"], name: "index_tags_on_discipline_id"
     t.index ["location_id"], name: "index_tags_on_location_id"

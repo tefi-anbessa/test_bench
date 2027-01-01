@@ -143,12 +143,12 @@ class CircuitTest < ActiveSupport::TestCase
       serial: 1
     )
     assert_equal "#01", circuit.label
-    assert_equal "EX0005Y #01", circuit.long_label
+    assert_equal "#{switchboard.long_label}-#01", circuit.long_label
   end
 
   # Exportable (see app/models/concerns/exportable.rb). "tag" is the
-  # switchboard's own full_tag, shared by every circuit on it - see
-  # Circuit#full_tag's delegation.
+  # switchboard's label, shared by every circuit on it - see
+  # Circuit#export_row.
   test_export_scope
   test_export_row(:serial, :phase, :device, :poles, :curve, :rating, :elcb, :contactor, :notes)
 end

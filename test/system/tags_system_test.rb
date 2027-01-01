@@ -443,7 +443,7 @@ class TagsSystemTest < ApplicationSystemTestCase
     visit tag_path(c_tag)
     click_link(href: edit_tag_path(c_tag))
     assert_current_path edit_tag_path(c_tag)
-    assert_text I18n.t("tags.edit.header", label: c_tag.reload.label)
+    assert_text I18n.t("tags.edit.header", label: c_tag.reload.long_label)
     assert page.title.include?(I18n.t("tags.edit.title"))
 
     # Civil (@discipline_c) has no backing module, so no tagable types are offered.
@@ -511,7 +511,7 @@ class TagsSystemTest < ApplicationSystemTestCase
     # Parent field is Tom Select-enhanced (remote search, see
     # TagsController#parent_search) - the full option list is never rendered
     # server-side, so it can't be driven via Capybara's native select().
-    select_via_tom_select("tag_parent_id", with: @tag.full_tag)
+    select_via_tom_select("tag_parent_id", with: @tag.label)
 
     click_button I18n.t('actions.create')
     sleep 0.1  # Give database time to commit
@@ -540,6 +540,11 @@ class TagsSystemTest < ApplicationSystemTestCase
   end
 
   private
+
+    # Views show a tag's label (the index within its long_label), never full_tag.
+    def displayed_value(field)
+      field == :full_tag ? @resource.label : super
+    end
 
     def tag_form_field_assertions(tagable_type_expected: true)
       # Data fields

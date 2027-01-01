@@ -46,7 +46,7 @@ module Instrument
       row = @resource.export_row
 
       assert_equal @resource.id, row["id"]
-      assert_equal @resource.full_tag, row["tag"]
+      assert_equal @resource.label, row["tag"]
       assert_equal @resource.sensor_type, row["sensor_type"]
       assert_equal @resource.temperature_unit, row["temperature_unit"]
       assert_equal @resource.range_min, row["range_min"]

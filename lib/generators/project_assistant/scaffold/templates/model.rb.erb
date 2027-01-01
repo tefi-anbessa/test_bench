@@ -69,6 +69,22 @@ class <%= model_class_name %> < ApplicationRecord
     end
 
   # === Public methods ===
+<%- if @label_field -%>
+    def label
+      <%= @label_field[:name] %>
+    end
+
+  <%- if @nesting == :none -%>
+    # No parent to add - see the long_label rules in docs/DEVELOPER_NOTES.md.
+    def long_label
+      label
+    end
+  <%- else -%>
+    def long_label
+      project.chain_label(<%= @nesting %>.long_label, label)
+    end
+  <%- end -%>
+<%- end -%>
 
   # === Private methods ===
     private

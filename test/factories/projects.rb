@@ -10,6 +10,10 @@ FactoryBot.define do
     end
     sequence(:title) { |n| "Project #{n}" }
     description { "A test project" }
+    label_separator { "-" }
+    tag_prefix_separator { "" }
+    tag_suffix_separator { "" }
+    tag_serial_digits { 4 }
 
     # Defaults to every standard discipline, matching the old
     # create_all_for_project behaviour - most tests assume any standard

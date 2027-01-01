@@ -36,7 +36,7 @@ module Electrical
     def export_row
       {
         "id" => id,
-        "tag" => full_tag,
+        "tag" => label,
         "equipment_type" => equipment_type,
         "ingress_protection" => ingress_protection,
         "additional_data" => additional_data,

@@ -147,6 +147,18 @@ module ProjectAssistant
       assert_match(/modules can't be nested/, output)
     end
 
+    test "rejects the label option - tagables get their label from the tag" do
+      generator = ProjectAssistant::TagableGenerator.new(
+        [@class_name, "name:string:label"],
+        {},
+        destination_root: destination_root
+      )
+      output = capture(:stdout) do
+        assert_raises(Thor::Error) { generator.invoke_all }
+      end
+      assert_match(/the label option isn.t supported by the tagable generator/, output)
+    end
+    
     test "validates correct name format" do
       generator = ProjectAssistant::TagableGenerator.new(
         [@class_name, "name:string"],

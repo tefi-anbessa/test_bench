@@ -7,8 +7,10 @@ module ViewHelper
     # while resolving it, before the :association case below even gets a
     # chance to check presence. Treat that the same as any other invalid/
     # missing association, not as an unhandled error.
+    # options[:value] shows a value other than the attribute's own, under
+    # the attribute's label (e.g. a tag's label under "Tag").
     value = begin
-      record.send(attr)
+      options.key?(:value) ? options.delete(:value) : record.send(attr)
     rescue NameError => e
       Rails.logger.warn "show_attribute: #{record.class}##{attr} could not be resolved - #{e.message}"
       :invalid
