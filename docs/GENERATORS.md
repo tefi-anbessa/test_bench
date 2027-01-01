@@ -259,7 +259,7 @@ The accepted Ruby file format is of the form:
 name: { type: :string, required: true }
 ```
 
-Refer to [electrical_test.rb](../lib/generators/project_assistant/scaffold/definitions/electrical_test_rb.rb) for an example of a Ruby definition file.
+Refer to [electrical_test_rb.rb](../lib/generators/project_assistant/scaffold/definitions/electrical_test_rb.rb) for an example of a Ruby definition file.
 
 Fields are given either on the command line or in a definition file, never both: the generator shall abort if `--definition` is given together with field arguments. Any options (such as `--nesting` or `--import`) go after the fields.
 
@@ -282,7 +282,8 @@ Fields are given either on the command line or in a definition file, never both:
   * The generator shall respond to the :precision and :scale value options, but only for :decimal and :float types. The values provided must be valid integers. The options shall be passed to the migration for :decimal types. They shall be passed to view helpers for display formatting.
   * The generator shall respond to the :units option, but only for :float and :decimal types. The value shall be coerced to string class, and passed to display helpers for formatting.
   * The generator shall respond to the :si option, but only for :float and :decimal types. The value shall be a valid boolean. The value shall be passed to display helpers for formatting.
-  * The generator shall respond to the :step option, but only for numeric types :integer, :bigint, :float, and :decimal. The value must be a valid decimal. The value shall be passed to form field helpers for implementing the step option on number_field tags.
+  * The generator shall respond to the :step option, but only for numeric types :integer, :bigint, :float, and :decimal. The value must be a valid decimal, or `any`. The value shall be passed to form field helpers for implementing the step option on number_field tags. Without :step, a :decimal field's step comes from its :scale (scale 2 gives 0.01; with no :scale either, the field is rejected), and a :float field's step is `any`. :integer and :bigint fields keep the browser's default step of 1.
+  * The generator shall respond to the :max and :min options, but only for numeric types :integer, :bigint, :float, and :decimal. The value must be a number the field's type can hold (a whole number for :integer and :bigint). The values shall be passed to form field helpers for the max and min attributes on number_field tags. The generator shall reject a :min greater than :max, and a :valid value outside them.
 
 The generator shall first parse all arguments. If invalid names, types, or options are provided, a warning shall be issued listing the invalid arguments. The generator shall abort unless all names, fields and options are valid.
 
@@ -507,7 +508,8 @@ Usage is explained using the example used by the generator test, which covers al
         * :precision and :scale are available for :float and :decimal types. The value must be a valid integer. They correspond to rails' options of the same name, and for :decimal types are enforced in the database.
         * :units is only available for :float and :decimal types. The value must be a string. It is appended to the value in views.
         * :si is only available for :float and :decimal types. The value must be a boolean. When true, the show views will scale the value to an engineering value between 1 and 1000, and use the scale to add the appropriate SI prefix to the units.
-        * :step is only available for number types (:integer, :bigint, :float, :decimal). The value must be a decimal. It is used for number fields on forms only. Use with caution with real numbers: the step option causes input to be rejected if it does not fall exactly on a step value.
+        * :step is only available for number types (:integer, :bigint, :float, :decimal). The value must be a decimal, or `any`. It is used for number fields on forms only. The browser rejects input that doesn't fall exactly on a step (counted from :min if set, otherwise from 0), and the spinner arrows move by the step. `any` accepts any value, but the arrows then move by 1. If omitted, a :decimal field uses the step its :scale allows (e.g. 0.01 for scale 2), and a :float field uses `any`.
+        * :max and :min are only available for number types (:integer, :bigint, :float, :decimal). The value must be a number the type can hold (whole for :integer and :bigint). They are used for number fields on forms only: the browser rejects input outside them. :min can't be greater than :max, and a :valid value must lie between them.
 
 1. Note that enum field option keys become class methods for the model, so have to be unique across the whole class, and may not include Ruby method names. "None" is an easy trap to fall into, but is a standard class method so cannot be used as an option. For this reason the generator adds the prefix option in the model definition.
 
@@ -531,10 +533,10 @@ By convention, the file should be named as the snake case of the new model's cla
 
 You can type the command directly into a terminal, but if you are building a large complex model, it may be worth typing into an editor first, and paste it from there into the terminal window. This way, errors are more easily corrected.
 
-Here is the example command line tweaked using the generator test arguments:
+Here is an example command line, using the generator test arguments in [electrical_test.txt](../lib/generators/project_assistant/scaffold/definitions/electrical_test.txt) (which ends with `--pretend`, so pasting it is always a dry run):
 
   ```bash
-  rails generate project_assistant:scaffold Electrical::Test name:string:required:index description:text:valid=Test selector:enum:keys=[a,b,c] status:enum_translated:keys=[alpha,bravo] sort_order:integer:index:step=10:valid=100 power:float:precision=5:scale=3:units=kJ:step=1:valid=2.2 money:decimal:units=$:precision=7:scale=2:step=.01:valid=5555.55 switch:boolean:valid=true birthday:date created:datetime flex_field:jsonb code:string:uniq=[parent,owner]:valid=AA shared_rating:enum_translated:shared:keys=[low,high]:valid=low shared_note:string:shared blob:binary parent:references:required=false owner:belongs_to:required --nesting=project
+  rails generate project_assistant:scaffold Electrical::Test name:string:required:index:label:valid=Test_name description:text:valid=Test selector:enum:keys=[a,b,c]:valid=a status:enum_translated:keys=[alpha,bravo]:valid=bravo sort_order:integer:index:step=10:min=0:max=1000:valid=100:unique power:float:precision=5:units=W:si:step=0.1:min=-50.5:max=100:valid=2.2 ratio:float:step=any:valid=0.5 factor:float:valid=1.5 money:decimal:units=$:precision=7:scale=2:step=0.05:valid=5555.55 cost:decimal:precision=9:scale=3:valid=1.234 switch:boolean:valid=true birthday:date created:datetime flex_field:jsonb code:string:uniq=[parent,owner]:valid=AA shared_rating:enum_translated:shared:keys=[low,high]:valid=low shared_note:string:shared blob:binary parent:references:required=false:unique=owner owner:belongs_to:required:unique subject:references:polymorphic --pretend
   ```
   
 Note the limitations of the command line: no spaces allowed. This mainly affects string option values: you cannot have multi-word valid values. Also be sure there are no spaces in the enum value arrays. Note also the option-order requirement above: `--nesting` goes at the end, after every field argument.

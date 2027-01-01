@@ -1,7 +1,0 @@
-body:
-  type: text
-  valid: "Comment body"
-commentable:
-  type: references
-  polymorphic: true
-  required: true

@@ -49,8 +49,8 @@
                 <%= form_field(f, :application, type: :enum_translated, required: true) %>
                 <%= render "shared/ip_rating", form: f, object: heater %>
                 <%= form_field(f, :sheath_temperature_max, type: :number, required: false, control_cols: 4, units: "°C", step: 10) %>
-                <%= form_field(f, :power_density_min, type: :number, required: false, control_cols: 4, units: "°C", step: 0.01, units: "W/m²") %>
-                <%= form_field(f, :power_density_max, type: :number, required: false, control_cols: 4, units: "°C", step: 0.01, units: "W/m²") %>
+                <%= form_field(f, :power_density_min, type: :number, required: false, control_cols: 4, step: 0.01, units: "W/m²") %>
+                <%= form_field(f, :power_density_max, type: :number, required: false, control_cols: 4, step: 0.01, units: "W/m²") %>
                 <%= form_field(f, :sheath_material, type: :enum_translated, required: false) %>
                 <%= form_field(f, :insulation_material, type: :enum_translated, required: false) %>
                 <%= form_field(f, :notes, type: :text) %>                

@@ -46,7 +46,7 @@
                 <%%= render 'shared/error_messages', object: f.object %>
 
 <%- (@fields - @polymorphic_fields).each do |field| -%>
-  <%- options = field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared) -%>
+  <%- options = field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared, :precision, :scale, :si) -%>
   <%- opts = options.map { |k, v| "#{k}: #{v.inspect}" }.join(", ") -%>
   <%- case field[:type] -%>
     <%- when :string -%>

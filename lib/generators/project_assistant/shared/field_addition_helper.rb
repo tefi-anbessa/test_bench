@@ -505,7 +505,7 @@ module ProjectAssistant
               "                <% collection = options_from_collection_for_select(@#{field_name.pluralize}, :id, :label, #{singular_name}.#{field_name}_id) %>\n" \
               "                <%= form_field(f, :#{field_name}_id, type: :select, collection: collection) %>\n"
           else
-            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared)
+            opts = @field[:options].except(:index, :uniq, :unique, :valid, :keys, :shared, :precision, :scale, :si)
             opts_text = opts.map { |k, v| "#{k}: #{v.inspect}" }.join(", ")
             type_kwarg =
               # @field[:type], not @classification_type - see

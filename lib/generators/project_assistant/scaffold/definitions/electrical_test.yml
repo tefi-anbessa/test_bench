@@ -1,36 +1,63 @@
-name: 
+# The scaffold generator's test data set, covering every field option.
+# electrical_test.txt (CLI arguments) and electrical_test_rb.rb hold the
+# same fields and options - scaffold_generator_test checks all three
+# process to identical fields.
+name:
   type: string
   required: true
-  label: true
   index: true
-  valid: "Test name"
+  label: true
+  valid: Test_name
 description:
   type: text
-  valid: "Factory generated description"
+  valid: Test
 selector:
   type: enum
-  keys: [s1, s2, s3]
+  keys: [a, b, c]
+  valid: a
 status:
   type: enum_translated
-  keys: [draft, published, archived]
+  keys: [alpha, bravo]
+  valid: bravo
 sort_order:
   type: integer
   index: true
+  step: 10
+  min: 0
+  max: 1000
   valid: 100
   unique: true
 power:
   type: float
-  precision: 4
-  units: "m"
+  precision: 5
+  units: W
   si: true
-  valid: 5.555
+  step: 0.1
+  min: -50.5
+  max: 100
+  valid: 2.2
+ratio:
+  type: float
+  step: any
+  valid: 0.5
+factor:
+  type: float
+  valid: 1.5
 money:
   type: decimal
-  precision: 5
+  units: "$"
+  precision: 7
   scale: 2
-  valid: 1.55
+  step: 0.05
+  valid: 5555.55
+cost:
+  type: decimal
+  precision: 9
+  scale: 3
+  valid: 1.234
 switch:
   type: boolean
+  valid: true
 birthday:
   type: date
 created:
@@ -40,6 +67,7 @@ flex_field:
 code:
   type: string
   uniq: [parent, owner]
+  valid: AA
 shared_rating:
   type: enum_translated
   shared: true
@@ -53,6 +81,11 @@ blob:
 parent:
   type: references
   required: false
-owner: 
+  unique: owner
+owner:
   type: belongs_to
   required: true
+  unique: true
+subject:
+  type: references
+  polymorphic: true
