@@ -24,6 +24,18 @@ class DocumentsControllerTest < ActionController::TestCase
     @other_resource = create(:document, doc_type: @other_dt)
   end
 
+  test "the project index's discipline filter shows only that discipline's documents" do
+    other_discipline = @project.disciplines.where.not(id: @discipline.id).first
+    elsewhere = create(:document, doc_type: create(:doc_type, discipline: other_discipline))
+    sign_in_and_set_project(@team_member, @project)
+
+    get :index, params: { project_id: @project.id, q: { discipline_code_eq: @discipline.code } }
+
+    assert_response :success
+    assert_includes assigns(:resources), @resource
+    refute_includes assigns(:resources), elsewhere
+  end
+
   test "show renders the current load list content for a data_snapshot doc type" do
     demand = create(:electrical_demand, demandable: create(:electrical_light_cct, discipline: @discipline))
     milestone = create(:compliance_strategy_step, compliance_strategy: @dt.compliance_strategy)
