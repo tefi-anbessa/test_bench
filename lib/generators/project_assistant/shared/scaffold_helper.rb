@@ -682,6 +682,10 @@ module ProjectAssistant
                     @valid = false
                     next
                   end
+                  if value.to_s.casecmp?("any")
+                    options[key] = "any"
+                    next
+                  end
                   value, error = coerce(value, :decimal)
                   if error
                     errors << "#{name} option #{key}: #{error}"
@@ -689,13 +693,55 @@ module ProjectAssistant
                     @valid = false
                     next
                   end
-                  options[key] = value
+                  options[key] = number_literal(value)
+
+                when :max, :min
+                  unless %i[decimal float integer bigint].include?(type)
+                    errors << "#{name}: #{key} is not a valid option for #{type}"
+                    # clear flag
+                    @valid = false
+                    next
+                  end
+                  value, error = coerce(value, :decimal)
+                  if error || (%i[integer bigint].include?(type) && !value.frac.zero?)
+                    errors << "#{name} option #{key}: must be a number valid for #{type}."
+                    # clear flag
+                    @valid = false
+                    next
+                  end
+                  options[key] = number_literal(value)
                 else
                   errors << "#{name} option #{key}: not a valid option"
                   # clear flag
                   @valid = false
                   next
                 end
+              end
+
+              # A number field without a step only accepts whole numbers, so
+              # when no step is given, a decimal's comes from its scale and a
+              # float (which has no scale) accepts any value.
+              if type == :decimal && !options.key?(:step)
+                if options[:scale].is_a?(Integer)
+                  options[:step] = number_literal(BigDecimal(10)**-options[:scale])
+                elsif !options.key?(:scale)
+                  errors << "#{name}: a decimal field needs :step, or :scale to derive it from."
+                  @valid = false
+                end
+              end
+              options[:step] = "any" if type == :float && !options.key?(:step)
+
+              # The form rejects a value outside min..max, so the factory's
+              # valid value must fall inside it too.
+              min, max = options.values_at(:min, :max)
+              if min.is_a?(Numeric) && max.is_a?(Numeric) && min > max
+                errors << "#{name}: min can't be greater than max."
+                @valid = false
+              end
+              valid = options[:valid]
+              if valid.is_a?(Numeric) && ((min.is_a?(Numeric) && valid < min) || (max.is_a?(Numeric) && valid > max))
+                errors << "#{name}: valid must be between min and max."
+                @valid = false
               end
 
               if options[:polymorphic] == true && (options.key?(:valid) || field_unique?({ options: }))
@@ -712,6 +758,12 @@ module ProjectAssistant
             end
           end
           [valid_fields, errors]
+        end
+
+        # A numeric step, max or min as the generated views write it (via
+        # #inspect): 10 or 0.01, not BigDecimal's 0.1e-1.
+        def number_literal(value)
+          value.frac.zero? ? value.to_i : value.to_f
         end
 
         def coerce(value, type)

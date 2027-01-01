@@ -11,6 +11,8 @@ module ProjectAssistant
     destination Rails.root.join('tmp', 'generators', 'scaffold')
     setup :prepare_destination
 
+    DEFINITIONS_PATH = "lib/generators/project_assistant/scaffold/definitions"
+
     setup do
       @class_name = "ExistingModule::NewModel" # Default namespaced class
       # Set the namedbase substitutes
@@ -116,28 +118,12 @@ shared_enums:
         ProjectAssistant::ModuleGenerator.start([@module_name], destination_root: destination_root)
       end
 
-      # Test arguments for the command line
-      @args = [
-        'name:string:required:index:label:valid=Test_name',
-        'description:text:valid=Test',
-        'selector:enum:keys=[a,b,c]:valid=a',
-        'status:enum_translated:keys=[alpha,bravo]:valid=bravo',
-        'sort_order:integer:index:step=10:valid=100:unique',
-        'power:float:precision=5:units=kW:step=1:valid=2.2',
-        'money:decimal:units=$:precision=7:scale=2:step=.01:valid=5555.55',
-        'switch:boolean:valid=true',
-        'birthday:date',
-        'created:datetime',
-        'flex_field:jsonb',
-        'code:string:uniq=[parent,owner]:valid=AA',
-        'shared_rating:enum_translated:shared:keys=[low,high]:valid=low',
-        'shared_note:string:shared',
-        'blob:binary',
-        'parent:references:required=false:unique=owner',
-        'owner:belongs_to:required:unique',
-        'subject:references:polymorphic'
-      ]
-      
+      # Test arguments for the command line: the same data set as the
+      # electrical_test definition files, which the "definition formats"
+      # test checks. Generator flags (e.g. --pretend) in the file are for
+      # command-line use and are left out.
+      @args = File.read(Rails.root.join(DEFINITIONS_PATH, "electrical_test.txt")).split.grep_v(/\A--/)
+
       # Borrow the generator's prepare_cli and process_fields methods.
       input_fields = prepare_cli(@args)
       @fields, errors = process_fields(input_fields)
@@ -159,6 +145,24 @@ shared_enums:
         run_generator [@class_name, *@args]
       end
       assert_no_match(/error/i, output)
+    end
+
+    test "definition formats hold the same data set" do
+      cli_fields, cli_errors = process_fields(prepare_cli(@args))
+      assert_empty cli_errors
+      %w[electrical_test electrical_test_rb].each do |definition|
+        fields, errors = process_fields(load_definition(definition))
+        assert_empty errors, definition
+        assert_equal cli_fields, fields, "#{definition} differs from electrical_test.txt"
+      end
+    end
+
+    test "the data set covers every option, and every step form" do
+      used = @fields.flat_map { |f| f[:options].keys }.uniq
+      assert_empty VALID_OPTIONS - %i[uniq unique] - used
+      assert((used & %i[uniq unique]).any?)
+      steps = @fields.select { |f| f[:options].key?(:step) }.to_h { |f| [f[:name], f[:options][:step]] }
+      assert_equal({ "sort_order" => 10, "power" => 0.1, "ratio" => "any", "factor" => "any", "money" => 0.05, "cost" => 0.001 }, steps)
     end
 
     test "generator runs without errors from definition file v0" do
@@ -321,7 +325,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
-        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power money switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power ratio factor money cost switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
       end
 
       assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
@@ -633,6 +637,64 @@ shared_enums:
       end
     end
 
+    test "step accepts any, and numeric steps are plain numbers" do
+      fields, errors = process_fields(prepare_cli(["power:float:step=ANY", "count:integer:step=10", "money:decimal:scale=2:step=.05"]))
+      assert_empty errors
+      steps = fields.to_h { |f| [f[:name], f[:options][:step]] }
+      assert_equal({ "power" => "any", "count" => 10, "money" => 0.05 }, steps)
+      assert_equal "0.05", steps["money"].inspect
+    end
+
+    test "a decimal without step takes it from its scale" do
+      fields, errors = process_fields(prepare_cli(["money:decimal:scale=2", "whole:decimal:scale=0"]))
+      assert_empty errors
+      assert_equal({ "money" => 0.01, "whole" => 1 }, fields.to_h { |f| [f[:name], f[:options][:step]] })
+    end
+
+    test "a decimal without step or scale is rejected" do
+      _fields, errors = process_fields(prepare_cli(["money:decimal:precision=7"]))
+      assert_includes errors, "money: a decimal field needs :step, or :scale to derive it from."
+    end
+
+    test "max and min are plain numbers, only for numeric types" do
+      fields, errors = process_fields(prepare_cli(["count:integer:min=0:max=10", "power:float:min=-1.5:max=2.5", "money:decimal:scale=2:min=.5"]))
+      assert_empty errors
+      assert_equal({ "count" => [0, 10], "power" => [-1.5, 2.5], "money" => [0.5, nil] },
+        fields.to_h { |f| [f[:name], f[:options].values_at(:min, :max)] })
+
+      _fields, errors = process_fields(prepare_cli(["name:string:max=5", "created:date:min=1"]))
+      assert_includes errors, "name: max is not a valid option for string"
+      assert_includes errors, "created: min is not a valid option for date"
+    end
+
+    test "validates max and min values" do
+      _fields, errors = process_fields(prepare_cli(["count:integer:min=0.5", "power:float:max=high"]))
+      assert_includes errors, "count option min: must be a number valid for integer."
+      assert_includes errors, "power option max: must be a number valid for float."
+
+      _fields, errors = process_fields(prepare_cli(["count:integer:min=10:max=5"]))
+      assert_includes errors, "count: min can't be greater than max."
+
+      _fields, errors = process_fields(prepare_cli(["count:integer:min=0:max=10:valid=11", "power:float:min=1:valid=0.5"]))
+      assert_includes errors, "count: valid must be between min and max."
+      assert_includes errors, "power: valid must be between min and max."
+    end
+
+    test "max, min, step and units are written to the form's number field, display-only options aren't" do
+      run_generator [@class_name, "name:string:valid=Test_name", "count:integer:step=5:min=0:max=100:valid=10",
+        "power:decimal:precision=5:scale=2:units=W:si:valid=1.5"]
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "_form.html.erb") do |content|
+        assert_includes content, "form_field(f, :count, type: :number, step: 5, min: 0, max: 100)"
+        assert_includes content, "form_field(f, :power, type: :number, units: \"W\", step: 0.01)"
+      end
+    end
+
+    test "a float without step accepts any value" do
+      fields, errors = process_fields(prepare_cli(["power:float:precision=5"]))
+      assert_empty errors
+      assert_equal "any", fields.first[:options][:step]
+    end
+
     test "validates option key is valid" do
       invalid_args = ["power:float:units=m:si=true:invalid=string"]
       generator = ProjectAssistant::ScaffoldGenerator.new(
@@ -705,14 +767,8 @@ shared_enums:
       end
     end
 
-    test "generates a required polymorphic association from a definition file, warning there's no factory owner" do
-      output = capture(:stdout) do
-        ProjectAssistant::ScaffoldGenerator.new(
-          [@class_name],
-          { definition: "polymorphic_test" },
-          destination_root: destination_root
-        ).invoke_all
-      end
+    test "generates a required polymorphic association, warning there's no factory owner" do
+      output = run_generator [@class_name, "body:text:valid=Comment_body", "commentable:references:polymorphic:required"]
       assert_match(/No factory default for polymorphic commentable/, output)
 
       migration_file = Dir.glob(File.join(destination_root, "db", "migrate", "*_create_#{@singular_table_name}.rb")).first
