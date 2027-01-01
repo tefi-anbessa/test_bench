@@ -442,7 +442,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable versionable]\n"
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable copyable versionable]\n"
       end
 
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
