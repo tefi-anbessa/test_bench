@@ -13,7 +13,6 @@ km:
       instrument/cable_type_detail:
         one: "ព័ត៌មានលម្អិតកាប៊ែលឧបករណ៍"
         other: "ព័ត៌មានលម្អិតកាប៊ែលឧបករណ៍"
-      pressure_gauge: ម៉ាស៊ីនវាស់សម្ពាធ
     attributes:
       instrument/temperature_gauge:
         sensor_type: "Sensor type"

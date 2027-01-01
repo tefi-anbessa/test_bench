@@ -19,21 +19,22 @@ cn:
         header:             "Import Switchboards into %{discipline}"
       index:
         title:            "配电柜"
-        header:           "配电柜清单"
+        header: "%{scope_text} 的配电柜清单"
       edit:
         title:            "编辑配电柜"
         header:           "编辑配电柜 %{label}"
       new:
         title:            "新建配电柜"
-        header:           "新建配电柜"
+        header: "在 %{scope_text} 中新建配电柜"
       show:
         title:            "配电柜"
         header:           "配电柜 %{label}"
 
     circuits:
       index:
+        empty: "没有可显示的回路"
         title:            "回路"
-        header:           "回路清单"
+        header: "%{scope_text} 的回路清单"
       edit:
         title:            "编辑回路"
         header:           "编辑回路 %{label}"
@@ -45,15 +46,18 @@ cn:
         header:           "回路 %{label}"
 
     motors:
+      import:
+        header: "将电机导入 %{discipline}"
+        title: "导入电机"
       index:
         title:            "电机"
-        header:           "电机清单"
+        header: "%{scope_text} 的电机清单"
       edit:
         title:            "编辑电机"
         header:           "编辑电机 %{label}"
       new:
         title:            "新建电机"
-        header:           "新建电机"
+        header: "在 %{scope_text} 中新建电机"
       show:
         title:            "电机"
         header:           "电机 %{label}"
@@ -64,13 +68,13 @@ cn:
         header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "插座回路"
-        header:           "插座回路清单"
+        header: "%{scope_text} 的插座回路清单"
       edit:
         title:            "编辑插座回路"
         header:           "编辑插座回路 %{label}"
       new:
         title:            "新建插座回路"
-        header:           "新建插座回路"
+        header: "在 %{scope_text} 中新建插座回路"
       show:
         title:            "插座回路"
         header:           "插座回路 %{label}"
@@ -81,7 +85,7 @@ cn:
         header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "照明回路"
-        header:           "照明回路清单"
+        header: "%{scope_text} 的照明回路清单"
       edit:
         title:            "编辑照明回路"
         header:           "编辑照明回路 %{label}"
@@ -95,7 +99,7 @@ cn:
     demands:
       index:
         title:            "负荷清单"
-        header:           "负荷清单"
+        header: "%{scope_text} 的负荷清单"
       edit:
         title:            "编辑负荷"
         header:           "为 %{label} 编辑负荷"
@@ -103,6 +107,7 @@ cn:
         title:            "新建负荷"
         header:           "为 %{label} 新建负荷"
       show:
+        downstream_analysis: "下游负载分析"
         title:            "负荷"
         header:           "负荷：%{label}"
 
@@ -112,13 +117,13 @@ cn:
         header:             "Import Heaters into %{discipline}"
       index:
         title:            "加热器"
-        header:           "加热器清单"
+        header: "%{scope_text} 的加热器清单"
       edit:
         title:            "编辑加热器"
         header:           "编辑加热器：%{label}"
       new:
         title:            "新建加热器"
-        header:           "新建加热器"
+        header: "在 %{scope_text} 中新建加热器"
       show:
         title:            "加热器"
         header:           "加热器：%{label}"

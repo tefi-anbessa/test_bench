@@ -148,8 +148,6 @@ th:
         circuit: "วงจร"
 
       electrical/switchboard:
-        ip_1: "หลักที่ 1"
-        ip_2: "หลักที่ 2"
         busbar_rating: "พิกัดบัสบาร์"
         busbar_fault_rating: "พิกัดกระแสลัดวงจรบัสบาร์"
         busbar_fault_duration: "ระยะเวลาทนกระแสลัดวงจรบัสบาร์"
@@ -241,7 +239,6 @@ th:
         notes: "บันทึกข้อมูลอ้างอิงการออกแบบเพิ่มเติมที่เกี่ยวข้องกับวงจรแสงสว่างที่นี่"
 
     errors:
-      custom_messages:
       attributes:
         electrical/demand:
           power_factor:

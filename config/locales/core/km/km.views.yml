@@ -72,7 +72,7 @@ km:
   projects:
     index:
       title: គម្រោង
-      header: 'បញ្ជីគម្រោង: %{label}'
+      header: "បញ្ជីគម្រោង"
     select:
       title: ជ្រើសរើសគម្រោង
       header: ការជ្រើសរើសគម្រោង
@@ -110,29 +110,29 @@ km:
   cable_types:
     index:
       title: ប្រភេទកាប៊ែល
-      header: ប្រភេទកាប៊ែល
+      header: "ប្រភេទកាប៊ែលសម្រាប់ %{scope_text}"
     import:
       title:            "Import Cable Types"
       header:           "Import Cable Types into %{discipline}"
     edit:
       title: កែសម្រួលប្រភេទកាប៊ែល
-      header: កែសម្រួលប្រភេទកាប៊ែល
+      header: "កែសម្រួលប្រភេទកាប៊ែល %{label}"
     new:
       title: ប្រភេទកាប៊ែលថ្មី
-      header: ប្រភេទកាប៊ែលថ្មី
+      header: "ប្រភេទកាប៊ែលថ្មីនៅក្នុង %{scope_text}"
     show:
-      title: ប្រភេទកាប៊ែល %{id}
+      title: "ប្រភេទកាប៊ែល"
       header: ប្រភេទកាប៊ែល %{label}
   cables:
     index:
       title: កាប៊ែល
-      header: កាប៊ែល
+      header: "បញ្ជីកាប៊ែលសម្រាប់ %{scope_text}"
     edit:
       title: កែសម្រួលកាប៊ែល
-      header: កែសម្រួលកាប៊ែល
+      header: "កែសម្រួលកាប៊ែល %{label}"
     new:
       title: កាប៊ែលថ្មី
-      header: កាប៊ែលថ្មី
+      header: "កាប៊ែលថ្មីនៅក្នុង %{scope_text}"
     show:
       title: កាប៊ែល
       header: 'កាប៊ែល: %{label}'
@@ -141,10 +141,10 @@ km:
   tags:
     index:
       title: ស្លាក
-      header: បញ្ជីស្លាក
+      header: "បញ្ជីស្លាកសម្រាប់ %{scope_text}"
     new:
       title: ស្លាកថ្មី
-      header: ស្លាកថ្មី
+      header: "ស្លាកថ្មីនៅក្នុងជំនាញ %{discipline}"
     show:
       title: ស្លាក
       header: "%{label}"
@@ -361,19 +361,6 @@ km:
     show:
       title: ទីតាំង
       header: 'ទីតាំង: %{label}'
-  demands:
-    index:
-      title: បញ្ជីបន្ទុក
-      header: បញ្ជីបន្ទុក
-    edit:
-      title: កែសម្រួលបន្ទុក
-      header: កែសម្រួលបន្ទុក
-    new:
-      title: បន្ទុកថ្មី
-      header: បន្ទុកថ្មី
-    show:
-      title: បន្ទុក %{tag}
-      header: 'បន្ទុក: %{tag}'
   tagables:
     copy:
       title: ចម្លងពីគម្រោងផ្សេង

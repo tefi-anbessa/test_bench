@@ -70,6 +70,7 @@ th:
       updated: "รหัสผ่านของท่านได้ถูกเปลี่ยนโดยสมบูรณ์แล้ว ในขณะนี้ท่านสามารถเข้าสู่ระบบได้"
       updated_not_active: "เกิดข้อผิดพลาดในการเปลี่ยนรหัสของท่าน"
     registrations:
+      updated_but_not_signed_in: "Your account has been updated successfully, but since your password was changed, you need to sign in again."
       new:
         sign_up: "ลงทะเบียน"
       edit:

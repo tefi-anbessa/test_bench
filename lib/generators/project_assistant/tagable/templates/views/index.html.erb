@@ -111,7 +111,7 @@
           <%% unless @orphans.empty? %>
             <tr class="table-danger">
               <td colspan="<%%= <%= tagable_index_colspan %> + (current_project ? 0 : 1) %>">
-                <%%= t('index.orphans', models: t("activerecord.models.<%= i18n_model_scope %>").tableize) %>
+                <%%= t('index.orphans', count: @orphans.count, models: t("activerecord.models.<%= i18n_model_scope %>", count: @orphans.count)) %>
               </td>
             </tr>
             <%% @orphans.each do |row| %>

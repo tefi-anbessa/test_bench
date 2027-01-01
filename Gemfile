@@ -111,6 +111,9 @@ group :development, :test do
 
   # Test factories for generating test data and development fixtures
   gem 'factory_bot_rails', '~> 6.5'
+
+  # Checks locale files for missing, unused and inconsistent translation keys
+  gem 'i18n-tasks', '~> 1.0', require: false
 end
 
 group :development do

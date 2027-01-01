@@ -19,21 +19,22 @@ km:
         header:             "Import Switchboards into %{discipline}"
       index:
         title:            "បន្ទះចែកចរន្ត"
-        header:           "បញ្ជីបន្ទះចែកចរន្ត"
+        header: "បញ្ជីបន្ទះចែកចរន្តសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលបន្ទះចែកចរន្ត"
         header:           "កែសម្រួលបន្ទះចែកចរន្ត %{label}"
       new:
         title:            "បន្ទះចែកចរន្តថ្មី"
-        header:           "បន្ទះចែកចរន្តថ្មី"
+        header: "បន្ទះចែកចរន្តថ្មីនៅក្នុង %{scope_text}"
       show:
         title:            "បន្ទះចែកចរន្ត"
         header:           "បន្ទះចែកចរន្ត %{label}"
 
     circuits:
       index:
+        empty: "គ្មានសៀគ្វីត្រូវបង្ហាញ"
         title:            "សៀគ្វី"
-        header:           "បញ្ជីសៀគ្វី"
+        header: "បញ្ជីសៀគ្វីសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលសៀគ្វី"
         header:           "កែសម្រួលសៀគ្វី %{label}"
@@ -45,15 +46,18 @@ km:
         header:           "សៀគ្វី %{label}"
 
     motors:
+      import:
+        header: "នាំចូលម៉ូទ័រទៅក្នុង %{discipline}"
+        title: "នាំចូលម៉ូទ័រ"
       index:
         title:            "ម៉ូទ័រ"
-        header:           "បញ្ជីម៉ូទ័រ"
+        header: "បញ្ជីម៉ូទ័រសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលម៉ូទ័រ"
         header:           "កែសម្រួលម៉ូទ័រ %{label}"
       new:
         title:            "ម៉ូទ័រថ្មី"
-        header:           "ម៉ូទ័រថ្មី"
+        header: "ម៉ូទ័រថ្មីនៅក្នុង %{scope_text}"
       show:
         title:            "ម៉ូទ័រ"
         header:           "ម៉ូទ័រ %{label}"
@@ -64,13 +68,13 @@ km:
         header:             "Import Socket Circuits into %{discipline}"
       index:
         title:            "សៀគ្វីរន្ធដោត"
-        header:           "បញ្ជីសៀគ្វីរន្ធដោត"
+        header: "បញ្ជីសៀគ្វីរន្ធដោតសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលសៀគ្វីរន្ធដោត"
         header:           "កែសម្រួលសៀគ្វីរន្ធដោត %{label}"
       new:
         title:            "សៀគ្វីរន្ធដោតថ្មី"
-        header:           "សៀគ្វីរន្ធដោតថ្មី"
+        header: "សៀគ្វីរន្ធដោតថ្មីនៅក្នុង %{scope_text}"
       show:
         title:            "សៀគ្វីរន្ធដោត"
         header:           "សៀគ្វីរន្ធដោត %{label}"
@@ -81,7 +85,7 @@ km:
         header:             "Import Light Circuits into %{discipline}"
       index:
         title:            "សៀគ្វីភ្លើង"
-        header:           "បញ្ជីសៀគ្វីភ្លើង"
+        header: "បញ្ជីសៀគ្វីភ្លើងសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលសៀគ្វីភ្លើង"
         header:           "កែសម្រួលសៀគ្វីភ្លើង %{label}"
@@ -95,7 +99,7 @@ km:
     demands:
       index:
         title:            "បញ្ជីបន្ទុក"
-        header:           "បញ្ជីបន្ទុក"
+        header: "បញ្ជីបន្ទុកសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលបន្ទុក"
         header:           "កែសម្រួលបន្ទុកសម្រាប់ %{label}"
@@ -103,6 +107,7 @@ km:
         title:            "បន្ទុកថ្មី"
         header:           "បន្ទុកថ្មីសម្រាប់ %{label}"
       show:
+        downstream_analysis: "ការវិភាគបន្ទុកខាងក្រោម"
         title:            "បន្ទុក"
         header:           "បន្ទុក: %{label}"
 
@@ -112,13 +117,13 @@ km:
         header:             "Import Heaters into %{discipline}"
       index:
         title:            "ឧបករណ៍កំដៅ"
-        header:           "បញ្ជីឧបករណ៍កំដៅ"
+        header: "បញ្ជីឧបករណ៍កំដៅសម្រាប់ %{scope_text}"
       edit:
         title:            "កែសម្រួលឧបករណ៍កំដៅ"
         header:           "កែសម្រួលឧបករណ៍កំដៅ: %{label}"
       new:
         title:            "ឧបករណ៍កំដៅថ្មី"
-        header:           "ឧបករណ៍កំដៅថ្មី"
+        header: "ឧបករណ៍កំដៅថ្មីនៅក្នុង %{scope_text}"
       show:
         title:            "ឧបករណ៍កំដៅ"
         header:           "ឧបករណ៍កំដៅ: %{label}"

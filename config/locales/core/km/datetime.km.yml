@@ -1,0 +1,4 @@
+km:
+  date:
+    formats:
+      technical:  "%Y-%m-%d"

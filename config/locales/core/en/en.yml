@@ -21,7 +21,7 @@ en:
     discard_new:  "Discard new"
     cancel:       "Cancel"
     sure:         "Are you sure?"
-    link:         "Link to new"
+    link: "Link to new %{resource}"
     jump_to:      "Jump to %{model}"
     # Button labels: keep short
     show:         "Show"
@@ -205,7 +205,7 @@ en:
 
   # Pundit authorization messages
   pundit:
-    unauthorized: "You are not authorized to %{action.to_s} %{objects}"
+    unauthorized: "You are not authorized to %{action} %{objects}"
     discipline: "You do not have the required role for %{discipline}"
 
   import:

@@ -148,8 +148,6 @@ km:
         circuit: "សៀគ្វី"
 
       electrical/switchboard:
-        ip_1: "ខ្ទង់ទី 1"
-        ip_2: "ខ្ទង់ទី 2"
         busbar_rating: "កម្រិតបារបញ្ជូនចរន្ត"
         busbar_fault_rating: "កម្រិតបារបញ្ជូនចរន្តករណីខូច"
         busbar_fault_duration: "រយៈពេលបារបញ្ជូនចរន្តករណីខូច"
@@ -241,7 +239,6 @@ km:
         notes: "កត់ត្រាឯកសារយោងរចនាទាក់ទងនឹងសៀគ្វីភ្លើងបន្ថែមនៅទីនេះ"
 
     errors:
-      custom_messages:
       attributes:
         electrical/demand:
           power_factor:

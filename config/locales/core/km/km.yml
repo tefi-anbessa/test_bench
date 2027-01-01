@@ -18,7 +18,7 @@ km:
     discard_new: បោះបង់ថ្មី
     cancel: បោះបង់
     sure: តើអ្នកប្រាកដឬទេ?
-    link: ភ្ជាប់ទៅថ្មី
+    link: "ភ្ជាប់ទៅ %{resource} ថ្មី"
     jump_to: រំលងទៅ %{model}
     show: បង្ហាញ
     show_project: បង្ហាញ
@@ -185,7 +185,7 @@ km:
     required: គម្រោងបច្ចុប្បន្នត្រូវការសម្រាប់សកម្មភាពនេះ។ សូមជ្រើសរើសគម្រោងមួយដើម្បីបន្ត។
     all_projects: គម្រោងទាំងអស់
   pundit:
-    unauthorized: អ្នកមិនមានសិទ្ធិអនុវត្តសកម្មភាពនេះទេ។
+    unauthorized: "អ្នកមិនមានសិទ្ធិ %{action} %{objects} ទេ។"
     discipline: អ្នកមិនមានតួនាទីដែលត្រូវការសម្រាប់ %{discipline} ទេ
   import:
     unsupported_file_type: "ប្រភេទឯកសារ %{extension} មិនគាំទ្រសម្រាប់ %{filename} - រំពឹងថានឹងមានមួយក្នុងចំណោម %{formats}។"

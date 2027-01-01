@@ -34,7 +34,6 @@ en:
         equipment_type: "Equipment Type"
         notes: "Notes"
       electrical/heater:
-        tag_id: "Tag"
         heater_type: "Heater Type"
         heater_types:
           heater_type_other: Other heater type
@@ -176,7 +175,6 @@ en:
         notes: "Notes"
 
       electrical/motor:
-        tag_id: "Tag"
         motor_type: "Motor Type"
         motor_types:
           induction: "Induction"
@@ -193,7 +191,6 @@ en:
         notes: "Notes"
 
       electrical/socket_cct:
-        tag_id: "Tag"
         socket_type: "Socket Type"
         socket_types:
           other: "Other"
@@ -212,7 +209,6 @@ en:
         notes: "Notes"
 
       electrical/light_cct:
-        tag_id: "Tag"
         light_fitting_type: "Light Fitting Type"
         light_fitting_types:
           other: "Other"
@@ -243,7 +239,6 @@ en:
         notes: "Record additional light circuit related design references here"
 
     errors:
-      custom_messages:
       attributes:
         electrical/demand:
           power_factor:

@@ -49,7 +49,7 @@
           <% unless @orphans.empty? %>
             <tr class="table-danger">
               <td colspan="13">
-                <%= t('index.orphans', models: t("activerecord.models.demand").tableize) %>
+                <%= t('index.orphans', count: @orphans.count, models: Electrical::Demand.model_name.human(count: @orphans.count)) %>
               </td>
             </tr>
             <% @orphans.each do |row| %>
