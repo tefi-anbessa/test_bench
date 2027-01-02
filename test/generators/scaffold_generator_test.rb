@@ -348,7 +348,7 @@ exportable:
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
-        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power ratio factor money cost switch birthday created flex_field code shared_rating shared_note blob parent_id owner_id].freeze"
+        assert_includes content, "IMPORTABLE_ATTRIBUTES = %i[discipline_id name description selector status sort_order power ratio factor money cost switch birthday created flex_field code shared_rating shared_note parent_id owner_id].freeze"
       end
 
       assert_file File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb") do |content|
@@ -476,7 +476,6 @@ exportable:
         assert_includes content, "\"name\" => name,"
         assert_includes content, "\"parent\" => parent&.label,"
         refute_includes content, "\"parent_id\""
-        refute_includes content, "\"blob\""
         assert_includes content, "\"subject_type\" => subject_type,"
         assert_includes content, "\"subject\" => subject&.long_label,"
         assert_includes content, "def self.export_polymorphic_associations"
@@ -642,6 +641,11 @@ exportable:
       assert_raises(Thor::Error) do
         generator.invoke_all
       end
+    end
+
+    test "rejects the binary field type" do
+      _fields, errors = process_fields(prepare_cli(["data:binary"]))
+      assert errors.any? { |error| error.start_with?("data: unknown field type binary.") }, errors.inspect
     end
 
     test "validates unknown field types" do
@@ -1524,7 +1528,7 @@ exportable:
 
     test "warns about attribute fields with no valid value" do
       output = run_generator [@class_name, *@args]
-      assert_match(/No :valid value for birthday, created, flex_field, shared_note, blob\b/, output)
+      assert_match(/No :valid value for birthday, created, flex_field, shared_note\b/, output)
     end
 
     test "gives no valid value warning when every attribute field has one" do

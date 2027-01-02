@@ -95,8 +95,6 @@
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>, type: :<%= field[:type] %>) %>
   <%- when :float, :decimal -%>
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>, type: :<%= field[:type] %><%= ", #{opts}" unless opts.empty? %>) %>
-  <%- when :binary -%> 
-                <div class="col-8"><%%= 'PLACEHOLDER FOR BINARY FIELD' %></div>
   <%- else -%> 
               <%%= show_attribute(@<%= singular_name %>, :<%= field[:name] %>) %>
   <%- end -%>
