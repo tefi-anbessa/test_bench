@@ -11,17 +11,22 @@
 module ExportableResource
   extend ActiveSupport::Concern
 
-  # GET .xlsx - the records the index currently shows, as a download.
+  # GET .xlsx - the records the index currently shows, as a download. An
+  # optional group_by param, one of the model's export_group_by_keys, gives
+  # one sheet per value of that column.
   def export
     authorize_export!
+    group_by = export_group_by
     rows = export_records.map(&:export_row)
     filters = Export::FilterDescription.new(export_model_class, export_search_params).lines
     workbook = Export::Spreadsheet.new(
       model_class: export_model_class,
       rows: rows,
-      summary: export_summary(rows.size, filters)
+      summary: export_summary(rows.size, filters, group_by),
+      group_by: group_by
     )
-    send_data workbook.to_xlsx, filename: export_filename(filtered: filters.any?), type: :xlsx, disposition: :attachment
+    send_data workbook.to_xlsx, filename: export_filename(filtered: filters.any?, group_by: group_by),
+      type: :xlsx, disposition: :attachment
   end
 
   private
@@ -52,16 +57,24 @@ module ExportableResource
 
   # === Shared ===
 
+  def export_group_by
+    group_by = params[:group_by].presence
+    return nil if group_by.nil?
+    raise ApplicationController::ConflictError, :invalid_param unless group_by.in?(export_model_class.export_group_by_keys)
+    group_by
+  end
+
   def export_project
     @project || @discipline&.project
   end
 
-  def export_summary(count, filters)
+  def export_summary(count, filters, group_by)
     [
       [Project.model_name.human, export_project.label],
       ([Discipline.model_name.human, @discipline.label] if @discipline),
       [I18n.t("exports.summary.model"), export_model_class.model_name.human(count: 2)],
       [I18n.t("exports.summary.filter"), filters.any? ? filters.join("\n") : I18n.t("exports.summary.no_filter")],
+      ([I18n.t("exports.summary.grouped_by"), export_model_class.human_attribute_name(group_by)] if group_by),
       [I18n.t("exports.summary.records"), count],
       [I18n.t("exports.summary.exported_by"), current_user.label],
       [I18n.t("exports.summary.exported_at"), I18n.l(Time.zone.now, format: :long)],
@@ -69,15 +82,17 @@ module ExportableResource
     ].compact
   end
 
-  # Project code, discipline code, model and date, marked when filtered so
-  # a filtered file can't be mistaken for a full one by its name. Anything
-  # but letters, marks, digits and hyphens becomes "_" - a project's label
-  # separator can be ":" or "/", which aren't safe in a file name.
-  def export_filename(filtered:)
+  # Project code, discipline code, model and date, marked when filtered or
+  # grouped so such a file can't be mistaken for a plain one by its name.
+  # Anything but letters, marks, digits and hyphens becomes "_" - a
+  # project's label separator can be ":" or "/", which aren't safe in a
+  # file name.
+  def export_filename(filtered:, group_by:)
     parts = [
       export_project.code,
       @discipline&.code,
       export_model_class.model_name.human(count: 2),
+      (I18n.t("exports.filename.grouped_by", column: export_model_class.human_attribute_name(group_by)) if group_by),
       (I18n.t("exports.filename.filtered") if filtered),
       Time.zone.today.iso8601
     ]

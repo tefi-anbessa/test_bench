@@ -212,11 +212,16 @@ en:
   import:
     unsupported_file_type: "Unsupported file type %{extension} for %{filename} - expected one of %{formats}."
     unreadable_file: "Could not read %{filename}: %{error}"
+    location_not_found: "Location '%{name}' not found in this project"
 
   footer:
     credit:           "Website by frankie fusion. "
 
   exports:
+    no_value: "(none)"
+    menu:
+      one_sheet: "All in one sheet"
+      group_by: "One sheet per %{column}"
     summary:
       sheet: "Export Details"
       model: "Records"
@@ -226,8 +231,10 @@ en:
       exported_by: "Exported By"
       exported_at: "Exported At"
       locale: "Language"
+      grouped_by: "Grouped By"
     predicates:
       cont: "contains"
       eq: "equals"
     filename:
       filtered: "filtered"
+      grouped_by: "by %{column}"

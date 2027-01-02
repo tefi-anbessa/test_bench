@@ -191,10 +191,15 @@ km:
   import:
     unsupported_file_type: "ប្រភេទឯកសារ %{extension} មិនគាំទ្រសម្រាប់ %{filename} - រំពឹងថានឹងមានមួយក្នុងចំណោម %{formats}។"
     unreadable_file: 'មិនអាចអានឯកសារ %{filename} បានទេ: %{error}'
+    location_not_found: "រកមិនឃើញទីតាំង '%{name}' ក្នុងគម្រោងនេះទេ"
   footer:
     credit: គេហទំព័រដោយ frankie fusion.
 
   exports:
+    no_value: "(គ្មាន)"
+    menu:
+      one_sheet: "ទាំងអស់ក្នុងសន្លឹកតែមួយ"
+      group_by: "មួយសន្លឹកក្នុងមួយ %{column}"
     summary:
       sheet: "ព័ត៌មាននាំចេញ"
       model: "កំណត់ត្រា"
@@ -204,8 +209,10 @@ km:
       exported_by: "នាំចេញដោយ"
       exported_at: "នាំចេញនៅ"
       locale: "ភាសា"
+      grouped_by: "ដាក់ជាក្រុមតាម"
     predicates:
       cont: "មាន"
       eq: "ស្មើ"
     filename:
       filtered: "បានត្រង"
+      grouped_by: "តាម %{column}"

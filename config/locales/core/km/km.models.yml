@@ -1,6 +1,7 @@
 km:
   attributes:
     tag: "ស្លាក"
+    location: "ទីតាំង"
     ingress_protection: "ការការពារការជ្រៀតចូល"
     voltage_rating: "កម្រិតវ៉ុល"
     additional_data: "Additional data"

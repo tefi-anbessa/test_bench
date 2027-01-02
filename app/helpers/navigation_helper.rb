@@ -282,6 +282,34 @@ module NavigationHelper
     end
   end
 
+  # Export button for an index. path_for takes a group_by key (nil for one
+  # sheet) and returns that export's path. A model with group-by columns
+  # (Exportable.export_group_by_keys) gets a drop-down: one sheet, or one
+  # sheet per value of each column.
+  def export_button(record:, path_for:)
+    group_by_keys = record.class.export_group_by_keys
+    return nav_button(action: :export, path: path_for.call(nil), record: record) if group_by_keys.empty?
+
+    config = ACTION_CONFIG[:export]
+    label = I18n.t("actions.export")
+    help_text = verb_and_model_label(label, record)
+    items = [content_tag(:li, link_to(I18n.t("exports.menu.one_sheet"), path_for.call(nil), class: "dropdown-item"))]
+    group_by_keys.each do |key|
+      text = I18n.t("exports.menu.group_by", column: record.class.human_attribute_name(key))
+      items << content_tag(:li, link_to(text, path_for.call(key), class: "dropdown-item"))
+    end
+    content_tag(:div, class: "dropdown d-inline-block") do
+      safe_join([
+        content_tag(:button, type: "button",
+          class: "mb-1 btn btn-sm btn-outline-#{config[:bs_color]} dropdown-toggle",
+          data: { bs_toggle: "dropdown" },
+          aria: { expanded: "false", label: help_text },
+          title: help_text) { button_face(config[:bs_icon], label, false) },
+        content_tag(:ul, class: "dropdown-menu dropdown-menu-end") { safe_join(items) }
+      ])
+    end
+  end
+
   def nav_button_html(action:, path:, label:, help_text:,
                       bs_color:, bs_icon:, icon_only:, bs_size:, icon_link: true)
     disabled = path.nil?

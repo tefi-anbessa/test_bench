@@ -68,6 +68,12 @@ class Cable < ApplicationRecord
 
   # === Public methods ===
 
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[location]
+  end
+
   # Exportable's row shape for this record (see
   # app/models/concerns/exportable.rb). #from/#to are polymorphic - every
   # type they can point to (Electrical::Demand, Electrical::Circuit, any
@@ -76,6 +82,7 @@ class Cable < ApplicationRecord
     {
       "id" => id,
       "tag" => label,
+      "location" => tag&.location&.label,
       "cable_type" => cable_type.label,
       "route_length" => route_length&.to_f,
       "vertical_allowance" => vertical_allowance&.to_f,

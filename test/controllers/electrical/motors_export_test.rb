@@ -93,6 +93,24 @@ module Electrical
       assert_equal "text/html", response.media_type
     end
 
+    test "group_by gives a sheet per value, recorded on the summary sheet and in the file name" do
+      sign_in_and_set_project(@team_member, @project)
+      get :export, params: { discipline_id: @discipline.id, tagable_type: "Electrical::Motor", group_by: "motor_type", format: :xlsx }
+      assert_response :success
+
+      expected = %w[dc induction].map { |key| Electrical::Motor.enum_label(:motor_type, key) }.sort
+      assert_equal expected, sheets.keys.first(2)
+      column = Electrical::Motor.human_attribute_name(:motor_type)
+      assert_equal column, sheets.values.last.to_h[I18n.t("exports.summary.grouped_by")]
+      assert_includes filename, I18n.t("exports.filename.grouped_by", column: column).tr(" ", "_")
+    end
+
+    test "a group_by the model doesn't offer is a conflict" do
+      sign_in_and_set_project(@team_member, @project)
+      get :export, params: { discipline_id: @discipline.id, tagable_type: "Electrical::Motor", group_by: "notes", format: :xlsx }
+      assert_response :conflict
+    end
+
     test "an unauthenticated request is sent to sign in" do
       export
       assert_response :unauthorized

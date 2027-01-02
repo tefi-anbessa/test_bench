@@ -8,8 +8,9 @@ module Export
       @summary = [["Label", "Value"]]
     end
 
-    def motor(**attributes)
-      tag = create(:tag, :unique_tag, discipline: @electrical, prefix: "MTR", suffix: "", tagable_type: "Electrical::Motor")
+    def motor(location: nil, **attributes)
+      tag = create(:tag, :unique_tag, discipline: @electrical, prefix: "MTR", suffix: "", tagable_type: "Electrical::Motor",
+        location: location)
       create(:electrical_motor, tag: tag, **attributes)
     end
 
@@ -27,8 +28,8 @@ module Export
       file&.close!
     end
 
-    def export(rows, model_class: Electrical::Motor, summary: @summary)
-      Spreadsheet.new(model_class: model_class, rows: rows, summary: summary).to_xlsx
+    def export(rows, model_class: Electrical::Motor, summary: @summary, group_by: nil)
+      Spreadsheet.new(model_class: model_class, rows: rows, summary: summary, group_by: group_by).to_xlsx
     end
 
     test "the data sheet comes first, with translated headings and enum labels, and no id" do
@@ -38,10 +39,10 @@ module Export
       name, rows = sheets.first
       assert_equal I18n.with_locale(:km) { Electrical::Motor.model_name.human(count: 2) }, name
       headings = rows.first
-      assert_equal I18n.with_locale(:km) { Electrical::Motor.human_attribute_name(:motor_type) }, headings[1]
-      refute_includes headings, "id"
-      assert_equal (record.export_row.keys - ["id"]).size, headings.size
-      assert_equal I18n.with_locale(:km) { Electrical::Motor.enum_label(:motor_type, "induction") }, rows.second[1]
+      expected = I18n.with_locale(:km) { (record.export_row.keys - ["id"]).map { |key| Electrical::Motor.human_attribute_name(key) } }
+      assert_equal expected, headings
+      motor_type = headings.index(I18n.with_locale(:km) { Electrical::Motor.human_attribute_name(:motor_type) })
+      assert_equal I18n.with_locale(:km) { Electrical::Motor.enum_label(:motor_type, "induction") }, rows.second[motor_type]
     end
 
     test "the summary sheet comes last" do
@@ -67,6 +68,33 @@ module Export
       assert_empty sheets.values.first
     end
 
+    test "grouped, there's a sheet per value in name order, then one for rows with no value, all with the same columns" do
+      pump_room = create(:location, project: @project, name: "Pump Room")
+      annex = create(:location, project: @project, name: "Annex")
+      records = [motor(location: pump_room), motor(location: annex), motor(location: pump_room), motor]
+      sheets = read(export(records.map(&:export_row), group_by: "location"))
+
+      assert_equal ["Annex", "Pump Room", I18n.t("exports.no_value"), I18n.t("exports.summary.sheet")], sheets.keys
+      data = sheets.values.first(3)
+      assert_equal [1, 2, 1], data.map { |rows| rows.size - 1 }
+      assert_equal 1, data.map(&:first).uniq.size
+      location_column = data.first.first.index(Electrical::Motor.human_attribute_name(:location))
+      assert_equal ["Pump Room", "Pump Room"], data.second.drop(1).map { |row| row[location_column] }
+    end
+
+    test "grouped by an enum, sheets are named by the enum's label" do
+      records = [motor(motor_type: :dc), motor(motor_type: :induction)]
+      sheets = read(export(records.map(&:export_row), group_by: "motor_type"))
+      expected = %w[dc induction].map { |key| Electrical::Motor.enum_label(:motor_type, key) }.sort
+      assert_equal expected, sheets.keys.first(2)
+    end
+
+    test "grouped with no rows gives the one model sheet" do
+      sheets = read(export([], group_by: "location"))
+      assert_equal Electrical::Motor.model_name.human(count: 2), sheets.keys.first
+      assert_equal 2, sheets.size
+    end
+
     test "sheet names are cleaned, cut to Excel's limit and made unique" do
       spreadsheet = Spreadsheet.new(model_class: Electrical::Motor, rows: [], summary: [])
       assert_equal "a b c", spreadsheet.send(:sheet_name, "a:b/c", [])
@@ -76,13 +104,15 @@ module Export
     end
 
     test "an export imports back, in the language it was exported in" do
-      source = [motor(motor_type: :synchronous, poles: 6, notes: "Pump drive"), motor(motor_type: :dc, poles: 2)]
+      pump_room = create(:location, project: @project, name: "Pump Room")
+      source = [motor(motor_type: :synchronous, poles: 6, notes: "Pump drive", location: pump_room), motor(motor_type: :dc, poles: 2)]
       xlsx = I18n.with_locale(:th) { export(source.map(&:export_row)) }
 
       other_electrical = create(:project).disciplines.find_by!(name: "Electrical")
-      source.each do |record|
+      target_pump_room = create(:location, project: other_electrical.project, name: "Pump Room")
+      targets = source.map do |record|
         create(:tag, discipline: other_electrical, prefix: record.tag.prefix, serial: record.tag.serial, suffix: "",
-          tagable_type: "Electrical::Motor")
+          tagable_type: "Electrical::Motor", location: nil)
       end
       user = create(:user)
       user.grant(:designer, other_electrical)
@@ -96,6 +126,9 @@ module Export
       compared = %w[motor_type frame_size poles ingress_protection speed_rated notes]
       assert_equal source.map { |r| r.attributes.slice(*compared) }.sort_by(&:to_s),
         rows.map { |r| r.record.attributes.slice(*compared) }.sort_by(&:to_s)
+
+      Import::Committer.new(importer: importer, rows: rows, partial: false).call
+      assert_equal [target_pump_room, nil], targets.map { |tag| tag.reload.location }
     end
   end
 end

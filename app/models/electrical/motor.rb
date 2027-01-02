@@ -31,12 +31,19 @@ module Electrical
 
     # === Public methods ===
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[location motor_type]
+    end
+
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb).
     def export_row
       {
         "id" => id,
         "tag" => label,
+        "location" => tag&.location&.label,
         "motor_type" => motor_type,
         "frame_size" => frame_size,
         "poles" => poles,

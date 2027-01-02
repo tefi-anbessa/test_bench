@@ -133,6 +133,32 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
     assert_equal 3, tag.stage
   end
 
+  test "a Location column sets the tag's location, found by name in the project" do
+    tag = orphaned_tag
+    location = create(:location, project: @project)
+    csv = "Tag,Location,Motor Type,Frame Size\n#{tag.full_tag},#{location.name},induction,100\n"
+    batch = build_batch(csv: csv, column_mapping: default_mapping.merge("Location" => "tag_location"))
+    importer = Import::Electrical::Motors.new(batch)
+    rows = importer.dry_run_rows(pundit_user: @pundit_user)
+    assert rows.all?(&:valid?), rows.flat_map(&:error_messages).join(", ")
+
+    Import::Committer.new(importer: importer, rows: rows, partial: false).call
+
+    assert_equal location, tag.reload.location
+  end
+
+  test "a Location column naming no location in the project is a per-row error" do
+    tag = orphaned_tag
+    elsewhere = create(:location)
+    csv = "Tag,Location,Motor Type,Frame Size\n#{tag.full_tag},#{elsewhere.name},induction,100\n"
+    batch = build_batch(csv: csv, column_mapping: default_mapping.merge("Location" => "tag_location"))
+
+    rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
+
+    refute rows.first.valid?
+    assert_includes rows.first.error_messages, I18n.t("import.location_not_found", name: elsewhere.name)
+  end
+
   test "a blank mapped Tag-level cell does not overwrite an existing Tag value" do
     tag = orphaned_tag
     tag.update!(service: "EXISTING SERVICE")

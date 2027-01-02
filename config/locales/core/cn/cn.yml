@@ -191,10 +191,15 @@ cn:
   import:
     unsupported_file_type: "%{filename} 的文件类型 %{extension} 不受支持——应为 %{formats} 之一。"
     unreadable_file: '无法读取 %{filename}：%{error}'
+    location_not_found: "在此项目中找不到位置 '%{name}'"
   footer:
     credit: '网站由 frankie fusion 制作。'
 
   exports:
+    no_value: "（无）"
+    menu:
+      one_sheet: "全部放在一个工作表"
+      group_by: "每个%{column}一个工作表"
     summary:
       sheet: "导出详情"
       model: "记录"
@@ -204,8 +209,10 @@ cn:
       exported_by: "导出人"
       exported_at: "导出时间"
       locale: "语言"
+      grouped_by: "分组依据"
     predicates:
       cont: "包含"
       eq: "等于"
     filename:
       filtered: "已筛选"
+      grouped_by: "按%{column}"

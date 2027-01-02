@@ -29,8 +29,8 @@
                   import_path: (import_discipline_tagables_path(@discipline, tagable_type: "Cable") if tagable_policy.import?),
                   copy_path: (copy_discipline_tagables_path(@discipline, tagable_type: "Cable") if tagable_policy.copy?),
                   record: Cable.new) %>
-            <%= nav_button(action: :export, record: Cable.new,
-                  path: export_discipline_tagables_path(@discipline, tagable_type: "Cable", q: params[:q]&.to_unsafe_h, format: :xlsx)) if tagable_policy.export? %>
+            <%= export_button(record: Cable.new,
+                  path_for: ->(group_by) { export_discipline_tagables_path(@discipline, tagable_type: "Cable", q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx) }) if tagable_policy.export? %>
           <% end %>
         </div>
       </div> <!-- end of row -->

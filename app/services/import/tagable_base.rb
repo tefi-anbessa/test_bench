@@ -32,7 +32,7 @@ module Import
         ColumnDefinition.new(key: :full_tag, label: "Tag", aliases: ["Instrument Tag", "Tag No", "Tag Number"], attribute: :tag),
         ColumnDefinition.new(key: :tag_service, label: "Service"),
         ColumnDefinition.new(key: :tag_stage, label: "Stage", coercer: ->(value) { value.to_s.strip.presence&.to_i }),
-        ColumnDefinition.new(key: :tag_location, label: "Location"),
+        ColumnDefinition.new(key: :tag_location, label: "Location", attribute: :location),
         ColumnDefinition.new(key: :tag_notes, label: "Tag Notes")
       ] + own_column_definitions
     end
@@ -44,6 +44,7 @@ module Import
     end
 
     def resolve_foreign_keys(row, context:)
+      resolve_location(row, context)
       raw = row.attributes.delete(:full_tag)
       if raw.blank?
         row.add_resolution_error("No tag reference given for this row - map a Tag column")
@@ -162,6 +163,21 @@ module Import
 
     def new_tag_keys
       @new_tag_keys ||= Set.new
+    end
+
+    # A Location column holds the location's name (its label, as a
+    # spreadsheet export writes it), unique within the project - replaced
+    # here by the Location itself for #tag_attribute_updates.
+    def resolve_location(row, context)
+      name = row.attributes[:tag_location].to_s.strip
+      return if name.empty?
+
+      location = Location.find_by(project: context[:project], name: name)
+      if location
+        row.attributes[:tag_location] = location
+      else
+        row.add_resolution_error(I18n.t("import.location_not_found", name: name))
+      end
     end
 
     def tag_attribute_updates(row)

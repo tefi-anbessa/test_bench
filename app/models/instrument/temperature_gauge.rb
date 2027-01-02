@@ -51,6 +51,12 @@ module Instrument
 
   # === Public methods ===
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[location sensor_type]
+    end
+
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb). No #export_scope override - every
     # tagable model reaches its discipline through its own #tag, which is
@@ -59,6 +65,7 @@ module Instrument
       {
         "id" => id,
         "tag" => label,
+        "location" => tag&.location&.label,
         "sensor_type" => sensor_type,
         "temperature_unit" => temperature_unit,
         "range_min" => range_min,

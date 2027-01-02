@@ -10,8 +10,9 @@ fonts - a deployment decision, not a coding one.
 What already exists:
 
 * `Exportable#export_row` - each model's row as a hash of stable keys
-  and raw values. 13 models include it; 11 are tagables served by
-  `TagablesController`, plus `Location` and `Electrical::Demand`.
+  and raw values. 13 models include it; 10 are tagables served by
+  `TagablesController`, plus `Location`, `Electrical::Demand` and
+  `Electrical::Circuit`.
 * `DataSnapshot.export_content(document)` (current content) and
   `DataSnapshot.content_as_of(event)` (content as issued) both return
   arrays of those rows.
@@ -61,9 +62,10 @@ The aims, from the issue and its discussion:
 1. **`export?` is the same bar as `index?`.** Export is read-only and
    shows only what the index already shows.
 1. **Sheet names** are cleaned and made unique: at most 31 characters,
-   none of `[ ] : * ? / \`, not blank, unique ignoring case. The full
-   group value goes in the sheet's first row. Records with no value for
-   the group-by column get their own sheet.
+   none of `[ ] : * ? / \`, not blank, unique ignoring case. A grouped
+   sheet's full value is also a column on every row, so nothing is lost
+   when a name is cut (row 1 must stay the headings, for import). Records
+   with no value for the group-by column get their own sheet.
 1. **File names** come from the project code, the model's plural name
    and the date, with anything not safe in a file name replaced. The
    project's label separator can be `:` or `/`, so labels can't be used
@@ -83,56 +85,40 @@ The aims, from the issue and its discussion:
    visible to admins, not in normal users' scope, and have no tag to
    import against.
 
-## Open questions
+## Group-by decisions
 
-1. **Group-by on associations, fields, or both.** See the discussion
-   below; settle before part 2.
-1. Ransack's predicate names ("contains", "equals") need translations in
-   every locale; check what ransack ships and add the missing keys.
-
-## Group-by discussion
-
-Group-by is on associations (e.g. circuits by switchboard, tagables by
-location, locations by parent), possibly also enum fields. Points to
-settle:
-
-1. **The value must be in `export_row`.** Snapshot exports only have the
-   stored rows, so a grouping association's label has to be one of
-   `export_row`'s keys. Some already are (`Electrical::Circuit`'s
-   `"tag"` is its switchboard's label; `Location`'s `"parent"`); the
-   tagables' location isn't. Adding a key to `export_row` is safe, but
-   every row shows as changed in the next snapshot diff after it's added.
-1. **`label` or `long_label`.** Grouping on `label` merges same-named
-   records under different parents (two "Pump Room"s in different areas
-   become one sheet). `long_label` is unique but longer, so it's more
-   often cut to 31 characters for the sheet name (the full value is in
-   the sheet's first row either way). Recommended: `long_label`.
-1. **Hierarchies.** Locations nest. Grouping by the exact location is
-   simplest; grouping by a higher level (e.g. area) would need that
+1. **Associations, plus enums where useful.** Each model lists its keys
+   in `export_group_by_keys`, next to `export_row`, so the menu stays
+   short and the choice is per model. Every tagable offers `location`;
+   those with a main type enum also offer it (e.g. `motor_type`,
+   `heater_type`, `voltage_rating`, `measurement_type`).
+1. **The value must be in `export_row`,** since snapshot exports only
+   have the stored rows. The tagables' rows gained `"location"`; every
+   row shows as changed once in the next snapshot diff after that.
+1. **A location groups by its `label` (name).** Names are unique within
+   a project, and `Location#long_label` only adds the project's label.
+   Other associations group on whichever value is unique in the project.
+1. **Exact location**, not a higher level; a higher level would need that
    level's label in the row too.
-1. **Enum fields.** Once the value is in the row, grouping on an enum
-   (e.g. motor type) is the same mechanism, so allowing it costs
-   nothing technically. The question is only whether it's useful enough
-   to offer.
-1. **Round trip.** Import reads one sheet per batch, so a grouped export
-   imports one sheet at a time, unless import learns to read every
-   sheet. Each sheet has the same columns, so reading all of them is a
-   small change, but it's a separate one.
-1. **Declaring it.** Each model lists its group-by keys in a class
-   method next to `export_row`, so the choice is per model and the menu
-   stays short.
+1. **Rows with no value** get their own sheet, last, named from
+   `exports.no_value`.
+1. **Round trip:** import reads one sheet per batch, so a grouped export
+   imports one sheet at a time. Teaching import to read every sheet is a
+   separate change, left until it's needed.
+1. **Import resolves the Location column** by name within the project
+   (`Import::TagableBase`), so a location exported in a row imports back.
 
 ## Implementation plan
 
 Each part is a separate commit with its own tests.
 
-### 1. Flat export from the tagables index
+### 1. Flat export from the tagables index (done)
 
 1. Add `caxlsx` to the Gemfile.
 1. `Export::Spreadsheet` service: takes a model class, an array of
    `export_row` hashes and an optional group-by key; returns the
-   `.xlsx` data. Headings, enum translation, sheet naming and the
-   first-row group value all live here, plus the last sheet recording
+   `.xlsx` data. Headings, enum translation and sheet naming all live
+   here, plus the last sheet recording
    what produced the export (the service takes that record as a
    separate argument, since live and snapshot exports record different
    things).
@@ -145,7 +131,7 @@ Each part is a separate commit with its own tests.
    (`collection { get :export }`), mirroring `Importable` and
    `:importable`.
 1. `export?` in `DisciplineResourcePolicy` and `ProjectResourcePolicy`.
-1. Wire into `TagablesController` (covers the 11 tagable models) and add
+1. Wire into `TagablesController` (covers the 10 tagable models) and add
    an export button on the index, next to import.
 1. `ColumnDefinition#matches?` accepts translated headings; enum
    coercers accept translated values.
@@ -158,12 +144,15 @@ Each part is a separate commit with its own tests.
 
 ### 2. Group-by
 
-1. Per-model group-by keys, as settled in the group-by discussion,
+1. Per-model group-by keys, as settled in the group-by decisions,
    adding association labels to `export_row` where needed.
-1. The export button offers group-by as an optional choice; no choice
-   gives one sheet.
-1. Tests: one sheet per value, a sheet for blanks, duplicate names after
-   cleaning made unique.
+1. The Export button becomes a drop-down where a model has group-by
+   keys: one sheet, or one sheet per value of each key. The group-by
+   column is recorded on the summary sheet and in the file name.
+1. Import resolves a Location column to the project's Location.
+1. Tests: one sheet per value in name order, a last sheet for blanks,
+   enum groups named by label, an unoffered key refused, the button's
+   menu, and the round trip carrying locations through to commit.
 
 ### 3. Documents and Issue snapshots
 

@@ -39,6 +39,12 @@ module Electrical
       circuits
     end
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[location voltage_rating]
+    end
+
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb) - Switchboard is a plain Tagable
     # model, so unlike Electrical::Demand it needs no #export_scope
@@ -48,6 +54,7 @@ module Electrical
       {
         "id" => id,
         "tag" => label,
+        "location" => tag&.location&.label,
         "voltage_rating" => voltage_rating,
         "busbar_rating" => busbar_rating,
         "busbar_fault_rating" => busbar_fault_rating,
