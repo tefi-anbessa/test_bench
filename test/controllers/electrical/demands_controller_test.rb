@@ -47,7 +47,7 @@ module Electrical
       assert_no_difference("#{resource_class}.count") do
         post :create, params: new_params.merge(create_params).merge(tag_id: @other_tag.id)
       end
-      assert_conflict
+      assert_conflict(I18n.t("errors.conflict.tag_not_found"))
     end
 
     test "cannot create with tag that has no tagable" do
@@ -55,7 +55,7 @@ module Electrical
       assert_no_difference("#{resource_class}.count") do
         post :create, params: new_params.merge(create_params).merge(tag_id: @tag_no_tagable.id)
       end
-      assert_conflict
+      assert_conflict(I18n.t("errors.conflict.tagable_not_set"))
     end
 
     test "cannot create with tag already has a demand" do

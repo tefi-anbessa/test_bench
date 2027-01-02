@@ -232,6 +232,9 @@ en:
       exported_at: "Exported At"
       locale: "Language"
       grouped_by: "Grouped By"
+      content: "Content"
+      content_current: "Current data (not issued)"
+      content_as_of: "As of %{transition} - %{date}"
     predicates:
       cont: "contains"
       eq: "equals"

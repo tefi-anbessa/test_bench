@@ -210,6 +210,9 @@ km:
       exported_at: "នាំចេញនៅ"
       locale: "ភាសា"
       grouped_by: "ដាក់ជាក្រុមតាម"
+      content: "ខ្លឹមសារ"
+      content_current: "ទិន្នន័យបច្ចុប្បន្ន (មិនទាន់ចេញផ្សាយ)"
+      content_as_of: "គិតត្រឹម %{transition} - %{date}"
     predicates:
       cont: "មាន"
       eq: "ស្មើ"

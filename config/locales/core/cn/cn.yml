@@ -210,6 +210,9 @@ cn:
       exported_at: "导出时间"
       locale: "语言"
       grouped_by: "分组依据"
+      content: "内容"
+      content_current: "当前数据（未发布）"
+      content_as_of: "截至%{transition} - %{date}"
     predicates:
       cont: "包含"
       eq: "等于"

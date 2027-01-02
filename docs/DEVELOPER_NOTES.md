@@ -159,7 +159,7 @@ Ruby on Rails implements the Model View Controller (MVC) pattern for data driven
 - Model classes include custom validations where required. Custom validations must include i18n translation of any custom error messages.
 - All resource models have a `label` method: a human readable, non language specific identifier, unique within the record's immediate parent. It can be a reference to another attribute, or a combination of attributes. Use it wherever the parent is already obvious: buttons, navigation, card headers (`[context, label]`), selects limited to one parent, and flash messages.
 - All resource models have a `long_label` method: `label` prefixed by the parent chain up to and including the project, joined with the project's `label_separator` (see `Project#chain_label`), e.g. `PRJ-E-PT0001`. Use it for view headers (show and edit), show badges, and selects that span more than one parent. A card whose record belongs to a parent the page doesn't show also uses it (e.g. a circuit or an issue).
-  - The project itself has no parent, so its `long_label` is :code, the same as its `label`.
+  - The project itself has no parent, so its `long_label` is `code`, the same as its `label`.
   - A `doc_number` already contains the project and discipline codes, so `Document#long_label` is the `doc_number`, and `Issue#long_label` is the `doc_number` plus the revision.
   - A tag's `label` is shown in its project's presentation (separators and serial digits), and `full_tag` is the stored, fixed-width key used for uniqueness, sorting and matching. Don't show `full_tag` to users.
 

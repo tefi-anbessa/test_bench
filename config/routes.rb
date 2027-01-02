@@ -103,11 +103,15 @@ Rails.application.routes.draw do
         end
       end
       resources :documents, shallow: true, concerns: :versionable do
+        member do
+          get :export
+        end
         # Document nested resources
         resources :issues, concerns: :transitionable do
           # Issue nested resources
           member do
             get  'transition_events/:event_id/snapshot', action: :show_snapshot, as: :snapshot
+            get  'transition_events/:event_id/export', action: :export_snapshot, as: :export_snapshot
           end
         end
       end # document nested routes

@@ -146,7 +146,7 @@ Each part is a separate commit with its own tests.
    left out, policy), and a round trip: export a discipline's motors,
    import the file into another discipline, compare.
 
-### 2. Group-by
+### 2. Group-by (done)
 
 1. Per-model group-by keys, as settled in the group-by decisions,
    adding association labels to `export_row` where needed.
@@ -164,13 +164,22 @@ Each part is a separate commit with its own tests.
 ### 3. Documents and Issue snapshots
 
 1. Export on a `:data_snapshot` document's show page:
-   `DataSnapshot.export_content(document)`.
-1. Export on an Issue's transition history:
-   `DataSnapshot.content_as_of(event)`, the controlled "as issued" copy.
-   The file name includes the document number and revision.
-1. Permissions: the document's and Issue's own show bar.
+   `DataSnapshot.export_content(document)`, the current content
+   (`DocumentsController#export`). Not offered on a historical version.
+1. Export on an Issue transition's snapshot page:
+   `DataSnapshot.content_as_of(event)`, the controlled "as issued" copy
+   (`IssuesController#export_snapshot`). The file name includes the
+   document number, revision and transition, and the transition's date.
+1. Group-by uses the content model's keys, as on the index.
+1. The summary sheet records the document number and whether the content
+   is current or as of a transition, plus the issue's revision.
+1. Permissions: the document's `export?` (the same as `index?`).
+1. Shared helpers (`ExportSupport`) for the group-by check, the
+   summary's closing rows and the file name; `DocumentContentExport` for
+   the two document-side actions.
 1. Tests: a snapshot export matches the content as of that transition,
-   not the current data.
+   not the current data; summary and file name; group-by; a file-storage
+   document refused; a user with no role refused.
 
 ### 4. Rollout
 

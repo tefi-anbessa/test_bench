@@ -2,6 +2,7 @@
 class DocumentsController < ApplicationController
   include NestedResourcesController
   include Versionable
+  include DocumentContentExport
 
   # GET /documents
   def index
@@ -70,6 +71,16 @@ class DocumentsController < ApplicationController
   # DELETE /documents/1
   def destroy
     destroy_resource
+  end
+
+  # GET /documents/1/export.xlsx - a :data_snapshot document's current
+  # content (DataSnapshot.export_content). An optional group_by param, one
+  # of the content model's export_group_by_keys, gives one sheet per value.
+  def export
+    set_resource
+    authorize @resource, :export?
+    raise ApplicationController::ConflictError, :invalid_type unless @resource.doc_type.storage_type_data_snapshot?
+    send_document_export(@resource, DataSnapshot.export_content(@resource))
   end
 
   private

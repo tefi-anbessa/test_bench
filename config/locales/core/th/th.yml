@@ -210,6 +210,9 @@ th:
       exported_at: "ส่งออกเมื่อ"
       locale: "ภาษา"
       grouped_by: "จัดกลุ่มตาม"
+      content: "เนื้อหา"
+      content_current: "ข้อมูลปัจจุบัน (ยังไม่ได้ออก)"
+      content_as_of: "ณ %{transition} - %{date}"
     predicates:
       cont: "มีคำว่า"
       eq: "เท่ากับ"
