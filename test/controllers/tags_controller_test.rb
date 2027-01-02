@@ -44,6 +44,19 @@ class TagsControllerTest < ActionController::TestCase
     assert_redirected_to import_batch_path(batch)
   end
 
+  test "uploading a file purges expired batches and keeps unexpired ones, whoever they belong to" do
+    sign_in_and_set_project(@accredited_user, @project)
+    expired = create(:import_batch, user: @accredited_user, project: @project, expires_at: 1.hour.ago)
+    other_users_expired = create(:import_batch, user: create(:user), project: @project, expires_at: 1.hour.ago)
+    other_users_unexpired = create(:import_batch, user: create(:user), project: @project, expires_at: 1.hour.from_now)
+
+    post :create_import, params: { discipline_id: @discipline.id, file: csv_upload }
+
+    refute Import::Batch.exists?(expired.id)
+    refute Import::Batch.exists?(other_users_expired.id)
+    assert Import::Batch.exists?(other_users_unexpired.id)
+  end
+
   test "uploading an unsupported file type is rejected before creating a batch" do
     sign_in_and_set_project(@accredited_user, @project)
     bad_file = fixture_file_upload(Rails.root.join("test/fixtures/files/import/tags.pdf"), "application/pdf")

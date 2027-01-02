@@ -109,7 +109,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
     click_link I18n.t("actions.cancel")
 
     assert_selector "select[name='sheet_name']"
-    refute Import::Batch.find(batch_id).aborted?
+    assert Import::Batch.exists?(batch_id)
     assert_nil Import::Batch.find(batch_id).sheet_name
 
     select "Electrical", from: "sheet_name"
@@ -117,7 +117,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
     assert_selector "select[name='column_mapping[Tag Number]']"
   end
 
-  test "discarding from the mapping screen aborts the batch and imports nothing" do
+  test "discarding from the mapping screen deletes the batch and imports nothing" do
     sign_in @accredited_user
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
 
@@ -131,7 +131,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
 
     assert_current_path discipline_tags_path(@discipline)
     assert_text I18n.t("import.batches.destroy.notice")
-    assert Import::Batch.find(batch_id).aborted?
+    refute Import::Batch.exists?(batch_id)
     assert_no_selector "td", text: "Pressure"
   end
 
@@ -151,7 +151,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
     assert_equal "full_tag", find_field("column_mapping[Tag Number]").value
   end
 
-  test "discarding from the review screen aborts the batch and imports nothing" do
+  test "discarding from the review screen deletes the batch and imports nothing" do
     sign_in @accredited_user
     ApplicationController.any_instance.stubs(:current_project).returns(@project)
 
@@ -166,7 +166,7 @@ class TagsImportSystemTest < ApplicationSystemTestCase
     accept_confirm { click_link I18n.t("actions.cancel") }
 
     assert_current_path discipline_tags_path(@discipline)
-    assert Import::Batch.find(batch_id).aborted?
+    refute Import::Batch.exists?(batch_id)
     assert_no_selector "td", text: "Pressure"
   end
 end

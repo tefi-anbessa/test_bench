@@ -86,11 +86,13 @@ module Import
       assert_select "select[name='column_mapping[Tag Number]']"
     end
 
-    test "another user's batch is not found" do
+    test "another user's batch redirects home with the finished notice" do
       other_user = create(:user)
       batch = build_batch(csv: csv_for("Tag Number", "PT0001A"))
       batch.update!(user: other_user)
-      assert_raises(ActiveRecord::RecordNotFound) { get :show, params: { id: batch.id } }
+      get :show, params: { id: batch.id }
+      assert_redirected_to root_path
+      assert_equal I18n.t("import.batches.show.finished"), flash[:notice]
     end
 
     test "update confirms the mapping, advances status, and saves a mapping preset" do
@@ -146,13 +148,6 @@ module Import
       assert_response :conflict
     end
 
-    test "back_to_mapping is rejected on an already-imported batch" do
-      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
-      batch.update!(status: :imported)
-      patch :back_to_mapping, params: { id: batch.id }
-      assert_response :conflict
-    end
-
     test "show renders the dry-run review once mapped" do
       batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
       batch.update!(status: :mapped)
@@ -172,10 +167,19 @@ module Import
       assert_difference("Tag.count", 2) do
         post :commit, params: { id: batch.id }
       end
-      batch.reload
-      assert batch.imported?
-      assert_equal 2, batch.row_count
+      refute Import::Batch.exists?(batch.id)
+      assert_equal I18n.t("import.batches.commit.notice", imported: 2, skipped: 0), flash[:success]
       assert_redirected_to discipline_tags_path(@discipline)
+    end
+
+    test "a committed batch's wizard pages redirect home with the finished notice" do
+      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
+      batch.update!(status: :mapped)
+      post :commit, params: { id: batch.id }
+
+      get :show, params: { id: batch.id }
+      assert_redirected_to root_path
+      assert_equal I18n.t("import.batches.show.finished"), flash[:notice]
     end
 
     test "commit in strict mode re-renders the review with nothing committed when a row is invalid" do
@@ -190,7 +194,7 @@ module Import
         post :commit, params: { id: batch.id }
       end
       assert_response :unprocessable_content
-      refute batch.reload.imported?
+      assert batch.reload.mapped?
     end
 
     test "commit in partial mode imports the valid rows and skips the rest" do
@@ -204,18 +208,8 @@ module Import
       assert_difference("Tag.count", 1) do
         post :commit, params: { id: batch.id, partial: "1" }
       end
-      assert batch.reload.imported?
-      assert_equal 1, batch.row_count
-    end
-
-    test "commit cannot be re-run on an already-imported batch" do
-      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
-      batch.update!(status: :imported)
-
-      assert_no_difference("Tag.count") do
-        post :commit, params: { id: batch.id }
-      end
-      assert_response :conflict
+      refute Import::Batch.exists?(batch.id)
+      assert_equal I18n.t("import.batches.commit.notice", imported: 1, skipped: 1), flash[:success]
     end
 
     # Tempfile unlinks its underlying file when the object itself is
@@ -231,20 +225,6 @@ module Import
 
     test "refresh_file is rejected while the batch is still awaiting mapping" do
       batch = build_batch(csv: csv_for("Tag Number", "PT0001A"))
-      patch :refresh_file, params: { id: batch.id, file: csv_upload(csv_for("Tag Number", "PT0002A")) }
-      assert_response :conflict
-    end
-
-    test "refresh_file is rejected on an already-imported batch" do
-      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
-      batch.update!(status: :imported)
-      patch :refresh_file, params: { id: batch.id, file: csv_upload(csv_for("Tag Number", "PT0002A")) }
-      assert_response :conflict
-    end
-
-    test "refresh_file is rejected on an aborted batch" do
-      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
-      batch.update!(status: :aborted)
       patch :refresh_file, params: { id: batch.id, file: csv_upload(csv_for("Tag Number", "PT0002A")) }
       assert_response :conflict
     end
@@ -280,19 +260,34 @@ module Import
       assert_equal new_content, batch.file_data
     end
 
-    test "refresh_file on another user's batch is not found" do
+    test "refresh_file on another user's batch redirects home and leaves it unchanged" do
       other_user = create(:user)
       batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
       batch.update!(status: :mapped, user: other_user)
-      assert_raises(ActiveRecord::RecordNotFound) do
-        patch :refresh_file, params: { id: batch.id, file: csv_upload(csv_for("Tag Number", "PT0002A")) }
-      end
+
+      patch :refresh_file, params: { id: batch.id, file: csv_upload(csv_for("Tag Number", "PT0002A")) }
+
+      assert_redirected_to root_path
+      assert_equal I18n.t("import.batches.show.finished"), flash[:notice]
+      assert batch.reload.mapped?
     end
 
-    test "destroy aborts the batch without deleting it" do
+    test "committing a batch that's already gone redirects home and imports nothing" do
+      batch = build_batch(csv: csv_for("Tag Number", "PT0001A"), column_mapping: { "Tag Number" => "full_tag", "Stage" => "stage" })
+      batch.update!(status: :mapped)
+      batch.destroy!
+
+      assert_no_difference("Tag.count") do
+        post :commit, params: { id: batch.id }
+      end
+      assert_redirected_to root_path
+      assert_equal I18n.t("import.batches.show.finished"), flash[:notice]
+    end
+
+    test "destroy (cancel) deletes the batch" do
       batch = build_batch(csv: csv_for("Tag Number", "PT0001A"))
       delete :destroy, params: { id: batch.id }
-      assert batch.reload.aborted?
+      refute Import::Batch.exists?(batch.id)
       assert_redirected_to discipline_tags_path(@discipline)
     end
   end

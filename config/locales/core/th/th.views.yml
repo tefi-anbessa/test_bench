@@ -182,7 +182,7 @@ th:
       submit: อัปโหลด
     batches:
       show:
-        already_finished: การนำเข้านี้เสร็จสิ้นไปแล้ว
+        finished: การนำเข้านี้เสร็จสิ้นหรือหมดอายุไปแล้ว
       select_sheet:
         title: เลือกแผ่นงาน
         header: "เลือกแผ่นงาน - %{filename}"

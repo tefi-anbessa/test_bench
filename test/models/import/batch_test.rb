@@ -51,5 +51,17 @@ module Import
       assert_includes Batch.expired, stale
       refute_includes Batch.expired, fresh
     end
+
+    test "purge_expired! deletes every user's expired batches and keeps unexpired ones" do
+      fresh = create(:import_batch, expires_at: 1.hour.from_now)
+      stale = create(:import_batch, expires_at: 1.hour.ago)
+      other_users_stale = create(:import_batch, user: create(:user), expires_at: 1.hour.ago)
+
+      Batch.purge_expired!
+
+      assert Batch.exists?(fresh.id)
+      refute Batch.exists?(stale.id)
+      refute Batch.exists?(other_users_stale.id)
+    end
   end
 end

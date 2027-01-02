@@ -107,8 +107,8 @@ module Import
     # checkbox at all. Default: no such capability. See Import::TagableBase.
     def supports_tag_creation? = false
 
-    # The path to redirect to once a batch is finished with (imported or
-    # aborted) - default matches every plain discipline-resource importer's
+    # The path to redirect to once a batch is finished with (committed or
+    # cancelled) - default matches every plain discipline-resource importer's
     # own route convention (discipline_<route_key>_path/
     # project_<route_key>_path). url_helpers is the calling controller
     # itself (already has all its own route helpers) - not re-derived here,
