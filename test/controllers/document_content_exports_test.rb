@@ -57,7 +57,7 @@ class DocumentExportTest < ActionController::TestCase
 
   test "a team member downloads the document's current content, with the document on the summary sheet" do
     sign_in_and_set_project(@team_member, @project)
-    get :export, params: { id: @document.id, format: :xlsx }
+    get :export_content, params: { id: @document.id, format: :xlsx }
 
     assert_response :success
     assert_equal Mime[:xlsx].to_s, response.media_type
@@ -70,7 +70,7 @@ class DocumentExportTest < ActionController::TestCase
   test "group_by uses the content model's keys" do
     motor(:dc)
     sign_in_and_set_project(@team_member, @project)
-    get :export, params: { id: @document.id, group_by: "motor_type", format: :xlsx }
+    get :export_content, params: { id: @document.id, group_by: "motor_type", format: :xlsx }
 
     expected = %w[dc induction].map { |key| Electrical::Motor.enum_label(:motor_type, key) }.sort
     assert_equal expected, sheets.keys.first(2)
@@ -78,20 +78,20 @@ class DocumentExportTest < ActionController::TestCase
 
   test "a group_by the content model doesn't offer is a conflict" do
     sign_in_and_set_project(@team_member, @project)
-    get :export, params: { id: @document.id, group_by: "notes", format: :xlsx }
+    get :export_content, params: { id: @document.id, group_by: "notes", format: :xlsx }
     assert_response :conflict
   end
 
   test "a file-storage document has no content to export" do
     file_document = create(:document, doc_type: create(:doc_type, discipline: @discipline, storage_type: :file))
     sign_in_and_set_project(@team_member, @project)
-    get :export, params: { id: file_document.id, format: :xlsx }
+    get :export_content, params: { id: file_document.id, format: :xlsx }
     assert_conflict(I18n.t("errors.conflict.invalid_type"))
   end
 
   test "a user with no role in the project can't export" do
     sign_in_and_set_project(@regular_user, @project)
-    get :export, params: { id: @document.id, format: :xlsx }
+    get :export_content, params: { id: @document.id, format: :xlsx }
     assert_response :conflict
   end
 end

@@ -37,6 +37,13 @@
           <% elsif @project.present? && policy(Tag).import? %>
             <%= nav_button(action: :import, path: import_project_tags_path(@project), record: Tag.new) %>
           <% end %>
+          <% if policy(Tag).export? %>
+            <%= export_button(record: Tag.new,
+                  path_for: ->(group_by) {
+                    export_params = { q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx }
+                    @discipline.present? ? export_discipline_tags_path(@discipline, **export_params) :
+                      export_project_tags_path(@project, **export_params) }) %>
+          <% end %>
           <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->

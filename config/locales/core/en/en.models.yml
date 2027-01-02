@@ -205,6 +205,8 @@ en:
         doc_type: "Document Type"
         serial: "Serial"
         doc_number: "Document Number"
+        discipline: "Discipline"
+        revision: "Revision"
         title: "Title"
         notes: "Notes"
       swatch:
@@ -257,6 +259,7 @@ en:
         copy_from_standard: "Copy from Standard" # Form label
       doc_type:
         code: "Code"
+        discipline: "Discipline"
         name: "Type"
         description: "Description"
         compliance_strategy_id: "Compliance Strategy"
@@ -310,6 +313,7 @@ en:
         workflow_id: "Workflow"
       tag:
         discipline_id:    "Discipline"
+        discipline:       "Discipline"
         prefix:           "Prefix"
         prefix_parts:
           measured_variable: "Measured Variable"

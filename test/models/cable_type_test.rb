@@ -164,4 +164,12 @@ class CableTypeTest < ActiveSupport::TestCase
     end
     assert_equal user, @cable_type.versions.last.whodunnit_user
   end
+
+  # Exportable (see app/models/concerns/exportable.rb)
+  test "export_scope is the discipline's own cable types" do
+    other = create(:electrical_cable_type)
+    scope = CableType.export_scope(@discipline)
+    assert_includes scope, @cable_type
+    refute_includes scope, other
+  end
 end

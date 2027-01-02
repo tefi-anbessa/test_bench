@@ -184,6 +184,8 @@ th:
         doc_type: ประเภทเอกสาร
         serial: ลำดับ
         doc_number: เลขที่เอกสาร
+        discipline: สาขางาน
+        revision: ฉบับแก้ไข
         title: ชื่อเรื่อง
         notes: หมายเหตุ
       swatch:
@@ -236,6 +238,7 @@ th:
         copy_from_standard: คัดลอกจากมาตรฐาน
       doc_type:
         code: รหัส
+        discipline: สาขางาน
         name: ประเภท
         description: รายละเอียด
         compliance_strategy_id: กลยุทธ์การปฏิบัติตามข้อกำหนด
@@ -289,6 +292,7 @@ th:
         workflow_id: เวิร์กโฟลว์
       tag:
         discipline_id: สาขางาน
+        discipline: สาขางาน
         prefix: คำนำหน้า (Prefix)
         prefix_parts:
           measured_variable: ตัวแปรที่วัด

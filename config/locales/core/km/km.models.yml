@@ -184,6 +184,8 @@ km:
         doc_type: ប្រភេទឯកសារ
         serial: លេខរៀង
         doc_number: លេខឯកសារ
+        discipline: ជំនាញ
+        revision: កំណែ
         title: ចំណងជើង
         notes: កំណត់ចំណាំ
       swatch:
@@ -236,6 +238,7 @@ km:
         copy_from_standard: ចម្លងពីស្តង់ដារ
       doc_type:
         code: កូដ
+        discipline: ជំនាញ
         name: ប្រភេទ
         description: ការពិពណ៌នា
         compliance_strategy_id: យុទ្ធសាស្ត្រអនុលោមភាព
@@ -289,6 +292,7 @@ km:
         workflow_id: លំហូរការងារ
       tag:
         discipline_id: ជំនាញ
+        discipline: ជំនាញ
         prefix: បុព្វបទ
         prefix_parts:
           measured_variable: អថេរដែលវាស់វែង

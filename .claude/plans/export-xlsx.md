@@ -223,9 +223,28 @@ Each part is a separate commit with its own tests.
    (4c) need their rows decided by hand, and the wiring is short.
 1. `docs/GENERATORS.md` updated.
 
-#### 4c. Models without `export_row`
+#### 4c. Tag, Document, DocType and CableType (done)
 
-1. Tag, Document and CableType each need their row shape decided first.
+1. Each index, project- and discipline-nested, gets the `:exportable`
+   route, `ExportableResource` and an Export button; each model is in
+   `exportable.yml`, so can also be a document's content model.
+1. Tag row: tag, discipline code, tagable type (class name), service,
+   location, stage, parent (discipline-qualified), notes - the import's
+   columns. Group-by: discipline, tagable type, location, stage, parent.
+1. DocType row: code, discipline, name, description, storage type,
+   compliance strategy (its code, which the import matches). Group-by:
+   discipline, storage type, compliance strategy. Gated like the index
+   (data controller, or project admin for the project-wide list).
+1. CableType row: code, then the import's columns (enums as labels).
+   Not the jsonb columns or the detail, which don't import. Group-by:
+   primary role, construction. Export is gated like the index (custodian,
+   or project admin for the project-wide list).
+1. Document row: number, title, doc type, discipline, revision (latest
+   issue's code), notes. Group-by: discipline, doc type. No importer.
+1. Document content export renamed to `export_content`, so `export` is
+   the index's.
+1. Import::Tags now resolves its Location column by name (it was mapped,
+   then dropped by `permitted_attributes`).
 
 ## Verification
 

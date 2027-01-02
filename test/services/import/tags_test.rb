@@ -56,6 +56,27 @@ module Import
       assert_equal [@electrical.id, @mechanical.id], rows.map { |r| r.record.discipline_id }
     end
 
+    test "a Location column sets the tag's location, found by name in the project" do
+      location = create(:location, project: @project, name: "Pump Room")
+      csv = csv_for("Tag Number,Location", "PT0001A,Pump Room")
+      batch = build_batch(csv: csv, discipline: @electrical,
+        column_mapping: { "Tag Number" => "full_tag", "Location" => "location" })
+
+      rows = Tags.new(batch).dry_run_rows(pundit_user: @pundit_user)
+      assert rows.first.valid?, rows.first.error_messages.join(", ")
+      assert_equal location.id, rows.first.record.location_id
+    end
+
+    test "a location not in the project is a per-row error" do
+      create(:location, project: create(:project), name: "Pump Room")
+      csv = csv_for("Tag Number,Location", "PT0001A,Pump Room")
+      batch = build_batch(csv: csv, discipline: @electrical,
+        column_mapping: { "Tag Number" => "full_tag", "Location" => "location" })
+
+      rows = Tags.new(batch).dry_run_rows(pundit_user: @pundit_user)
+      assert_includes rows.first.error_messages, I18n.t("import.location_not_found", name: "Pump Room")
+    end
+
     test "project-wide import falls back to matching discipline by name" do
       csv = csv_for("Tag Number,Discipline", "PT0001A,Electrical")
       batch = build_batch(csv: csv, discipline: nil,

@@ -3,6 +3,7 @@ class DocType < ApplicationRecord
   
   # === Mixins ===
   include PaperTrailHistory
+  include Exportable
 
   # === Constants ===
   # See app/services/import/doc_types.rb#permitted_attributes.
@@ -67,6 +68,28 @@ class DocType < ApplicationRecord
 
   def long_label
     discipline.project.chain_label(discipline.long_label, label)
+  end
+
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[discipline storage_type compliance_strategy]
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb) - Import::DocTypes' columns, so an
+  # exported sheet imports back, plus the discipline for a project-wide
+  # export. compliance_strategy is its code, which that import matches.
+  def export_row
+    {
+      "id" => id,
+      "code" => code,
+      "discipline" => discipline.label,
+      "name" => name,
+      "description" => description,
+      "storage_type" => storage_type,
+      "compliance_strategy" => compliance_strategy.code,
+    }
   end
 
   private

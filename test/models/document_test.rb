@@ -137,4 +137,12 @@ class DocumentTest < ActiveSupport::TestCase
     assert_equal original_number, @resource.reload.doc_number
   end
 
+  # Exportable (see app/models/concerns/exportable.rb) - the discipline is
+  # reached through the document's doc type.
+  test "export_scope is the discipline's own documents" do
+    other = create(:document, discipline: @project.disciplines.find_by(name: "Mechanical"))
+    scope = Document.export_scope(@discipline)
+    assert_includes scope, @resource
+    refute_includes scope, other
+  end
 end

@@ -2,6 +2,7 @@ class Tag < ApplicationRecord
   # === Mixins ===
   include Hierarchical
   include PaperTrailHistory
+  include Exportable
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this
@@ -196,6 +197,31 @@ class Tag < ApplicationRecord
 
   def long_label
     discipline.project.chain_label(discipline.long_label, label)
+  end
+
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[discipline tagable_type location stage parent]
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb) - Import::Tags' columns, so an
+  # exported sheet imports back. tagable_type is the class name, which
+  # that import matches; parent is qualified by its discipline code, a
+  # form Tag.parse_reference reads.
+  def export_row
+    {
+      "id" => id,
+      "full_tag" => label,
+      "discipline" => discipline.label,
+      "tagable_type" => tagable_type,
+      "service" => service,
+      "location" => location&.label,
+      "stage" => stage,
+      "parent" => parent && discipline.project.chain_label(parent.discipline.label, parent.label),
+      "notes" => notes,
+    }
   end
 
   # loop_id in the project's presentation.

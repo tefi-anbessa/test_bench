@@ -30,6 +30,13 @@
           <% if @discipline.present? && policy(Document.new(creation_discipline: @discipline)).new? %>
             <%= nav_button(action: :new, path: new_discipline_document_path(@discipline), record: Document.new) %>
           <% end %>
+          <% if policy(Document).export? %>
+            <%= export_button(record: Document.new,
+                  path_for: ->(group_by) {
+                    export_params = { q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx }
+                    @discipline.present? ? export_discipline_documents_path(@discipline, **export_params) :
+                      export_project_documents_path(@project, **export_params) }) %>
+          <% end %>
           <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->

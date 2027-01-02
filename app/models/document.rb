@@ -2,6 +2,7 @@
 class Document < ApplicationRecord
   # === Mixins ===
   include PaperTrailHistory
+  include Exportable
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this
@@ -124,6 +125,27 @@ class Document < ApplicationRecord
   def long_label
     # Document number already includes discipline.code
     doc_number
+  end
+
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[discipline doc_type]
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb). revision is the revision code of
+  # the document's most recently created issue - blank before its first.
+  def export_row
+    {
+      "id" => id,
+      "doc_number" => doc_number,
+      "title" => title,
+      "doc_type" => doc_type.label,
+      "discipline" => discipline.label,
+      "revision" => issues.max_by(&:created_at)&.revision_code,
+      "notes" => notes,
+    }
   end
 
   private

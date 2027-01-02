@@ -184,6 +184,8 @@ cn:
         doc_type: 文档类型
         serial: 序号
         doc_number: 文档编号
+        discipline: 专业
+        revision: 版本
         title: 标题
         notes: 备注
       swatch:
@@ -236,6 +238,7 @@ cn:
         copy_from_standard: 从标准复制
       doc_type:
         code: 代码
+        discipline: 专业
         name: 类型
         description: 描述
         compliance_strategy_id: 合规策略
@@ -289,6 +292,7 @@ cn:
         workflow_id: 工作流
       tag:
         discipline_id: 专业
+        discipline: 专业
         prefix: 前缀
         prefix_parts:
           measured_variable: 被测变量

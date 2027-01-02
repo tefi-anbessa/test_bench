@@ -38,6 +38,13 @@
                   copy_path: (copy_discipline_cable_types_path(@discipline) if cable_type_policy.copy?),
                   record: CableType.new) %>
           <% end %>
+          <% if policy_for(@discipline || @project, CableTypePolicy).export? %>
+            <%= export_button(record: CableType.new,
+                  path_for: ->(group_by) {
+                    export_params = { q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx }
+                    @discipline.present? ? export_discipline_cable_types_path(@discipline, **export_params) :
+                      export_project_cable_types_path(@project, **export_params) }) %>
+          <% end %>
           <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- row -->

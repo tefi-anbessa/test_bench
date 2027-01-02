@@ -3,6 +3,9 @@ class DocumentsController < ApplicationController
   include NestedResourcesController
   include Versionable
   include DocumentContentExport
+  include ExportableResource
+
+  before_action :set_parent_for_export, only: :export
 
   # GET /documents
   def index
@@ -73,10 +76,12 @@ class DocumentsController < ApplicationController
     destroy_resource
   end
 
-  # GET /documents/1/export.xlsx - a :data_snapshot document's current
-  # content (DataSnapshot.export_content). An optional group_by param, one
-  # of the content model's export_group_by_keys, gives one sheet per value.
-  def export
+  # GET /documents/1/export_content.xlsx - a :data_snapshot document's
+  # current content (DataSnapshot.export_content). An optional group_by
+  # param, one of the content model's export_group_by_keys, gives one sheet
+  # per value. The index's own export (ExportableResource#export) lists the
+  # documents themselves.
+  def export_content
     set_resource
     authorize @resource, :export?
     raise ApplicationController::ConflictError, :invalid_type unless @resource.doc_type.storage_type_data_snapshot?
@@ -91,6 +96,10 @@ class DocumentsController < ApplicationController
 
     def index_includes(scope)
       scope.includes(doc_type: { discipline: :project })
+    end
+
+    def set_parent_for_export
+      set_parent
     end
 
     # @discipline.documents.build (the default - see
@@ -119,5 +128,20 @@ class DocumentsController < ApplicationController
     # content_model is set once at creation.
     def resource_params
       params.require(:document).permit(:doc_type_id, :title, :notes)
+    end
+
+    # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+    def export_model_class
+      Document
+    end
+
+    def export_records
+      scope_to_parent(policy_scope(Document)).ransack(params[:q]).result
+        .includes(:issues, doc_type: { discipline: :project })
+    end
+
+    def authorize_export!
+      authorize Document, :export?
     end
 end

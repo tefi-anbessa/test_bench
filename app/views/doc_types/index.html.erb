@@ -37,6 +37,13 @@
                   copy_path: (copy_discipline_doc_types_path(@discipline) if doc_type_policy.copy?),
                   record: DocType.new) %>
           <% end %>
+          <% if policy_for(@discipline || @project, DocTypePolicy).export? %>
+            <%= export_button(record: DocType.new,
+                  path_for: ->(group_by) {
+                    export_params = { q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx }
+                    @discipline.present? ? export_discipline_doc_types_path(@discipline, **export_params) :
+                      export_project_doc_types_path(@project, **export_params) }) %>
+          <% end %>
           <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->

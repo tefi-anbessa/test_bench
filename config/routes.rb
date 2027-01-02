@@ -62,8 +62,9 @@ Rails.application.routes.draw do
       end
 
       # Project nested index routes
-      resources :tags, only: [:index], concerns: :importable
-      resources :documents, :doc_types, only: [:index]
+      resources :tags, only: [:index], concerns: %i[importable exportable]
+      resources :documents, only: [:index], concerns: :exportable
+      resources :doc_types, only: [:index], concerns: :exportable
       # INSERTION POINT 2 FOR MODULE GENERATOR
       # (the module generator adds each module's empty namespace here)
       namespace :process_engineering do
@@ -72,7 +73,7 @@ Rails.application.routes.draw do
       namespace :instrument do
       end
 
-      resources :cable_types, only: [:index]
+      resources :cable_types, only: [:index], concerns: :exportable
 
       # Project nested routes
       resources :disciplines, shallow: true, concerns: :versionable do
@@ -97,14 +98,14 @@ Rails.application.routes.draw do
       namespace :instrument do
       end
 
-      resources :tags, concerns: %i[importable versionable] do
+      resources :tags, concerns: %i[importable exportable versionable] do
         collection do
           get :parent_search
         end
       end
-      resources :documents, shallow: true, concerns: :versionable do
+      resources :documents, shallow: true, concerns: %i[exportable versionable] do
         member do
-          get :export
+          get :export_content
         end
         # Document nested resources
         resources :issues, concerns: :transitionable do
@@ -115,8 +116,8 @@ Rails.application.routes.draw do
           end
         end
       end # document nested routes
-      resources :doc_types, concerns: %i[importable copyable versionable]
-      resources :cable_types, concerns: %i[importable copyable versionable]
+      resources :doc_types, concerns: %i[importable exportable copyable versionable]
+      resources :cable_types, concerns: %i[importable exportable copyable versionable]
       namespace :electrical do
         resources :circuits, :demands, only: [:index], concerns: :exportable
       end

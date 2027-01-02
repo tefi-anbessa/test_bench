@@ -13,6 +13,7 @@
 class CableType < ApplicationRecord
   # === Mixins ===
   include PaperTrailHistory
+  include Exportable
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this
@@ -111,6 +112,38 @@ class CableType < ApplicationRecord
 
   def long_label
     discipline.project.chain_label(discipline.long_label, label)
+  end
+
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[primary_role construction]
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb) - the code, then Import::CableTypes'
+  # columns, so an exported sheet imports back. The jsonb columns and the
+  # discipline's detail aren't importable, so aren't exported either.
+  def export_row
+    {
+      "id" => id,
+      "code" => code,
+      "primary_role" => primary_role,
+      "construction" => construction,
+      "fire_protection" => fire_protection,
+      "conductor_material" => conductor_material,
+      "insulation" => insulation,
+      "bedding" => bedding,
+      "armour" => armour,
+      "sheath" => sheath,
+      "voltage_rating" => voltage_rating,
+      "temperature_rating" => temperature_rating,
+      "groups" => groups,
+      "csa" => csa,
+      "bedding_od" => bedding_od&.to_f,
+      "overall_od" => overall_od&.to_f,
+      "notes" => notes,
+    }
   end
 
   def generate_code

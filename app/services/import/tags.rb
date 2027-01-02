@@ -50,6 +50,7 @@ module Import
     def resolve_foreign_keys(row, context:)
       resolve_discipline!(row, context)
       resolve_tagable_type!(row)
+      resolve_location!(row, context)
     end
 
     def deferred_reference_attribute
@@ -146,6 +147,22 @@ module Import
         row.attributes[:tagable_type] = matched
       else
         row.add_resolution_error("Unknown type '#{value}' - expected one of #{Tag.safe_tagable_types.map(&:demodulize).join(', ')}")
+      end
+    end
+
+    # A Location column holds the location's name (its label, as a
+    # spreadsheet export writes it), unique within the project.
+    def resolve_location!(row, context)
+      return unless row.attributes.key?(:location)
+
+      name = row.attributes.delete(:location).to_s.strip
+      return if name.empty?
+
+      location = Location.find_by(project: context[:project], name: name)
+      if location
+        row.attributes[:location_id] = location.id
+      else
+        row.add_resolution_error(I18n.t("import.location_not_found", name: name))
       end
     end
 
