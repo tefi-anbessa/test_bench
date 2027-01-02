@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_03_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -81,11 +81,11 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "from_type"
-    t.integer "from_id"
+    t.bigint "from_id"
     t.string "to_type"
-    t.integer "to_id"
+    t.bigint "to_id"
     t.text "notes"
-    t.integer "cable_type_id", null: false
+    t.bigint "cable_type_id", null: false
     t.index ["cable_type_id"], name: "index_cables_on_cable_type_id"
     t.index ["from_type", "from_id"], name: "index_cables_on_from"
     t.index ["to_type", "to_id"], name: "index_cables_on_to"
@@ -252,7 +252,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   end
 
   create_table "electrical_circuits", force: :cascade do |t|
-    t.integer "electrical_switchboard_id", null: false
+    t.bigint "electrical_switchboard_id", null: false
     t.integer "serial"
     t.integer "phase"
     t.integer "device"
@@ -269,7 +269,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   end
 
   create_table "electrical_demands", force: :cascade do |t|
-    t.integer "demandable_id", null: false
+    t.bigint "demandable_id", null: false
     t.integer "basis"
     t.text "basis_notes"
     t.float "supply"
@@ -510,7 +510,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   create_table "roles", force: :cascade do |t|
     t.string "name"
     t.string "resource_type"
-    t.integer "resource_id"
+    t.bigint "resource_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name", "resource_type", "resource_id"], name: "index_roles_on_name_and_resource_type_and_resource_id"
@@ -548,7 +548,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   end
 
   create_table "tags", force: :cascade do |t|
-    t.integer "discipline_id", null: false
+    t.bigint "discipline_id", null: false
     t.string "prefix"
     t.integer "serial"
     t.string "suffix", default: ""
@@ -558,7 +558,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "tagable_type"
-    t.integer "tagable_id"
+    t.bigint "tagable_id"
     t.bigint "parent_id"
     t.bigint "location_id"
     t.virtual "full_tag", type: :string, as: "(((COALESCE(prefix, ''::character varying))::text || lpad((serial)::text, 6, '0'::text)) || (COALESCE(suffix, ''::character varying))::text)", stored: true
@@ -603,8 +603,8 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   end
 
   create_table "users_roles", id: false, force: :cascade do |t|
-    t.integer "user_id"
-    t.integer "role_id"
+    t.bigint "user_id"
+    t.bigint "role_id"
     t.index ["role_id"], name: "index_users_roles_on_role_id"
     t.index ["user_id", "role_id"], name: "index_users_roles_on_user_id_and_role_id"
     t.index ["user_id"], name: "index_users_roles_on_user_id"
