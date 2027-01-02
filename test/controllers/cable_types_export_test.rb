@@ -47,6 +47,15 @@ class CableTypesExportTest < ActionController::TestCase
     assert_equal 2.5, power[CableType.human_attribute_name(:csa)]
   end
 
+  test "jsonb columns are written as the JSON text their import reads" do
+    @power.update!(environment_protection: { "water penetration" => "protected" })
+    sign_in_and_set_project(@custodian, @project)
+    get :export, params: { discipline_id: @discipline.id, format: :xlsx }
+    headings, *rows = exported_sheets.values.first
+    power = headings.zip(rows.find { |row| row.first == @power.code }).to_h
+    assert_equal '{"water penetration":"protected"}', power[CableType.human_attribute_name(:environment_protection)]
+  end
+
   test "group_by primary role gives a sheet per role" do
     sign_in_and_set_project(@custodian, @project)
     get :export, params: { discipline_id: @discipline.id, group_by: "primary_role", format: :xlsx }

@@ -27,10 +27,7 @@ class CableType < ApplicationRecord
   # app/services/import/cable_types.rb) and Copyable.attributes_for_copy's
   # whitelist (see app/models/concerns/copyable.rb) - one list for
   # "attributes safe to carry across a boundary." :detail is deliberately
-  # excluded (see import/cable_types.rb's own header comment) -
-  # environment_protection/applicable_standard are real, copy-worthy
-  # fields but jsonb, so no CSV column_definitions entry ever populates
-  # them on import; they just stay unset on import rows, same as :detail.
+  # excluded (see import/cable_types.rb's own header comment).
   IMPORTABLE_ATTRIBUTES = %i[
     discipline_id primary_role conductor_material groups construction csa
     insulation bedding armour sheath bedding_od overall_od
@@ -122,8 +119,8 @@ class CableType < ApplicationRecord
 
   # Exportable's row shape for this record (see
   # app/models/concerns/exportable.rb) - the code, then Import::CableTypes'
-  # columns, so an exported sheet imports back. The jsonb columns and the
-  # discipline's detail aren't importable, so aren't exported either.
+  # columns, so an exported sheet imports back. The discipline's detail
+  # isn't importable, so isn't exported either.
   def export_row
     {
       "id" => id,
@@ -142,6 +139,8 @@ class CableType < ApplicationRecord
       "csa" => csa,
       "bedding_od" => bedding_od&.to_f,
       "overall_od" => overall_od&.to_f,
+      "environment_protection" => environment_protection,
+      "applicable_standard" => applicable_standard,
       "notes" => notes,
     }
   end

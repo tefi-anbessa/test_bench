@@ -59,6 +59,13 @@ module Import
         ColumnDefinition.new(key: :csa, label: "CSA", required: true, coercer: ->(value) { value.to_s.strip.presence&.to_f }),
         ColumnDefinition.new(key: :bedding_od, label: "Bedding OD", coercer: ->(value) { value.to_s.strip.presence&.to_f }),
         ColumnDefinition.new(key: :overall_od, label: "Overall OD", coercer: ->(value) { value.to_s.strip.presence&.to_f }),
+        # jsonb - the cell holds JSON text for an object or array, as an
+        # export writes it, parsed (or rejected) by the model itself (see
+        # JsonbTextInput).
+        ColumnDefinition.new(key: :environment_protection, label: "Environment Protection",
+          coercer: ->(value) { value.to_s.strip.presence }),
+        ColumnDefinition.new(key: :applicable_standard, label: "Applicable Standard",
+          coercer: ->(value) { value.to_s.strip.presence }),
         ColumnDefinition.new(key: :notes, label: "Notes")
       ]
     end

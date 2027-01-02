@@ -791,6 +791,23 @@ exportable:
       assert_includes errors, "power: valid must be between min and max."
     end
 
+    test "a jsonb valid option is parsed from JSON text, and must be an object or array" do
+      fields, errors = process_fields(prepare_cli(['tags:jsonb:valid=["a","b"]']))
+      assert_empty errors
+      assert_equal ["a", "b"], fields.first[:options][:valid]
+
+      _fields, errors = process_fields(prepare_cli(["notes:jsonb:valid=plain text", "count:jsonb:valid=42", "broken:jsonb:valid=[1,"]))
+      assert errors.any? { |error| error.start_with?("notes option valid: Invalid jsonb value") }
+      assert errors.any? { |error| error.start_with?("count option valid: Invalid jsonb value") }
+      assert errors.any? { |error| error.start_with?("broken option valid: Invalid jsonb value") }
+    end
+
+    test "a jsonb valid option from a definition file keeps its structure" do
+      fields, errors = process_fields([{ name: "accessories", type: "jsonb", options: { valid: { Snubber: "Required" } } }])
+      assert_empty errors
+      assert_equal({ Snubber: "Required" }, fields.first[:options][:valid])
+    end
+
     test "max, min, step and units are written to the form's number field, display-only options aren't" do
       run_generator [@class_name, "name:string:valid=Test_name", "count:integer:step=5:min=0:max=100:valid=10",
         "power:decimal:precision=5:scale=2:units=W:si:valid=1.5"]

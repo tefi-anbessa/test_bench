@@ -235,8 +235,9 @@ Each part is a separate commit with its own tests.
    compliance strategy (its code, which the import matches). Group-by:
    discipline, storage type, compliance strategy. Gated like the index
    (data controller, or project admin for the project-wide list).
-1. CableType row: code, then the import's columns (enums as labels).
-   Not the jsonb columns or the detail, which don't import. Group-by:
+1. CableType row: code, then the import's columns (enums as labels),
+   including the jsonb columns as JSON text, which the import now reads
+   back. Not the detail, which doesn't import. Group-by:
    primary role, construction. Export is gated like the index (custodian,
    or project admin for the project-wide list).
 1. Document row: number, title, doc type, discipline, revision (latest

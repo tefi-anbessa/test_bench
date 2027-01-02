@@ -818,18 +818,20 @@ module ProjectAssistant
         end
 
         def coerce(value, type)
-          # A jsonb field's valid: is already the structured value to store,
-          # not text describing it, so it's kept as-is - Hash, Array, or a
-          # bare scalar - rather than flattened by #to_s below (which would
-          # otherwise replace a Hash/Array with its own #inspect text, or a
-          # scalar like 42 with the string "42"). It still has to actually
-          # serialize to JSON, so dud input (e.g. a NaN/Infinity Float) is
-          # rejected rather than silently passed through.
+          # A jsonb field's valid: must be an object or array, the only
+          # values its model accepts (see JsonbTextInput). A definition
+          # file gives the structure itself; the CLI gives JSON text, which
+          # is parsed (its ':' separators rule out an object there, so in
+          # practice an array, e.g. valid=["a","b"]). It's kept structured
+          # rather than flattened by #to_s below.
           if type == :jsonb
-            # NaN/Infinity don't raise from #to_json - ActiveSupport's Float
-            # JSON encoding silently turns them into null instead - so they
-            # need their own check rather than relying on the rescue below.
-            return [value, "Invalid jsonb value: #{value.inspect}"] if value.is_a?(Float) && !value.finite?
+            value = JSON.parse(value) if value.is_a?(String)
+            return [value, "Invalid jsonb value: #{value.inspect} - must be a JSON object or array"] unless value.is_a?(Hash) || value.is_a?(Array)
+
+            # NaN/Infinity inside the structure don't raise from #to_json -
+            # ActiveSupport's Float JSON encoding silently turns them into
+            # null instead - so they're checked for separately.
+            return [value, "Invalid jsonb value: #{value.inspect}"] if non_finite_float?(value)
 
             begin
               value.to_json
@@ -869,8 +871,17 @@ module ProjectAssistant
 
           [coerced, nil]
 
-        rescue ArgumentError, TypeError
+        rescue ArgumentError, TypeError, JSON::ParserError
           [value, "Invalid #{type} value: #{value.inspect}"]
+        end
+
+        def non_finite_float?(value)
+          case value
+          when Float then !value.finite?
+          when Hash then value.values.any? { |item| non_finite_float?(item) }
+          when Array then value.any? { |item| non_finite_float?(item) }
+          else false
+          end
         end
 
         def coerce_array(value)

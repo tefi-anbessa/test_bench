@@ -510,7 +510,7 @@ Usage is explained using the example used by the generator test, which covers al
       * date: use for a calendar date only, with no time.
       * binary: use for blobs, not implemented.
       * boolean: use for switches. The form has a check box.
-      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor locked to tree mode.
+      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor locked to tree mode. The model accepts a JSON object or array, or JSON text for one (see `JsonbTextInput`); anything else fails validation.
       * enum: use for selection options. This is not a standard rails type, it is used by the generator to create an integer field in the database, with drop down select in the form. The generator accepts an array of allowed keys.
       * enum_translated: this is as for :enum type, but also with translations for the keys. The controller generated will build translated option key lists for form selectors, and the views will present translations rather than keys.
       * references: or belongs_to: use for associations. This type sets up the framework of a belongs_to association other than the nesting option.
@@ -529,7 +529,7 @@ Usage is explained using the example used by the generator test, which covers al
       * :label option is used to designate one field as the label for the model.
 
       * Value options:
-        * :valid is available to all types. The value provided must match the field type.
+        * :valid is available to all types. The value provided must match the field type. For jsonb it must be a JSON object or array: in a definition file, the structure itself (e.g. `valid:` followed by indented `key: value` lines); on the command line, JSON text for an array (e.g. `valid=["a","b"]`), since the CLI's `:` separators rule out an object there.
         * :keys is only available for :enum and :enum_translated field types. The value must be an array of strings.
         * :precision and :scale are available for :float and :decimal types. The value must be a valid integer. They correspond to rails' options of the same name, and for :decimal types are enforced in the database.
         * :units is only available for :float and :decimal types. The value must be a string. It is appended to the value in views.
