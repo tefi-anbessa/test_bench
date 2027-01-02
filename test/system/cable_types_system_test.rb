@@ -26,7 +26,9 @@ class CableTypesSystemTest < ApplicationSystemTestCase
     # List fields that should appear in index.
     # The generator will include test for sort link header for each column,
     # and try to find an appropriate value field for the type.
-    @index_fields = [:code, :primary_role, :notes]
+    @index_fields = [:code, :primary_role, :conductor_material, :csa, :groups, :construction, :insulation,
+      :bedding, :armour, :sheath, :bedding_od, :overall_od, :temperature_rating, :voltage_rating,
+      :fire_protection, :environment_protection, :applicable_standard, :notes]
 
     # List index fields that should have ransack search capability.
     # The generator will only test for "contains" fields (_cont).

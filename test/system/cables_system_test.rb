@@ -35,7 +35,7 @@ class CablesSystemTest < ApplicationSystemTestCase
     @other_cable_type = create(:electrical_cable_type, discipline: @other_discipline)
     @other_resource = create(:cable, cable_type: @other_cable_type, tag: @other_tag)
     # List fields that should appear in index.
-    @index_fields = %w[ route_length ]
+    @index_fields = %w[ route_length vertical_allowance termination_allowance start_mark end_mark ]
 
     # List index fields that should have ransack search capability.
     @search_fields = %w[ notes ]

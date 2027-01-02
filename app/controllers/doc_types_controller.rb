@@ -102,7 +102,7 @@ class DocTypesController < ApplicationController
     end
 
     def index_includes(scope)
-      scope.includes(discipline: :project)
+      scope.includes(:compliance_strategy, discipline: :project)
     end
 
     # code is read-only once created (see DocType), so it's permitted on create only.

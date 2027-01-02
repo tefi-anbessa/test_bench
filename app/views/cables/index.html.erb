@@ -116,7 +116,7 @@
         <tbody>
           <% unless @orphans.empty? %>
             <tr class="table-danger">
-              <td colspan="10">
+              <td colspan="<%= 12 + (current_project ? 0 : 1) %>">
                 <%= t('index.orphans',
                       count: @orphans.count,
                       models: t('activerecord.models.cable', count: @orphans.count)) %>
@@ -126,7 +126,7 @@
               <%= render "cables/row", row: row, can_show: can_show, can_edit: can_edit, can_delete: can_delete %>
             <% end %>
             <tr class="table-success">
-              <td colspan="10">
+              <td colspan="<%= 12 + (current_project ? 0 : 1) %>">
                 <%= t('.title') %>
               </td>
             </tr>

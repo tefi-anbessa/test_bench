@@ -38,6 +38,15 @@ class CableTypesControllerTest < ActionController::TestCase
     assert_response :success
   end
 
+  test "a discipline's index shows its cable type detail columns" do
+    sign_in_and_set_project @accredited_user, @project
+    get :index, params: index_params
+    assert_response :success
+    assert_select "th", text: Electrical::CableTypeDetail.human_attribute_name(:neutral_csa)
+    assert_select "th", text: Electrical::CableTypeDetail.human_attribute_name(:earth_csa)
+    assert_select "th", text: Instrument::CableTypeDetail.human_attribute_name(:twist_pitch), count: 0
+  end
+
   # Single-copy tests - see NestedResourcesController#copy_from_source_resource
   # and CableTypesController#after_build_hook's own detail-copying override.
   test "accredited user can prefill new form by copying a cable type in the same discipline" do
