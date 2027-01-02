@@ -192,6 +192,20 @@ th:
     unsupported_file_type: "ไม่รองรับไฟล์ประเภท %{extension} สำหรับ %{filename} - ต้องการประเภทใดประเภทหนึ่งจาก %{formats}"
     unreadable_file: 'ไม่สามารถอ่านไฟล์ %{filename}: %{error}'
     location_not_found: "ไม่พบตำแหน่งที่ตั้ง '%{name}' ในโครงการนี้"
+    tagable:
+      tag_missing: "แถวนี้ไม่มีการอ้างอิงแท็ก - กรุณาจับคู่คอลัมน์แท็ก"
+      tag_not_found: "ไม่พบแท็ก '%{tag}'"
+      tag_already_assigned: "แท็ก '%{tag}' ถูกกำหนดให้กับ %{model} อื่นแล้ว"
+      tag_wrong_type: "แท็ก '%{tag}' ลงทะเบียนเป็น %{registered} ไม่ใช่ %{model}"
+      tag_no_longer_available: "แท็ก %{tag} ไม่สามารถนำเข้าได้อีกต่อไป"
+      tag_invalid_format: "ไม่พบแท็ก '%{tag}' และไม่ใช่รูปแบบแท็กที่ถูกต้องสำหรับการสร้าง"
+      tag_duplicate_in_file: "แท็ก '%{tag}' ถูกอ้างอิงโดยมากกว่าหนึ่งแถวในไฟล์นี้"
+      tag_create_failed: "ไม่สามารถสร้างแท็ก '%{tag}': %{errors}"
+    cables:
+      cable_type_not_found: "ไม่พบประเภทสายเคเบิล '%{code}' ในสาขานี้"
+      connection_type_unknown: "%{column} '%{value}' ไม่ใช่ประเภทที่ถูกต้อง - ต้องเป็นหนึ่งใน: %{types}"
+      connection_not_found: "ไม่พบ %{model} '%{reference}' ในโครงการนี้"
+      connection_incomplete: "มี %{given} แต่ไม่มี %{missing}"
   footer:
     credit: "เว็บไซต์โดย frankie fusion. "
 

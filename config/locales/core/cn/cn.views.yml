@@ -125,6 +125,9 @@ cn:
       title: 电缆类型
       header: "电缆类型 %{label}"
   cables:
+    import:
+      title: 导入电缆
+      header: "将电缆导入 %{discipline}"
     index:
       title: 电缆
       header: "%{scope_text} 的电缆清单"

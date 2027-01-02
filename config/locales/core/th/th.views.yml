@@ -125,6 +125,9 @@ th:
       title: ประเภทสายไฟ
       header: ประเภทสายไฟ %{label}
   cables:
+    import:
+      title: นำเข้าสายไฟ
+      header: "นำเข้าสายไฟเข้าสู่ %{discipline}"
     index:
       title: สายไฟ
       header: "ตารางสายไฟสำหรับ %{scope_text}"

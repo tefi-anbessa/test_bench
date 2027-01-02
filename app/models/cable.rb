@@ -8,10 +8,10 @@ class Cable < ApplicationRecord
 
   # === Constants ===
   # Doubles as Copyable.attributes_for_copy's whitelist (see
-  # app/models/concerns/copyable.rb) and, once a real Import::Cables
-  # exists, Import::Base's own permitted_attributes. from_id/from_type/
-  # to_id/to_type are polymorphic references to a specific record, so they
-  # aren't listed - Copyable never copies polymorphic columns anyway.
+  # app/models/concerns/copyable.rb) and the base of Import::Cables'
+  # permitted_attributes. from_id/from_type/to_id/to_type are polymorphic
+  # references to a specific record, so they aren't listed - Copyable never
+  # copies polymorphic columns, and Import::Cables adds them itself.
   IMPORTABLE_ATTRIBUTES = %i[
     cable_type_id route_length vertical_allowance termination_allowance
     start_mark end_mark notes
@@ -74,10 +74,17 @@ class Cable < ApplicationRecord
     %w[location stage]
   end
 
+  # Export row keys holding a class name, written to a spreadsheet as the
+  # class's translated model name - see Exportable.export_model_name_keys.
+  def self.export_model_name_keys
+    %w[from_type to_type]
+  end
+
   # Exportable's row shape for this record (see
-  # app/models/concerns/exportable.rb). #from/#to are polymorphic - every
-  # type they can point to (Electrical::Demand, Electrical::Circuit, any
-  # other Tagable) responds to #label, so this stays agnostic to which.
+  # app/models/concerns/exportable.rb). #from/#to are polymorphic
+  # (Electrical::Circuit or Electrical::Demand), so each is written as its
+  # type plus its long label, which is unique within the project and is what
+  # Import::Cables resolves the reference from.
   def export_row
     {
       "id" => id,
@@ -90,8 +97,10 @@ class Cable < ApplicationRecord
       "termination_allowance" => termination_allowance&.to_f,
       "start_mark" => start_mark,
       "end_mark" => end_mark,
-      "from" => from&.label,
-      "to" => to&.label,
+      "from_type" => from_type,
+      "from" => from&.long_label,
+      "to_type" => to_type,
+      "to" => to&.long_label,
       "notes" => notes,
     }
   end

@@ -57,6 +57,14 @@ module Export
       assert_equal ["0012", "=1+1"], rows.second
     end
 
+    test "a class name in an export_model_name_keys column is written as its translated model name" do
+      row = { "id" => 1, "tag" => "W-0001", "from_type" => "Electrical::Circuit", "from" => "AB-E-DB-0001-#01",
+              "to_type" => "Electrical::Demand", "to" => "AB-E-MTR-0001" }
+      rows = I18n.with_locale(:km) { read(export([row], model_class: Cable)) }.values.first
+      expected = I18n.with_locale(:km) { [Electrical::Circuit.model_name.human, Electrical::Demand.model_name.human] }
+      assert_equal expected, [rows.second[1], rows.second[3]]
+    end
+
     test "a hash or array value is written as JSON" do
       row = { "id" => 1, "tag" => "A", "notes" => { "a" => 1 }, "blob" => [1, 2] }
       assert_equal ["A", '{"a":1}', "[1,2]"], read(export([row])).values.first.second

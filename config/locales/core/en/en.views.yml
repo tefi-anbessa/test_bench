@@ -125,6 +125,9 @@ en:
       title:            "Cable Type"
       header:           "Cable Type %{label}"
   cables:
+    import:
+      title:              "Import Cables"
+      header:             "Import Cables into %{discipline}"
     index:
       title:            "Cables"
       header:           "Cable Schedule for %{scope_text}"

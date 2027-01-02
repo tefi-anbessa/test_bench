@@ -47,7 +47,7 @@ module Import
       resolve_location(row, context)
       raw = row.attributes.delete(:full_tag)
       if raw.blank?
-        row.add_resolution_error("No tag reference given for this row - map a Tag column")
+        row.add_resolution_error(I18n.t("import.tagable.tag_missing"))
         return
       end
 
@@ -56,12 +56,13 @@ module Import
         if batch.create_missing_tags?
           build_new_tag_from_natural_key(row, raw)
         else
-          row.add_resolution_error("Tag '#{raw}' not found")
+          row.add_resolution_error(I18n.t("import.tagable.tag_not_found", tag: raw))
         end
       elsif tag.tagable_id.present?
-        row.add_resolution_error("Tag '#{raw}' is already assigned to another #{tag.tagable_type}")
+        row.add_resolution_error(I18n.t("import.tagable.tag_already_assigned", tag: raw, model: tagable_type_name(tag.tagable_type)))
       elsif tag.tagable_type != model_class.name
-        row.add_resolution_error("Tag '#{raw}' is registered as #{tag.tagable_type}, not #{model_class.name}")
+        row.add_resolution_error(I18n.t("import.tagable.tag_wrong_type", tag: raw,
+          registered: tagable_type_name(tag.tagable_type), model: model_class.model_name.human))
       else
         # Reuses the same per-discipline authorize! hoisting Import::Tags
         # already does - discipline_id here isn't a column on the tagable
@@ -100,7 +101,7 @@ module Import
       if tag.persisted?
         tag.lock!
         if tag.tagable_id.present? || tag.tagable_type != model_class.name
-          raise "Tag #{tag.long_label} is no longer available to import into"
+          raise I18n.t("import.tagable.tag_no_longer_available", tag: tag.long_label)
         end
         tag.update!(tag_attribute_updates(row).merge(tagable: row.record))
       else
@@ -137,7 +138,7 @@ module Import
     def build_new_tag_from_natural_key(row, raw)
       parts = Tag.parse_parts(raw)
       unless parts
-        row.add_resolution_error("Tag '#{raw}' not found, and isn't a valid tag format to create")
+        row.add_resolution_error(I18n.t("import.tagable.tag_invalid_format", tag: raw))
         return
       end
 
@@ -145,7 +146,7 @@ module Import
       discipline = context[:discipline]
       key = [discipline.id, prefix, serial, suffix]
       if new_tag_keys.include?(key)
-        row.add_resolution_error("Tag '#{raw}' is referenced by more than one row in this file")
+        row.add_resolution_error(I18n.t("import.tagable.tag_duplicate_in_file", tag: raw))
         return
       end
       new_tag_keys << key
@@ -153,7 +154,7 @@ module Import
       tag = Tag.new(discipline: discipline, prefix: prefix, serial: serial, suffix: suffix,
         tagable_type: model_class.name, **tag_attribute_updates(row))
       unless tag.valid?
-        row.add_resolution_error("Could not create tag '#{raw}': #{tag.errors.full_messages.join(", ")}")
+        row.add_resolution_error(I18n.t("import.tagable.tag_create_failed", tag: raw, errors: tag.errors.full_messages.join(", ")))
         return
       end
 
@@ -185,6 +186,12 @@ module Import
         value = row.attributes[row_key]
         updates[tag_attr] = value if value.present?
       end
+    end
+
+    # The translated model name for a Tag's tagable_type, or the raw type
+    # when it doesn't name a loadable class.
+    def tagable_type_name(tagable_type)
+      tagable_type.safe_constantize&.model_name&.human || tagable_type
     end
 
     def resolved_tags
