@@ -514,10 +514,14 @@ module ViewHelper
     when :jsonb
       # Mounts a vanilla-jsoneditor tree/code editor (see
       # app/javascript/controllers/json_editor_controller.js) over a hidden
-      # field, so the submitted param is a JSON string - ActiveRecord's jsonb
-      # type casts a string param by parsing it, same as any other attribute.
+      # field, so the submitted param is JSON text, parsed by the model (see
+      # JsonbTextInput). Text that failed to parse is still a String here,
+      # and is shown again as typed.
       value = form.object.send(attr)
-      json_text = value.present? ? value.to_json : "{}"
+      json_text = if value.is_a?(String) then value
+                  elsif value.present? then value.to_json
+                  else "{}"
+                  end
       form.form_group(attr,
           label: { text: form.object.class.human_attribute_name(attr) },
           label_col: "col-sm-#{label_cols}", control_col: "col-sm-#{control_cols}") do

@@ -35,7 +35,7 @@ module Instrument
 					wetted_material: "ss316",
 					movement_type: "bourdon_tube",
 					ingress_protection: "65",
-					accessories: "Diaphram seal: Required",
+					accessories: "{\"Diaphram seal\":\"Required\"}",
 					notes: nil
         }
       end

@@ -25,7 +25,7 @@ FactoryBot.define do
     wetted_material { "ss316" }
     movement_type { "bourdon_tube" }
     ingress_protection { "65" }
-    accessories { "Diaphram seal: Required" }
+    accessories { { "Diaphram seal" => "Required" } }
     notes { Faker::Lorem.paragraph(sentence_count: 2) }
 
     # Create tag association in a single transaction

@@ -216,7 +216,7 @@ class Discipline < ApplicationRecord
       
       # Ensure it's a hash
       unless prefix_schema.is_a?(Hash)
-        errors.add(:prefix_schema, :invalid)
+        errors.add(:prefix_schema, :invalid) unless errors.added?(:prefix_schema, :invalid)
         return
       end
       

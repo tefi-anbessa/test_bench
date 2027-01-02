@@ -1275,12 +1275,19 @@ module ProjectAssistant
                     (if [:enum, :enum_translated].include?(field[:type])
                       field.dig(:options, :keys)&.first
                     end)
-            params << "#{field[:name].to_sym}: #{valid.inspect}"
+            params << "#{field[:name].to_sym}: #{controller_test_param_literal(field, valid)}"
           end
           @selectable_association_fields.each do |field|
             params << "#{field[:name]}_id: #{field.dig(:options, :valid).inspect}"
           end
           params
+        end
+
+        # A jsonb value is posted as JSON text, as the form's JSON editor
+        # submits it (see JsonbTextInput).
+        def controller_test_param_literal(field, valid)
+          return valid.to_json.inspect if field[:type] == :jsonb && !valid.nil?
+          valid.inspect
         end
 
         # Given content and a byte offset right after an indented block's own
