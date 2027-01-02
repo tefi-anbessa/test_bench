@@ -2,9 +2,9 @@
 module Export
   # Builds an .xlsx workbook from Exportable#export_row hashes - a live
   # export's rows or a DataSnapshot's stored ones, which have the same
-  # shape. Written in the current locale: headings are the model's
-  # translated attribute names, enum values their translated labels, and
-  # class names (export_model_name_keys) their translated model names.
+  # shape. Written in the current locale: headings come from the model's
+  # Exportable.export_heading, enum values are their translated labels, and
+  # a polymorphic association's class name is its translated model name.
   # Other values are written raw, so the sheet can calculate with them. The
   # "id" key is left out - import matches on natural keys, not database ids.
   #
@@ -39,7 +39,7 @@ module Export
       data_sheets.each do |name, sheet_rows|
         add_sheet(workbook, sheet_names, name) do |sheet|
           next if keys.empty?
-          sheet.add_row(keys.map { |key| model_class.human_attribute_name(key) }, style: heading_style)
+          sheet.add_row(keys.map { |key| model_class.export_heading(key) }, style: heading_style)
           sheet_rows.each { |row| add_values(sheet, keys.map { |key| cell_value(key, row[key]) }) }
         end
       end
@@ -83,7 +83,7 @@ module Export
       return value if value.nil?
       if model_class.defined_enums.key?(key)
         model_class.enum_label(key, value)
-      elsif key.in?(model_class.export_model_name_keys)
+      elsif model_class.export_polymorphic_type_key?(key)
         value.to_s.safe_constantize&.model_name&.human || value
       else
         value

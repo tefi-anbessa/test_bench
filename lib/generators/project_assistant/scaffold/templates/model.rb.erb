@@ -88,6 +88,13 @@ class <%= model_class_name %> < ApplicationRecord
       %w[<%= export_group_by_fields.map { |field| field[:name] }.join(' ') %>]
     end
 <%-   end -%>
+<%-   unless @polymorphic_fields.empty? -%>
+
+    # See Exportable.export_polymorphic_associations.
+    def self.export_polymorphic_associations
+      %w[<%= @polymorphic_fields.map { |field| field[:name] }.join(' ') %>]
+    end
+<%-   end -%>
 <%- end -%>
 
   # === Public methods ===
@@ -112,7 +119,8 @@ class <%= model_class_name %> < ApplicationRecord
 
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb). Associations are shown by their
-    # label; a binary field is left out.
+    # label, and a polymorphic one by its type and long_label; a binary
+    # field is left out.
     def export_row
       {
         "id" => id,
@@ -120,7 +128,12 @@ class <%= model_class_name %> < ApplicationRecord
         "<%= field[:name] %>" => <%= field[:name] %>,
 <%-   end -%>
 <%-   @association_fields.each do |field| -%>
+<%-     if polymorphic?(field) -%>
+        "<%= field[:name] %>_type" => <%= field[:name] %>_type,
+        "<%= field[:name] %>" => <%= field[:name] %>&.long_label,
+<%-     else -%>
         "<%= field[:name] %>" => <%= field[:name] %>&.label,
+<%-     end -%>
 <%-   end -%>
       }
     end

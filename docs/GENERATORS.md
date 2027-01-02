@@ -229,7 +229,7 @@ The option is only valid for `--nesting=project` or `--nesting=discipline`, sinc
 
 When the option is selected, the generator shall:
 
-* add `include Exportable` to the model, with an `export_row`: the id, every attribute field except `:binary` ones, and every association by its label (see [Model](#model)).
+* add `include Exportable` to the model, with an `export_row`: the id, every attribute field except `:binary` ones, and every association by its label (see [Model](#model)). A polymorphic association is written as two columns, its type and the record's `long_label`, and listed in `export_polymorphic_associations`: the type column is headed by the association's name and shows the translated model name, and the `long_label` column is headed by the association's name with "Label" (`exports.association_label`). Every model a polymorphic association can point to therefore needs a `long_label` (see the long_label rules in [DEVELOPER_NOTES](DEVELOPER_NOTES.md)).
 * add the association fields, other than polymorphic ones, as the model's group-by columns (`export_group_by_keys`), so the Export button offers one sheet per value of each. A model with none gets a plain Export button. Enum fields are not added; list any that sort records into useful groups by hand.
 * for `--nesting=project`, override `export_scope` so Document snapshots of the model take the project's records (as `Location` does).
 * add `include ExportableResource` and its hooks to the controller (see [Controller](#controller)), and the export route (see [Routes](#routes)).
@@ -237,7 +237,7 @@ When the option is selected, the generator shall:
 * register the model in `config/constants/exportable.yml` (see [Constants](#constants)), so a Document's snapshots can be drawn from it.
 * create a starter export controller test (see [Controller Tests](#controller-tests)).
 
-Translations are not needed: the export's headings, enum values and summary come from the model's existing translations and the shared `exports.*` keys.
+Translations are not needed: the export's headings, enum values, polymorphic types and summary come from the model's existing translations and the shared `exports.*` keys.
 
 #### Versions Option
 
@@ -764,7 +764,7 @@ rails generate project_assistant:tagable Electrical::Heater --definition=electri
 The generator shall create similar files to the scaffold generator, but from the tagable templates:
 
 * A migration: `db/migrate/#{timestamp}_create_#{table_name}.rb`
-* A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. It also has an `export_row` (the tag, its location and stage, every attribute field, and every association by its label) and `export_group_by_keys` of location and stage; add any enum that sorts records into useful groups. No policy file is created.
+* A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. It also has an `export_row` (the tag, its location and stage, every attribute field, and every association by its label, or a polymorphic one by its type and `long_label`, as for the scaffold generator's `--export` option) and `export_group_by_keys` of location and stage; add any enum that sorts records into useful groups. No policy file is created.
 * A controller extension: `app/controllers/#{file_path}_extension.rb`, a singular name directly under the module folder, providing `setup_additional_form_data`, `after_create_hook`, `after_update_hook` and `tagable_params`. It is mixed into the shared `TagablesController`.
 * Views: `app/views/#{controller_file_path}/` containing `index`, `_header`, `_row`, `show`, `new`, `edit`, `_form` and `_card`. The index view includes the New, Import (from file or from another project, via `import_button`) and Export buttons, ending with the same insertion-point line as the scaffold generator's. Every tagable is imported and exported through `TagablesController`, so there are no options for either.
 * Import: the importer service `app/services/import/#{import_key}.rb` (attaching to an existing, unassigned tag, with a column for each attribute field), the import view `app/views/#{controller_file_path}/import.html.erb`, a sample spreadsheet `test/fixtures/files/import/#{table_name}.csv`, and starter service, controller and system tests. The model's `IMPORTABLE_ATTRIBUTES` lists its attribute fields and non-polymorphic association columns. Association columns are not mapped by the importer, and must be added by hand. The show view always includes version history, as for the scaffold generator's `--versions` option: the `Tagable` concern provides paper_trail, and `TagablesController` and the shared tagable routes provide the version actions.

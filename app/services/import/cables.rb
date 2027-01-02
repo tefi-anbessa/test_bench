@@ -6,11 +6,11 @@ module Import
   #
   # Reads the columns a cable spreadsheet export writes (see
   # Cable#export_row):
-  # - Cable Type: the cable type's code, matched within the import's
-  #   discipline. Codes aren't unique, so the lowest-id match is used.
-  # - From Type / To Type: a connection type's model name in any locale
-  #   ("Circuit", "Load", ...) or its class name.
-  # - From / To: the connected record's long label. A circuit is its
+  # - Cable Type: the cable type's code, unique within the import's
+  #   discipline.
+  # - From / To: a connection type's model name in any locale ("Circuit",
+  #   "Load", ...) or its class name.
+  # - From Label / To Label: the connected record's long label. A circuit is its
   #   switchboard's tag reference, the project's label separator, then
   #   "#NN"; a load is its demandable's tag reference. Either tag reference
   #   can be bare, discipline-qualified or a full long label (see
@@ -38,11 +38,13 @@ module Import
           coercer: ->(value) { value.to_s.strip.presence }),
         ColumnDefinition.new(key: :start_mark, label: "Start Mark"),
         ColumnDefinition.new(key: :end_mark, label: "End Mark"),
-        ColumnDefinition.new(key: :from_type, label: "From Type", coercer: ->(value) { value.to_s.strip.presence }),
-        ColumnDefinition.new(key: :from_reference, label: "From", attribute: :from,
+        ColumnDefinition.new(key: :from_type, label: "From", aliases: ["From Type"],
           coercer: ->(value) { value.to_s.strip.presence }),
-        ColumnDefinition.new(key: :to_type, label: "To Type", coercer: ->(value) { value.to_s.strip.presence }),
-        ColumnDefinition.new(key: :to_reference, label: "To", attribute: :to,
+        ColumnDefinition.new(key: :from_reference, label: "From Label", attribute: :from,
+          coercer: ->(value) { value.to_s.strip.presence }),
+        ColumnDefinition.new(key: :to_type, label: "To", aliases: ["To Type"],
+          coercer: ->(value) { value.to_s.strip.presence }),
+        ColumnDefinition.new(key: :to_reference, label: "To Label", attribute: :to,
           coercer: ->(value) { value.to_s.strip.presence }),
         ColumnDefinition.new(key: :notes, label: "Notes")
       ]
@@ -66,7 +68,7 @@ module Import
       code = row.attributes.delete(:cable_type_code)
       return if code.nil?
 
-      cable_type = CableType.where(discipline: context[:discipline], code: code).order(:id).first
+      cable_type = CableType.find_by(discipline: context[:discipline], code: code)
       if cable_type
         row.attributes[:cable_type_id] = cable_type.id
       else
@@ -83,14 +85,14 @@ module Import
       if raw_type.nil? || reference.nil?
         given, missing = raw_type.nil? ? [connection_end, type_key] : [type_key, connection_end]
         row.add_resolution_error(I18n.t("import.cables.connection_incomplete",
-          given: model_class.human_attribute_name(given), missing: model_class.human_attribute_name(missing)))
+          given: model_class.export_heading(given), missing: model_class.export_heading(missing)))
         return
       end
 
       class_name = connection_class_names[normalize(raw_type)]
       unless class_name
         row.add_resolution_error(I18n.t("import.cables.connection_type_unknown",
-          column: model_class.human_attribute_name(type_key), value: raw_type,
+          column: model_class.export_heading(type_key), value: raw_type,
           types: ::Cable.safe_connection_types.map { |type| type.constantize.model_name.human }.join(", ")))
         return
       end

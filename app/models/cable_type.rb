@@ -67,10 +67,13 @@ class CableType < ApplicationRecord
 
   # === Validations ===
   validates :conductor_material, :groups, :construction, :csa, :primary_role, :detail, presence: true
+  validates :code, uniqueness: { scope: :discipline_id }
   validate :detail_matches_discipline_module
 
   # === Callbacks ===
-  before_save :generate_code
+  # Before validation, so the code uniqueness validation checks the
+  # generated code.
+  before_validation :generate_code
 
   # === Class methods ===
 

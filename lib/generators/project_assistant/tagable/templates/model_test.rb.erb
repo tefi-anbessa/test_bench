@@ -70,7 +70,12 @@ module <%= module_name %>
       assert_equal @resource.<%= field[:name] %>, row["<%= field[:name] %>"]
 <%- end -%>
 <%- @association_fields.each do |field| -%>
+<%-   if polymorphic?(field) -%>
+      assert_equal @resource.<%= field[:name] %>_type, row["<%= field[:name] %>_type"]
+      assert_equal @resource.<%= field[:name] %>&.long_label, row["<%= field[:name] %>"]
+<%-   else -%>
       assert_equal @resource.<%= field[:name] %>&.label, row["<%= field[:name] %>"]
+<%-   end -%>
 <%- end -%>
     end
 

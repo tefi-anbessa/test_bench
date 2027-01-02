@@ -52,10 +52,18 @@ module <%= module_name %>
     def self.export_group_by_keys
       %w[location stage]
     end
+<%- unless @polymorphic_fields.empty? -%>
+
+    # See Exportable.export_polymorphic_associations.
+    def self.export_polymorphic_associations
+      %w[<%= @polymorphic_fields.map { |field| field[:name] }.join(' ') %>]
+    end
+<%- end -%>
 
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb). Associations are shown by their
-    # label. No #export_scope override - every tagable model reaches its
+    # label, and a polymorphic one by its type and long_label. No
+    # #export_scope override - every tagable model reaches its
     # discipline through its own #tag, which is what Exportable's default
     # already assumes.
     def export_row
@@ -68,7 +76,12 @@ module <%= module_name %>
         "<%= field[:name] %>" => <%= field[:name] %>,
 <%- end -%>
 <%- @association_fields.each do |field| -%>
+<%-   if polymorphic?(field) -%>
+        "<%= field[:name] %>_type" => <%= field[:name] %>_type,
+        "<%= field[:name] %>" => <%= field[:name] %>&.long_label,
+<%-   else -%>
         "<%= field[:name] %>" => <%= field[:name] %>&.label,
+<%-   end -%>
 <%- end -%>
       }
     end

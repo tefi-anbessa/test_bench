@@ -19,7 +19,10 @@ class ExportableTest < ActiveSupport::TestCase
 
   private
 
+    # A polymorphic association's type column is headed by the
+    # association's own name (see Exportable.export_heading).
     def heading_key?(model, key, locale)
+      key = key.delete_suffix("_type") if model.export_polymorphic_type_key?(key)
       model.lookup_ancestors.any? do |klass|
         I18n.exists?("activerecord.attributes.#{klass.model_name.i18n_key}.#{key}", locale)
       end || I18n.exists?("attributes.#{key}", locale)

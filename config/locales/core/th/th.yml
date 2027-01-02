@@ -211,6 +211,7 @@ th:
 
   exports:
     no_value: "(ไม่มี)"
+    association_label: "%{label} %{association}"
     menu:
       one_sheet: "ไม่จัดกลุ่ม"
       group_by: "จัดกลุ่มตาม %{column}"

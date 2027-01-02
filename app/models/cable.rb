@@ -74,10 +74,9 @@ class Cable < ApplicationRecord
     %w[location stage]
   end
 
-  # Export row keys holding a class name, written to a spreadsheet as the
-  # class's translated model name - see Exportable.export_model_name_keys.
-  def self.export_model_name_keys
-    %w[from_type to_type]
+  # See Exportable.export_polymorphic_associations.
+  def self.export_polymorphic_associations
+    %w[from to]
   end
 
   # Exportable's row shape for this record (see
