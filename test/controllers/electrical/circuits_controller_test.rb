@@ -265,6 +265,33 @@ module Electrical
       assert_operator ids.index(@circuit.id), :<, ids.index(other_circuit.id)
     end
 
+    test "a switchboard's circuit index is in serial order by default" do
+      sign_in_and_set_project @accredited_user, @project
+      third = create(:electrical_circuit, switchboard: @switchboard, serial: 3)
+      second = create(:electrical_circuit, switchboard: @switchboard, serial: 2)
+
+      get :index, params: index_params
+      assert_response :success
+      assert_equal [@circuit, second, third], assigns(:circuits).to_a
+    end
+
+    test "the discipline's circuit index is in switchboard tag then serial order by default, and the circuit sort reverses it" do
+      sign_in_and_set_project @accredited_user, @project
+      # @switchboard is EX1001, @switchboard2 is EX1003 - created out of order.
+      board2_second = create(:electrical_circuit, switchboard: @switchboard2, serial: 2)
+      board1_second = create(:electrical_circuit, switchboard: @switchboard, serial: 2)
+      board2_first = create(:electrical_circuit, switchboard: @switchboard2, serial: 1)
+      expected = [@circuit, board1_second, board2_first, board2_second]
+
+      get :index, params: { discipline_id: @discipline.id }
+      assert_response :success
+      assert_equal expected, assigns(:circuits).to_a
+
+      get :index, params: { discipline_id: @discipline.id, q: { s: ["switchboard_full_tag desc", "serial desc"] } }
+      assert_response :success
+      assert_equal expected.reverse, assigns(:circuits).to_a
+    end
+
     test "index searches circuits by the full tag of their feeder and demand" do
       sign_in_and_set_project @accredited_user, @project
       new_serial = (@switchboard.circuits.maximum(:serial) || 0) + 1

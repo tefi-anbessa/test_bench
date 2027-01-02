@@ -94,7 +94,7 @@ module Electrical
 
     # === Private methods ===
     def self.ransackable_attributes(auth_object = nil)
-      ["label", "long_label", "phase", "device", "poles", "curve", "rating", "elcb", "contactor",
+      ["label", "serial", "switchboard_full_tag", "phase", "device", "poles", "curve", "rating", "elcb", "contactor",
         "notes", "created_at", "updated_at", "feeder_full_tag", "demand_full_tag"]
     end
 
@@ -102,11 +102,18 @@ module Electrical
       [ "switchboard", "electrical_demand", "feeder" ]
     end
 
-    # Ransacker for long_label method
-    ransacker :long_label do |parent|
-      parent.table.project(
-        parent.table[:electrical_switchboard_id]
-      )
+    # The circuit's switchboard's full tag - with serial, the circuit's own
+    # tag order (see #long_label). A subquery rather than a join, so it
+    # sorts the same whether or not the index's scope already joins the
+    # switchboard's tag.
+    ransacker :switchboard_full_tag do
+      Arel.sql(<<~SQL.squish)
+        (
+          SELECT tags.full_tag FROM tags
+          WHERE tags.tagable_type = 'Electrical::Switchboard'
+            AND tags.tagable_id = electrical_circuits.electrical_switchboard_id
+        )
+      SQL
     end
 
     # #feeder is a Cable (has_one, as: :from) - a real tagable, one hop
