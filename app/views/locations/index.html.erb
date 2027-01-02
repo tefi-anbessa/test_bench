@@ -24,6 +24,10 @@
           <%= import_button(
                 import_path: (import_project_locations_path(@project) if location_policy.import?),
                 record: Location.new) %>
+          <% if location_policy.export? %>
+            <%= export_button(record: Location.new,
+                  path_for: ->(group_by) { export_project_locations_path(@project, q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx) }) %>
+          <% end %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

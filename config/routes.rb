@@ -84,7 +84,7 @@ Rails.application.routes.draw do
         resources :proposals, shallow: true, concerns: :transitionable
         resources :orders, shallow: true, concerns: :transitionable
       end
-      resources :locations, shallow: true, concerns: %i[importable versionable]
+      resources :locations, shallow: true, concerns: %i[importable exportable versionable]
     end # project nested routes
 
     resources :disciplines, shallow: true, only: [] do
@@ -118,7 +118,7 @@ Rails.application.routes.draw do
       resources :doc_types, concerns: %i[importable copyable versionable]
       resources :cable_types, concerns: %i[importable copyable versionable]
       namespace :electrical do
-        resources :circuits, :demands, only: [:index]
+        resources :circuits, :demands, only: [:index], concerns: :exportable
       end
     end # discipline nested routes
 
@@ -146,7 +146,7 @@ Rails.application.routes.draw do
     # (not a discipline), scoped only by that parent.
     namespace :electrical do
       resources :switchboards, only: [] do
-        resources :circuits, shallow: true, concerns: :versionable
+        resources :circuits, shallow: true, concerns: %i[exportable versionable]
       end
     end
 

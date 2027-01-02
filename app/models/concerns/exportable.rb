@@ -25,6 +25,13 @@ module Exportable
     def export_group_by_keys
       []
     end
+
+    # Group-by keys whose sheets are named by the stored value (e.g. an
+    # enum's key) rather than its translated label - for labels too long
+    # for Excel's 31-character sheet names. The cells still show the label.
+    def export_sheet_name_raw_keys
+      []
+    end
   end
 
   # This record's row in an export's content - a stable "id" plus

@@ -160,6 +160,7 @@ cn:
         notes: "备注"
 
       electrical/circuit:
+        tag: "配电柜"
         serial: "回路编号"
         phase: "相位标识"
         device: "保护装置"

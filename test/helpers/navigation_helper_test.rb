@@ -57,6 +57,7 @@ class NavigationHelperTest < ActionView::TestCase
   end
 
   test "export_button is a plain button for a model with no group-by columns" do
+    Location.stubs(:export_group_by_keys).returns([])
     render html: export_button(record: Location.new, path_for: ->(_group_by) { "/export" })
     assert_select "ul.dropdown-menu", count: 0
     assert_select "a[href='/export']"

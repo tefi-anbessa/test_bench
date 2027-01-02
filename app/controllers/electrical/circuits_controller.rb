@@ -1,21 +1,14 @@
 module Electrical
   class CircuitsController < ApplicationController
     include Versionable
+    include ExportableResource
     before_action :authenticate_user!
-    before_action :set_switchboard, only: [:index, :new, :create]
+    before_action :set_switchboard, only: [:index, :new, :create, :export]
     before_action :set_circuit, only: [:show, :edit, :update, :destroy, :show_version, :restore_version]
     
     def index
-      if @switchboard.present?
-        # Cater for index on given switchboard
-        authorize @switchboard.tag
-        @q = @switchboard.circuits.ransack(params[:q])
-      else
-        # Cater for index on all circuits in current project
-        authorize Tag
-        @q = Electrical::Circuit.joins(switchboard: [tag: [discipline: :project]])
-              .merge(tagable_scope(Electrical::Switchboard)).ransack(params[:q])
-      end
+      authorize_index(:index?)
+      @q = index_circuits.ransack(params[:q])
       # Each row links to its feeder and its demand - preload both directly
       # (rather than nesting :to under :feeder) since a has_one :through
       # reader doesn't reuse an already-preloaded intermediate association;
@@ -183,6 +176,40 @@ module Electrical
           @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])
           raise ApplicationController::ConflictError, :out_of_scope if @discipline.nil?
         end
+      end
+
+      # A switchboard's circuits, or every circuit in the current project.
+      def index_circuits
+        if @switchboard.present?
+          @switchboard.circuits
+        else
+          Electrical::Circuit.joins(switchboard: [tag: [discipline: :project]])
+            .merge(tagable_scope(Electrical::Switchboard))
+        end
+      end
+
+      # Circuits authorize through their switchboard's tag, or Tag for the
+      # project-wide index.
+      def authorize_index(query)
+        authorize(@switchboard.present? ? @switchboard.tag : Tag, query)
+      end
+
+      # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+      def export_model_class
+        Electrical::Circuit
+      end
+
+      def export_records
+        index_circuits.ransack(params[:q]).result.includes(switchboard: :tag)
+      end
+
+      def authorize_export!
+        authorize_index(:export?)
+      end
+
+      def export_context
+        [Electrical::Switchboard.model_name.human, @switchboard.label] if @switchboard.present?
       end
 
       def versioned_record

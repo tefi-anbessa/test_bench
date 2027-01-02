@@ -160,6 +160,7 @@ th:
         notes: "หมายเหตุ"
 
       electrical/circuit:
+        tag: "สวิตช์บอร์ด"
         serial: "หมายเลขวงจร"
         phase: "การกำหนดเฟส"
         device: "อุปกรณ์ป้องกัน"

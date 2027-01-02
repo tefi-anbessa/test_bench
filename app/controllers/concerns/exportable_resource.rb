@@ -50,6 +50,14 @@ module ExportableResource
     params[:q]&.to_unsafe_h
   end
 
+  # A [heading, value] pair naming the record the index is narrowed to
+  # beyond its project and discipline (e.g. one switchboard's circuits),
+  # recorded on the summary sheet and in the file name; nil when there's
+  # none.
+  def export_context
+    nil
+  end
+
   # === Shared ===
 
   def export_project
@@ -60,17 +68,20 @@ module ExportableResource
     [
       [Project.model_name.human, export_project.label],
       ([Discipline.model_name.human, @discipline.label] if @discipline),
+      export_context,
       [I18n.t("exports.summary.model"), export_model_class.model_name.human(count: 2)],
       [I18n.t("exports.summary.filter"), filters.any? ? filters.join("\n") : I18n.t("exports.summary.no_filter")],
     ].compact + export_summary_footer(export_model_class, count, group_by)
   end
 
-  # Project code, discipline code, model and date, marked when filtered or
-  # grouped so such a file can't be mistaken for a plain one by its name.
+  # Project code, discipline code, any context, model and date, marked when
+  # filtered or grouped so such a file can't be mistaken for a plain one by
+  # its name.
   def export_filename(filtered:, group_by:)
     export_filename_from([
       export_project.code,
       @discipline&.code,
+      export_context&.last,
       export_model_class.model_name.human(count: 2),
       export_group_by_filename_part(export_model_class, group_by),
       (I18n.t("exports.filename.filtered") if filtered),

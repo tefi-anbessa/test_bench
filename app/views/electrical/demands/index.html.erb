@@ -16,8 +16,13 @@
             scope_text: [@discipline.project.code, t("activerecord.models.discipline.one"), @discipline.code].join(' ')) %></h5>
         </div>
 
-        <!-- New Button (Right) -->
-        <!-- No new button from index, demand requires a tag -->
+        <!-- Export Button (Right) - no new button from index, demand requires a tag -->
+        <div class="col-2 text-end">
+          <% if policy(Electrical::Demand).export? %>
+            <%= export_button(record: Electrical::Demand.new,
+                  path_for: ->(group_by) { export_discipline_electrical_demands_path(@discipline, q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx) }) %>
+          <% end %>
+        </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->
     

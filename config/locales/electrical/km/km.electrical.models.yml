@@ -160,6 +160,7 @@ km:
         notes: "កំណត់ចំណាំ"
 
       electrical/circuit:
+        tag: "បន្ទះចែកចរន្ត"
         serial: "លេខសៀគ្វី"
         phase: "ការកំណត់ហ្វាស"
         device: "ឧបករណ៍ការពារ"

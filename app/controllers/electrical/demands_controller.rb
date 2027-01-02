@@ -1,9 +1,10 @@
 module Electrical
   class DemandsController < ApplicationController
     include Versionable
+    include ExportableResource
     before_action :authenticate_user!
     before_action :set_tag, only: %i[new create]
-    before_action :set_discipline, only: %i[index]
+    before_action :set_discipline, only: %i[index export]
     before_action :set_demand, only: %i[ show edit update destroy show_version restore_version ]
     before_action :set_swatch, only: %i[index show new edit]
 
@@ -15,7 +16,7 @@ module Electrical
       # circuit - so none of them issue a query per row (see
       # electrical/demands/_row.html.erb). Demand#tag deliberately always
       # queries fresh (see its comment), so it isn't preloaded here.
-      @pagy, @demands = pagy(@q.result.includes(:demandable, :incomer, :circuit))
+      @pagy, @demands = pagy(index_demands)
       @demands, @orphans = @demands.partition(&:demandable)
     end
 
@@ -80,6 +81,28 @@ module Electrical
     end
 
     private
+
+      # The index's demands with its current search applied - what the
+      # index pages through and what an export contains.
+      def index_demands
+        policy_scope(Electrical::Demand).ransack(params[:q]).result.includes(:demandable, :incomer, :circuit)
+      end
+
+      # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+      def export_model_class
+        Electrical::Demand
+      end
+
+      # Orphans (no demandable) are left out, as the index lists them
+      # separately.
+      def export_records
+        index_demands.select(&:demandable)
+      end
+
+      def authorize_export!
+        authorize Electrical::Demand, :export?
+      end
 
       def set_discipline
         @discipline = policy_scope(Discipline).find_by(id: params[:discipline_id])

@@ -183,12 +183,31 @@ Each part is a separate commit with its own tests.
 
 ### 4. Rollout
 
-1. `Location` and `Electrical::Demand` (their own controllers).
-1. The models queued for `Exportable` but not there yet: Tag, Document,
-   Electrical::Circuit, CableType (each needs `export_row` first).
-1. Generators: an `--export` option on the scaffold and tagable
-   generators, alongside `--import`, wiring the concern, route and
-   button. Update `docs/GENERATORS.md`.
+#### 4a. Location, Demand and Circuit (done)
+
+1. Each index gets the `:exportable` route and `ExportableResource`, with
+   the export matching what the index shows: Location per project, Demand
+   and Circuit project-wide (their indexes are), or one switchboard's
+   circuits, which the summary and file name record (`export_context`).
+1. Group-by keys: Location `parent`; Demand `basis`, `config`; Circuit
+   `tag` (the switchboard, headed "Switchboard") and `phase`. Demand
+   basis sheets are named by the enum key, since the labels exceed 31
+   characters (`export_sheet_name_raw_keys`); the cells keep the label.
+1. `DemandPolicy#export?` (= `index?`); the others inherit theirs.
+1. Demand orphans are left out, as on the tagable exports.
+
+#### 4b. Generators
+
+1. An `--export` option on the scaffold and tagable generators, alongside
+   `--import`, wiring the concern, route, policy and button, with
+   `export_row` and `export_group_by_keys` stubs in the model.
+1. A `project_assistant:export` generator to retrofit export onto an
+   existing model, like `project_assistant:import`.
+1. Update `docs/GENERATORS.md`.
+
+#### 4c. Models without `export_row`
+
+1. Tag, Document and CableType each need their row shape decided first.
 
 ## Verification
 

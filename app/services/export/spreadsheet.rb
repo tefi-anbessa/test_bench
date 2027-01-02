@@ -56,12 +56,16 @@ module Export
 
     # [sheet name, rows] pairs. Groups are in numeric order for a numeric
     # column and in the order of their names otherwise, with the no-value
-    # group last.
+    # group last. A sheet is named by the value as its cells show it, or by
+    # the stored value for a key in the model's export_sheet_name_raw_keys.
     def data_sheets
       return [[model_class.model_name.human(count: 2), rows]] if group_by.nil? || rows.empty?
 
       groups = rows.group_by { |row| row[group_by].presence }
-      named = groups.except(nil).map { |value, group_rows| [cell_value(group_by, value).to_s, group_rows, value] }
+      raw = group_by.in?(model_class.export_sheet_name_raw_keys)
+      named = groups.except(nil).map do |value, group_rows|
+        [(raw ? value : cell_value(group_by, value)).to_s, group_rows, value]
+      end
       named.sort_by! { |name, _, value| value.is_a?(Numeric) ? value : name }
       named.map! { |name, group_rows, _| [name, group_rows] }
       named << [I18n.t("exports.no_value"), groups[nil]] if groups.key?(nil)

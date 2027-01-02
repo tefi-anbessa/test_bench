@@ -79,6 +79,18 @@ module Electrical
 
     # === Public methods ===
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[basis config]
+    end
+
+    # Basis labels are longer than a sheet name allows - see
+    # Exportable.export_sheet_name_raw_keys.
+    def self.export_sheet_name_raw_keys
+      %w[basis]
+    end
+
     # Exportable's row shape for this record (see
     # .claude/plans/export-engine.md) - this load list's one real
     # consumer so far is DataSnapshot.export_content.

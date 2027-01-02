@@ -160,6 +160,7 @@ en:
         notes: "Notes"
 
       electrical/circuit:
+        tag: "Switchboard"
         serial: "Circuit Number"
         phase: "Phase"
         device: "Protection"

@@ -3,6 +3,7 @@
     include NestedResourcesController
     include Versionable
     include Importable
+    include ExportableResource
 
     # import/create_import need the same @project resolution as new/create,
     # and set_swatch for the import view - neither is in
@@ -14,6 +15,7 @@
     before_action :set_parent_for_import, only: %i[import create_import]
     before_action :require_project_for_import!, only: %i[import create_import]
     before_action :set_swatch, only: %i[import create_import]
+    before_action :set_parent_for_export, only: :export
 
     # GET /resource or /resource.json
     def index
@@ -56,6 +58,10 @@
         set_parent
       end
 
+      def set_parent_for_export
+        set_parent
+      end
+
       def require_project_for_import!
         require_project!
       end
@@ -93,5 +99,19 @@
 
       def authorize_import!
         authorize new_resource_probe, :import?
+      end
+
+      # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+      def export_model_class
+        Location
+      end
+
+      def export_records
+        scope_to_parent(policy_scope(Location)).ransack(params[:q]).result.includes(:parent)
+      end
+
+      def authorize_export!
+        authorize new_resource_probe, :export?
       end
   end
