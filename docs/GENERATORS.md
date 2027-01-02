@@ -109,7 +109,7 @@ The tag model provides the following functionality:
   * The generator itself is reasonably self documented, refer to `lib/generators/project_assistant/module_generator.rb`.
   * Here is a more detailed specification:
     * The generator expects a single command line parameter, which it receives as the variable `name` via its NamedBase inheritance. This is the name of the module to be created.
-    * The generator first checks for the existence of the folders it is about to generate. If any of the folders exist, the generator will provide the user with the option to abort, as continuing will clobber any existing content. Abort is overriden in the test environment.
+    * The generator first checks for the existence of the folders and files it is about to generate. It only creates a new module: if any of them exist, it lists them and aborts before changing anything. With `--force` it regenerates the module instead, overwriting its files; the routes namespaces and the `tagable.yml` comment are only added where they're missing, so they aren't duplicated.
     * The folders created are:
       * `app/models/#{module_name}`
       * `app/controllers/#{module_name}`
@@ -161,9 +161,7 @@ The tag model provides the following functionality:
     ```
 
   * `ModuleName` should be provided as CamelCase but will be converted to snake_case for file names and CamelCase for class or module names within the generator.
-* If prompted, it means the generator has found an existing folder, and will ask if you want to proceed.
-  * If you are sure that the existing folder does not contain anything that needs to be retained, respond with 'y'.
-  * If you are not sure, respond with 'n'. The generator will abort.
+* If the module already exists, the generator lists what it found and aborts without changing anything. Running it again isn't a supported way to change a module. Only use `--force` when you're sure none of the module's existing files need to be kept, since it overwrites them.
 * The generator will create the folders, files and edits required to add a new module. The generator output will show the files and edits created.
 * The module generator creates a locale file folder, with files for each locale for models, views, and general translations. These files have their namespace keys set to empty hashes.
 * The generator creates a base class for the module, which is used as the parent class for all models in the module. This base class is used to define shared behavior for all models in the module.
