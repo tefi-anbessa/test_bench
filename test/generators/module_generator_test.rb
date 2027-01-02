@@ -58,6 +58,52 @@ module ProjectAssistant
       assert_no_file "config/constants/sub_module.yml"
     end
 
+    test "stops before changing anything when the module already exists" do
+      run_generator [@module_class]
+      routes_before = File.read(File.join(destination_root, "config", "routes.rb"))
+      tagable_before = File.read(File.join(destination_root, "config", "constants", "tagable.yml"))
+
+      generator = ProjectAssistant::ModuleGenerator.new([@module_class], {}, destination_root: destination_root)
+      assert_raises(Thor::Error) do
+        capture(:stdout) { generator.invoke_all }
+      end
+
+      assert_equal routes_before, File.read(File.join(destination_root, "config", "routes.rb"))
+      assert_equal tagable_before, File.read(File.join(destination_root, "config", "constants", "tagable.yml"))
+    end
+
+    test "--force regenerates an existing module without duplicating its routes or tagable comment" do
+      run_generator [@module_class]
+      run_generator [@module_class, "--force"]
+
+      routes_content = File.read(File.join(destination_root, "config", "routes.rb"))
+      assert_equal 2, routes_content.scan(/namespace :#{@module_name} do\n\s*end/).size
+      tagable_content = File.read(File.join(destination_root, "config", "constants", "tagable.yml"))
+      assert_equal 1, tagable_content.scan(/^  # #{@module_class}$/).size
+    end
+
+    test "--force adds the namespace only where an insertion point's block lacks it" do
+      routes_file = File.join(destination_root, "config", "routes.rb")
+      File.write(routes_file, <<~RUBY)
+        Rails.application.routes.draw do
+          # INSERTION POINT 1 FOR MODULE GENERATOR
+          namespace :#{@module_name} do
+          end
+
+          resources :tags, shallow: true do
+            # INSERTION POINT 2 FOR MODULE GENERATOR
+          end
+        end
+      RUBY
+      FileUtils.mkdir_p(File.join(destination_root, "app", "models", @module_name))
+
+      run_generator [@module_class, "--force"]
+
+      routes_content = File.read(routes_file)
+      assert_equal 2, routes_content.scan(/namespace :#{@module_name} do\n\s*end/).size
+      assert_match(/# INSERTION POINT 2 FOR MODULE GENERATOR\n\s*namespace :#{@module_name} do/, routes_content)
+    end
+
     test "creates all required directories and files" do
       run_generator [@module_class]
 

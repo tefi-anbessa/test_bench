@@ -22,11 +22,12 @@ module ProjectAssistant
       raise Thor::Error, "Aborting generator"
     end
 
+    # The generator only creates a new module - running it again isn't a
+    # supported way to change one. If any of the module's folders or files
+    # already exist, it stops before changing anything, listing them, unless
+    # --force is given (see edit_routes_file and update_tagable_file, which
+    # then skip what's already there).
     def check_existing_structure
-      # say_status :skip, "Skipping check_existing_structure method for debugging", :blue
-      # return
-      # Check for existing module structure to avoid clobbering
-
       paths_to_check = [
         # App directories
         *APP_DIRECTORIES.map { |dir| File.join("app", dir, singular_name) },
@@ -38,13 +39,17 @@ module ProjectAssistant
         File.join("config", "locales", singular_name)
       ]
 
-      paths_to_check.each do |path|
-        # puts "DEBUG: Checking path: #{path}"
-        if should_abort?(path)
-          # puts "DEBUG: Aborting on path: #{path}"
-          return
-        end
+      existing = paths_to_check.select { |path| File.exist?(File.join(destination_root, path)) }
+      return if existing.empty?
+
+      if options[:force]
+        say_status :force, "Module '#{singular_name}' already exists - regenerating it", :yellow
+        return
       end
+
+      existing.each { |path| say_status :exists, path, :red }
+      say_status :error, "Module '#{singular_name}' already exists. Run with --force to regenerate it.", :red
+      raise Thor::Error, "Aborting generator"
     end
       
     def create_module_structure
@@ -132,6 +137,10 @@ module ProjectAssistant
         (1..2).each do |i|
           insertion_pattern = /^(?<indent>[ \t]*)(?<key># INSERTION POINT #{i} FOR MODULE GENERATOR)/
           if match = routes_content.match(insertion_pattern)
+            if namespace_in_block?(routes_content, match)
+              say_status :identical, "#{routes_file.relative_path_from(Rails.root)}: namespace :#{singular_name} at insertion point #{i}", :blue
+              next
+            end
             # Insert an empty module namespace after the insertion point comment
             insertion_text = "\n" + \
                       match[:indent] + "namespace :#{singular_name} do\n" + \
@@ -162,6 +171,10 @@ module ProjectAssistant
       tagable_file = Pathname.new(File.join(destination_root, 'config', 'constants', 'tagable.yml'))
       if tagable_file.exist?
         content = tagable_file.read
+        if content.match?(/^  # #{Regexp.escape(class_name)}$/)
+          say_status :identical, "#{tagable_file.relative_path_from(Rails.root)}: #{class_name}", :blue
+          return
+        end
         content.sub!(/^(tagable:\n)/, "\\1  # #{class_name}\n")
         tagable_file.write(content) unless options[:pretend]
         say_status :update, "#{tagable_file.relative_path_from(Rails.root)}: Add #{class_name}", :green
@@ -205,20 +218,16 @@ module ProjectAssistant
     end
 
     private
-    
-    def should_abort?(path)
-      full_path = File.join(destination_root, path)
-      
-      if File.exist?(full_path)
-        if Rails.env.test?
-          puts "[TEST] Would prompt to overwrite: #{full_path}"
-          return false  # In test environment, always proceed without asking
-        else
-          unless yes?("#{full_path} already exists. Overwrite? [y/N]")
-            say "Module '#{singular_name}' generation aborted.", :red
-            return true
-          end
-        end
+
+    # Whether the block an insertion point sits in (the lines at its indent,
+    # up to the block's end) already has this module's namespace.
+    def namespace_in_block?(content, match)
+      indent = match[:indent]
+      content[match.end(0)..].each_line.drop(1).each do |line|
+        next if line.strip.empty?
+        line_indent = line[/\A[ \t]*/]
+        break if line_indent.length < indent.length
+        return true if line_indent == indent && line.strip.start_with?("namespace :#{singular_name} do")
       end
       false
     end
