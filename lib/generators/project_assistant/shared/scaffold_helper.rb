@@ -226,6 +226,54 @@ module ProjectAssistant
           class_name.underscore.pluralize
         end
 
+        # The group-by columns of a generated export: every association but
+        # a polymorphic one, whose values come from more than one model.
+        def export_group_by_fields
+          @association_fields.reject { |field| polymorphic?(field) }
+        end
+
+        # The index's spreadsheet export route, for the export_button's
+        # path_for lambda (group_by is the lambda's own argument).
+        def export_index_path(nesting)
+          "export_#{nesting}_#{table_name}_path(@#{nesting}, q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx)"
+        end
+
+        # Registers class_name in config/constants/exportable.yml - the
+        # registry DataSnapshotSource#content_model's inclusion validation
+        # reads via Constants.exportable (see app/models/data_snapshot_source.rb)
+        # to know every model a Document's snapshots can be drawn from. A
+        # namespaced model goes directly under its module's comment; a core
+        # one under the "# Core" comment. Either comment is added at the end
+        # if missing.
+        def register_in_exportable_registry
+          registry_file = Pathname.new(File.join(destination_root, "config", "constants", "exportable.yml"))
+          unless File.exist?(registry_file)
+            say_status :error, "#{registry_file.relative_path_from(Rails.root)}: Not found", :red
+            return
+          end
+          content = File.read(registry_file)
+          entry_pattern = /^[ \t]*-[ \t]*#{Regexp.escape(class_name)}[ \t]*$/
+          if content.match?(entry_pattern)
+            say_status :info, "#{registry_file.relative_path_from(Rails.root)}: #{class_name} already registered", :yellow
+            return
+          end
+          lines = content.sub(/\n*\z/, "\n").lines
+          group_comment = class_path.any? ? "# #{module_name}" : "# Core"
+          group_index = if class_path.any?
+            lines.index { |line| line.strip == group_comment }
+          else
+            lines.index { |line| line.strip.start_with?(group_comment) }
+          end
+          entry = "  - #{class_name}\n"
+          if group_index
+            lines.insert(group_index + 1, entry)
+          else
+            lines << "  #{group_comment}\n" << entry
+          end
+          File.write(registry_file, lines.join) unless options[:pretend]
+          say_status :update, "#{registry_file.relative_path_from(Rails.root)}: Registered #{class_name} as exportable", :green
+        end
+
         def import_route_key
           table_name
         end
@@ -258,7 +306,10 @@ module ProjectAssistant
         # part of a plain column_definitions stub - see
         # ImportHelper#import_column_stub_for's own exclusion).
         def column_stub
-          @attribute_fields.map { |f| { key: f[:name].to_sym, label: f[:name].humanize, required: f[:options][:required] == true } }
+          @attribute_fields.map do |f|
+            { key: f[:name].to_sym, label: f[:name].humanize, required: f[:options][:required] == true,
+              valid: f.dig(:options, :valid) || (f.dig(:options, :keys)&.first if f[:type].in?(%i[enum enum_translated])) }
+          end
         end
 
         # In-memory equivalent of ImportHelper#import_non_discipline_fks_for -
@@ -317,11 +368,11 @@ module ProjectAssistant
           required_column_stub.map { |c| c[:label] }
         end
 
-        # No live model_class to check a LengthValidator against (see
-        # ImportGenerator#required_values) - every sample value is just a
-        # plain placeholder string.
+        # Each field's valid= value, or an enum's first key, as the factory
+        # uses; otherwise a placeholder string. No live model_class to check
+        # a LengthValidator against (see ImportGenerator#required_values).
         def required_values
-          required_column_stub.map { "Sample value" }
+          required_column_stub.map { |c| c[:valid].presence&.to_s || "Sample value" }
         end
 
         def required_mapping
@@ -1690,10 +1741,11 @@ module ProjectAssistant
             @attribute_fields.each do |field|
               assert_includes content, "\"#{field[:name]}\" => #{field[:name]},"
             end
+            assert_includes content, "\"location\" => tag&.location&.label,"
+            assert_includes content, "\"stage\" => tag&.stage,"
+            assert_includes content, "%w[location stage]"
             @association_fields.each do |field|
-              association_columns(field[:name], polymorphic?(field)).each do |column|
-                assert_includes content, "\"#{column}\" => #{column},"
-              end
+              assert_includes content, "\"#{field[:name]}\" => #{field[:name]}&.label,"
             end
           end
         end
@@ -1898,14 +1950,25 @@ module ProjectAssistant
           # instance of the actual class for labeling/path purposes.
           policy_target = nesting == :tagable ? "@discipline.tags.build()" : new_build(nesting)
           if nesting == :tagable
-            # Confirmed against every real tagable index.html.erb (e.g.
-            # electrical/heaters/index.html.erb) - the new-button is also
-            # guarded on @discipline.present?, not just the policy check.
-            assert_includes content, "if @discipline.present? && policy(#{policy_target}).new?"
+            # As every real tagable index.html.erb (e.g.
+            # electrical/heaters/index.html.erb): the buttons are guarded on
+            # @discipline.present?, then each on its own policy check.
+            assert_includes content, "<% if @discipline.present? %>"
+            assert_includes content, "if policy(#{policy_target}).new?"
           else
             assert_includes content, "if policy(#{policy_target}).new?"
           end
           assert_includes content, "nav_button(action: :new, path: #{new_path(nesting)}, record: #{new_build(nesting)}"
+          if nesting == :tagable
+            # Every tagable is imported and exported through TagablesController.
+            assert_includes content, "tagable_policy = policy(@discipline.tags.build(tagable_type: '#{@class_name}'))"
+            assert_includes content, "import_discipline_tagables_path(@discipline, tagable_type: '#{@class_name}') if tagable_policy.import?"
+            assert_includes content, "copy_discipline_tagables_path(@discipline, tagable_type: '#{@class_name}') if tagable_policy.copy?"
+            assert_includes content, "if tagable_policy.export?"
+            assert_includes content, "export_discipline_tagables_path(@discipline, tagable_type: '#{@class_name}', " \
+              "q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx)"
+          end
+          assert_includes content, "<%# Index action buttons - generator insertion point %>"
           assert_includes content, "<%= search_button(f) %>"
           @searchable_fields.each do |field|
             if field[:type].in?(%i[enum enum_translated])

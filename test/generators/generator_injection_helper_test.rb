@@ -142,4 +142,19 @@ class GeneratorInjectionHelperTest < ActiveSupport::TestCase
     # generator) - stubbed here since this test mixes in the module alone.
     def say_status(*)
     end
+  test "insert_before_index_buttons_marker puts the erb above the marker, at its indentation" do
+    content = "<div>\n          <%# Index action buttons - generator insertion point %>\n</div>\n"
+
+    rewritten, found = insert_before_index_buttons_marker(content, "<%= import_button %>\n")
+
+    assert found
+    assert_equal "<div>\n          <%= import_button %>\n          <%# Index action buttons - generator insertion point %>\n</div>\n", rewritten
+  end
+
+  test "insert_before_index_buttons_marker leaves content without the marker alone" do
+    rewritten, found = insert_before_index_buttons_marker("<div></div>\n", "<%= import_button %>\n")
+
+    refute found
+    assert_equal "<div></div>\n", rewritten
+  end
 end

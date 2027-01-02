@@ -12,9 +12,13 @@ module ProjectAssistant
     class_option :nesting, type: :string,
       desc: "Parent class, options: #{VALID_NESTING_OPTIONS.join(', ')} (none is default)"
     class_option :import, type: :boolean, default: false,
-      desc: "Add spreadsheet import (from file) and, for --nesting=discipline, copy-from-another-project " \
+      desc: "Add spreadsheet import (from file), export (as --export) and, for --nesting=discipline, copy-from-another-project " \
         "support too (see app/controllers/concerns/importable.rb and copyable_resource.rb) - the from-file " \
         "method needs --nesting=project or --nesting=discipline; the from-project method needs --nesting=discipline"
+    class_option :export, type: :boolean, default: false,
+      desc: "Add spreadsheet export of the index (see app/controllers/concerns/exportable_resource.rb): " \
+        "Exportable with an export_row on the model, the export action, route and index button, and the " \
+        "model's entry in config/constants/exportable.yml - needs --nesting=project or --nesting=discipline"
     class_option :versions, type: :boolean, default: false,
       desc: "Add paper_trail version history: has_paper_trail and PaperTrailHistory on the model, Versionable " \
         "on the controller, version routes, and the history card, banner and restore button on the show view"
@@ -64,6 +68,19 @@ module ProjectAssistant
       end
       @bulk_copy = @nesting == :discipline
       @from_file_import = true
+    end
+
+    # An export is scoped to, and authorized against, the index's parent -
+    # a project or a discipline, as with --import. --import implies
+    # --export: a model loaded from a spreadsheet can be exported back to
+    # one.
+    def validate_export
+      @export = options[:export] || @from_file_import
+      return unless @export
+      unless @nesting.in?(%i[project discipline])
+        say_status :error, "--export is only supported for --nesting=project or --nesting=discipline (got #{@nesting}).", :red
+        raise Thor::Error, "Aborting generator"
+      end
     end
 
     # Late (field-dependent) half of --import validation, run right after
@@ -254,6 +271,16 @@ module ProjectAssistant
       template "import_system_test.rb.erb", File.join('test', 'system', "#{controller_file_path}_import_system_test.rb")
     end
 
+    def create_export_test_file
+      return unless @export
+      template "export_controller_test.rb.erb", File.join('test', 'controllers', "#{controller_file_path}_export_test.rb")
+    end
+
+    def register_as_exportable
+      return unless @export
+      register_in_exportable_registry
+    end
+
     def edit_routes_file
       # Update config/routes.rb
       tab = "  "
@@ -269,6 +296,7 @@ module ProjectAssistant
           # Route concerns defined at the top of config/routes.rb
           concerns = []
           concerns << "importable" if @from_file_import
+          concerns << "exportable" if @export
           concerns << "copyable" if @bulk_copy
           concerns << "versionable" if @versioned
           concerns_option = case concerns.size

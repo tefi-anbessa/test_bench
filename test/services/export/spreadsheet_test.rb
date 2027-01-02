@@ -57,6 +57,11 @@ module Export
       assert_equal ["0012", "=1+1"], rows.second
     end
 
+    test "a hash or array value is written as JSON" do
+      row = { "id" => 1, "tag" => "A", "notes" => { "a" => 1 }, "blob" => [1, 2] }
+      assert_equal ["A", '{"a":1}', "[1,2]"], read(export([row])).values.first.second
+    end
+
     test "rows lacking a later key still line up under their headings" do
       rows = read(export([{ "id" => 1, "tag" => "A" }, { "id" => 2, "tag" => "B", "notes" => "N" }])).values.first
       assert_equal [["A", nil], ["B", "N"]], rows.drop(1)

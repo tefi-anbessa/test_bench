@@ -85,8 +85,10 @@ module Export
 
     # Strings are typed as strings, so a value like "0012" keeps its zeros
     # instead of becoming a number, and formulas are escaped, so a value
-    # starting with "=" is shown, not run.
+    # starting with "=" is shown, not run. A hash or array (a jsonb column)
+    # is written as JSON text.
     def add_values(sheet, values, style: nil)
+      values = values.map { |value| value.is_a?(Hash) || value.is_a?(Array) ? value.to_json : value }
       types = values.map { |value| value.is_a?(String) ? :string : nil }
       sheet.add_row(values, types: types, style: style, escape_formulas: true)
     end

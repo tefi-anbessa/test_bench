@@ -196,14 +196,32 @@ Each part is a separate commit with its own tests.
 1. `DemandPolicy#export?` (= `index?`); the others inherit theirs.
 1. Demand orphans are left out, as on the tagable exports.
 
-#### 4b. Generators
+#### 4b. Generators (done)
 
-1. An `--export` option on the scaffold and tagable generators, alongside
-   `--import`, wiring the concern, route, policy and button, with
-   `export_row` and `export_group_by_keys` stubs in the model.
-1. A `project_assistant:export` generator to retrofit export onto an
-   existing model, like `project_assistant:import`.
-1. Update `docs/GENERATORS.md`.
+1. Scaffold `--export` (`--nesting=project` or `discipline` only):
+   `Exportable` and `export_row` on the model (id, attributes except
+   binary, associations by label), the associations other than
+   polymorphic ones as group-by keys, an `export_scope` override for
+   project nesting, `ExportableResource` and its hooks on the controller,
+   the `:exportable` route, the index button, the `exportable.yml` entry
+   and a starter export controller test.
+1. Tagable generator, always: location and stage in `export_row`,
+   `export_group_by_keys` of location and stage, associations by label,
+   and the index's Export button.
+1. A hash or array (jsonb) value is written to its cell as JSON.
+1. Scaffold `--import` implies `--export` (import without export has no
+   real case; export alone does, e.g. Demand and Circuit).
+1. The tagable generator always creates import as well: importer
+   service, import view, fixture and tests, `IMPORTABLE_ATTRIBUTES`, and
+   `import_button` on the index. Sample import values use each field's
+   `valid=` value or an enum's first key.
+1. Index templates end their buttons with `<%# Index action buttons -
+   generator insertion point %>`; `project_assistant:import` adds its
+   `import_button` there, or prints a notice. The marker was added to the
+   19 existing project-, discipline- and tagable-nested index views.
+1. No `project_assistant:export` retrofit generator: the models left
+   (4c) need their rows decided by hand, and the wiring is short.
+1. `docs/GENERATORS.md` updated.
 
 #### 4c. Models without `export_row`
 

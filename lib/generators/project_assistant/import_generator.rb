@@ -269,6 +269,9 @@ module ProjectAssistant
       end
     end
 
+    # Adds the Import button above the index view's buttons marker (see
+    # GeneratorInjectionHelper::INDEX_BUTTONS_MARKER). A view generated
+    # before the marker existed, or edited by hand, gets a notice instead.
     def inject_index_view_button
       view_path = File.join(destination_root, "app", "views", controller_file_path, "index.html.erb")
       unless File.exist?(view_path)
@@ -277,53 +280,18 @@ module ProjectAssistant
       end
 
       content = File.read(view_path)
-      # The div class varies (discipline-resource index views use
-      # "col-2 align-content-end"; tagable ones use "col-2 text-end" -
-      # confirmed directly) - captured and reused as-is rather than
-      # hardcoded, so this never silently changes an unrelated class.
-      anchor = /(<!-- New Button \(Right\) -->\s*\n\s*<div class="(col-2[^"]*)">\s*\n\s*<% if @discipline\.present\? && policy\((.*?)\)\.new\? %>\s*\n\s*(<%= nav_button\(action: :new,.*?%>)\s*\n\s*<% end %>\s*\n\s*<\/div>)/m
-      match = content.match(anchor)
-      unless match
-        say_status :info, "#{controller_file_path}/index.html.erb: New Button (Right) anchor not found - " \
-          "add the Import button by hand (see app/views/tags/index.html.erb for the pattern), or it was added already", :yellow
+      if content.include?("import_button(")
+        say_status :info, "#{controller_file_path}/index.html.erb: already has an Import button", :yellow
         return
       end
 
-      div_class = match[2]
-      new_record_probe = match[3]
-      new_button_line = match[4]
-      if tagable?
-        replacement = <<~ERB
-          <!-- New / Import Buttons (Right) -->
-                  <div class="#{div_class}">
-                    <% if @discipline.present? %>
-                      <% if policy(#{new_record_probe}).new? %>
-                        #{new_button_line}
-                      <% end %>
-                      <% if policy(#{new_record_probe}).import? %>
-                        <%= nav_button(action: :import, path: import_discipline_tagables_path(@discipline, tagable_type: "#{class_name}"), record: #{class_name}.new) %>
-                      <% end %>
-                    <% end %>
-                  </div>
-        ERB
-      else
-        replacement = <<~ERB
-          <!-- New / Import Buttons (Right) -->
-                  <div class="#{div_class}">
-                    <% if @discipline.present? %>
-                      <% if policy(#{new_record_probe}).new? %>
-                        #{new_button_line}
-                      <% end %>
-                      <% if policy(#{new_record_probe}).import? %>
-                        <%= nav_button(action: :import, path: import_discipline_#{import_route_key}_path(@discipline), record: #{class_name}.new) %>
-                      <% end %>
-                    <% elsif @project.present? && policy(#{class_name}).import? %>
-                      <%= nav_button(action: :import, path: import_project_#{import_route_key}_path(@project), record: #{class_name}.new) %>
-                    <% end %>
-                  </div>
-        ERB
+      content, found = insert_before_index_buttons_marker(content, index_import_button_erb)
+      unless found
+        say_status :info, "#{controller_file_path}/index.html.erb: no \"#{INDEX_BUTTONS_MARKER}\" line - " \
+          "add the Import button by hand (see app/views/electrical/heaters/index.html.erb for a tagable, " \
+          "app/views/locations/index.html.erb for a project-nested model)", :yellow
+        return
       end
-      content = content.sub(anchor) { replacement.rstrip }
       File.write(view_path, content) unless options[:pretend]
       say_status :inject, "#{controller_file_path}/index.html.erb: added Import button", :green
     end
@@ -413,6 +381,32 @@ module ProjectAssistant
       end
     end
     def required_mapping = required_headers.zip(required_column_stub.map { |c| c[:key].to_s }).to_h
+
+    # The Import button for the index view: the tagable import route for a
+    # tagable, otherwise one per route context being retrofitted.
+    def index_import_button_erb
+      if tagable?
+        return <<~ERB
+          <% if @discipline.present? %>
+            <%= import_button(import_path: (import_discipline_tagables_path(@discipline, tagable_type: "#{class_name}") if policy(@discipline.tags.build(tagable_type: "#{class_name}")).import?),
+                  record: #{class_name}.new) %>
+          <% end %>
+        ERB
+      end
+
+      branches = route_contexts.map do |context|
+        if context == "discipline"
+          ["@discipline.present?", "import_discipline_#{import_route_key}_path(@discipline)", "@discipline.#{discipline_association}.build"]
+        else
+          ["@project.present?", "import_project_#{import_route_key}_path(@project)", class_name]
+        end
+      end
+      lines = branches.each_with_index.flat_map do |(condition, path, policy_target), index|
+        ["<% #{index.zero? ? 'if' : 'elsif'} #{condition} %>\n",
+         "  <%= import_button(import_path: (#{path} if policy(#{policy_target}).import?), record: #{class_name}.new) %>\n"]
+      end
+      (lines + ["<% end %>\n"]).join
+    end
 
     def i18n_views_file(locale)
       if model_namespaced?

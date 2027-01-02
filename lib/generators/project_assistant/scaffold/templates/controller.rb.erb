@@ -12,14 +12,19 @@ module <%= module_name %>
 <%- if @bulk_copy -%>
     include CopyableResource
 <%- end -%>
+<%- if @export -%>
+    include ExportableResource
+<%- end -%>
 <%- if @versioned -%>
     include Versionable
 <%- elsif controller_mixin == "NestedResourcesController" -%>
     # Without Versionable there are no show_version/restore_version actions.
     before_action :set_resource, only: %i[show edit update destroy]
 <%- end -%>
+<%- if @from_file_import || @bulk_copy || @export -%>
+    before_action :set_parent, only: %i[index new create<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %><%= @export ? " export" : "" %>]
+<%- end -%>
 <%- if @from_file_import || @bulk_copy -%>
-    before_action :set_parent, only: %i[index new create<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
     before_action :require_project!, only: %i[new create edit update<%= @from_file_import ? " import create_import" : "" %><%= @bulk_copy ? " copy create_copies" : "" %>]
 <%- end -%>
 
@@ -107,6 +112,24 @@ module <%= module_name %>
 
       def authorize_import!
         authorize new_resource_probe, :import?
+      end
+<%- end -%>
+<%- if @export -%>
+
+      # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+      def export_model_class
+        <%= class_name %>
+      end
+
+      # The index's records with its current search applied, without
+      # pagination.
+      def export_records
+        scope_to_parent(policy_scope(<%= class_name %>)).ransack(params[:q]).result
+      end
+
+      def authorize_export!
+        authorize new_resource_probe, :export?
       end
 <%- end -%>
   end

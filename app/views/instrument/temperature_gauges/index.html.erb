@@ -32,6 +32,7 @@
             <%= export_button(record: Instrument::TemperatureGauge.new,
                   path_for: ->(group_by) { export_discipline_tagables_path(@discipline, tagable_type: "Instrument::TemperatureGauge", q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx) }) if tagable_policy.export? %>
           <% end %>
+          <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

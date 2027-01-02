@@ -74,6 +74,19 @@ module ProjectAssistant
         opts.sub(/concerns:\s*(%i\[[^\]]*\]|:\w+)/, "concerns: %i[#{(current + [concern.to_s]).join(' ')}]")
       end
 
+      # The line the scaffold and tagable index templates end their action
+      # buttons with.
+      INDEX_BUTTONS_MARKER = "<%# Index action buttons - generator insertion point %>"
+
+      # Inserts erb on the lines above the index view's buttons marker, at
+      # the marker's indentation. Returns [rewritten_content, true], or
+      # [content, false] when there's no marker.
+      def insert_before_index_buttons_marker(content, erb)
+        match = content.match(/^([ \t]*)#{Regexp.escape(INDEX_BUTTONS_MARKER)}[ \t]*$/)
+        return [content, false] unless match
+        [content.sub(match[0]) { "#{pad_lines(erb, match[1])}#{match[0]}" }, true]
+      end
+
       def pad_lines(text, prefix)
         text.lines.map { |l| l.strip.empty? ? l : "#{prefix}#{l}" }.join
       end

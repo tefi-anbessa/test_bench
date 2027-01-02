@@ -30,6 +30,7 @@
           <% if @discipline.present? && policy(Document.new(creation_discipline: @discipline)).new? %>
             <%= nav_button(action: :new, path: new_discipline_document_path(@discipline), record: Document.new) %>
           <% end %>
+          <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

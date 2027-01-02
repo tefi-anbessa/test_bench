@@ -17,20 +17,26 @@
           <h5><%%= t('.header', scope_text: scope_text) %></h5>
         </div>
 
-        <!-- New Button (Right) - label drops the model name here (unlike
-             the show page's own New/Copy buttons) since the header text
-             on this same line already names it, and this is the one spot
-             two of these buttons have to fit side by side. -->
+        <!-- New / Import / Export Buttons (Right) - the New label drops the
+             model name here (unlike the show page's own New/Copy buttons)
+             since the header text on this same line already names it. -->
         <div class="col-2 text-end">
-          <%% if @discipline.present? && policy(@discipline.tags.build()).new? %>
-            <%%= nav_button(action: :new, path: <%= new_path(:tagable) %>, record: <%= new_build(:tagable) %>,
-                label: t("actions.new")) %>
+          <%% if @discipline.present? %>
+            <%% if policy(@discipline.tags.build()).new? %>
+              <%%= nav_button(action: :new, path: <%= new_path(:tagable) %>, record: <%= new_build(:tagable) %>,
+                  label: t("actions.new")) %>
+            <%% end %>
+            <%% tagable_policy = policy(@discipline.tags.build(tagable_type: '<%= class_name %>')) %>
+            <%%= import_button(
+                  import_path: (import_discipline_tagables_path(@discipline, tagable_type: '<%= class_name %>') if tagable_policy.import?),
+                  copy_path: (copy_discipline_tagables_path(@discipline, tagable_type: '<%= class_name %>') if tagable_policy.copy?),
+                  record: <%= new_build(:tagable) %>) %>
+            <%% if tagable_policy.export? %>
+              <%%= export_button(record: <%= new_build(:tagable) %>,
+                    path_for: ->(group_by) { export_discipline_tagables_path(@discipline, tagable_type: '<%= class_name %>', q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx) }) %>
+            <%% end %>
           <%% end %>
-          <%% if @discipline.present? && policy(@discipline.tags.build(tagable_type: '<%= class_name %>')).copy? %>
-            <%%= nav_button(action: :copy_tagable, path: copy_discipline_tagables_path(@discipline,
-                tagable_type: '<%= class_name %>'), record: <%= new_build(:tagable) %>,
-                label: t("actions.copy")) %>
-          <%% end %>
+          <%%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->
