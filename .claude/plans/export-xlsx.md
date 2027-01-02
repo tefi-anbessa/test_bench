@@ -161,7 +161,7 @@ Each part is a separate commit with its own tests.
    menu, and the round trip carrying locations and stages through to
    commit.
 
-### 3. Documents and Issue snapshots
+### 3. Documents and Issue snapshots (done)
 
 1. Export on a `:data_snapshot` document's show page:
    `DataSnapshot.export_content(document)`, the current content

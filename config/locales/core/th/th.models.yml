@@ -5,8 +5,8 @@ th:
     stage: "ขั้นตอน"
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
-    additional_data: "Additional data"
-    frequency: "Frequency"
+    additional_data: "ข้อมูลเพิ่มเติม"
+    frequency: "ความถี่"
   activerecord:
     models:
       location:
@@ -141,17 +141,17 @@ th:
           foundation_fieldbus: Foundation Fieldbus
           other: อื่นๆ
         sensor_type:
-          bimetallic: "Bimetallic"
-          gas_filled: "Gas filled"
-          liquid_filled: "Liquid filled"
-          thermocouple: "Thermocouple"
-          rtd: "Rtd"
-          other: "Other"
+          bimetallic: "ไบเมทัล"
+          gas_filled: "บรรจุก๊าซ"
+          liquid_filled: "บรรจุของเหลว"
+          thermocouple: "เทอร์โมคัปเปิล"
+          rtd: "RTD"
+          other: "อื่นๆ"
         temperature_unit:
-          celsius: "Celsius"
-          fahrenheit: "Fahrenheit"
-          kelvin: "Kelvin"
-          other: "Other"
+          celsius: "เซลเซียส"
+          fahrenheit: "ฟาเรนไฮต์"
+          kelvin: "เคลวิน"
+          other: "อื่นๆ"
         frequency:
           other: อื่นๆ
           hz50: "50 Hz"

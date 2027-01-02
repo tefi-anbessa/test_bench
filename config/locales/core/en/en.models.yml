@@ -151,7 +151,7 @@ en:
           gas_filled: "Gas filled"
           liquid_filled: "Liquid filled"
           thermocouple: "Thermocouple"
-          rtd: "Rtd"
+          rtd: "RTD"
           other: "Other"
         temperature_unit:
           celsius: "Celsius"

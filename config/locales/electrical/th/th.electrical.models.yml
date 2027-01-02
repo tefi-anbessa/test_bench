@@ -2,8 +2,8 @@ th:
   activerecord:
     models:
       electrical/equipment:
-        one: "Equipment"
-        other: "Equipment"
+        one: "อุปกรณ์"
+        other: "อุปกรณ์"
       electrical/heater:
         one: "ฮีตเตอร์"
         other: "ฮีตเตอร์"
@@ -31,8 +31,8 @@ th:
 
     attributes:
       electrical/equipment:
-        equipment_type: "Equipment type"
-        notes: "Notes"
+        equipment_type: "ประเภทอุปกรณ์"
+        notes: "หมายเหตุ"
       electrical/heater:
         heater_type: "ประเภทฮีตเตอร์"
         heater_types:
@@ -118,6 +118,7 @@ th:
         earth_csa: พื้นที่หน้าตัดสายดิน
 
       electrical/demand:
+        service: "งานบริการ (Service)"
         incomer: "สายเมน (Incomer)"
         feeder: "สายป้อน (Feeder)"
         basis: "หลักเกณฑ์การคำนวณ"
@@ -148,6 +149,7 @@ th:
         circuit: "วงจร"
 
       electrical/switchboard:
+        circuit_count: "จำนวนวงจร"
         busbar_rating: "พิกัดบัสบาร์"
         busbar_fault_rating: "พิกัดกระแสลัดวงจรบัสบาร์"
         busbar_fault_duration: "ระยะเวลาทนกระแสลัดวงจรบัสบาร์"

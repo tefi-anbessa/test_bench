@@ -118,6 +118,7 @@ en:
         earth_csa: Earth CSA
 
       electrical/demand:
+        service: "Service"
         incomer: "Incomer"
         feeder: "Feeder"
         basis: "Basis"
@@ -148,6 +149,7 @@ en:
         circuit: "Circuit"
 
       electrical/switchboard:
+        circuit_count: "Circuit Count"
         busbar_rating: "Busbar Rating"
         busbar_fault_rating: "Busbar Fault Rating"
         busbar_fault_duration: "Busbar Fault Duration"
