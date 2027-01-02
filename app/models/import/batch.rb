@@ -1,17 +1,15 @@
 # app/models/import/batch.rb
 module Import
   # Staging record for one spreadsheet-import wizard run (upload -> map
-  # columns -> dry-run review -> commit). Ephemeral by design - see
-  # expires_at - since it exists only to carry the uploaded file and the
-  # user's confirmed column mapping between requests, not as a lasting audit
-  # record of what was imported.
+  # columns -> dry-run review -> commit). It exists only to carry the
+  # uploaded file and the user's confirmed column mapping between requests,
+  # not as a record of what was imported: it's destroyed when the import is
+  # committed or cancelled (see Import::BatchesController), and one left
+  # unfinished is purged once it expires (see .purge_expired!).
   class Batch < ApplicationRecord
     self.table_name = "import_batches"
 
-    # "imported", not "committed" - the latter's bang method (`committed!`)
-    # collides with ActiveRecord::Persistence's own internal transaction
-    # callback method of the same name (confirmed the hard way).
-    enum :status, { uploaded: 0, mapped: 1, validated: 2, imported: 3, aborted: 4 }
+    enum :status, { uploaded: 0, mapped: 1, validated: 2 }
 
     belongs_to :user
     belongs_to :project
@@ -23,6 +21,12 @@ module Import
     validates :expires_at, presence: true
 
     scope :expired, -> { where(expires_at: ...Time.current) }
+
+    # Deletes every user's expired batches - run whenever a new batch is
+    # created (see Importable#create_import), in place of a scheduled job.
+    def self.purge_expired!
+      expired.delete_all
+    end
 
     before_validation :set_default_expiry, on: :create
 

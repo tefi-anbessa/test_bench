@@ -182,7 +182,7 @@ km:
       submit: ផ្ទុកឡើង
     batches:
       show:
-        already_finished: ការនាំចូលនេះត្រូវបានបញ្ចប់រួចហើយ។
+        finished: ការនាំចូលនេះបានបញ្ចប់ ឬផុតកំណត់រួចហើយ។
       select_sheet:
         title: ជ្រើសរើសសន្លឹកកិច្ចការ
         header: ជ្រើសរើសសន្លឹកកិច្ចការ - %{filename}

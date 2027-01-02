@@ -182,7 +182,7 @@ cn:
       submit: 上传
     batches:
       show:
-        already_finished: 此导入已完成。
+        finished: 此导入已完成或已过期。
       select_sheet:
         title: 选择工作表
         header: "选择工作表 - %{filename}"

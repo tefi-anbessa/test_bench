@@ -182,7 +182,7 @@ en:
       submit:             "Upload"
     batches:
       show:
-        already_finished: "This import has already been finished."
+        finished:         "This import has already finished or has expired."
       select_sheet:
         title:            "Choose a Worksheet"
         header:           "Choose a Worksheet - %{filename}"

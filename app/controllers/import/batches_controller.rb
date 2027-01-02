@@ -9,8 +9,7 @@ module Import
     before_action :set_swatch
 
     def show
-      case @batch.status
-      when "uploaded"
+      if @batch.uploaded?
         if needs_sheet_selection?
           setup_sheet_selection_form
           render :select_sheet
@@ -18,11 +17,9 @@ module Import
           setup_mapping_form
           render :mapping
         end
-      when "mapped", "validated"
+      else
         run_dry_run
         render :review
-      else
-        redirect_to model_index_path, notice: t(".already_finished")
       end
     end
 
@@ -56,9 +53,10 @@ module Import
       rows = importer.dry_run_rows(pundit_user: pundit_user)
       result = Import::Committer.new(importer: importer, rows: rows, partial: params[:partial] == "1").call
 
-      @batch.update!(status: :imported, row_count: result.imported_count)
+      index_path = model_index_path
+      @batch.destroy!
       flash[:success] = t(".notice", imported: result.imported_count, skipped: result.skipped_count)
-      redirect_to model_index_path
+      redirect_to index_path
     rescue Import::Committer::InvalidRowsError => e
       flash.now[:alert] = e.message
       run_dry_run
@@ -66,8 +64,9 @@ module Import
     end
 
     def destroy
-      @batch.update!(status: :aborted)
-      redirect_to model_index_path, notice: t(".notice")
+      index_path = model_index_path
+      @batch.destroy!
+      redirect_to index_path, notice: t(".notice")
     end
 
     # Lets a user swap in a corrected file for this batch without losing
@@ -109,8 +108,14 @@ module Import
 
     private
 
+    # A batch that's gone - committed, cancelled or purged after expiring -
+    # or that belongs to another user redirects home with a notice, since
+    # its model's index can't be worked out without it. Reached by ordinary
+    # navigation, e.g. acting on a wizard page restored by the browser's
+    # Back button after the import finished.
     def set_batch
-      @batch = Import::Batch.where(user: current_user).find(params[:id])
+      @batch = Import::Batch.where(user: current_user).find_by(id: params[:id])
+      redirect_to root_path, notice: t("import.batches.show.finished") unless @batch
     end
 
     def set_swatch
@@ -139,8 +144,8 @@ module Import
       @rows = @importer.dry_run_rows(pundit_user: pundit_user)
     end
 
-    # Where to land the user once this batch is finished with (imported or
-    # aborted) - delegates to the importer itself (Import::Base#index_path),
+    # Where to land the user once this batch is finished with (committed or
+    # cancelled) - worked out before the batch is destroyed, and delegates to the importer itself (Import::Base#index_path),
     # since not every model has its own per-model route to build this from
     # (every tagable shares one controller/route instead - see
     # Import::TagableBase#index_path).

@@ -49,6 +49,7 @@ module Importable
       file_data: uploaded_file.read
     )
 
+    Import::Batch.purge_expired!
     if batch.save
       redirect_to import_batch_path(batch)
     else
