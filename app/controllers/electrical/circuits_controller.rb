@@ -8,7 +8,7 @@ module Electrical
     
     def index
       authorize_index(:index?)
-      @q = index_circuits.ransack(params[:q])
+      @q = circuits_search
       # Each row links to its feeder and its demand - preload both directly
       # (rather than nesting :to under :feeder) since a has_one :through
       # reader doesn't reuse an already-preloaded intermediate association;
@@ -188,6 +188,14 @@ module Electrical
         end
       end
 
+      # The index's search, in circuit tag order (switchboard tag, then
+      # serial) unless a column sort is chosen.
+      def circuits_search
+        index_circuits.ransack(params[:q]).tap do |search|
+          search.sorts = ["switchboard_full_tag asc", "serial asc"] if search.sorts.empty?
+        end
+      end
+
       # Circuits authorize through their switchboard's tag, or Tag for the
       # project-wide index.
       def authorize_index(query)
@@ -201,7 +209,7 @@ module Electrical
       end
 
       def export_records
-        index_circuits.ransack(params[:q]).result.includes(switchboard: :tag)
+        circuits_search.result.includes(switchboard: :tag)
       end
 
       def authorize_export!

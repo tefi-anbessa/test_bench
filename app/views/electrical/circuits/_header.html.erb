@@ -1,6 +1,7 @@
 <thead>
   <tr>
-    <th scope="col"><%= sort_link(@q, :serial) %></th>
+    <th scope="col"><%= sort_link(@q, :switchboard_full_tag, %i[switchboard_full_tag serial],
+      Electrical::Circuit.human_attribute_name(:serial)) %></th>
     <th scope="col"><%= t('activerecord.attributes.electrical/circuit.notes') %></th>
     <th scope="col"><%= sort_link(@q, :phase) %></th>
     <th scope="col"><%= sort_link(@q, :device) %></th>

@@ -187,7 +187,12 @@ module Electrical
 
       # Model specific assertions
       assert_text @circuit.long_label
-      assert_sort_link("serial", I18n.t("activerecord.attributes.electrical/circuit.serial"))
+      # The index starts in circuit tag order (switchboard tag, then
+      # serial), so the circuit column's link, labelled with the sort
+      # indicator, reverses both.
+      link = find("table thead a", text: /\A#{Regexp.escape(I18n.t("activerecord.attributes.electrical/circuit.serial"))}/)
+      sorts = Rack::Utils.parse_nested_query(URI.parse(link[:href]).query).dig("q", "s")
+      assert_equal ["switchboard_full_tag desc", "serial desc"], sorts
       # assert_selector "svg.bi.bi-check" if @circuit.contactor?
       assert_selector "a[href='#{tag_tagable_path(@circuit.feeder.tag)}']" # if @circuit.feeder.present?
       assert_selector "a[href='#{electrical_demand_path(@circuit.demand)}']" # if @circuit.demand.present?
