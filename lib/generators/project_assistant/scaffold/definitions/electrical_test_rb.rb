@@ -22,7 +22,6 @@
   code: { type: :string, uniq: [:parent, :owner], valid: "AA" },
   shared_rating: { type: :enum_translated, shared: true, keys: %w[low high], valid: "low" },
   shared_note: { type: :string, shared: true },
-  blob: { type: :binary },
   parent: { type: :references, required: false, unique: :owner },
   owner: { type: :belongs_to, required: true, unique: true },
   subject: { type: :references, polymorphic: true }

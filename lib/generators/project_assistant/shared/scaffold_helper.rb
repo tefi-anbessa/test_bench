@@ -5,10 +5,11 @@ module ProjectAssistant
     module ScaffoldHelper
       # Constants
 
-      # Don't edit these unless rails introduces new types.
+      # The Rails column types the generators support. binary isn't one:
+      # nothing displays, imports or exports it.
       RAILS_FIELD_TYPES = %i[
         string text integer bigint float decimal 
-        datetime timestamp time date binary boolean primary_key jsonb
+        datetime timestamp time date boolean primary_key jsonb
       ].freeze
 
       # Types can be added, but you will have to write the generator and test code to implement them.
@@ -63,13 +64,13 @@ module ProjectAssistant
       # You can write your own search fields for ransack in the index view.
       SEARCHABLE_TYPES = (VALID_FIELD_TYPES - %i[
         references belongs_to integer bigint float decimal 
-        datetime timestamp time date binary boolean primary_key
+        datetime timestamp time date boolean primary_key
       ]).freeze
         
       # These types (remaining after the subtraction) will include a column in the index view.
       # The index view should only include fields that will easily tabulate.
       # You can tweak the list as required before generation, leave it as you found it.
-      INDEX_TYPES = (VALID_FIELD_TYPES - %i[primary_key binary]).freeze
+      INDEX_TYPES = (VALID_FIELD_TYPES - %i[primary_key]).freeze
 
       # These types will generate an associated drop down card in show view.
       ASSOCIATION_TYPES = %i[references belongs_to]
@@ -2047,7 +2048,7 @@ module ProjectAssistant
             case field[:type]
             when :string
               assert_includes content, "index_attribute(row, :#{field[:name]}"
-            when :enum, :enum_translated, :integer, :bigint, :decimal, :float, :boolean, :date, :datetime, :timestamp, :jsonb, :binary, :ip
+            when :enum, :enum_translated, :integer, :bigint, :decimal, :float, :boolean, :date, :datetime, :timestamp, :jsonb, :ip
               assert_includes content, "index_attribute(row, :#{field[:name]}, type: :#{field[:type]}"
             end
           end
@@ -2106,8 +2107,6 @@ module ProjectAssistant
               assert_includes content, "show_attribute(@#{@singular_name}, :#{field[:name]}, type: :#{field[:type]}"
             when :text, :jsonb
               assert_includes content, "show_attribute(@#{@singular_name}, :#{field[:name]}, type: :#{field[:type]}"
-            when :binary
-              assert_includes content, "PLACEHOLDER FOR BINARY FIELD"
             end
           end
           case nesting
@@ -2211,8 +2210,6 @@ module ProjectAssistant
               assert_includes content, "show_attribute(#{singular_name}, :#{field[:name]}, type: :#{field[:type]}"
             when :text, :jsonb
               assert_includes content, "show_attribute(#{singular_name}, :#{field[:name]}, type: :#{field[:type]}"
-            when :binary
-              assert_includes content, "PLACEHOLDER FOR BINARY FIELD"
             end
           end
           @association_fields.each do |field|

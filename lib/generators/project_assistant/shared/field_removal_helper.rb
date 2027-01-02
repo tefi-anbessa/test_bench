@@ -645,7 +645,6 @@ module ProjectAssistant
           if @kind == :association
             line_regex = /^[ \t]*<%=\s*show_association\(@#{singular_name}, :#{field_name}\)\s*%>\n/
           else
-            return nil if @column_type == :binary
             line_regex = /^[ \t]*<%=\s*show_attribute\(@#{singular_name}, :#{field_name}\b.*?%>\n/
           end
           tp(
@@ -660,7 +659,6 @@ module ProjectAssistant
           if @kind == :association
             line_regex = /^[ \t]*<%=\s*show_attribute\(#{singular_name}, :#{field_name}, type: :association\)\s*%>\n/
           else
-            return nil if @column_type == :binary
             line_regex = /^[ \t]*<%=\s*show_attribute\(#{singular_name}, :#{field_name}\b.*?%>\n/
           end
           tp(

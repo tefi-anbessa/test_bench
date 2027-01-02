@@ -586,7 +586,6 @@ module ProjectAssistant
             anchor = /^[ \t]*<\/div>[ \t]+<!-- end inner card body -->\n/
             line = "              <%= show_association(@#{singular_name}, :#{field_name}) %>\n"
           else
-            return nil if @classification_type == :binary
             anchor = /^[ \t]*<\/div>[ \t]+<!-- temporary end inner card body -->\n/
             # @field[:type], not @classification_type - see row_view_touchpoint's comment.
             type_kwarg = @classification_type == :string ? "" : ", type: :#{@field[:type]}#{display_opts_suffix}"
@@ -605,7 +604,6 @@ module ProjectAssistant
           if @kind == :association
             line = "      <%= show_attribute(#{singular_name}, :#{field_name}, type: :association) %>\n"
           else
-            return nil if @classification_type == :binary
             # @field[:type], not @classification_type - see row_view_touchpoint's comment.
             type_kwarg = @classification_type == :string ? "" : ", type: :#{@field[:type]}#{display_opts_suffix}"
             line = "      <%= show_attribute(#{singular_name}, :#{field_name}#{type_kwarg}) %>\n"
