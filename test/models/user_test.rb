@@ -9,6 +9,11 @@ class UserTest < ActiveSupport::TestCase
     assert @user.valid?
   end
 
+  test "label and long_label are the name" do
+    assert_equal @user.name, @user.label
+    assert_equal @user.name, @user.long_label
+  end
+
   test "name should be present" do
     @user.name = ""
     assert_not @user.valid?

@@ -1776,7 +1776,15 @@ module ProjectAssistant
             assert_includes content, "\"stage\" => tag&.stage,"
             assert_includes content, "%w[location stage]"
             @association_fields.each do |field|
-              assert_includes content, "\"#{field[:name]}\" => #{field[:name]}&.label,"
+              if polymorphic?(field)
+                assert_includes content, "\"#{field[:name]}_type\" => #{field[:name]}_type,"
+                assert_includes content, "\"#{field[:name]}\" => #{field[:name]}&.long_label,"
+              else
+                assert_includes content, "\"#{field[:name]}\" => #{field[:name]}&.label,"
+              end
+            end
+            unless @polymorphic_fields.empty?
+              assert_includes content, "%w[#{@polymorphic_fields.map { |field| field[:name] }.join(' ')}]"
             end
           end
         end

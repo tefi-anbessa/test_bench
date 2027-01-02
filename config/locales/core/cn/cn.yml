@@ -211,6 +211,7 @@ cn:
 
   exports:
     no_value: "（无）"
+    association_label: "%{association}%{label}"
     menu:
       one_sheet: "不分组"
       group_by: "按%{column}分组"

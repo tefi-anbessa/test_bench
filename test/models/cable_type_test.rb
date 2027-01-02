@@ -57,6 +57,20 @@ class CableTypeTest < ActiveSupport::TestCase
     assert_includes cable_type.errors[:detail], I18n.t('errors.messages.blank')
   end
 
+  test "code is unique within a discipline" do
+    other = create(:electrical_cable_type, discipline: @discipline)
+    other.code = @cable_type.code
+    refute other.valid?
+    assert_includes other.errors[:code], I18n.t("errors.messages.taken")
+  end
+
+  test "the same code may be used in another discipline" do
+    other_discipline = create(:project).disciplines.find_by(code: "E")
+    other = create(:electrical_cable_type, discipline: other_discipline)
+    assert_equal @cable_type.code, other.code
+    assert other.valid?
+  end
+
   test "should reject a detail that does not match the discipline's own module" do
     cable_type = build(:electrical_cable_type, discipline: @discipline)
     cable_type.detail = Instrument::CableTypeDetail.new(individual_screen: true)

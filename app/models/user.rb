@@ -69,6 +69,11 @@ class User < ApplicationRecord
     name
   end
 
+  # No parent - see the long_label rules in docs/DEVELOPER_NOTES.md.
+  def long_label
+    label
+  end
+
   # Fallback avatar content when no image has been attached - initials from
   # the name, same idea as the gravatar it replaces but with no dependency on
   # a third party image fetch succeeding. The name format here doesn't allow

@@ -233,6 +233,7 @@ en:
 
   exports:
     no_value: "(none)"
+    association_label: "%{association} %{label}"
     menu:
       one_sheet: "No grouping"
       group_by: "Grouped by %{column}"

@@ -10,7 +10,7 @@ class Import::CablesTest < ActiveSupport::TestCase
     @cable_type = create(:electrical_cable_type, discipline: @electrical)
   end
 
-  HEADERS = "Tag,Cable Type,Route Length,From Type,From,To Type,To"
+  HEADERS = "Tag,Cable Type,Route Length,From,From Label,To,To Label"
 
   def orphaned_tag(serial: 1)
     create(:tag, :unique_tag, discipline: @electrical, prefix: "W", serial: serial, suffix: "", tagable_type: "Cable")
@@ -34,7 +34,7 @@ class Import::CablesTest < ActiveSupport::TestCase
 
   def default_mapping
     { "Tag" => "full_tag", "Cable Type" => "cable_type_code", "Route Length" => "route_length",
-      "From Type" => "from_type", "From" => "from_reference", "To Type" => "to_type", "To" => "to_reference" }
+      "From" => "from_type", "From Label" => "from_reference", "To" => "to_type", "To Label" => "to_reference" }
   end
 
   def dry_run(csv)
@@ -67,15 +67,6 @@ class Import::CablesTest < ActiveSupport::TestCase
     assert_equal to, rows.first.record.to
   end
 
-  test "a cable type code matching several cable types uses the lowest id" do
-    duplicate = create(:electrical_cable_type, discipline: @electrical)
-    duplicate.update_column(:code, @cable_type.code)
-    rows = dry_run("#{HEADERS}\n#{orphaned_tag.full_tag},#{@cable_type.code},,,,,\n")
-
-    assert rows.first.valid?, rows.first.error_messages.join(", ")
-    assert_equal [@cable_type.id, duplicate.id].min, rows.first.record.cable_type_id
-  end
-
   test "a cable type code from another discipline is not found" do
     other = create(:electrical_cable_type, discipline: create(:project).disciplines.find_by!(name: "Electrical"))
     other.update_column(:code, "ZZ-999")
@@ -91,7 +82,7 @@ class Import::CablesTest < ActiveSupport::TestCase
     refute rows.first.valid?
     types = Cable.safe_connection_types.map { |type| type.constantize.model_name.human }.join(", ")
     assert_includes rows.first.error_messages, I18n.t("import.cables.connection_type_unknown",
-      column: Cable.human_attribute_name(:from_type), value: "Pump", types: types)
+      column: Cable.export_heading(:from_type), value: "Pump", types: types)
   end
 
   test "a connection reference that isn't found is a row error" do
@@ -109,9 +100,9 @@ class Import::CablesTest < ActiveSupport::TestCase
 
     refute rows.first.valid?
     assert_includes rows.first.error_messages, I18n.t("import.cables.connection_incomplete",
-      given: Cable.human_attribute_name(:from_type), missing: Cable.human_attribute_name(:from))
+      given: Cable.export_heading(:from_type), missing: Cable.export_heading(:from))
     assert_includes rows.first.error_messages, I18n.t("import.cables.connection_incomplete",
-      given: Cable.human_attribute_name(:to), missing: Cable.human_attribute_name(:to_type))
+      given: Cable.export_heading(:to), missing: Cable.export_heading(:to_type))
   end
 
   test "a circuit already fed by a saved cable is a row error" do

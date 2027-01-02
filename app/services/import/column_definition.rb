@@ -8,11 +8,11 @@ module Import
   class ColumnDefinition
     attr_reader :key, :label, :aliases, :required, :attribute
 
-    # attribute: the model attribute whose translated name (in any
-    # locale) is also this column's heading - the heading a spreadsheet
-    # export writes (see Export::Spreadsheet). The key itself unless the
-    # export's key differs (e.g. a tagable's full_tag column is exported
-    # as tag).
+    # attribute: the export row key whose heading (in any locale) is also
+    # this column's heading - the heading a spreadsheet export writes (see
+    # Export::Spreadsheet and Exportable.export_heading). The key itself
+    # unless the export's key differs (e.g. a tagable's full_tag column is
+    # exported as tag).
     def initialize(key:, label:, aliases: [], required: false, coercer: ->(value) { value }, attribute: key)
       @key = key.to_sym
       @attribute = attribute.to_sym
@@ -45,7 +45,14 @@ module Import
     private
 
     def translated_names(model_class)
-      I18n.available_locales.map { |locale| normalize(model_class.human_attribute_name(attribute, locale: locale)) }
+      I18n.available_locales.map do |locale|
+        heading = if model_class.respond_to?(:export_heading)
+          model_class.export_heading(attribute, locale: locale)
+        else
+          model_class.human_attribute_name(attribute, locale: locale)
+        end
+        normalize(heading)
+      end
     end
 
     def normalize(text)

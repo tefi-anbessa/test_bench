@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2027_01_02_000001) do
+ActiveRecord::Schema[8.0].define(version: 2027_01_03_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -68,6 +68,7 @@ ActiveRecord::Schema[8.0].define(version: 2027_01_02_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["detail_type", "detail_id"], name: "index_cable_types_on_detail_type_and_detail_id"
+    t.index ["discipline_id", "code"], name: "index_cable_types_on_discipline_id_and_code", unique: true
     t.index ["discipline_id"], name: "index_cable_types_on_discipline_id"
   end
 

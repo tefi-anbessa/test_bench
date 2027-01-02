@@ -57,12 +57,21 @@ module Export
       assert_equal ["0012", "=1+1"], rows.second
     end
 
-    test "a class name in an export_model_name_keys column is written as its translated model name" do
+    test "a polymorphic association is headed by its name then its label, with the type as a translated model name" do
       row = { "id" => 1, "tag" => "W-0001", "from_type" => "Electrical::Circuit", "from" => "AB-E-DB-0001-#01",
               "to_type" => "Electrical::Demand", "to" => "AB-E-MTR-0001" }
       rows = I18n.with_locale(:km) { read(export([row], model_class: Cable)) }.values.first
-      expected = I18n.with_locale(:km) { [Electrical::Circuit.model_name.human, Electrical::Demand.model_name.human] }
-      assert_equal expected, [rows.second[1], rows.second[3]]
+
+      I18n.with_locale(:km) do
+        label = I18n.t("show.label")
+        expected_headings = [Cable.human_attribute_name(:tag), Cable.human_attribute_name(:from),
+          I18n.t("exports.association_label", association: Cable.human_attribute_name(:from), label: label),
+          Cable.human_attribute_name(:to),
+          I18n.t("exports.association_label", association: Cable.human_attribute_name(:to), label: label)]
+        assert_equal expected_headings, rows.first
+        assert_equal [Electrical::Circuit.model_name.human, "AB-E-DB-0001-#01", Electrical::Demand.model_name.human, "AB-E-MTR-0001"],
+          rows.second[1..4]
+      end
     end
 
     test "a hash or array value is written as JSON" do
