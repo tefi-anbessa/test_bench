@@ -32,7 +32,7 @@ module Instrument
 					case_material: "stainless_steel",
 					wetted_material: "ss316",
 					ingress_protection: "65",
-					accessories: "Thermowell: Required",
+					accessories: "{\"Thermowell\":\"Required\"}",
 					notes: Faker::Lorem.paragraph(sentence_count: 2)
         }
       end

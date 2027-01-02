@@ -63,6 +63,7 @@ ingress_protection:
   valid: 65
 accessories:
   type: jsonb
-  valid: "Diaphram seal: Required"
+  valid:
+    Diaphram seal: Required
 notes:
   type: text

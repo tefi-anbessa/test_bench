@@ -224,11 +224,12 @@ class ApplicationController < ActionController::Base
         "User: #{current_user&.id}"
       )
 
-      # Handle symbol translation
-      error_message = exception.message
-      if error_message.is_a?(Symbol)
-        error_message = I18n.t("errors.conflict.#{error_message}", default: error_message.to_s)
-      end
+      # The exception's message is the errors.conflict key it was raised
+      # with (raise ConflictError, :out_of_scope), as a String. A message
+      # with no such key gives the generic text below instead of the raw
+      # message.
+      key = "errors.conflict.#{exception.message}"
+      error_message = I18n.t(key) if I18n.exists?(key)
 
       # Any other format (e.g. an .xlsx export link) is a browser
       # navigation too, so it gets the same HTML page.

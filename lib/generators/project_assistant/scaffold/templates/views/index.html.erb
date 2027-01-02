@@ -28,6 +28,13 @@
                 copy_path: <%= @bulk_copy ? "(#{copy_index_path(@nesting)} if policy(#{new_build(@nesting)}).copy?)" : "nil" %>,
                 record: <%= new_build(@nesting) %>) %>
 <%- end -%>
+<%- if @export -%>
+          <%% if policy(<%= new_build(@nesting) %>).export? %>
+            <%%= export_button(record: <%= new_build(@nesting) %>,
+                  path_for: ->(group_by) { <%= export_index_path(@nesting) %> }) %>
+          <%% end %>
+<%- end -%>
+          <%%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

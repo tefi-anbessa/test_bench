@@ -7,6 +7,8 @@ en:
   # per model.
   attributes:
     tag: "Tag"
+    location: "Location"
+    stage: "Stage"
     ingress_protection: "Ingress Protection"
     voltage_rating: "Voltage Rating"
     additional_data: "Additional data"
@@ -149,7 +151,7 @@ en:
           gas_filled: "Gas filled"
           liquid_filled: "Liquid filled"
           thermocouple: "Thermocouple"
-          rtd: "Rtd"
+          rtd: "RTD"
           other: "Other"
         temperature_unit:
           celsius: "Celsius"
@@ -203,6 +205,8 @@ en:
         doc_type: "Document Type"
         serial: "Serial"
         doc_number: "Document Number"
+        discipline: "Discipline"
+        revision: "Revision"
         title: "Title"
         notes: "Notes"
       swatch:
@@ -255,6 +259,7 @@ en:
         copy_from_standard: "Copy from Standard" # Form label
       doc_type:
         code: "Code"
+        discipline: "Discipline"
         name: "Type"
         description: "Description"
         compliance_strategy_id: "Compliance Strategy"
@@ -308,6 +313,7 @@ en:
         workflow_id: "Workflow"
       tag:
         discipline_id:    "Discipline"
+        discipline:       "Discipline"
         prefix:           "Prefix"
         prefix_parts:
           measured_variable: "Measured Variable"

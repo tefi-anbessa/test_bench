@@ -12,7 +12,12 @@
                   date: I18n.l(@transition_event.created_at, format: :default)) %>
           </span>
         </div>
-        <div class="col-auto"></div>
+        <div class="col-auto">
+          <% if policy(@document).export? %>
+            <%= export_button(record: @document.content_model_class.new,
+                  path_for: ->(group_by) { export_snapshot_issue_path(@issue, event_id: @transition_event.id, group_by: group_by, format: :xlsx) }) %>
+          <% end %>
+        </div>
       </div>
     </div>
 

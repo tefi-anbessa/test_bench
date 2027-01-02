@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 class IssuesController < ApplicationController
+  include DocumentContentExport
+
   before_action :authenticate_user!
   before_action :require_project!, only: [ :new, :create, :edit, :update ]
   before_action :set_document, only: [ :index, :new, :create ]
-  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition, :show_snapshot ]
+  before_action :set_issue, only: [ :show, :edit, :update, :destroy, :perform_transition, :show_snapshot, :export_snapshot ]
   before_action :set_swatch, only: [ :index, :show, :show_snapshot ]
 
   # GET /documents/:document_id/issues
@@ -79,7 +81,7 @@ class IssuesController < ApplicationController
   # POST /issues/1/transitions/1
   def perform_transition
     @transition = @issue.current_stage&.transitions&.find_by(id: params[:transition_id])
-    raise ApplicationController::ConflictError, :not_found if @transition.nil?
+    raise ApplicationController::ConflictError, :out_of_scope if @transition.nil?
     # Not a plain `authorize [@issue, @transition], ...` call - Pundit's
     # NotAuthorizedError carries whatever record it's given straight into
     # ApplicationController's shared rescue_from handler, which calls
@@ -145,6 +147,17 @@ class IssuesController < ApplicationController
     @snapshot_content = DataSnapshot.content_as_of(@transition_event)
   end
 
+  # GET /issues/1/transition_events/1/export.xlsx - the same content as
+  # show_snapshot, as a spreadsheet download. An optional group_by param,
+  # one of the content model's export_group_by_keys, gives one sheet per
+  # value.
+  def export_snapshot
+    authorize @document, :export?
+    raise ApplicationController::ConflictError, :invalid_type unless @document.doc_type.storage_type_data_snapshot?
+    transition_event = @issue.transition_events.find(params[:event_id])
+    send_document_export(@document, DataSnapshot.content_as_of(transition_event), transition_event: transition_event)
+  end
+
   # DELETE /issues/1
   def destroy
     authorize @document
@@ -174,7 +187,7 @@ class IssuesController < ApplicationController
 
     def set_issue
       @issue = policy_scope(Issue).find_by(id: params[:id])
-      raise ApplicationController::ConflictError, :not_found if @issue.nil?
+      raise ApplicationController::ConflictError, :out_of_scope if @issue.nil?
       @document = @issue.document
       raise ApplicationController::ConflictError, :out_of_scope unless policy_scope(Document).include?(@document)
       @discipline = @document.discipline

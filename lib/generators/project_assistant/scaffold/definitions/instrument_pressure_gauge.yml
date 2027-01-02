@@ -69,6 +69,7 @@ safety_pattern:
   valid: false
 accessories:
   type: jsonb
-  valid: "Snubber: Required"
+  valid:
+    Snubber: Required
 notes:
   type: text

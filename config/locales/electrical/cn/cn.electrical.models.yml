@@ -2,8 +2,8 @@ cn:
   activerecord:
     models:
       electrical/equipment:
-        one: "Equipment"
-        other: "Equipment"
+        one: "设备"
+        other: "设备"
       electrical/heater:
         one: "电加热器"
         other: "电加热器"
@@ -31,8 +31,8 @@ cn:
 
     attributes:
       electrical/equipment:
-        equipment_type: "Equipment type"
-        notes: "Notes"
+        equipment_type: "设备类型"
+        notes: "备注"
       electrical/heater:
         heater_type: "加热器类型"
         heater_types:
@@ -118,6 +118,7 @@ cn:
         earth_csa: 接地线截面积
 
       electrical/demand:
+        service: "用途"
         incomer: "进线"
         feeder: "馈线"
         basis: "计算依据"
@@ -148,6 +149,7 @@ cn:
         circuit: "回路"
 
       electrical/switchboard:
+        circuit_count: "回路数量"
         busbar_rating: "母线额定值"
         busbar_fault_rating: "母线故障额定值"
         busbar_fault_duration: "母线故障持续时间"
@@ -160,6 +162,7 @@ cn:
         notes: "备注"
 
       electrical/circuit:
+        tag: "配电柜"
         serial: "回路编号"
         phase: "相位标识"
         device: "保护装置"

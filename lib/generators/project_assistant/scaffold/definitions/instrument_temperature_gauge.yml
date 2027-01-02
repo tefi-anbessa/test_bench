@@ -53,6 +53,7 @@ ingress_protection:
   valid: 65
 accessories:
   type: jsonb
-  valid: "Thermowell: Required"
+  valid:
+    Thermowell: Required
 notes:
   type: text

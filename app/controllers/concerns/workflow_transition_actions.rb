@@ -23,7 +23,7 @@ module WorkflowTransitionActions
   # POST /resources/1/transitions/1
   def perform_transition
     @transition = @resource.current_stage&.transitions&.find_by(id: params[:transition_id])
-    raise ApplicationController::ConflictError, :not_found if @transition.nil?
+    raise ApplicationController::ConflictError, :out_of_scope if @transition.nil?
 
     # Not a plain `authorize [@resource, @transition], ...` call - see
     # IssuesController#perform_transition's own comment on why

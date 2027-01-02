@@ -2,6 +2,7 @@ class TagsController < ApplicationController
   include NestedResourcesController
   include Importable
   include Versionable
+  include ExportableResource
 
   # import/create_import need the same @discipline/@project resolution as
   # index/new/create, and set_swatch for their own view - neither is in
@@ -14,6 +15,7 @@ class TagsController < ApplicationController
   before_action :set_parent_for_import, only: %i[import create_import parent_search]
   before_action :require_project_for_import!, only: %i[import create_import parent_search]
   before_action :set_swatch, only: %i[import create_import]
+  before_action :set_parent_for_export, only: :export
 
   # GET /tags
   def index
@@ -89,6 +91,10 @@ class TagsController < ApplicationController
       require_project!
     end
 
+    def set_parent_for_export
+      set_parent
+    end
+
     def index_includes(scope)
       scope.includes(:parent, discipline: :project)
     end
@@ -127,5 +133,20 @@ class TagsController < ApplicationController
       # be authorized precisely upfront - a project-wide import can't be
       # (see Importable#authorize_import!'s own comment).
       authorize @discipline.tags.build, :import? if @discipline.present?
+    end
+
+    # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+    def export_model_class
+      Tag
+    end
+
+    def export_records
+      scope_to_parent(policy_scope(Tag)).ransack(params[:q]).result
+        .includes(:location, discipline: :project, parent: :discipline)
+    end
+
+    def authorize_export!
+      authorize Tag, :export?
     end
 end

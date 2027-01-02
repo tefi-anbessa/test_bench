@@ -1,5 +1,6 @@
 class ApplicationRecord < ActiveRecord::Base
   primary_abstract_class
+  include JsonbTextInput
 
   def next(attribute = :id)
     self.class.where("#{self.class.table_name}.#{attribute} > ?", self.send(attribute)).order("#{self.class.table_name}.#{attribute} ASC").first || self

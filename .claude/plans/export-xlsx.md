@@ -10,8 +10,9 @@ fonts - a deployment decision, not a coding one.
 What already exists:
 
 * `Exportable#export_row` - each model's row as a hash of stable keys
-  and raw values. 13 models include it; 11 are tagables served by
-  `TagablesController`, plus `Location` and `Electrical::Demand`.
+  and raw values. 13 models include it; 10 are tagables served by
+  `TagablesController`, plus `Location`, `Electrical::Demand` and
+  `Electrical::Circuit`.
 * `DataSnapshot.export_content(document)` (current content) and
   `DataSnapshot.content_as_of(event)` (content as issued) both return
   arrays of those rows.
@@ -61,9 +62,10 @@ The aims, from the issue and its discussion:
 1. **`export?` is the same bar as `index?`.** Export is read-only and
    shows only what the index already shows.
 1. **Sheet names** are cleaned and made unique: at most 31 characters,
-   none of `[ ] : * ? / \`, not blank, unique ignoring case. The full
-   group value goes in the sheet's first row. Records with no value for
-   the group-by column get their own sheet.
+   none of `[ ] : * ? / \`, not blank, unique ignoring case. A grouped
+   sheet's full value is also a column on every row, so nothing is lost
+   when a name is cut (row 1 must stay the headings, for import). Records
+   with no value for the group-by column get their own sheet.
 1. **File names** come from the project code, the model's plural name
    and the date, with anything not safe in a file name replaced. The
    project's label separator can be `:` or `/`, so labels can't be used
@@ -83,56 +85,44 @@ The aims, from the issue and its discussion:
    visible to admins, not in normal users' scope, and have no tag to
    import against.
 
-## Open questions
+## Group-by decisions
 
-1. **Group-by on associations, fields, or both.** See the discussion
-   below; settle before part 2.
-1. Ransack's predicate names ("contains", "equals") need translations in
-   every locale; check what ransack ships and add the missing keys.
-
-## Group-by discussion
-
-Group-by is on associations (e.g. circuits by switchboard, tagables by
-location, locations by parent), possibly also enum fields. Points to
-settle:
-
-1. **The value must be in `export_row`.** Snapshot exports only have the
-   stored rows, so a grouping association's label has to be one of
-   `export_row`'s keys. Some already are (`Electrical::Circuit`'s
-   `"tag"` is its switchboard's label; `Location`'s `"parent"`); the
-   tagables' location isn't. Adding a key to `export_row` is safe, but
-   every row shows as changed in the next snapshot diff after it's added.
-1. **`label` or `long_label`.** Grouping on `label` merges same-named
-   records under different parents (two "Pump Room"s in different areas
-   become one sheet). `long_label` is unique but longer, so it's more
-   often cut to 31 characters for the sheet name (the full value is in
-   the sheet's first row either way). Recommended: `long_label`.
-1. **Hierarchies.** Locations nest. Grouping by the exact location is
-   simplest; grouping by a higher level (e.g. area) would need that
+1. **Associations, plus enums where useful.** Each model lists its keys
+   in `export_group_by_keys`, next to `export_row`, so the menu stays
+   short and the choice is per model. Every tagable offers `location`
+   and the tag's `stage` (a number, 0 to 10, meant for grouping);
+   those with a main type enum also offer it (e.g. `motor_type`,
+   `heater_type`, `voltage_rating`, `measurement_type`).
+1. **The value must be in `export_row`,** since snapshot exports only
+   have the stored rows. The tagables' rows gained `"location"` and
+   `"stage"`; every row shows as changed once in the next snapshot diff
+   after that.
+1. **A location groups by its `label` (name).** Names are unique within
+   a project, and `Location#long_label` only adds the project's label.
+   Other associations group on whichever value is unique in the project.
+1. **Exact location**, not a higher level; a higher level would need that
    level's label in the row too.
-1. **Enum fields.** Once the value is in the row, grouping on an enum
-   (e.g. motor type) is the same mechanism, so allowing it costs
-   nothing technically. The question is only whether it's useful enough
-   to offer.
-1. **Round trip.** Import reads one sheet per batch, so a grouped export
-   imports one sheet at a time, unless import learns to read every
-   sheet. Each sheet has the same columns, so reading all of them is a
-   small change, but it's a separate one.
-1. **Declaring it.** Each model lists its group-by keys in a class
-   method next to `export_row`, so the choice is per model and the menu
-   stays short.
+1. **Sheet order:** numeric order for a numeric column (stage), name
+   order otherwise.
+1. **Rows with no value** get their own sheet, last, named from
+   `exports.no_value`.
+1. **Round trip:** import reads one sheet per batch, so a grouped export
+   imports one sheet at a time. Teaching import to read every sheet is a
+   separate change, left until it's needed.
+1. **Import resolves the Location column** by name within the project
+   (`Import::TagableBase`), so a location exported in a row imports back.
 
 ## Implementation plan
 
 Each part is a separate commit with its own tests.
 
-### 1. Flat export from the tagables index
+### 1. Flat export from the tagables index (done)
 
 1. Add `caxlsx` to the Gemfile.
 1. `Export::Spreadsheet` service: takes a model class, an array of
    `export_row` hashes and an optional group-by key; returns the
-   `.xlsx` data. Headings, enum translation, sheet naming and the
-   first-row group value all live here, plus the last sheet recording
+   `.xlsx` data. Headings, enum translation and sheet naming all live
+   here, plus the last sheet recording
    what produced the export (the service takes that record as a
    separate argument, since live and snapshot exports record different
    things).
@@ -145,7 +135,7 @@ Each part is a separate commit with its own tests.
    (`collection { get :export }`), mirroring `Importable` and
    `:importable`.
 1. `export?` in `DisciplineResourcePolicy` and `ProjectResourcePolicy`.
-1. Wire into `TagablesController` (covers the 11 tagable models) and add
+1. Wire into `TagablesController` (covers the 10 tagable models) and add
    an export button on the index, next to import.
 1. `ColumnDefinition#matches?` accepts translated headings; enum
    coercers accept translated values.
@@ -156,34 +146,106 @@ Each part is a separate commit with its own tests.
    left out, policy), and a round trip: export a discipline's motors,
    import the file into another discipline, compare.
 
-### 2. Group-by
+### 2. Group-by (done)
 
-1. Per-model group-by keys, as settled in the group-by discussion,
+1. Per-model group-by keys, as settled in the group-by decisions,
    adding association labels to `export_row` where needed.
-1. The export button offers group-by as an optional choice; no choice
-   gives one sheet.
-1. Tests: one sheet per value, a sheet for blanks, duplicate names after
-   cleaning made unique.
+1. The Export button becomes a drop-down where a model has group-by
+   keys: one sheet, or one sheet per value of each key. The group-by
+   column is recorded on the summary sheet and in the file name.
+1. Import resolves a Location column to the project's Location, and
+   matches a translated Stage heading.
+1. Tests: one sheet per value in name order (numeric for stage), a
+   last sheet for blanks,
+   enum groups named by label, an unoffered key refused, the button's
+   menu, and the round trip carrying locations and stages through to
+   commit.
 
-### 3. Documents and Issue snapshots
+### 3. Documents and Issue snapshots (done)
 
 1. Export on a `:data_snapshot` document's show page:
-   `DataSnapshot.export_content(document)`.
-1. Export on an Issue's transition history:
-   `DataSnapshot.content_as_of(event)`, the controlled "as issued" copy.
-   The file name includes the document number and revision.
-1. Permissions: the document's and Issue's own show bar.
+   `DataSnapshot.export_content(document)`, the current content
+   (`DocumentsController#export`). Not offered on a historical version.
+1. Export on an Issue transition's snapshot page:
+   `DataSnapshot.content_as_of(event)`, the controlled "as issued" copy
+   (`IssuesController#export_snapshot`). The file name includes the
+   document number, revision and transition, and the transition's date.
+1. Group-by uses the content model's keys, as on the index.
+1. The summary sheet records the document number and whether the content
+   is current or as of a transition, plus the issue's revision.
+1. Permissions: the document's `export?` (the same as `index?`).
+1. Shared helpers (`ExportSupport`) for the group-by check, the
+   summary's closing rows and the file name; `DocumentContentExport` for
+   the two document-side actions.
 1. Tests: a snapshot export matches the content as of that transition,
-   not the current data.
+   not the current data; summary and file name; group-by; a file-storage
+   document refused; a user with no role refused.
 
 ### 4. Rollout
 
-1. `Location` and `Electrical::Demand` (their own controllers).
-1. The models queued for `Exportable` but not there yet: Tag, Document,
-   Electrical::Circuit, CableType (each needs `export_row` first).
-1. Generators: an `--export` option on the scaffold and tagable
-   generators, alongside `--import`, wiring the concern, route and
-   button. Update `docs/GENERATORS.md`.
+#### 4a. Location, Demand and Circuit (done)
+
+1. Each index gets the `:exportable` route and `ExportableResource`, with
+   the export matching what the index shows: Location per project, Demand
+   and Circuit project-wide (their indexes are), or one switchboard's
+   circuits, which the summary and file name record (`export_context`).
+1. Group-by keys: Location `parent`; Demand `basis`, `config`; Circuit
+   `tag` (the switchboard, headed "Switchboard") and `phase`. Demand
+   basis sheets are named by the enum key, since the labels exceed 31
+   characters (`export_sheet_name_raw_keys`); the cells keep the label.
+1. `DemandPolicy#export?` (= `index?`); the others inherit theirs.
+1. Demand orphans are left out, as on the tagable exports.
+
+#### 4b. Generators (done)
+
+1. Scaffold `--export` (`--nesting=project` or `discipline` only):
+   `Exportable` and `export_row` on the model (id, attributes except
+   binary, associations by label), the associations other than
+   polymorphic ones as group-by keys, an `export_scope` override for
+   project nesting, `ExportableResource` and its hooks on the controller,
+   the `:exportable` route, the index button, the `exportable.yml` entry
+   and a starter export controller test.
+1. Tagable generator, always: location and stage in `export_row`,
+   `export_group_by_keys` of location and stage, associations by label,
+   and the index's Export button.
+1. A hash or array (jsonb) value is written to its cell as JSON.
+1. Scaffold `--import` implies `--export` (import without export has no
+   real case; export alone does, e.g. Demand and Circuit).
+1. The tagable generator always creates import as well: importer
+   service, import view, fixture and tests, `IMPORTABLE_ATTRIBUTES`, and
+   `import_button` on the index. Sample import values use each field's
+   `valid=` value or an enum's first key.
+1. Index templates end their buttons with `<%# Index action buttons -
+   generator insertion point %>`; `project_assistant:import` adds its
+   `import_button` there, or prints a notice. The marker was added to the
+   19 existing project-, discipline- and tagable-nested index views.
+1. No `project_assistant:export` retrofit generator: the models left
+   (4c) need their rows decided by hand, and the wiring is short.
+1. `docs/GENERATORS.md` updated.
+
+#### 4c. Tag, Document, DocType and CableType (done)
+
+1. Each index, project- and discipline-nested, gets the `:exportable`
+   route, `ExportableResource` and an Export button; each model is in
+   `exportable.yml`, so can also be a document's content model.
+1. Tag row: tag, discipline code, tagable type (class name), service,
+   location, stage, parent (discipline-qualified), notes - the import's
+   columns. Group-by: discipline, tagable type, location, stage, parent.
+1. DocType row: code, discipline, name, description, storage type,
+   compliance strategy (its code, which the import matches). Group-by:
+   discipline, storage type, compliance strategy. Gated like the index
+   (data controller, or project admin for the project-wide list).
+1. CableType row: code, then the import's columns (enums as labels),
+   including the jsonb columns as JSON text, which the import now reads
+   back. Not the detail, which doesn't import. Group-by:
+   primary role, construction. Export is gated like the index (custodian,
+   or project admin for the project-wide list).
+1. Document row: number, title, doc type, discipline, revision (latest
+   issue's code), notes. Group-by: discipline, doc type. No importer.
+1. Document content export renamed to `export_content`, so `export` is
+   the index's.
+1. Import::Tags now resolves its Location column by name (it was mapped,
+   then dropped by `permitted_attributes`).
 
 ## Verification
 

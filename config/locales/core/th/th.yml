@@ -191,10 +191,15 @@ th:
   import:
     unsupported_file_type: "ไม่รองรับไฟล์ประเภท %{extension} สำหรับ %{filename} - ต้องการประเภทใดประเภทหนึ่งจาก %{formats}"
     unreadable_file: 'ไม่สามารถอ่านไฟล์ %{filename}: %{error}'
+    location_not_found: "ไม่พบตำแหน่งที่ตั้ง '%{name}' ในโครงการนี้"
   footer:
     credit: "เว็บไซต์โดย frankie fusion. "
 
   exports:
+    no_value: "(ไม่มี)"
+    menu:
+      one_sheet: "ไม่จัดกลุ่ม"
+      group_by: "จัดกลุ่มตาม %{column}"
     summary:
       sheet: "รายละเอียดการส่งออก"
       model: "ระเบียน"
@@ -204,8 +209,13 @@ th:
       exported_by: "ส่งออกโดย"
       exported_at: "ส่งออกเมื่อ"
       locale: "ภาษา"
+      grouped_by: "จัดกลุ่มตาม"
+      content: "เนื้อหา"
+      content_current: "ข้อมูลปัจจุบัน (ยังไม่ได้ออก)"
+      content_as_of: "ณ %{transition} - %{date}"
     predicates:
       cont: "มีคำว่า"
       eq: "เท่ากับ"
     filename:
       filtered: "กรองแล้ว"
+      grouped_by: "ตาม %{column}"

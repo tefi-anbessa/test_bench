@@ -85,4 +85,29 @@ class Import::CableTypesTest < ActiveSupport::TestCase
     cable_type = CableType.find_by!(discipline: @electrical, groups: 3)
     assert_instance_of Electrical::CableTypeDetail, cable_type.detail
   end
+
+  test "the jsonb columns take JSON text for an object or array, as an export writes it" do
+    csv = "Primary Role,Construction,Conductor Material,Groups,CSA,Environment Protection,Applicable Standard\n" \
+      "power_distribution,core,Cu,3,2.5,\"{\"\"water penetration\"\":\"\"protected\"\"}\",\"[\"\"IEC 60331\"\"]\"\n"
+    batch = build_batch(csv: csv, column_mapping: default_mapping.merge(
+      "Environment Protection" => "environment_protection", "Applicable Standard" => "applicable_standard"))
+
+    row = Import::CableTypes.new(batch).dry_run_rows(pundit_user: @pundit_user).first
+
+    assert row.valid?, row.error_messages.join(", ")
+    assert_equal({ "water penetration" => "protected" }, row.record.environment_protection)
+    assert_equal ["IEC 60331"], row.record.applicable_standard
+  end
+
+  test "a jsonb cell that isn't JSON for an object or array is a row error" do
+    csv = "Primary Role,Construction,Conductor Material,Groups,CSA,Environment Protection\n" \
+      "power_distribution,core,Cu,3,2.5,termite resistant\n"
+    batch = build_batch(csv: csv, column_mapping: default_mapping.merge("Environment Protection" => "environment_protection"))
+
+    row = Import::CableTypes.new(batch).dry_run_rows(pundit_user: @pundit_user).first
+
+    refute row.valid?
+    expected = CableType.new.errors.full_message(:environment_protection, I18n.t("errors.messages.invalid"))
+    assert_includes row.error_messages, expected
+  end
 end

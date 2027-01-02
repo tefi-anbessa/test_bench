@@ -26,6 +26,7 @@
           <% if current_project.present? && policy(@project.disciplines.build()).new? %>
             <%= nav_button(action: :new, path: new_project_discipline_path(@discipline.project), record: @discipline.project.disciplines.build()) %>
           <% end %>
+          <%# Index action buttons - generator insertion point %>
         </div>
       </div> <!-- end of row -->
     </div> <!-- end of card header -->

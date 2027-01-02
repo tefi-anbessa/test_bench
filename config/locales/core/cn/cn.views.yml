@@ -67,6 +67,7 @@ cn:
       record_is_orphan: 请求的项目没有有效的上级
       already_assigned: 此项目已分配给另一个对象
       missing_param: 请求缺少必需的参数
+      invalid_param: "请求包含无效的参数"
       invalid_type: 无效类型
       record_not_unique: 此记录与现有数据冲突
   projects:

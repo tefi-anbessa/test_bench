@@ -64,6 +64,12 @@ module Electrical
         .to_i + 1
     end
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[tag phase]
+    end
+
     # Exportable's row shape for this record (see
     # app/models/concerns/exportable.rb). A circuit has no tag of its own
     # (it's numbered within its switchboard), so "tag" is the switchboard's

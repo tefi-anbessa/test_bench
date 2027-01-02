@@ -1,10 +1,12 @@
 km:
   attributes:
     tag: "ស្លាក"
+    location: "ទីតាំង"
+    stage: "ដំណាក់កាល"
     ingress_protection: "ការការពារការជ្រៀតចូល"
     voltage_rating: "កម្រិតវ៉ុល"
-    additional_data: "Additional data"
-    frequency: "Frequency"
+    additional_data: "ទិន្នន័យបន្ថែម"
+    frequency: "ប្រេកង់"
   activerecord:
     models:
       location:
@@ -139,17 +141,17 @@ km:
           foundation_fieldbus: Foundation Fieldbus
           other: ផ្សេងទៀត
         sensor_type:
-          bimetallic: "Bimetallic"
-          gas_filled: "Gas filled"
-          liquid_filled: "Liquid filled"
-          thermocouple: "Thermocouple"
-          rtd: "Rtd"
-          other: "Other"
+          bimetallic: "លោហៈពីរប្រភេទ (Bimetallic)"
+          gas_filled: "បំពេញដោយឧស្ម័ន"
+          liquid_filled: "ពេញដោយវត្ថុរាវ"
+          thermocouple: "ទែម៉ូគូប (Thermocouple)"
+          rtd: "RTD"
+          other: "ផ្សេងទៀត"
         temperature_unit:
-          celsius: "Celsius"
-          fahrenheit: "Fahrenheit"
-          kelvin: "Kelvin"
-          other: "Other"
+          celsius: "អង្សាសេ"
+          fahrenheit: "ហ្វារិនហៃ"
+          kelvin: "ខែលវីន"
+          other: "ផ្សេងទៀត"
         frequency:
           other: ផ្សេងទៀត
           hz50: "50 Hz"
@@ -182,6 +184,8 @@ km:
         doc_type: ប្រភេទឯកសារ
         serial: លេខរៀង
         doc_number: លេខឯកសារ
+        discipline: ជំនាញ
+        revision: កំណែ
         title: ចំណងជើង
         notes: កំណត់ចំណាំ
       swatch:
@@ -234,6 +238,7 @@ km:
         copy_from_standard: ចម្លងពីស្តង់ដារ
       doc_type:
         code: កូដ
+        discipline: ជំនាញ
         name: ប្រភេទ
         description: ការពិពណ៌នា
         compliance_strategy_id: យុទ្ធសាស្ត្រអនុលោមភាព
@@ -287,6 +292,7 @@ km:
         workflow_id: លំហូរការងារ
       tag:
         discipline_id: ជំនាញ
+        discipline: ជំនាញ
         prefix: បុព្វបទ
         prefix_parts:
           measured_variable: អថេរដែលវាស់វែង

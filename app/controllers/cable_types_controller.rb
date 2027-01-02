@@ -3,6 +3,7 @@ class CableTypesController < ApplicationController
   include Versionable
   include Importable
   include CopyableResource
+  include ExportableResource
 
   # import/create_import/copy/create_copies need the same @discipline/
   # @project resolution as index/new/create, and set_swatch for their own
@@ -17,6 +18,7 @@ class CableTypesController < ApplicationController
   before_action :set_parent_for_import_and_copy, only: %i[import create_import copy create_copies]
   before_action :require_project_for_import_and_copy!, only: %i[import create_import copy create_copies]
   before_action :set_swatch, only: %i[import create_import copy create_copies]
+  before_action :set_parent_for_export, only: :export
 
   # GET /cable_types or /cable_types.json
   # Can't use the generic index_resource - CableTypePolicy#index? needs the
@@ -86,6 +88,10 @@ class CableTypesController < ApplicationController
 
     def require_project_for_import_and_copy!
       require_project!
+    end
+
+    def set_parent_for_export
+      set_parent
     end
 
     def versioned_record
@@ -159,6 +165,21 @@ class CableTypesController < ApplicationController
     # doesn't have, hence its `if @discipline.present?` guard).
     def authorize_import!
       authorize new_resource_probe, :import?
+    end
+
+    # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+    def export_model_class
+      CableType
+    end
+
+    def export_records
+      scope_to_parent(policy_scope(CableType)).ransack(params[:q]).result
+    end
+
+    # The same gate as #index - see its own comment.
+    def authorize_export!
+      authorize(@parent || CableType, :export?, policy_class: CableTypePolicy)
     end
 
     # Only allow a list of trusted parameters through. detail_attributes

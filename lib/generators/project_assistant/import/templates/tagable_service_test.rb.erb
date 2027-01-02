@@ -31,7 +31,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
 
   test "resolves an existing, unassigned, correctly-typed tag by bare full_tag" do
     tag = orphaned_tag
-    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= required_values.join(",") %>\n"
+    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, column_mapping: { "Tag" => "full_tag" }.merge(<%= required_mapping.inspect %>))
 
     importer = Import::<%= full_plural_class_name %>.new(batch)
@@ -42,7 +42,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
   end
 
   test "tag not found is a hard per-row error" do
-    csv = "Tag,<%= required_headers.join(",") %>\nNOPE9999,<%= required_values.join(",") %>\n"
+    csv = "Tag,<%= required_headers.join(",") %>\nNOPE9999,<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, column_mapping: { "Tag" => "full_tag" }.merge(<%= required_mapping.inspect %>))
 
     rows = Import::<%= full_plural_class_name %>.new(batch).dry_run_rows(pundit_user: @pundit_user)
@@ -53,7 +53,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
   test "a tag already assigned to another tagable is a hard per-row error" do
     tag = orphaned_tag
     create(:<%= class_name.underscore.tr("/", "_") %>, tag: tag)
-    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= required_values.join(",") %>\n"
+    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, column_mapping: { "Tag" => "full_tag" }.merge(<%= required_mapping.inspect %>))
 
     rows = Import::<%= full_plural_class_name %>.new(batch).dry_run_rows(pundit_user: @pundit_user)
@@ -65,7 +65,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
     tag = orphaned_tag
     other_user = create(:user)
     other_pundit_user = ApplicationPolicy::UserContext.new(other_user, @project)
-    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= required_values.join(",") %>\n"
+    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, column_mapping: { "Tag" => "full_tag" }.merge(<%= required_mapping.inspect %>))
 
     assert_raises(Pundit::NotAuthorizedError) { Import::<%= full_plural_class_name %>.new(batch).dry_run_rows(pundit_user: other_pundit_user) }
@@ -73,7 +73,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
 
   test "commit links the tagable to the resolved tag" do
     tag = orphaned_tag
-    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= required_values.join(",") %>\n"
+    csv = "Tag,<%= required_headers.join(",") %>\n#{tag.full_tag},<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, column_mapping: { "Tag" => "full_tag" }.merge(<%= required_mapping.inspect %>))
     importer = Import::<%= full_plural_class_name %>.new(batch)
     rows = importer.dry_run_rows(pundit_user: @pundit_user)

@@ -27,7 +27,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
   end
 
   test "discipline-scoped import needs no discipline column and every row uses the fixed discipline" do
-    csv = "<%= required_headers.join(",") %>\n<%= required_values.join(",") %>\n"
+    csv = "<%= required_headers.join(",") %>\n<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, discipline: @electrical, column_mapping: <%= required_mapping.inspect %>)
 
     importer = Import::<%= full_plural_class_name %>.new(batch)
@@ -41,7 +41,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
 <%- if @nesting == :project -%>
 
   test "project-wide import resolves a mapped discipline column, by code" do
-    csv = "<%= required_headers.join(",") %>,Discipline\n<%= required_values.join(",") %>,#{@electrical.code}\n"
+    csv = "<%= required_headers.join(",") %>,Discipline\n<%= ruby_string_content(required_csv_line) %>,#{@electrical.code}\n"
     batch = build_batch(csv: csv, discipline: nil, column_mapping: <%= required_mapping.merge("Discipline" => "discipline").inspect %>)
 
     importer = Import::<%= full_plural_class_name %>.new(batch)
@@ -56,7 +56,7 @@ class <%= full_plural_class_name %>Test < ActiveSupport::TestCase
   test "authorize! rejects a user without a role on the resolved discipline" do
     other_user = create(:user)
     other_pundit_user = ApplicationPolicy::UserContext.new(other_user, @project)
-    csv = "<%= required_headers.join(",") %>\n<%= required_values.join(",") %>\n"
+    csv = "<%= required_headers.join(",") %>\n<%= ruby_string_content(required_csv_line) %>\n"
     batch = build_batch(csv: csv, discipline: @electrical, column_mapping: <%= required_mapping.inspect %>)
 
     importer = Import::<%= full_plural_class_name %>.new(batch)

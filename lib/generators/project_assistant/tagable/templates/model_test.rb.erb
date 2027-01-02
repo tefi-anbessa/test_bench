@@ -64,15 +64,13 @@ module <%= module_name %>
 
       assert_equal @resource.id, row["id"]
       assert_equal @resource.label, row["tag"]
+      assert_equal @resource.tag.location&.label, row["location"]
+      assert_equal @resource.tag.stage, row["stage"]
 <%- @attribute_fields.each do |field| -%>
       assert_equal @resource.<%= field[:name] %>, row["<%= field[:name] %>"]
 <%- end -%>
-<%- @selectable_association_fields.each do |field| -%>
-      assert_equal @resource.<%= field[:name] %>_id, row["<%= field[:name] %>_id"]
-<%- end -%>
-<%- @polymorphic_fields.each do |field| -%>
-<%-   columns = association_columns(field[:name], true).inspect -%>
-      assert_equal @resource.attributes.slice(*<%= columns %>), row.slice(*<%= columns %>)
+<%- @association_fields.each do |field| -%>
+      assert_equal @resource.<%= field[:name] %>&.label, row["<%= field[:name] %>"]
 <%- end -%>
     end
 

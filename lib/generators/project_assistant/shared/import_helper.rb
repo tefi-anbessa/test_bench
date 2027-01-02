@@ -11,6 +11,8 @@
 # (wiring import into a brand-new model at creation time). Only *content
 # generation* lives here; *where* that content gets inserted into an
 # existing file is retrofit-specific and lives in ImportGenerator itself.
+require "csv"
+
 module ProjectAssistant
   module Shared
     module ImportHelper
@@ -23,6 +25,19 @@ module ProjectAssistant
       # Import::Base registry key (slash-joined) are two different strings.
       def import_key_for(model_class)
         model_class.name.underscore.pluralize
+      end
+
+      # Cells as one CSV line, without a line break - each cell quoted
+      # where CSV needs it, e.g. a jsonb value's JSON text, which has
+      # commas and quotes of its own.
+      def csv_line(cells)
+        CSV.generate_line(cells, row_sep: "")
+      end
+
+      # Text escaped to sit inside a double-quoted Ruby string literal in a
+      # generated file - quotes, backslashes and interpolation markers.
+      def ruby_string_content(text)
+        text.inspect[1..-2]
       end
 
       def import_service_class_name_for(model_class)

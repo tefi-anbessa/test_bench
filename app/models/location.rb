@@ -74,6 +74,12 @@ class Location < ApplicationRecord
     project.chain_label(project.long_label, label)
   end
 
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[parent]
+  end
+
   # Exportable's row shape for this record (see
   # app/models/concerns/exportable.rb). Location has no tag of its own,
   # so there's no "tag" key here - #parent carries the hierarchy context

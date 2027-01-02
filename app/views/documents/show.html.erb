@@ -46,6 +46,11 @@
                   <%= nav_button(action: :delete, record: @document, path: document_path(@document)) %>
                 <% end %>
 
+                <% if @document.doc_type.storage_type_data_snapshot? && policy(@document).export? %>
+                  <%= export_button(record: @document.content_model_class.new,
+                        path_for: ->(group_by) { export_content_document_path(@document, group_by: group_by, format: :xlsx) }) %>
+                <% end %>
+
                 <!-- No "New Issue" button here - Issue is a child of this
                      Document, not a sibling to create in a series; its
                      own "New" button lives in the revision-history

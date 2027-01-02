@@ -9,6 +9,8 @@ module <%= module_name %>
 <%- end -%>
 
   # === Constants ===
+    # See app/services/import/<%= import_key %>.rb#permitted_attributes.
+    IMPORTABLE_ATTRIBUTES = %i[<%= @importable_attributes.join(' ') %>].freeze
     # enum declarations
 <%- @enum_fields.each do |field| -%>
     enum :<%= field[:name] %>, Constants.<%= enum_constant_path(field, i18n_scope) %>.to_h, prefix: true
@@ -44,21 +46,29 @@ module <%= module_name %>
 
   # === Public methods ===
 
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys. Add any enum that sorts records
+    # into useful groups.
+    def self.export_group_by_keys
+      %w[location stage]
+    end
+
     # Exportable's row shape for this record (see
-    # app/models/concerns/exportable.rb). No #export_scope override - every
-    # tagable model reaches its discipline through its own #tag, which is
-    # what Exportable's default already assumes.
+    # app/models/concerns/exportable.rb). Associations are shown by their
+    # label. No #export_scope override - every tagable model reaches its
+    # discipline through its own #tag, which is what Exportable's default
+    # already assumes.
     def export_row
       {
         "id" => id,
         "tag" => label,
+        "location" => tag&.location&.label,
+        "stage" => tag&.stage,
 <%- @attribute_fields.each do |field| -%>
         "<%= field[:name] %>" => <%= field[:name] %>,
 <%- end -%>
 <%- @association_fields.each do |field| -%>
-<%-   association_columns(field[:name], polymorphic?(field)).each do |column| -%>
-        "<%= column %>" => <%= column %>,
-<%-   end -%>
+        "<%= field[:name] %>" => <%= field[:name] %>&.label,
 <%- end -%>
       }
     end

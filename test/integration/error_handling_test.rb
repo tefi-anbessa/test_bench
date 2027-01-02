@@ -39,7 +39,7 @@ class ErrorHandlingTest < ActionDispatch::IntegrationTest
     assert_no_difference('Project.count') do
       delete project_path(@project)
     end
-    assert_conflict
+    assert_conflict(I18n.t("errors.conflict.out_of_scope"))
   end
 
   # Test that conflict error shows the custom conflict page
@@ -67,7 +67,7 @@ class ErrorHandlingTest < ActionDispatch::IntegrationTest
       }
 
     end
-    assert_conflict
+    assert_conflict(I18n.t("errors.conflict.tag_already_assigned"))
   end
 
   test "shows custom 404 page for non-existent route" do

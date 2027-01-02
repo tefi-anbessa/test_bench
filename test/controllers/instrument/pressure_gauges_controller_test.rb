@@ -37,7 +37,7 @@ module Instrument
 					fill_fluid: "glycerine",
 					ingress_protection: "65",
 					safety_pattern: nil,
-					accessories: "Snubber: Required",
+					accessories: "{\"Snubber\":\"Required\"}",
 					notes: nil
         }
       end

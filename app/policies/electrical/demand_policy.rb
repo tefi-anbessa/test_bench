@@ -43,6 +43,11 @@ module Electrical
       current_project.present? && user_has_project_role?(current_project)
     end
 
+    # Read-only, and exports only what the index shows.
+    def export?
+      index?
+    end
+
     def show?
       # Protect against url injection
       return false if user.nil?

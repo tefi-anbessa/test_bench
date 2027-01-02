@@ -208,6 +208,7 @@ The `--import` flag (default false) adds import facilities to the model:
 
 * Import from file: records can be imported from a spreadsheet, using the shared import wizard.
 * Import from project: for `--nesting=discipline` only, selected records can be copied from another project the user has access to.
+* Export: `--import` implies `--export` (see [Export Option](#export-option)), so a model loaded from a spreadsheet can always be exported back to one.
 
 The option is only valid for `--nesting=project` or `--nesting=discipline`, and for `--nesting=project` the field list must also include a `discipline:references` field, because imported records are authorized against a discipline. Otherwise the generator shall abort.
 
@@ -218,6 +219,24 @@ When the option is selected, the generator shall also:
 * add the import and copy actions to the controller, and their routes (see [Routes](#routes)).
 * add the import page title and header to the views translations.
 * create starter tests for the importer, the import controller actions and the import system flow, with a sample spreadsheet file.
+
+#### Export Option
+
+The `--export` flag (default false, and implied by `--import`) adds spreadsheet export of the index: the index's Export button downloads its records, with its current search applied, as an `.xlsx` file (see `app/controllers/concerns/exportable_resource.rb` and `app/services/export/spreadsheet.rb`).
+
+The option is only valid for `--nesting=project` or `--nesting=discipline`, since an export is scoped to and authorized against the index's parent. Otherwise the generator shall abort.
+
+When the option is selected, the generator shall:
+
+* add `include Exportable` to the model, with an `export_row`: the id, every attribute field except `:binary` ones, and every association by its label (see [Model](#model)).
+* add the association fields, other than polymorphic ones, as the model's group-by columns (`export_group_by_keys`), so the Export button offers one sheet per value of each. A model with none gets a plain Export button. Enum fields are not added; list any that sort records into useful groups by hand.
+* for `--nesting=project`, override `export_scope` so Document snapshots of the model take the project's records (as `Location` does).
+* add `include ExportableResource` and its hooks to the controller (see [Controller](#controller)), and the export route (see [Routes](#routes)).
+* add the Export button to the index view (see [Views](#views)).
+* register the model in `config/constants/exportable.yml` (see [Constants](#constants)), so a Document's snapshots can be drawn from it.
+* create a starter export controller test (see [Controller Tests](#controller-tests)).
+
+Translations are not needed: the export's headings, enum values and summary come from the model's existing translations and the shared `exports.*` keys.
 
 #### Versions Option
 
@@ -313,6 +332,7 @@ The generator shall create these files:
   * ransackable attributes for searching and sorting all attributes
   * ransackable association appropriate for the nesting option, and also for any fields of type `:references`
   * with `--versions`, `include PaperTrailHistory` and `has_paper_trail`
+  * with `--export`, `include Exportable`, `export_row`, `export_group_by_keys` where there are association fields, and for `--nesting=project` an `export_scope` override
   * `app/models/#{file_path}.rb`
 
 ##### Policy
@@ -325,6 +345,7 @@ The generator shall create these files:
 * A controller file with the standard RESTful actions, plus the app's additional actions, deferring to the matching `*ResourcesController` concern, and safe parameters set to the defined fields:
   * `app/controllers/#{controller_file_path}_controller.rb`
 * With `--versions`, the controller includes `Versionable`. Without it, the controller limits `set_resource` to `show edit update destroy`.
+* With `--export`, the controller includes `ExportableResource`, adds `export` to its `set_parent` before_action, and defines `export_model_class`, `export_records` (the index's scope with its search applied, without pagination) and `authorize_export!` (`export?`, which the nesting's policy already provides).
 
 No helper file is created.
 
@@ -343,6 +364,8 @@ No helper file is created.
 * With `--import`, an import view:
   * `app/views/#{controller_file_path}/import.html.erb`
 * With `--import`, the index view shall include an import button: a dropdown for import from file or from project for `--nesting=discipline`, a single import from file button for `--nesting=project`.
+* The index view's action buttons shall end with the line `<%# Index action buttons - generator insertion point %>`, where the import generator adds an Import button to a model generated without `--import`.
+* With `--export`, the index view shall include an Export button (`export_button`): a dropdown of the group-by columns where the model has any, otherwise a single button.
 * For `--nesting=project` or `--nesting=discipline`, the show view shall include a copy button.
 * With `--versions`, the show view shall include the version history card (`shared/versions`), and when a past version is shown, the historical banner and a restore button in place of the edit, delete, new and copy buttons.
 
@@ -365,6 +388,8 @@ No helper file is created.
 
 * A controller test file with setup, which defers tests to the shared test-pattern helper matching the nesting option:
   * `test/controllers/#{controller_file_path}_controller_test.rb`
+* With `--export`, a standalone export controller test: a download of the parent's records only, a refused group-by column and a refused user:
+  * `test/controllers/#{controller_file_path}_export_test.rb`
 
 ##### System Tests
 
@@ -378,7 +403,7 @@ No helper file is created.
 ##### Routes
 
 * One `resources :#{plural_name}` line shall be inserted into `config/routes.rb`, at the nested-routes section matching the nesting value (e.g. `--nesting=project` inserts just before `end # project nested routes`), or at the "Insertion point for non-nested routes" marker for `--nesting=none`. If the model is namespaced under a module and that module has its own `namespace :#{module_name} do ... end` block already present in the target section, move the newly-inserted routes into it by hand afterward for a tidier result - the generator itself always inserts flat, at the top level of the nesting section, not inside a module namespace.
-* The routes for `--import` and `--versions` come from the route concerns defined at the top of `config/routes.rb`, added with a `concerns:` option on the `resources` line: `:importable` (`import`/`create_import`) with `--import`, plus `:copyable` (`copy`/`create_copies`) for `--nesting=discipline`, and `:versionable` (`show_version`/`restore_version`) with `--versions`. One concern is written as a symbol (`concerns: :versionable`), several as a list (`concerns: %i[importable copyable versionable]`).
+* The routes for `--import` and `--versions` come from the route concerns defined at the top of `config/routes.rb`, added with a `concerns:` option on the `resources` line: `:importable` (`import`/`create_import`) with `--import`, plus `:copyable` (`copy`/`create_copies`) for `--nesting=discipline`, `:exportable` (`export`) with `--export`, and `:versionable` (`show_version`/`restore_version`) with `--versions`. One concern is written as a symbol (`concerns: :versionable`), several as a list (`concerns: %i[importable copyable versionable]`).
 * If the expected marker/section is not found, the generator shall log an error message.
 * The generator shall provide a success message if the file edit is completed.
 
@@ -397,6 +422,7 @@ No helper file is created.
 
    The generator shall issue a success message if the file edit is completed. If the file is not found, the generator shall log an error message.
 
+* With `--export`, the model's full class name shall be added to `config/constants/exportable.yml`, directly under its module's comment (e.g. `# Electrical`), or under the `# Core` comment for a non-namespaced model. A missing comment is added at the end of the list. A model that is already listed is not added again.
 * For each new enum field with the `:shared` option, the generator shall insert the field name and its keys under the `shared_enums:` key of `config/constants/shared_enums.yml`, in the same format. A shared enum that already exists there shall not be modified.
 
 ##### Translations
@@ -484,7 +510,7 @@ Usage is explained using the example used by the generator test, which covers al
       * date: use for a calendar date only, with no time.
       * binary: use for blobs, not implemented.
       * boolean: use for switches. The form has a check box.
-      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor locked to tree mode.
+      * jsonb: use for additional user defined data fields, stored as JSONB in the database. The form provides a json editor locked to tree mode. The model accepts a JSON object or array, or JSON text for one (see `JsonbTextInput`); anything else fails validation.
       * enum: use for selection options. This is not a standard rails type, it is used by the generator to create an integer field in the database, with drop down select in the form. The generator accepts an array of allowed keys.
       * enum_translated: this is as for :enum type, but also with translations for the keys. The controller generated will build translated option key lists for form selectors, and the views will present translations rather than keys.
       * references: or belongs_to: use for associations. This type sets up the framework of a belongs_to association other than the nesting option.
@@ -503,7 +529,7 @@ Usage is explained using the example used by the generator test, which covers al
       * :label option is used to designate one field as the label for the model.
 
       * Value options:
-        * :valid is available to all types. The value provided must match the field type.
+        * :valid is available to all types. The value provided must match the field type. For jsonb it must be a JSON object or array: in a definition file, the structure itself (e.g. `valid:` followed by indented `key: value` lines); on the command line, JSON text for an array (e.g. `valid=["a","b"]`), since the CLI's `:` separators rule out an object there.
         * :keys is only available for :enum and :enum_translated field types. The value must be an array of strings.
         * :precision and :scale are available for :float and :decimal types. The value must be a valid integer. They correspond to rails' options of the same name, and for :decimal types are enforced in the database.
         * :units is only available for :float and :decimal types. The value must be a string. It is appended to the value in views.
@@ -737,9 +763,10 @@ rails generate project_assistant:tagable Electrical::Heater --definition=electri
 The generator shall create similar files to the scaffold generator, but from the tagable templates:
 
 * A migration: `db/migrate/#{timestamp}_create_#{table_name}.rb`
-* A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. No policy file is created.
+* A model: `app/models/#{file_path}.rb`, with `include Tagable`, enum declarations (with `prefix: true`), `belongs_to` for reference fields, presence and uniqueness validations, and ransackable attributes and associations, including `:tag, :tag_discipline, :tag_discipline_project`. It also has an `export_row` (the tag, its location and stage, every attribute field, and every association by its label) and `export_group_by_keys` of location and stage; add any enum that sorts records into useful groups. No policy file is created.
 * A controller extension: `app/controllers/#{file_path}_extension.rb`, a singular name directly under the module folder, providing `setup_additional_form_data`, `after_create_hook`, `after_update_hook` and `tagable_params`. It is mixed into the shared `TagablesController`.
-* Views: `app/views/#{controller_file_path}/` containing `index`, `_header`, `_row`, `show`, `new`, `edit`, `_form` and `_card`. The show view always includes version history, as for the scaffold generator's `--versions` option: the `Tagable` concern provides paper_trail, and `TagablesController` and the shared tagable routes provide the version actions.
+* Views: `app/views/#{controller_file_path}/` containing `index`, `_header`, `_row`, `show`, `new`, `edit`, `_form` and `_card`. The index view includes the New, Import (from file or from another project, via `import_button`) and Export buttons, ending with the same insertion-point line as the scaffold generator's. Every tagable is imported and exported through `TagablesController`, so there are no options for either.
+* Import: the importer service `app/services/import/#{import_key}.rb` (attaching to an existing, unassigned tag, with a column for each attribute field), the import view `app/views/#{controller_file_path}/import.html.erb`, a sample spreadsheet `test/fixtures/files/import/#{table_name}.csv`, and starter service, controller and system tests. The model's `IMPORTABLE_ATTRIBUTES` lists its attribute fields and non-polymorphic association columns. Association columns are not mapped by the importer, and must be added by hand. The show view always includes version history, as for the scaffold generator's `--versions` option: the `Tagable` concern provides paper_trail, and `TagablesController` and the shared tagable routes provide the version actions.
 * A factory: `test/factories/#{controller_file_path}.rb`, with transient `tag` and `discipline` attributes. A tag is created when none is given.
 * A model test: `test/models/#{file_path}_test.rb`, including `TagableModelTests`.
 * A controller test: `test/controllers/#{controller_file_path}_controller_test.rb`, including `TagableControllerTests`, with `tests TagablesController` and a `tagable_type` method.
@@ -750,6 +777,7 @@ Not created: a policy (tagable models are authorized through `TagPolicy`, via th
 #### Edits
 
 * `config/constants/tagable.yml`: the model's full class name is added directly under its module's comment (e.g. `# Electrical`). If the module has no comment yet, one is added at the end of the list. A type that is already listed is not added again.
+* `config/constants/exportable.yml`: the same, so a Document's snapshots can be drawn from the model.
 * `config/constants/#{module_name}.yml`: a key for the model, with its enum values, as for the scaffold generator.
 * Translations: the model and views files for each locale, as for the scaffold generator.
 * Routes: none.
@@ -931,7 +959,7 @@ The generator shall create these files:
 
 ##### Index view button
 
-* Adds an Import button next to the existing New button on the model's own `index.html.erb`, conditional on `policy(...).import?`, reusing whatever div class the New button's own column already uses.
+* Adds an Import button (`import_button`, conditional on `policy(...).import?`) to the model's own `index.html.erb`, on the lines above `<%# Index action buttons - generator insertion point %>`, which the scaffold and tagable index templates end their buttons with. A view with no such line (generated before it existed, or edited by hand) gets a notice to add the button by hand instead, and a view that already has an `import_button` is left alone. Models built by the tagable generator, or the scaffold generator with `--import`, already have import and don't need this generator.
 
 ### Usage
 

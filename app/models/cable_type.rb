@@ -13,6 +13,7 @@
 class CableType < ApplicationRecord
   # === Mixins ===
   include PaperTrailHistory
+  include Exportable
 
   # === Constants ===
   # Index can be reached scoped to either parent - discipline is this
@@ -26,10 +27,7 @@ class CableType < ApplicationRecord
   # app/services/import/cable_types.rb) and Copyable.attributes_for_copy's
   # whitelist (see app/models/concerns/copyable.rb) - one list for
   # "attributes safe to carry across a boundary." :detail is deliberately
-  # excluded (see import/cable_types.rb's own header comment) -
-  # environment_protection/applicable_standard are real, copy-worthy
-  # fields but jsonb, so no CSV column_definitions entry ever populates
-  # them on import; they just stay unset on import rows, same as :detail.
+  # excluded (see import/cable_types.rb's own header comment).
   IMPORTABLE_ATTRIBUTES = %i[
     discipline_id primary_role conductor_material groups construction csa
     insulation bedding armour sheath bedding_od overall_od
@@ -111,6 +109,40 @@ class CableType < ApplicationRecord
 
   def long_label
     discipline.project.chain_label(discipline.long_label, label)
+  end
+
+  # Columns a spreadsheet export can be grouped by - see
+  # Exportable.export_group_by_keys.
+  def self.export_group_by_keys
+    %w[primary_role construction]
+  end
+
+  # Exportable's row shape for this record (see
+  # app/models/concerns/exportable.rb) - the code, then Import::CableTypes'
+  # columns, so an exported sheet imports back. The discipline's detail
+  # isn't importable, so isn't exported either.
+  def export_row
+    {
+      "id" => id,
+      "code" => code,
+      "primary_role" => primary_role,
+      "construction" => construction,
+      "fire_protection" => fire_protection,
+      "conductor_material" => conductor_material,
+      "insulation" => insulation,
+      "bedding" => bedding,
+      "armour" => armour,
+      "sheath" => sheath,
+      "voltage_rating" => voltage_rating,
+      "temperature_rating" => temperature_rating,
+      "groups" => groups,
+      "csa" => csa,
+      "bedding_od" => bedding_od&.to_f,
+      "overall_od" => overall_od&.to_f,
+      "environment_protection" => environment_protection,
+      "applicable_standard" => applicable_standard,
+      "notes" => notes,
+    }
   end
 
   def generate_code

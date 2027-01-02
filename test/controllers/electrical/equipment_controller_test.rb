@@ -22,7 +22,7 @@ module Electrical
         {
           equipment_type: "UPS",
 					ingress_protection: "00",
-					additional_data: {:power_rating_kva=>10, :power_rating_kw=>8, :input_voltage=>"400V 3-phase", :output_voltage=>"400V 3-phase", :battery_autonomy_minutes=>15, :topology=>"double_conversion"},
+					additional_data: "{\"power_rating_kva\":10,\"power_rating_kw\":8,\"input_voltage\":\"400V 3-phase\",\"output_voltage\":\"400V 3-phase\",\"battery_autonomy_minutes\":15,\"topology\":\"double_conversion\"}",
 					notes: "Test notes"
         }
       end

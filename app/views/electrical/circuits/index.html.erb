@@ -29,6 +29,15 @@
             <%= nav_button(action: :new, path: new_electrical_switchboard_circuit_path(@switchboard),
                 record: @switchboard.circuits.new) %>
           <% end %>
+          <% if policy(@switchboard.present? ? @switchboard.tag : Tag).export? %>
+            <%= export_button(record: Electrical::Circuit.new,
+                  path_for: ->(group_by) {
+                    export_params = { q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx }
+                    @switchboard.present? ? export_electrical_switchboard_circuits_path(@switchboard, **export_params) :
+                      export_discipline_electrical_circuits_path(@discipline, **export_params)
+                  }) %>
+          <% end %>
+          <%# Index action buttons - generator insertion point %>
         </div> 
       </div> <!-- row -->
     </div> <!-- end of card header -->

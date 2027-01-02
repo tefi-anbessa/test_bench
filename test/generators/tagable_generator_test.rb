@@ -253,6 +253,34 @@ module ProjectAssistant
       end
     end
 
+    test "creates import service, view, fixture and tests, and IMPORTABLE_ATTRIBUTES" do
+      run_generator [@class_name, *@args]
+      assert_file File.join(destination_root, 'app', 'models', @folder, "#{@singular_name}.rb") do |content|
+        assert_match(/IMPORTABLE_ATTRIBUTES = %i\[[^\]]+\]\.freeze/, content)
+        @attribute_fields.each { |field| assert_match(/IMPORTABLE_ATTRIBUTES = %i\[[^\]]*\b#{field[:name]}\b/, content) }
+      end
+      assert_file File.join(destination_root, 'app', 'services', 'import', @folder, "#{@plural_name}.rb") do |content|
+        assert_includes content, "class #{@model_class_name.pluralize} < TagableBase"
+        assert_includes content, "::#{@class_name}::IMPORTABLE_ATTRIBUTES"
+      end
+      assert_file File.join(destination_root, 'app', 'views', @folder, @plural_name, 'import.html.erb') do |content|
+        assert_includes content, "import/upload_form"
+      end
+      assert_file File.join(destination_root, 'test', 'fixtures', 'files', 'import', "#{@table_name}.csv") do |content|
+        assert content.start_with?("Tag,")
+        assert_includes content, "\nTAG0001,"
+      end
+      assert_file File.join(destination_root, 'test', 'services', 'import', @folder, "#{@plural_name}_test.rb") do |content|
+        assert_includes content, "find_by!(name: \"#{@module_name}\")"
+      end
+      assert_file File.join(destination_root, 'test', 'controllers', @folder, "#{@plural_name}_import_test.rb") do |content|
+        assert_includes content, "setup_disciplines(name: \"#{@module_name}\")"
+      end
+      assert_file File.join(destination_root, 'test', 'system', @folder, "#{@plural_name}_import_system_test.rb") do |content|
+        assert_includes content, "prefix: \"TAG\", serial: 1, suffix: \"\""
+      end
+    end
+
     test "creates controller test" do
       run_generator [@class_name, *@args]
       controller_test_file = File.join(destination_root, 'test', 'controllers', @folder, "#{@plural_name}_controller_test.rb")

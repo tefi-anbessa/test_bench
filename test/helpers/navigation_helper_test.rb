@@ -46,6 +46,23 @@ class NavigationHelperTest < ActionView::TestCase
     end
   end
 
+  test "export_button offers one sheet, or one sheet per group-by column" do
+    render html: export_button(record: Electrical::Motor.new, path_for: ->(group_by) { "/export?group_by=#{group_by}" })
+    assert_select "ul.dropdown-menu a", count: 1 + Electrical::Motor.export_group_by_keys.size
+    assert_select "a[href='/export?group_by=']", text: I18n.t("exports.menu.one_sheet")
+    Electrical::Motor.export_group_by_keys.each do |key|
+      assert_select "a[href='/export?group_by=#{key}']",
+        text: I18n.t("exports.menu.group_by", column: Electrical::Motor.human_attribute_name(key))
+    end
+  end
+
+  test "export_button is a plain button for a model with no group-by columns" do
+    Location.stubs(:export_group_by_keys).returns([])
+    render html: export_button(record: Location.new, path_for: ->(_group_by) { "/export" })
+    assert_select "ul.dropdown-menu", count: 0
+    assert_select "a[href='/export']"
+  end
+
   test "search_button accepts other button classes" do
     render html: form_with(url: "/search") { |f| search_button(f, classes: "btn btn-primary btn-sm") }
     assert_select "button[class='btn btn-primary btn-sm']"

@@ -27,7 +27,7 @@ FactoryBot.define do
     fill_fluid { "glycerine" }
     ingress_protection { "65" }
     safety_pattern { false }
-    accessories { "Snubber: Required" }
+    accessories { { "Snubber" => "Required" } }
     notes { Faker::Lorem.paragraph(sentence_count: 2) }
 
     # Create tag association in a single transaction

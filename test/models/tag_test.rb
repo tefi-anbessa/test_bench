@@ -582,4 +582,13 @@ class TagTest < ActiveSupport::TestCase
     refute @tag.valid?
     assert_includes @tag.errors[:parent], I18n::t("activerecord.errors.custom.cross_scope_reference", scope_name: Project.model_name.human)
   end
+
+  # Exportable (see app/models/concerns/exportable.rb)
+  test "export_scope is the discipline's own tags" do
+    @tag.save!
+    other = create(:tag, discipline: @project.disciplines.find_by(name: "Mechanical"))
+    scope = Tag.export_scope(@discipline)
+    assert_includes scope, @tag
+    refute_includes scope, other
+  end
 end

@@ -6,6 +6,9 @@ module <%= module_name %>
 class <%= model_class_name %> < ApplicationRecord
 <%- end -%>
   # === Mixins ===
+<%- if @export -%>
+    include Exportable
+<%- end -%>
 <%- if @versioned -%>
     include PaperTrailHistory
 <%- end -%>
@@ -67,6 +70,25 @@ class <%= model_class_name %> < ApplicationRecord
     def self.navigator_order_sql
       "<%= table_name %>.created_at ASC"
     end
+<%- if @export -%>
+<%-   if @nesting == :project -%>
+
+    # Overrides Exportable's default (which assumes a #discipline
+    # association) - this model belongs to a project, so every discipline
+    # in that project shares the same records.
+    def self.export_scope(discipline)
+      where(project: discipline.project)
+    end
+<%-   end -%>
+<%-   unless export_group_by_fields.empty? -%>
+
+    # Columns a spreadsheet export can be grouped by - see
+    # Exportable.export_group_by_keys.
+    def self.export_group_by_keys
+      %w[<%= export_group_by_fields.map { |field| field[:name] }.join(' ') %>]
+    end
+<%-   end -%>
+<%- end -%>
 
   # === Public methods ===
 <%- if @label_field -%>
@@ -84,6 +106,24 @@ class <%= model_class_name %> < ApplicationRecord
       project.chain_label(<%= @nesting %>.long_label, label)
     end
   <%- end -%>
+<%- end -%>
+
+<%- if @export -%>
+
+    # Exportable's row shape for this record (see
+    # app/models/concerns/exportable.rb). Associations are shown by their
+    # label; a binary field is left out.
+    def export_row
+      {
+        "id" => id,
+<%-   @attribute_fields.reject { |field| field[:type] == :binary }.each do |field| -%>
+        "<%= field[:name] %>" => <%= field[:name] %>,
+<%-   end -%>
+<%-   @association_fields.each do |field| -%>
+        "<%= field[:name] %>" => <%= field[:name] %>&.label,
+<%-   end -%>
+      }
+    end
 <%- end -%>
 
   # === Private methods ===

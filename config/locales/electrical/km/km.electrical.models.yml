@@ -2,8 +2,8 @@ km:
   activerecord:
     models:
       electrical/equipment:
-        one: "Equipment"
-        other: "Equipment"
+        one: "បរិក្ខារ"
+        other: "បរិក្ខារ"
       electrical/heater:
         one: "ឧបករណ៍កំដៅ"
         other: "ឧបករណ៍កំដៅ"
@@ -31,8 +31,8 @@ km:
 
     attributes:
       electrical/equipment:
-        equipment_type: "Equipment type"
-        notes: "Notes"
+        equipment_type: "ប្រភេទបរិក្ខារ"
+        notes: "កំណត់ចំណាំ"
       electrical/heater:
         heater_type: "ប្រភេទឧបករណ៍កំដៅ"
         heater_types:
@@ -118,6 +118,7 @@ km:
         earth_csa: ផ្ទៃកាត់ដី (CSA)
 
       electrical/demand:
+        service: "សេវាកម្ម"
         incomer: "ចំណូលចរន្ត"
         feeder: "ខ្សែចែកចរន្ត"
         basis: "មូលដ្ឋានគណនា"
@@ -148,6 +149,7 @@ km:
         circuit: "សៀគ្វី"
 
       electrical/switchboard:
+        circuit_count: "ចំនួនសៀគ្វី"
         busbar_rating: "កម្រិតបារបញ្ជូនចរន្ត"
         busbar_fault_rating: "កម្រិតបារបញ្ជូនចរន្តករណីខូច"
         busbar_fault_duration: "រយៈពេលបារបញ្ជូនចរន្តករណីខូច"
@@ -160,6 +162,7 @@ km:
         notes: "កំណត់ចំណាំ"
 
       electrical/circuit:
+        tag: "បន្ទះចែកចរន្ត"
         serial: "លេខសៀគ្វី"
         phase: "ការកំណត់ហ្វាស"
         device: "ឧបករណ៍ការពារ"

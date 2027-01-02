@@ -5,7 +5,11 @@
 exportable:
   # Core (shared by more than one discipline's module)
   - Cable
+  - CableType
+  - Document
+  - DocType
   - Location
+  - Tag
   # Instrument
   - Instrument::TemperatureGauge
   - Instrument::PressureTransmitter

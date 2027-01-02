@@ -1,10 +1,12 @@
 cn:
   attributes:
     tag: "位号"
+    location: "位置"
+    stage: "阶段"
     ingress_protection: "防护等级"
     voltage_rating: "电压等级"
-    additional_data: "Additional data"
-    frequency: "Frequency"
+    additional_data: "附加数据"
+    frequency: "频率"
   activerecord:
     models:
       location:
@@ -139,17 +141,17 @@ cn:
           foundation_fieldbus: Foundation Fieldbus
           other: 其他
         sensor_type:
-          bimetallic: "Bimetallic"
-          gas_filled: "Gas filled"
-          liquid_filled: "Liquid filled"
-          thermocouple: "Thermocouple"
-          rtd: "Rtd"
-          other: "Other"
+          bimetallic: "双金属"
+          gas_filled: "充气式"
+          liquid_filled: "充液式"
+          thermocouple: "热电偶"
+          rtd: "RTD"
+          other: "其他"
         temperature_unit:
-          celsius: "Celsius"
-          fahrenheit: "Fahrenheit"
-          kelvin: "Kelvin"
-          other: "Other"
+          celsius: "摄氏度"
+          fahrenheit: "华氏度"
+          kelvin: "开尔文"
+          other: "其他"
         frequency:
           other: 其他
           hz50: "50 Hz"
@@ -182,6 +184,8 @@ cn:
         doc_type: 文档类型
         serial: 序号
         doc_number: 文档编号
+        discipline: 专业
+        revision: 版本
         title: 标题
         notes: 备注
       swatch:
@@ -234,6 +238,7 @@ cn:
         copy_from_standard: 从标准复制
       doc_type:
         code: 代码
+        discipline: 专业
         name: 类型
         description: 描述
         compliance_strategy_id: 合规策略
@@ -287,6 +292,7 @@ cn:
         workflow_id: 工作流
       tag:
         discipline_id: 专业
+        discipline: 专业
         prefix: 前缀
         prefix_parts:
           measured_variable: 被测变量

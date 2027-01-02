@@ -69,6 +69,12 @@ shared_enums:
     bar: 1
         YAML
 
+      File.write(File.join(destination_root, 'config', 'constants', 'exportable.yml'), <<~YAML)
+exportable:
+  # Core (shared by more than one discipline's module)
+  - Location
+        YAML
+
       # Create a clean core models locale file for every locale, with
       # pre-existing entries, for a non-namespaced model's
       # insert_translations and the shared enum/label insertions to edit.
@@ -302,6 +308,21 @@ shared_enums:
       end
     end
 
+    test "--import's sample row quotes a jsonb value, in the fixture file and the service test" do
+      run_generator [@class_name, "name:string:required:valid=Pump", 'tags:jsonb:required:valid=["a","b"]',
+        "--nesting=discipline", "--import"]
+
+      assert_file File.join(destination_root, "test", "fixtures", "files", "import", "#{@table_name}.csv") do |content|
+        assert_equal [["Name", "Tags"], ["Pump", '["a","b"]']], CSV.parse(content)
+      end
+
+      assert_file File.join(destination_root, "test", "services", "import", "existing_module", "new_models_test.rb") do |content|
+        literal = content[/csv = ("(?:[^"\\]|\\.)*")$/, 1]
+        assert literal, "expected a plain csv string literal in the service test"
+        assert_equal [["Name", "Tags"], ["Pump", '["a","b"]']], CSV.parse(literal.undump)
+      end
+    end
+
     test "--import wires controller, routes, views and import service for discipline and project nesting" do
       output = capture(:stderr) do
         run_generator [@class_name, *@args, "--nesting=discipline", "--import"]
@@ -311,7 +332,9 @@ shared_enums:
       assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
         assert_includes content, "include Importable"
         assert_includes content, "include CopyableResource"
-        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import copy create_copies]"
+        # --import implies --export.
+        assert_includes content, "include ExportableResource"
+        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import copy create_copies export]"
         assert_includes content, "before_action :require_project!, only: %i[new create edit update import create_import copy create_copies]"
         assert_includes content, "def copy\n      copy_resource\n    end"
         assert_includes content, "def create_copies\n      create_copies_resource\n    end"
@@ -321,7 +344,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable copyable]\n"
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable exportable copyable]\n"
       end
 
       assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
@@ -378,7 +401,7 @@ shared_enums:
       assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
         assert_includes content, "include Importable"
         refute_includes content, "CopyableResource"
-        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import]"
+        assert_includes content, "before_action :set_parent, only: %i[index new create import create_import export]"
         refute_includes content, "def copy\n"
         # authorize_import! must actually run a Pundit check for :project
         # nesting too - @discipline is always nil there, so the old
@@ -388,7 +411,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_includes content, "resources :#{@plural_name}, concerns: :importable\n"
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable exportable]\n"
       end
 
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
@@ -428,6 +451,109 @@ shared_enums:
       refute File.exist?(File.join(destination_root, "app", "services", "import", "existing_module", "new_models.rb"))
     end
 
+    test "generator rejects --export for unsupported nesting" do
+      (@nesting_options - [:project, :discipline]).each do |nesting|
+        generator = ProjectAssistant::ScaffoldGenerator.new(
+          [@class_name, "name:string"],
+          { nesting: nesting.to_s, export: true },
+          destination_root: destination_root
+        )
+        assert_raises(Thor::Error) do
+          generator.invoke_all
+        end
+      end
+    end
+
+    test "--export wires model, controller, routes, index button, registry and test for discipline nesting" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline", "--export"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        assert_includes content, "include Exportable"
+        assert_includes content, "def export_row"
+        assert_includes content, "\"name\" => name,"
+        assert_includes content, "\"parent\" => parent&.label,"
+        refute_includes content, "\"parent_id\""
+        refute_includes content, "\"blob\""
+        assert_includes content, "\"subject\" => subject&.label,"
+        assert_includes content, "%w[parent owner]"
+        assert_includes content, "def self.export_group_by_keys"
+        refute_includes content, "def self.export_scope"
+      end
+
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        assert_includes content, "include ExportableResource"
+        assert_includes content, "before_action :set_parent, only: %i[index new create export]"
+        assert_includes content, "def export_model_class\n        #{@class_name}\n      end"
+        assert_includes content, "scope_to_parent(policy_scope(#{@class_name})).ransack(params[:q]).result"
+        assert_includes content, "authorize new_resource_probe, :export?"
+      end
+
+      assert_file File.join(destination_root, "config", "routes.rb") do |content|
+        assert_includes content, "resources :#{@plural_name}, concerns: :exportable\n"
+      end
+
+      assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "index.html.erb") do |content|
+        assert_includes content, "policy(@discipline.#{@table_name}.build).export?"
+        assert_includes content, "export_button(record: @discipline.#{@table_name}.build,"
+        assert_includes content, "export_discipline_#{@table_name}_path(@discipline, q: params[:q]&.to_unsafe_h, group_by: group_by, format: :xlsx)"
+      end
+
+      assert_file File.join(destination_root, "config", "constants", "exportable.yml") do |content|
+        assert_includes content, "  # #{@module_name}\n  - #{@class_name}\n"
+      end
+
+      assert_file File.join(destination_root, "test", "controllers", @folder, "#{@plural_name}_export_test.rb") do |content|
+        assert_includes content, "class #{@plural_name.camelize}ExportTest < ActionController::TestCase"
+        assert_includes content, "include ExportTestHelper"
+        assert_includes content, "get :export, params: { discipline_id: @discipline.id, format: :xlsx, **params }"
+      end
+    end
+
+    test "--export on a project-nested model overrides export_scope and registers a core model under Core" do
+      @class_name = "NewCoreModel"
+      name_setup_for_test
+      output = capture(:stderr) do
+        run_generator [@class_name, "name:string:label", "--nesting=project", "--export"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "models", "new_core_model.rb") do |content|
+        assert_includes content, "def self.export_scope(discipline)\n      where(project: discipline.project)\n    end"
+        refute_includes content, "def self.export_group_by_keys"
+      end
+
+      assert_file File.join(destination_root, "app", "controllers", "new_core_models_controller.rb") do |content|
+        assert_includes content, "before_action :set_parent, only: %i[index new create export]"
+        refute_includes content, "before_action :require_project!"
+      end
+
+      assert_file File.join(destination_root, "config", "constants", "exportable.yml") do |content|
+        assert_includes content, "  # Core (shared by more than one discipline's module)\n  - NewCoreModel\n  - Location\n"
+      end
+    end
+
+    test "--export is omitted entirely without the flag" do
+      output = capture(:stderr) do
+        run_generator [@class_name, *@args, "--nesting=discipline"]
+      end
+      assert_no_match(/error/i, output)
+
+      assert_file File.join(destination_root, "app", "models", @folder, "#{@singular_name}.rb") do |content|
+        refute_includes content, "Exportable"
+        refute_includes content, "def export_row"
+      end
+      assert_file File.join(destination_root, "app", "controllers", @folder, "#{@plural_name}_controller.rb") do |content|
+        refute_includes content, "ExportableResource"
+      end
+      assert_file File.join(destination_root, "config", "constants", "exportable.yml") do |content|
+        refute_includes content, @class_name
+      end
+      refute File.exist?(File.join(destination_root, "test", "controllers", @folder, "#{@plural_name}_export_test.rb"))
+    end
+
     test "--versions wires paper_trail into model, controller, routes and show view" do
       output = capture(:stderr) do
         run_generator [@class_name, *@args, "--nesting=discipline", "--import", "--versions"]
@@ -446,7 +572,7 @@ shared_enums:
       end
 
       assert_file File.join(destination_root, "config", "routes.rb") do |content|
-        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable copyable versionable]\n"
+        assert_includes content, "resources :#{@plural_name}, concerns: %i[importable exportable copyable versionable]\n"
       end
 
       assert_file File.join(destination_root, "app", "views", @folder, @plural_name, "show.html.erb") do |content|
@@ -678,6 +804,23 @@ shared_enums:
       _fields, errors = process_fields(prepare_cli(["count:integer:min=0:max=10:valid=11", "power:float:min=1:valid=0.5"]))
       assert_includes errors, "count: valid must be between min and max."
       assert_includes errors, "power: valid must be between min and max."
+    end
+
+    test "a jsonb valid option is parsed from JSON text, and must be an object or array" do
+      fields, errors = process_fields(prepare_cli(['tags:jsonb:valid=["a","b"]']))
+      assert_empty errors
+      assert_equal ["a", "b"], fields.first[:options][:valid]
+
+      _fields, errors = process_fields(prepare_cli(["notes:jsonb:valid=plain text", "count:jsonb:valid=42", "broken:jsonb:valid=[1,"]))
+      assert errors.any? { |error| error.start_with?("notes option valid: Invalid jsonb value") }
+      assert errors.any? { |error| error.start_with?("count option valid: Invalid jsonb value") }
+      assert errors.any? { |error| error.start_with?("broken option valid: Invalid jsonb value") }
+    end
+
+    test "a jsonb valid option from a definition file keeps its structure" do
+      fields, errors = process_fields([{ name: "accessories", type: "jsonb", options: { valid: { Snubber: "Required" } } }])
+      assert_empty errors
+      assert_equal({ Snubber: "Required" }, fields.first[:options][:valid])
     end
 
     test "max, min, step and units are written to the form's number field, display-only options aren't" do

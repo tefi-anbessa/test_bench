@@ -4,6 +4,7 @@ class DocTypesController < ApplicationController
   include Versionable
   include Importable
   include CopyableResource
+  include ExportableResource
 
   # import/create_import/copy/create_copies need the same @discipline/
   # @project resolution as index/new/create, and set_swatch for their own
@@ -18,6 +19,7 @@ class DocTypesController < ApplicationController
   before_action :set_parent_for_import_and_copy, only: %i[import create_import copy create_copies]
   before_action :require_project_for_import_and_copy!, only: %i[import create_import copy create_copies]
   before_action :set_swatch, only: %i[import create_import copy create_copies]
+  before_action :set_parent_for_export, only: :export
 
   # GET /discipline/:discipline_id/doc_types or GET /project/:project_id/doc_types
   # Can't use the generic index_resource - DocTypePolicy#index? needs the
@@ -87,6 +89,10 @@ class DocTypesController < ApplicationController
       set_parent
     end
 
+    def set_parent_for_export
+      set_parent
+    end
+
     def require_project_for_import_and_copy!
       require_project!
     end
@@ -123,5 +129,21 @@ class DocTypesController < ApplicationController
     # doesn't have, hence its `if @discipline.present?` guard).
     def authorize_import!
       authorize new_resource_probe, :import?
+    end
+
+    # === ExportableResource concern hooks (see app/controllers/concerns/exportable_resource.rb) ===
+
+    def export_model_class
+      DocType
+    end
+
+    def export_records
+      scope_to_parent(policy_scope(DocType)).ransack(params[:q]).result
+        .includes(:compliance_strategy, discipline: :project)
+    end
+
+    # The same gate as #index - see its own comment.
+    def authorize_export!
+      authorize(@parent || DocType, :export?, policy_class: DocTypePolicy)
     end
 end
