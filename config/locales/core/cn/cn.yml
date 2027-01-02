@@ -192,6 +192,20 @@ cn:
     unsupported_file_type: "%{filename} 的文件类型 %{extension} 不受支持——应为 %{formats} 之一。"
     unreadable_file: '无法读取 %{filename}：%{error}'
     location_not_found: "在此项目中找不到位置 '%{name}'"
+    tagable:
+      tag_missing: "此行未提供位号引用——请映射位号列"
+      tag_not_found: "找不到位号 '%{tag}'"
+      tag_already_assigned: "位号 '%{tag}' 已分配给另一个%{model}"
+      tag_wrong_type: "位号 '%{tag}' 登记为%{registered}，而不是%{model}"
+      tag_no_longer_available: "位号 %{tag} 已无法再导入"
+      tag_invalid_format: "找不到位号 '%{tag}'，且其格式无效，无法创建"
+      tag_duplicate_in_file: "位号 '%{tag}' 在此文件中被多行引用"
+      tag_create_failed: "无法创建位号 '%{tag}'：%{errors}"
+    cables:
+      cable_type_not_found: "在此专业中找不到电缆类型 '%{code}'"
+      connection_type_unknown: "%{column} '%{value}' 不是有效类型——应为以下之一：%{types}"
+      connection_not_found: "在此项目中找不到%{model} '%{reference}'"
+      connection_incomplete: "提供了%{given}，但缺少%{missing}"
   footer:
     credit: '网站由 frankie fusion 制作。'
 

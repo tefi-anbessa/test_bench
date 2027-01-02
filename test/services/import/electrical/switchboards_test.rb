@@ -44,7 +44,7 @@ class Electrical::SwitchboardsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Switchboards.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "not found", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_not_found", tag: "NOPE9999")
   end
 
   test "a tag already assigned to another tagable is a hard per-row error" do
@@ -55,7 +55,7 @@ class Electrical::SwitchboardsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Switchboards.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "already assigned", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_already_assigned", tag: tag.full_tag, model: Electrical::Switchboard.model_name.human)
   end
 
   test "authorize! rejects a user without a role on the resolved tag's discipline" do

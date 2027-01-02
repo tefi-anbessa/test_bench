@@ -192,6 +192,20 @@ km:
     unsupported_file_type: "ប្រភេទឯកសារ %{extension} មិនគាំទ្រសម្រាប់ %{filename} - រំពឹងថានឹងមានមួយក្នុងចំណោម %{formats}។"
     unreadable_file: 'មិនអាចអានឯកសារ %{filename} បានទេ: %{error}'
     location_not_found: "រកមិនឃើញទីតាំង '%{name}' ក្នុងគម្រោងនេះទេ"
+    tagable:
+      tag_missing: "ជួរនេះមិនមានសេចក្ដីយោងស្លាកទេ - សូមផ្គូផ្គងជួរឈរស្លាក"
+      tag_not_found: "រកមិនឃើញស្លាក '%{tag}' ទេ"
+      tag_already_assigned: "ស្លាក '%{tag}' ត្រូវបានចាត់ឱ្យ %{model} ផ្សេងរួចហើយ"
+      tag_wrong_type: "ស្លាក '%{tag}' ត្រូវបានចុះបញ្ជីជា %{registered} មិនមែន %{model} ទេ"
+      tag_no_longer_available: "ស្លាក %{tag} លែងអាចនាំចូលបានទៀតហើយ"
+      tag_invalid_format: "រកមិនឃើញស្លាក '%{tag}' ហើយវាមិនមែនជាទម្រង់ស្លាកត្រឹមត្រូវសម្រាប់បង្កើតទេ"
+      tag_duplicate_in_file: "ស្លាក '%{tag}' ត្រូវបានយោងដោយជួរច្រើនជាងមួយក្នុងឯកសារនេះ"
+      tag_create_failed: "មិនអាចបង្កើតស្លាក '%{tag}' បានទេ: %{errors}"
+    cables:
+      cable_type_not_found: "រកមិនឃើញប្រភេទខ្សែ '%{code}' ក្នុងផ្នែកនេះទេ"
+      connection_type_unknown: "%{column} '%{value}' មិនមែនជាប្រភេទត្រឹមត្រូវទេ - រំពឹងថាជាមួយក្នុងចំណោម: %{types}"
+      connection_not_found: "រកមិនឃើញ %{model} '%{reference}' ក្នុងគម្រោងនេះទេ"
+      connection_incomplete: "មាន %{given} ប៉ុន្តែគ្មាន %{missing}"
   footer:
     credit: គេហទំព័រដោយ frankie fusion.
 

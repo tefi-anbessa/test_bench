@@ -204,7 +204,7 @@ The `--nesting` option selects the new model's relationship shape, and drives se
 
 #### Import Option
 
-The `--import` flag (default false) adds import facilities to the model:
+The `--import` flag (default false) adds import and export facilities to the model:
 
 * Import from file: records can be imported from a spreadsheet, using the shared import wizard.
 * Import from project: for `--nesting=discipline` only, selected records can be copied from another project the user has access to.
@@ -214,11 +214,12 @@ The option is only valid for `--nesting=project` or `--nesting=discipline`, and 
 
 When the option is selected, the generator shall also:
 
-* create an importer for the model, mapping spreadsheet columns to the model's attribute fields. Association fields other than discipline are not mapped, and must be added by hand.
+* create an importer for the model, mapping spreadsheet columns to the model's attribute fields. Association fields other than discipline are not mapped, and must be added by hand (see `Import::Cables` for a worked example).
 * create the import view, and add the import button to the index view (see [Views](#views)).
 * add the import and copy actions to the controller, and their routes (see [Routes](#routes)).
 * add the import page title and header to the views translations.
 * create starter tests for the importer, the import controller actions and the import system flow, with a sample spreadsheet file.
+* complete all work listed under the `--export` option below.
 
 #### Export Option
 
@@ -889,10 +890,12 @@ Bulk import of spreadsheet data (CSV, Excel `.xlsx`/`.xlsm`, OpenDocument `.ods`
 * `Import::Committer` performs the actual commit once a batch has been reviewed, inside a transaction. A generic `InvalidRowsError` rescue means an unexpected per-row save failure surfaces as a friendly re-render rather than a raw 500 - see [DEVELOPER_NOTES](DEVELOPER_NOTES.md)'s Error Handling section ("Bulk import row errors") for how this is categorised.
 * `Import::BatchesController` drives the shared wizard: upload -> (optional) worksheet selection -> column mapping -> dry-run review -> commit. A model's own controller only needs an entry point (`import`/`create_import` actions), added via the `Importable` concern.
 * Two kinds of model can be imported:
-  * **Discipline-resource models** (Tag, Document, DocType) import directly - each row becomes a new record.
-  * **Tagable models** (Motor, Heater, etc.) import via `Import::TagableBase`, which never creates a Tag - it only *attaches* to an already-persisted, unassigned Tag by natural key (full_tag). Expected workflow: bulk-import the Tag register first (`Import::Tags`, with `tagable_type` set, left deliberately unassigned), then bulk-import the type-specific detail columns, which resolve and attach to those tags. Optional Tag-level columns (Service, Stage, Location, Tag Notes) can also be set in the same pass, without ever overwriting an existing value with a blank cell.
+  * **Plain models** (the discipline resources Tag, DocType and CableType, and the project-scoped Location) import directly - each row becomes a new record.
+  * **Tagable models** (Motor, Heater, Cable, etc.) import via `Import::TagableBase`, which *attaches* each row to an already-persisted, unassigned Tag found by natural key (full_tag). It creates a Tag only when the batch's opt-in "create tags that don't exist" option is ticked and no tag matches. Expected workflow: bulk-import the Tag register first (`Import::Tags`, with `tagable_type` set, left deliberately unassigned), then bulk-import the type-specific detail columns, which resolve and attach to those tags. Optional Tag-level columns (Service, Stage, Location, Tag Notes) can also be set in the same pass, without ever overwriting an existing value with a blank cell.
 * New model support is added via the `project_assistant:import` generator documented below (`--tagable` flag for tagable models), which scaffolds the importer service, view, locale entries, index-button injection, and starter tests - the same "generator first" convention as the scaffold and tagable generators.
 * Bulk import is authorised the same way the single-record path already is (e.g. `TagPolicy#create?` for tagables) - it is not a separate authorization story.
+* Row errors are shown to the user, so every message an importer adds is a translation key in every locale, under `import.*` (e.g. `import.tagable.*` for the errors `Import::TagableBase` adds). Tests assert the translated message (`I18n.t(...)`), not an English substring.
+* An enum cell may hold the enum's key or its label in any locale (see `Import::Base#enum_key_for`), so a spreadsheet exported in one language imports back in any other.
 
 ### Specification
 
@@ -979,8 +982,9 @@ Run with `--pretend` first, exactly as for the scaffold generator, to see every 
 
 1. Open the importer service file (in our example `app/services/import/documents.rb`).
 
-    * The `own_column_definitions`/`column_definitions` method is only a starting point - review every label, add any `:aliases` a real spreadsheet header might realistically use, and add a `:coercer` for anything that isn't a plain string (see `Import::Electrical::Motors` for a worked example, including an enum coercer that normalizes case/spacing before matching an enum key).
-    * If the generator flagged any non-discipline foreign keys as unresolved (printed at the end of the run), decide how each should be resolved - the generator never guesses at natural-key semantics for these.
+    * The `own_column_definitions`/`column_definitions` method is only a starting point - review every label, add any `:aliases` a real spreadsheet header might realistically use, and add a `:coercer` for anything that isn't a plain string (see `Import::Electrical::Motors` for a worked example, including an enum coercer that normalizes case/spacing before matching an enum key). An enum's translated labels are already matched by the framework, in any locale, with no coercer needed.
+    * If the generator flagged any non-discipline foreign keys as unresolved (printed at the end of the run), decide how each should be resolved - the generator never guesses at natural-key semantics for these. `Import::Cables` is a worked example: it resolves a cable type by code, and a polymorphic reference from a type column plus a long-label column, with a translated row error for each failure.
+    * Translate any row error you add, in every locale (see The Import Framework above).
 
 1. Add the suggested `IMPORTABLE_ATTRIBUTES` constant to the model (the generator prints the exact line to add, derived from the host controller's own strong params).
 

@@ -32,6 +32,13 @@ module Exportable
     def export_sheet_name_raw_keys
       []
     end
+
+    # #export_row keys whose value is a class name (e.g. a polymorphic
+    # *_type column), written to a spreadsheet as that class's translated
+    # model name.
+    def export_model_name_keys
+      []
+    end
   end
 
   # This record's row in an export's content - a stable "id" plus

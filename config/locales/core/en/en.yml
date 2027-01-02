@@ -213,6 +213,20 @@ en:
     unsupported_file_type: "Unsupported file type %{extension} for %{filename} - expected one of %{formats}."
     unreadable_file: "Could not read %{filename}: %{error}"
     location_not_found: "Location '%{name}' not found in this project"
+    tagable:
+      tag_missing: "No tag reference given for this row - map a Tag column"
+      tag_not_found: "Tag '%{tag}' not found"
+      tag_already_assigned: "Tag '%{tag}' is already assigned to another %{model}"
+      tag_wrong_type: "Tag '%{tag}' is registered as %{registered}, not %{model}"
+      tag_no_longer_available: "Tag %{tag} is no longer available to import into"
+      tag_invalid_format: "Tag '%{tag}' not found, and isn't a valid tag format to create"
+      tag_duplicate_in_file: "Tag '%{tag}' is referenced by more than one row in this file"
+      tag_create_failed: "Could not create tag '%{tag}': %{errors}"
+    cables:
+      cable_type_not_found: "Cable type '%{code}' not found in this discipline"
+      connection_type_unknown: "%{column} '%{value}' is not a valid type - expected one of: %{types}"
+      connection_not_found: "%{model} '%{reference}' not found in this project"
+      connection_incomplete: "%{given} is given without %{missing}"
 
   footer:
     credit:           "Website by frankie fusion. "

@@ -188,7 +188,9 @@ class CableTest < ActiveSupport::TestCase
     assert_equal @cable.termination_allowance&.to_f, row["termination_allowance"]
     assert_equal @cable.start_mark, row["start_mark"]
     assert_equal @cable.end_mark, row["end_mark"]
-    assert_equal circuit.label, row["from"]
+    assert_equal "Electrical::Circuit", row["from_type"]
+    assert_equal circuit.long_label, row["from"]
+    assert_nil row["to_type"]
     assert_nil row["to"]
     assert_equal @cable.notes, row["notes"]
   end

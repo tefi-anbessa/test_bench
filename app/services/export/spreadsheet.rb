@@ -3,7 +3,8 @@ module Export
   # Builds an .xlsx workbook from Exportable#export_row hashes - a live
   # export's rows or a DataSnapshot's stored ones, which have the same
   # shape. Written in the current locale: headings are the model's
-  # translated attribute names and enum values their translated labels.
+  # translated attribute names, enum values their translated labels, and
+  # class names (export_model_name_keys) their translated model names.
   # Other values are written raw, so the sheet can calculate with them. The
   # "id" key is left out - import matches on natural keys, not database ids.
   #
@@ -79,8 +80,14 @@ module Export
     end
 
     def cell_value(key, value)
-      return value unless model_class.defined_enums.key?(key) && !value.nil?
-      model_class.enum_label(key, value)
+      return value if value.nil?
+      if model_class.defined_enums.key?(key)
+        model_class.enum_label(key, value)
+      elsif key.in?(model_class.export_model_name_keys)
+        value.to_s.safe_constantize&.model_name&.human || value
+      else
+        value
+      end
     end
 
     # Strings are typed as strings, so a value like "0012" keeps its zeros

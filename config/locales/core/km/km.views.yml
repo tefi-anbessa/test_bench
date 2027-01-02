@@ -125,6 +125,9 @@ km:
       title: "ប្រភេទកាប៊ែល"
       header: ប្រភេទកាប៊ែល %{label}
   cables:
+    import:
+      title: នាំចូលកាប៊ែល
+      header: "នាំចូលកាប៊ែលទៅក្នុង %{discipline}"
     index:
       title: កាប៊ែល
       header: "បញ្ជីកាប៊ែលសម្រាប់ %{scope_text}"

@@ -71,7 +71,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "not found", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_not_found", tag: "NOPE9999")
   end
 
   test "a tag already assigned to another tagable is a hard per-row error" do
@@ -82,7 +82,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "already assigned", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_already_assigned", tag: tag.full_tag, model: Electrical::Motor.model_name.human)
   end
 
   test "a tag registered as the wrong tagable_type is a hard per-row error" do
@@ -92,7 +92,8 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "registered as", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_wrong_type", tag: tag.full_tag,
+      registered: Electrical::Heater.model_name.human, model: Electrical::Motor.model_name.human)
   end
 
   test "authorize! rejects a user without a role on the resolved tag's discipline" do
@@ -179,7 +180,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "not found", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_not_found", tag: "MTR0099")
   end
 
   test "create_missing_tags on builds a new, unsaved tag for a reference that doesn't exist" do
@@ -198,7 +199,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "isn't a valid tag format", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_invalid_format", tag: "NOT-A-TAG")
   end
 
   test "create_missing_tags on rejects two rows referencing the same new tag" do
@@ -208,7 +209,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     assert rows.first.valid?, rows.first.error_messages.join(", ")
     refute rows.second.valid?
-    assert_match "referenced by more than one row", rows.second.error_messages.join
+    assert_includes rows.second.error_messages, I18n.t("import.tagable.tag_duplicate_in_file", tag: "MTR0099")
   end
 
   test "create_missing_tags on still hard-errors on a tag that exists but is already assigned" do
@@ -219,7 +220,7 @@ class Electrical::MotorsTest < ActiveSupport::TestCase
 
     rows = Import::Electrical::Motors.new(batch).dry_run_rows(pundit_user: @pundit_user)
     refute rows.first.valid?
-    assert_match "already assigned", rows.first.error_messages.join
+    assert_includes rows.first.error_messages, I18n.t("import.tagable.tag_already_assigned", tag: tag.full_tag, model: Electrical::Motor.model_name.human)
   end
 
   test "create_missing_tags on creates and links a brand-new tag at commit" do
