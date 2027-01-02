@@ -198,8 +198,8 @@ cn:
   exports:
     no_value: "（无）"
     menu:
-      one_sheet: "全部放在一个工作表"
-      group_by: "每个%{column}一个工作表"
+      one_sheet: "不分组"
+      group_by: "按%{column}分组"
     summary:
       sheet: "导出详情"
       model: "记录"

@@ -54,14 +54,16 @@ module Export
 
     attr_reader :model_class, :rows, :summary, :group_by
 
-    # [sheet name, rows] pairs. Groups are in the order of their names,
-    # with the no-value group last.
+    # [sheet name, rows] pairs. Groups are in numeric order for a numeric
+    # column and in the order of their names otherwise, with the no-value
+    # group last.
     def data_sheets
       return [[model_class.model_name.human(count: 2), rows]] if group_by.nil? || rows.empty?
 
       groups = rows.group_by { |row| row[group_by].presence }
-      named = groups.except(nil).map { |value, group_rows| [cell_value(group_by, value).to_s, group_rows] }
-      named.sort_by! { |name, _| name }
+      named = groups.except(nil).map { |value, group_rows| [cell_value(group_by, value).to_s, group_rows, value] }
+      named.sort_by! { |name, _, value| value.is_a?(Numeric) ? value : name }
+      named.map! { |name, group_rows, _| [name, group_rows] }
       named << [I18n.t("exports.no_value"), groups[nil]] if groups.key?(nil)
       named
     end

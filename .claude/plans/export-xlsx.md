@@ -89,17 +89,21 @@ The aims, from the issue and its discussion:
 
 1. **Associations, plus enums where useful.** Each model lists its keys
    in `export_group_by_keys`, next to `export_row`, so the menu stays
-   short and the choice is per model. Every tagable offers `location`;
+   short and the choice is per model. Every tagable offers `location`
+   and the tag's `stage` (a number, 0 to 10, meant for grouping);
    those with a main type enum also offer it (e.g. `motor_type`,
    `heater_type`, `voltage_rating`, `measurement_type`).
 1. **The value must be in `export_row`,** since snapshot exports only
-   have the stored rows. The tagables' rows gained `"location"`; every
-   row shows as changed once in the next snapshot diff after that.
+   have the stored rows. The tagables' rows gained `"location"` and
+   `"stage"`; every row shows as changed once in the next snapshot diff
+   after that.
 1. **A location groups by its `label` (name).** Names are unique within
    a project, and `Location#long_label` only adds the project's label.
    Other associations group on whichever value is unique in the project.
 1. **Exact location**, not a higher level; a higher level would need that
    level's label in the row too.
+1. **Sheet order:** numeric order for a numeric column (stage), name
+   order otherwise.
 1. **Rows with no value** get their own sheet, last, named from
    `exports.no_value`.
 1. **Round trip:** import reads one sheet per batch, so a grouped export
@@ -149,10 +153,13 @@ Each part is a separate commit with its own tests.
 1. The Export button becomes a drop-down where a model has group-by
    keys: one sheet, or one sheet per value of each key. The group-by
    column is recorded on the summary sheet and in the file name.
-1. Import resolves a Location column to the project's Location.
-1. Tests: one sheet per value in name order, a last sheet for blanks,
+1. Import resolves a Location column to the project's Location, and
+   matches a translated Stage heading.
+1. Tests: one sheet per value in name order (numeric for stage), a
+   last sheet for blanks,
    enum groups named by label, an unoffered key refused, the button's
-   menu, and the round trip carrying locations through to commit.
+   menu, and the round trip carrying locations and stages through to
+   commit.
 
 ### 3. Documents and Issue snapshots
 

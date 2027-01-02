@@ -8,6 +8,7 @@ en:
   attributes:
     tag: "Tag"
     location: "Location"
+    stage: "Stage"
     ingress_protection: "Ingress Protection"
     voltage_rating: "Voltage Rating"
     additional_data: "Additional data"

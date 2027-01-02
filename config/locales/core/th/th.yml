@@ -198,8 +198,8 @@ th:
   exports:
     no_value: "(ไม่มี)"
     menu:
-      one_sheet: "ทั้งหมดในแผ่นงานเดียว"
-      group_by: "หนึ่งแผ่นงานต่อ %{column}"
+      one_sheet: "ไม่จัดกลุ่ม"
+      group_by: "จัดกลุ่มตาม %{column}"
     summary:
       sheet: "รายละเอียดการส่งออก"
       model: "ระเบียน"

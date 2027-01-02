@@ -2,6 +2,7 @@ th:
   attributes:
     tag: "แท็ก"
     location: "ตำแหน่งที่ตั้ง"
+    stage: "ขั้นตอน"
     ingress_protection: "ระดับการป้องกัน (IP)"
     voltage_rating: "พิกัดแรงดันไฟฟ้า"
     additional_data: "Additional data"

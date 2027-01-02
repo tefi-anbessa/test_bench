@@ -89,6 +89,12 @@ module Export
       assert_equal expected, sheets.keys.first(2)
     end
 
+    test "grouped by stage, sheets are in numeric order" do
+      records = [10, 2, 0].map { |stage| motor.tap { |record| record.tag.update!(stage: stage) } }
+      sheets = read(export(records.map(&:export_row), group_by: "stage"))
+      assert_equal ["0", "2", "10", I18n.t("exports.summary.sheet")], sheets.keys
+    end
+
     test "grouped with no rows gives the one model sheet" do
       sheets = read(export([], group_by: "location"))
       assert_equal Electrical::Motor.model_name.human(count: 2), sheets.keys.first
@@ -106,6 +112,7 @@ module Export
     test "an export imports back, in the language it was exported in" do
       pump_room = create(:location, project: @project, name: "Pump Room")
       source = [motor(motor_type: :synchronous, poles: 6, notes: "Pump drive", location: pump_room), motor(motor_type: :dc, poles: 2)]
+      source.first.tag.update!(stage: 3)
       xlsx = I18n.with_locale(:th) { export(source.map(&:export_row)) }
 
       other_electrical = create(:project).disciplines.find_by!(name: "Electrical")
@@ -129,6 +136,7 @@ module Export
 
       Import::Committer.new(importer: importer, rows: rows, partial: false).call
       assert_equal [target_pump_room, nil], targets.map { |tag| tag.reload.location }
+      assert_equal [3, 0], targets.map(&:stage)
     end
   end
 end

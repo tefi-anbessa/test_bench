@@ -33,7 +33,7 @@ module Electrical
     # Columns a spreadsheet export can be grouped by - see
     # Exportable.export_group_by_keys.
     def self.export_group_by_keys
-      %w[location light_fitting_type]
+      %w[location stage light_fitting_type]
     end
 
     # Exportable's row shape for this record (see
@@ -43,6 +43,7 @@ module Electrical
         "id" => id,
         "tag" => label,
         "location" => tag&.location&.label,
+        "stage" => tag&.stage,
         "light_fitting_type" => light_fitting_type,
         "quantity" => quantity,
         "notes" => notes,

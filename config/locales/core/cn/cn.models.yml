@@ -2,6 +2,7 @@ cn:
   attributes:
     tag: "位号"
     location: "位置"
+    stage: "阶段"
     ingress_protection: "防护等级"
     voltage_rating: "电压等级"
     additional_data: "Additional data"

@@ -71,7 +71,7 @@ class Cable < ApplicationRecord
   # Columns a spreadsheet export can be grouped by - see
   # Exportable.export_group_by_keys.
   def self.export_group_by_keys
-    %w[location]
+    %w[location stage]
   end
 
   # Exportable's row shape for this record (see
@@ -83,6 +83,7 @@ class Cable < ApplicationRecord
       "id" => id,
       "tag" => label,
       "location" => tag&.location&.label,
+      "stage" => tag&.stage,
       "cable_type" => cable_type.label,
       "route_length" => route_length&.to_f,
       "vertical_allowance" => vertical_allowance&.to_f,

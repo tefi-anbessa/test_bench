@@ -42,7 +42,7 @@ module Electrical
     # Columns a spreadsheet export can be grouped by - see
     # Exportable.export_group_by_keys.
     def self.export_group_by_keys
-      %w[location voltage_rating]
+      %w[location stage voltage_rating]
     end
 
     # Exportable's row shape for this record (see
@@ -55,6 +55,7 @@ module Electrical
         "id" => id,
         "tag" => label,
         "location" => tag&.location&.label,
+        "stage" => tag&.stage,
         "voltage_rating" => voltage_rating,
         "busbar_rating" => busbar_rating,
         "busbar_fault_rating" => busbar_fault_rating,

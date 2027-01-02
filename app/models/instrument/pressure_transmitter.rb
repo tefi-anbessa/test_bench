@@ -57,7 +57,7 @@ module Instrument
   # Columns a spreadsheet export can be grouped by - see
   # Exportable.export_group_by_keys.
   def self.export_group_by_keys
-    %w[location measurement_type]
+    %w[location stage measurement_type]
   end
 
   # Exportable's row shape for this record (see
@@ -67,6 +67,7 @@ module Instrument
       "id" => id,
       "tag" => label,
       "location" => tag&.location&.label,
+      "stage" => tag&.stage,
       "measurement_type" => measurement_type,
       "pressure_unit" => pressure_unit,
       "range_min" => range_min,

@@ -12,13 +12,13 @@
         </div>
 
         <!-- Header Text (Left) -->
-        <div class="col-8">
+        <div class="col-7">
           <% scope_text = [@discipline.project.label, @discipline.model_name.human, @discipline.label].join(' ')  %>
           <h5><%= t('.header', scope_text: scope_text) %></h5>
         </div>
 
         <!-- New / Import Buttons (Right) -->
-        <div class="col-2 text-end">
+        <div class="col-3 text-end">
           <% if @discipline.present? %>
             <% if policy(@discipline.tags.build()).new? %>
               <%= nav_button(action: :new, path: new_discipline_tagable_path(@discipline, tagable_type: "Electrical::Heater"),

@@ -198,8 +198,8 @@ km:
   exports:
     no_value: "(គ្មាន)"
     menu:
-      one_sheet: "ទាំងអស់ក្នុងសន្លឹកតែមួយ"
-      group_by: "មួយសន្លឹកក្នុងមួយ %{column}"
+      one_sheet: "គ្មានការដាក់ជាក្រុម"
+      group_by: "ដាក់ជាក្រុមតាម %{column}"
     summary:
       sheet: "ព័ត៌មាននាំចេញ"
       model: "កំណត់ត្រា"

@@ -220,8 +220,8 @@ en:
   exports:
     no_value: "(none)"
     menu:
-      one_sheet: "All in one sheet"
-      group_by: "One sheet per %{column}"
+      one_sheet: "No grouping"
+      group_by: "Grouped by %{column}"
     summary:
       sheet: "Export Details"
       model: "Records"
