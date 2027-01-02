@@ -308,6 +308,21 @@ exportable:
       end
     end
 
+    test "--import's sample row quotes a jsonb value, in the fixture file and the service test" do
+      run_generator [@class_name, "name:string:required:valid=Pump", 'tags:jsonb:required:valid=["a","b"]',
+        "--nesting=discipline", "--import"]
+
+      assert_file File.join(destination_root, "test", "fixtures", "files", "import", "#{@table_name}.csv") do |content|
+        assert_equal [["Name", "Tags"], ["Pump", '["a","b"]']], CSV.parse(content)
+      end
+
+      assert_file File.join(destination_root, "test", "services", "import", "existing_module", "new_models_test.rb") do |content|
+        literal = content[/csv = ("(?:[^"\\]|\\.)*")$/, 1]
+        assert literal, "expected a plain csv string literal in the service test"
+        assert_equal [["Name", "Tags"], ["Pump", '["a","b"]']], CSV.parse(literal.undump)
+      end
+    end
+
     test "--import wires controller, routes, views and import service for discipline and project nesting" do
       output = capture(:stderr) do
         run_generator [@class_name, *@args, "--nesting=discipline", "--import"]

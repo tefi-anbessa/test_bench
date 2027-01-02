@@ -138,7 +138,7 @@ module ProjectAssistant
       # The tag is found by its full tag; TAG0001 is the tag the import
       # system test creates (prefix TAG, serial 1, no suffix).
       create_file File.join('test', 'fixtures', 'files', 'import', "#{import_route_key}.csv"),
-        "Tag,#{required_headers.join(',')}\nTAG0001,#{required_values.join(',')}\n"
+        "Tag,#{required_headers.join(',')}\nTAG0001,#{required_csv_line}\n"
       template "import_service_test.rb.erb", File.join('test', 'services', 'import', "#{import_key}_test.rb")
       template "import_controller_test.rb.erb", File.join('test', 'controllers', "#{controller_file_path}_import_test.rb")
       template "import_system_test.rb.erb", File.join('test', 'system', "#{controller_file_path}_import_system_test.rb")

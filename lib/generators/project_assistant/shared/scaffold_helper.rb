@@ -307,7 +307,7 @@ module ProjectAssistant
         # ImportHelper#import_column_stub_for's own exclusion).
         def column_stub
           @attribute_fields.map do |f|
-            { key: f[:name].to_sym, label: f[:name].humanize, required: f[:options][:required] == true,
+            { key: f[:name].to_sym, label: f[:name].humanize, required: f[:options][:required] == true, type: f[:type],
               valid: f.dig(:options, :valid) || (f.dig(:options, :keys)&.first if f[:type].in?(%i[enum enum_translated])) }
           end
         end
@@ -369,10 +369,23 @@ module ProjectAssistant
         end
 
         # Each field's valid= value, or an enum's first key, as the factory
-        # uses; otherwise a placeholder string. No live model_class to check
-        # a LengthValidator against (see ImportGenerator#required_values).
+        # uses; otherwise a placeholder. A jsonb value is JSON text, an empty
+        # object without a valid= value. No live model_class to check a
+        # LengthValidator against (see ImportGenerator#required_values).
         def required_values
-          required_column_stub.map { |c| c[:valid].presence&.to_s || "Sample value" }
+          required_column_stub.map do |c|
+            if c[:type] == :jsonb
+              (c[:valid] || {}).to_json
+            else
+              c[:valid].presence&.to_s || "Sample value"
+            end
+          end
+        end
+
+        # required_values as a CSV line, for a fixture file or - through
+        # ruby_string_content - a CSV string in a generated test.
+        def required_csv_line
+          csv_line(required_values)
         end
 
         def required_mapping

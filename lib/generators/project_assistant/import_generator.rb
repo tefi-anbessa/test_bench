@@ -143,7 +143,7 @@ module ProjectAssistant
       fixture_headers = tagable? ? ["Tag"] + required_headers : required_headers
       fixture_values = tagable? ? [TAGABLE_FIXTURE_TAG] + required_values : required_values
       create_file File.join("test", "fixtures", "files", "import", "#{import_route_key}.csv"),
-        "#{fixture_headers.join(",")}\n#{fixture_values.join(",")}\n"
+        "#{fixture_headers.join(",")}\n#{csv_line(fixture_values)}\n"
 
       if tagable?
         template "tagable_service_test.rb.erb", File.join("test", "services", "import", "#{import_key}_test.rb")
@@ -371,8 +371,11 @@ module ProjectAssistant
     end
 
     def required_headers = required_column_stub.map { |c| c[:label] }
+    # "Sample value", cut to any length limit, or an empty JSON object for
+    # a jsonb column.
     def required_values
       required_column_stub.map do |col|
+        next "{}" if model_class.type_for_attribute(col[:key].to_s).type == :jsonb
         max_length = model_class.validators_on(col[:key])
           .grep(ActiveModel::Validations::LengthValidator)
           .filter_map { |v| v.options[:maximum] }

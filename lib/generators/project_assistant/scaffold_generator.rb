@@ -265,7 +265,7 @@ module ProjectAssistant
     def create_import_fixture_and_tests
       return unless @from_file_import
       create_file File.join('test', 'fixtures', 'files', 'import', "#{import_route_key}.csv"),
-        "#{required_headers.join(',')}\n#{required_values.join(',')}\n"
+        "#{required_headers.join(',')}\n#{required_csv_line}\n"
       template "import_service_test.rb.erb", File.join('test', 'services', 'import', "#{import_key}_test.rb")
       template "import_controller_test.rb.erb", File.join('test', 'controllers', "#{controller_file_path}_import_test.rb")
       template "import_system_test.rb.erb", File.join('test', 'system', "#{controller_file_path}_import_system_test.rb")
