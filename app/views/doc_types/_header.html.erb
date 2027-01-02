@@ -8,5 +8,6 @@
   <th scope="col"><%= sort_link(@q, :description) %></th>
   <th scope="col"><%= t("activerecord.models.document.other") %></th>
   <th scope="col"><%= sort_link(@q, :storage_type) %></th>
+  <th scope="col"><%= DocType.human_attribute_name(:compliance_strategy) %></th>
   <th scope="col" width="150px"><%= t('table.links')%></th>
 </thead>

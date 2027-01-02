@@ -4,6 +4,24 @@
   <% end %>
   <td><%= index_attribute(row, :code) %></td>
   <td><%= index_attribute(row, :primary_role, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :conductor_material, type: :enum) %></td>
+  <td><%= index_attribute(row, :csa, type: :float, units: "mm²") %></td>
+  <td><%= index_attribute(row, :groups, type: :integer) %></td>
+  <td><%= index_attribute(row, :construction, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :insulation, type: :enum) %></td>
+  <td><%= index_attribute(row, :bedding, type: :enum) %></td>
+  <td><%= index_attribute(row, :armour, type: :enum) %></td>
+  <td><%= index_attribute(row, :sheath, type: :enum) %></td>
+  <td><%= index_attribute(row, :bedding_od, type: :decimal, scale: 1) %></td>
+  <td><%= index_attribute(row, :overall_od, type: :decimal, scale: 1) %></td>
+  <td><%= index_attribute(row, :temperature_rating, type: :enum) %></td>
+  <td><%= index_attribute(row, :voltage_rating, type: :enum) %></td>
+  <td><%= index_attribute(row, :fire_protection, type: :enum_translated) %></td>
+  <td><%= index_attribute(row, :environment_protection, type: :jsonb) %></td>
+  <td><%= index_attribute(row, :applicable_standard, type: :jsonb) %></td>
+  <% if (detail_class = @discipline&.cable_type_detail_class) %>
+    <%= render "#{detail_class.model_name.collection}/index_row", detail: row.detail %>
+  <% end %>
   <td><%= index_attribute(row, :notes, type: :text) %></td>
   <td><%= row.cables.size %></td>
   <td>

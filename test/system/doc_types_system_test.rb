@@ -79,6 +79,10 @@ class DocTypesSystemTest < ApplicationSystemTestCase
     assert_selector "a[href='#{resource_path(@resource)}']" # Link to resource show view
     assert_selector "a[href='#{edit_resource_path(@resource)}']" # document controller can edit resource
     refute_selector "a[href='#{resource_path(@resource)}'][data-method='delete']" # document controller cannot delete resource
+    # Compliance strategy: a plain label, not sortable (its translated
+    # name can't be sorted in the database)
+    assert_text @resource.compliance_strategy.label
+    refute_selector "a[href*='q%5Bs%5D=compliance_strategy']"
   end
   undef test_team_member_navigating_to_discipline_resource_index
   undef test_team_member_navigating_to_resource_show_view

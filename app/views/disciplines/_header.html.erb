@@ -5,6 +5,7 @@
     <th scope="col"><%= sort_link(@q, :name, request.query_parameters.merge(disciplines_expanded: '1')) %></th>
     <th scope="col"><%= sort_link(@q, :prefix_schema, request.query_parameters.merge(disciplines_expanded: '1')) %></th>
     <th scope="col"><%= sort_link(@q, :swatch, request.query_parameters.merge(disciplines_expanded: '1')) %></th>
+    <th scope="col"><%= Discipline.human_attribute_name(:notes) %></th>
     <th scope="col" width="150px"><%= t('table.links')%></th>
   </tr>
 </thead>

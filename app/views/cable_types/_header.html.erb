@@ -4,6 +4,25 @@
   <% end %>
   <th scope="col"><%= sort_link(@q, :code, t('activerecord.attributes.cable_type.code')) %></th>
   <th scope="col"><%= sort_link(@q, :primary_role, t('activerecord.attributes.cable_type.primary_role')) %></th>
+  <th scope="col"><%= sort_link(@q, :conductor_material) %></th>
+  <th scope="col"><%= sort_link(@q, :csa) %></th>
+  <th scope="col"><%= sort_link(@q, :groups) %></th>
+  <th scope="col"><%= sort_link(@q, :construction) %></th>
+  <th scope="col"><%= sort_link(@q, :insulation) %></th>
+  <th scope="col"><%= sort_link(@q, :bedding) %></th>
+  <th scope="col"><%= sort_link(@q, :armour) %></th>
+  <th scope="col"><%= sort_link(@q, :sheath) %></th>
+  <th scope="col"><%= sort_link(@q, :bedding_od) %></th>
+  <th scope="col"><%= sort_link(@q, :overall_od) %></th>
+  <th scope="col"><%= sort_link(@q, :temperature_rating) %></th>
+  <th scope="col"><%= sort_link(@q, :voltage_rating) %></th>
+  <th scope="col"><%= sort_link(@q, :fire_protection) %></th>
+  <th scope="col"><%= CableType.human_attribute_name(:environment_protection) %></th>
+  <th scope="col"><%= CableType.human_attribute_name(:applicable_standard) %></th>
+  <%# A discipline's cable types share one detail type; a project-wide index mixes them, so shows none. %>
+  <% if (detail_class = @discipline&.cable_type_detail_class) %>
+    <%= render "#{detail_class.model_name.collection}/index_header" %>
+  <% end %>
   <th scope="col"><%= t('activerecord.attributes.cable_type.notes') %></th>
   <th scope="col"><%= sort_link(@q, :cables, t('activerecord.models.cable.other')) %></th>
   <th scope="col" width="150px"><%= t('table.links')%></th>
